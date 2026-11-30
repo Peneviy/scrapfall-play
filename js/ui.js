@@ -751,8 +751,8 @@ var UI = {
     }
   },
 
-  bossBanner: function (name, incoming) {
-    this.banner(I18N.t(incoming ? 'bossIn' : 'bossOut'), name);
+  bossBanner: function (name, incoming, fem) {
+    this.banner(I18N.t(incoming ? 'bossIn' : (fem && I18N.lang === 'ru' ? 'bossOutF' : 'bossOut')), name);
   },
 
   banner: function (kind, name) {

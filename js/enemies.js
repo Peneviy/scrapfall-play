@@ -1519,7 +1519,11 @@ var Enemies = {
   torpTick: function (dt) {
     var T = this.torps, K = this.K.sea.torp, p = Game.player;
     for (var i = T.length - 1; i >= 0; i--) {
-      var o = T[i], st = K.sp * dt;
+      var o = T[i], st = (o.sp || K.sp) * dt;
+      if (o.home) {
+        if (p.alive) o.a = U.turn(o.a, Math.atan2(p.y - o.y, p.x - o.x), o.home * dt);
+        if (World.land(o.x, o.y, 0) || World.blocked(o.x, o.y)) o.left = 0;
+      }
       o.x += Math.cos(o.a) * st; o.y += Math.sin(o.a) * st;
       o.left -= st; o.t += dt;
       var hr = K.hitR + p.r;
@@ -2102,7 +2106,7 @@ var Enemies = {
       var wasX = e.x, wasY = e.y;
       e.x += e.vx * dt;
       e.y += e.vy * dt;
-      if (e.def.sea && World.land(e.x, e.y, e.r * 0.5)) {
+      if ((e.def.sea || (e.wb && !e.dry && !World.land(wasX, wasY, 0))) && World.land(e.x, e.y, e.r * 0.5)) {
         if (!World.land(e.x, wasY, e.r * 0.5)) e.y = wasY;
         else if (!World.land(wasX, e.y, e.r * 0.5)) e.x = wasX;
         else { e.x = wasX; e.y = wasY; }
@@ -2153,9 +2157,11 @@ var Enemies = {
     var cycle = Bosses.cycle(index);
     var L = CFG.boss.lair, p = Game.player;
     var ar = bd.arena && World.sea ? World.arenaMake(bd, p.x, p.y) : null;
-    var pos = ar ? { x: ar.x, y: ar.y } : Bosses.spot(p.x, p.y, L.dMin, L.dMax);
+    var wb = !!(bd.water && World.sea);
+    var pos = ar ? { x: ar.x, y: ar.y } : Bosses.spot(p.x, p.y, L.dMin, L.dMax, undefined, null, wb);
     var e = this.spawn('boss', pos.x, pos.y, false);
     e.bd = bd;
+    if (wb) e.wb = true;
     e.r = bd.r * 1.2;
     e.speed = bd.speed * (1 + cycle * 0.12);
     var auto = Bosses.auto(bd);
@@ -2208,6 +2214,7 @@ var Enemies = {
     if (e.def.decoy) { FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 1, e.def.trim, 120); return; }
     var open = e.openT > 0 && e.openK > 1;
     if (open) amount *= e.openK;
+    if (e.dv) amount *= Bosses.K.leviathan.subK;
     if (e.shield > 0) amount *= 0.45;
     if (e.def.armor) amount *= 1 - e.def.armor;
     if (e.fuse > 0) amount *= 1 - this.K.beetle.shell;
@@ -2272,7 +2279,7 @@ var Enemies = {
       if (e.bd) {
         Save.data.bosses[e.bd.id] = (Save.data.bosses[e.bd.id] || 0) + 1;
         Save.flush(true);
-        if (e.bd !== Bosses.queen) UI.bossBanner(I18N.name(e.bd), false);
+        if (e.bd !== Bosses.queen) UI.bossBanner(I18N.name(e.bd), false, e.bd.fem);
       }
       Game.nextBoss = Game.time + U.clamp(Game.nextBoss - Game.time, CFG.boss.grace, CFG.boss.graceMax);
       Enemies.retimeFlags();

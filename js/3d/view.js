@@ -696,12 +696,19 @@ var View3D = {
     } else {
       var bm = Models.boss(Bosses.byId(id));
       add(g, bm.main.geo, mat); add(g, bm.main.glow, glow);
+      if (bm.thumb) { add(g, bm.thumb.geo, mat); add(g, bm.thumb.glow, glow); }
       if (bm.spin) {
         var sp = new THREE.Group();
         add(sp, bm.spin.geo, mat); add(sp, bm.spin.glow, glow);
         sp.position.set(bm.spin.at[0], bm.spin.at[1], bm.spin.at[2]);
         if (id === 'crane') sp.rotation.y = 1.6;
         g.add(sp);
+      }
+      if (id === 'flagship' || id === 'leviathan') {
+        var side = new THREE.Group();
+        while (g.children.length) side.add(g.children[0]);
+        side.rotation.y = 1.0;
+        g.add(side);
       }
       var fr = bm.fit || (bm.main.geo.boundingSphere && bm.main.geo.boundingSphere.radius);
       g.scale.setScalar(fr ? 1.25 / Math.max(1, fr * 0.8) : 1);
@@ -1820,7 +1827,7 @@ var View3D = {
       else if (ow === 'empty') roll = Math.sin(Game.time * 3) * 0.1;
       var ms = r * (bd.mdl || 1);
       var deck = 0;
-      if (this.theme === 'sea' && bd.id !== 'phantom' && !World.land(e.x, e.y)) {
+      if (this.theme === 'sea' && bd.id !== 'phantom' && !bd.water && !World.land(e.x, e.y)) {
         var rs = ms * 1.08;
         deck = rs * 0.3 + Math.sin(Game.time * 1.6 + e.phase) * 0.8;
         this.rafts.put(e.x, deck - rs * 0.3, e.y, -e.ang, rs, rs, rs);
@@ -1836,6 +1843,7 @@ var View3D = {
       else if (zz) c.mat.emissive.copy(Models.color(bd.trim)).multiplyScalar(0.06 + 0.05 * Math.sin(Game.time * 1.7 + e.phase));
       else c.mat.emissive.setScalar(0);
       if (zz || rise || st === 'return') this.lair(e, rise ? e.riseT / CFG.boss.lair.rise : 1, st !== 'return');
+      if (bd.water) this.syncWet(e, c, g, ms, dt);
 
       if (c.spin) {
         var ax = c.spin.userData.axis;
@@ -2002,6 +2010,89 @@ var View3D = {
       bm.group.visible = false;
       if (bm.twin) bm.twin.visible = false;
       for (var q = 0; q < bm.ghosts.length; q++) bm.ghosts[q].visible = false;
+    }
+  },
+
+  syncWet: function (e, c, g, ms, dt) {
+    var bd = e.bd, t = Game.time, r = e.r, foam = this.foamCol || (this.foamCol = Models.color('#e8fbff')), i, k;
+    g.position.y += Math.sin(t * 1.4 + e.phase) * 0.9;
+    g.rotation.x += Math.sin(t * 1.1 + e.phase) * 0.025;
+    var lev = bd.id === 'leviathan', want = lev ? (e.dv ? 1 : (e.mode === 4 ? 0.35 : 0)) : (e.sub ? 1 : 0);
+    c.sk = c.sk === undefined ? want : c.sk + U.clamp(want - c.sk, -dt * 2.5, dt * 2.5);
+    if (c.sk > 0) g.position.y -= ms * c.sk * (lev ? 1.0 : 1.7);
+    if (c.sk < 0.9) {
+      k = this.rings.put(e.x, 1.2, e.y, 0, r * 1.15, 1, r * 1.15);
+      this.rings.disc(k, foam, 0.2, 0, 0, 0.35);
+    }
+    var mv = Math.sqrt(e.vx * e.vx + e.vy * e.vy);
+    if (mv > 20 && !(e.sub && c.sk > 0.6)) {
+      var wa = Math.atan2(e.vy, e.vx), wc = Math.cos(wa), ws = Math.sin(wa), wl = r * (bd.id === 'murena' ? 1.6 : 3.2);
+      var back = bd.id === 'flagship' ? r * 1.1 : r * 0.6;
+      k = this.strips.line(e.x - wc * back, e.y - ws * back, e.x - wc * (back + wl), e.y - ws * (back + wl), r * (lev && c.sk > 0.5 ? 0.5 : 0.9), 1.2);
+      this.strips.strip(k, foam, wl, -wl * 0.8, 1, 0.5);
+    }
+    if ((lev && c.sk > 0.5) || (!lev && e.sub)) this.syncSub(e);
+    if (lev && c.sk > 0.5) {
+      var sx = e.x + Math.cos(e.ang) * r * 0.3, sy = e.y + Math.sin(e.ang) * r * 0.3;
+      k = this.rings.put(sx, 1.3, sy, 0, r * 0.5, 1, r * 0.5);
+      this.rings.disc(k, foam, 0.3, 0, 0, 0.6);
+    }
+    var bx = null, by = 0, br = 0;
+    if (lev && e.mode === 2 && e.m) { bx = e.m.tx; by = e.m.ty; br = Bosses.K.leviathan.strikeR; }
+    else if (bd.id === 'murena' && e.mode === 4 && e.m && e.m.mk) { bx = e.m.mk.x; by = e.m.mk.y; br = Bosses.K.murena.diveR; }
+    if (bx !== null) {
+      for (i = 0; i < 9; i++) {
+        var q = (t * 1.7 + i * 0.37) % 1, ba = i * 2.4 + Math.floor(t * 1.7 + i * 0.37) * 1.3, bdd = br * 0.85 * ((i * 0.31 + 0.1) % 1);
+        var bs = 4 + 7 * q;
+        k = this.motes.put(bx + Math.cos(ba) * bdd, 1 + q * 14, by + Math.sin(ba) * bdd, i, bs, bs, bs);
+        this.motes.tint(k, foam, 1.4 * (1 - q));
+      }
+    }
+    if (bd.id === 'flagship' && e.m && e.m.sh) {
+      var KF = Bosses.K.flagship, fc = this.markCol(bd.trim), hot = this.markCol('#fff0c8');
+      for (i = 0; i < e.m.sh.length; i++) {
+        var s = e.m.sh[i], gp = Bosses.flagGun(e, s.g, s.s), gk = U.clamp(1 - s.t / KF.tell, 0, 1), on = Math.sin(t * (20 + 30 * gk)) > -0.2;
+        var gh = g.position.y + ms * 0.44, gs = r * (0.28 + 0.4 * gk);
+        k = this.glows.put(gp.x, gh, gp.y, 0, gs, 1, gs);
+        this.glows.disc(k, on ? hot : fc, 0, 1.4, 1, (0.45 + 0.55 * gk) * (on ? 1 : 0.55));
+        this.halo(gp.x, gh, gp.y, gs * 1.3, fc, (0.35 + 0.5 * gk) * (on ? 1 : 0.5));
+      }
+    }
+    if (bd.id === 'murena') this.syncMurena(e, c);
+  },
+  murSet: function () {
+    var bd = Bosses.byId('murena'), sg = Models.murSeg(bd.body, bd.trim);
+    this.murSegs = new View3D.Batch(sg.geo, this.matLit, 48, true);
+    this.murSegs.mesh.castShadow = true;
+    var gl = new View3D.Batch(sg.glow, this.matGlow, 48, false, this.murSegs);
+    this.batches.push(this.murSegs, gl);
+    this.scene.add(this.murSegs.mesh);
+    this.scene.add(gl.mesh);
+    return this.murSegs;
+  },
+  syncMurena: function (e, c) {
+    var K = Bosses.K.murena, m = e.m, Bt = this.murSegs || this.murSet(), r = e.r, i, k, rr;
+    var white = this.whiteCol || (this.whiteCol = Models.color('#ffffff')), fl = e.flash > 0 ? 2.6 : 1;
+    if (e.sub && c.sk > 0.6) return;
+    if (e.mode === 5 && m.arc > 0) {
+      var n = Math.min(46, Math.max(2, Math.ceil(m.arc * m.R / 30)));
+      for (i = 0; i <= n; i++) {
+        var a = m.f0 + m.dir * m.arc * (1 - i / n);
+        rr = K.band / 2 * (1 - 0.45 * i / n);
+        k = Bt.put(m.cx + Math.cos(a) * m.R, rr * 0.3, m.cy + Math.sin(a) * m.R, a + m.dir * Math.PI / 2, rr, rr, rr);
+        Bt.tint(k, white, fl);
+      }
+      k = this.rings.put(m.cx, 1.4, m.cy, 0, m.R + K.band / 2, 1, m.R + K.band / 2);
+      this.rings.disc(k, this.markCol(e.bd.trim), K.band / (m.R + K.band / 2), 0, 0, 0.18);
+      return;
+    }
+    var S = m.seg || Bosses.murBody(e), px = e.x, py = e.y, dn = e.sub ? -r * 1.2 * c.sk : 0;
+    for (i = 0; i < S.length; i++) {
+      var sg = S[i];
+      rr = r * (0.62 - 0.36 * i / S.length);
+      k = Bt.put(sg.x, rr * 0.3 + dn, sg.y, Math.atan2(py - sg.y, px - sg.x), rr, rr, rr);
+      Bt.tint(k, white, fl);
+      px = sg.x; py = sg.y;
     }
   },
 
@@ -2983,6 +3074,66 @@ var View3D = {
         }
         var wrg = this.rings.put(wo.x, 1.6, wo.y, 0, N.watch.r, 1, N.watch.r);
         this.rings.disc(wrg, wcl, Math.min(0.5, 6 / N.watch.r), 0, 0.08, 0.4 * wa0);
+      }
+    }
+    if (T.shells.length) {
+      var fcl = this.markCol(Bosses.byId('flagship').trim), iron = this.ironCol || (this.ironCol = Models.color('#2a2e34'));
+      var smoke = this.smokeCol || (this.smokeCol = Models.color('#d8d4cc'));
+      for (i = 0; i < T.shells.length; i++) {
+        var sh = T.shells[i], sq = Math.min(1, sh.t / sh.T), shh = 12 + 4 * sq * (1 - sq) * Math.min(160, sh.T * 260);
+        k = this.orbs.put(sh.x, shh, sh.y, t * 6 + i, 7, 7, 7);
+        if (k >= 0) this.orbs.tint(k, iron, 1);
+        this.halo(sh.x, shh, sh.y, 16, fcl, 1);
+        var sha = Math.atan2(sh.ty - sh.y0, sh.tx - sh.x0), shl = Math.min(50, U.dist(sh.x0, sh.y0, sh.x, sh.y));
+        if (shl > 4) {
+          var sst = this.strips.line(sh.x - Math.cos(sha) * shl, sh.y - Math.sin(sha) * shl, sh.x, sh.y, 6, shh);
+          this.strips.strip(sst, smoke, shl, 0, 1, 0.45);
+        }
+        var shs = this.shadows.put(sh.x, 0.6, sh.y, 0, 6, 1, 6);
+        this.shadows.disc(shs, null, 0, 1, 1, 0.35);
+      }
+    }
+    if (T.pits.length) {
+      var lcl = this.markCol(Bosses.byId('leviathan').trim), foam = this.foamCol || (this.foamCol = Models.color('#e8fbff'));
+      var pr = N.abyss.r * p.st.radius;
+      for (i = 0; i < T.pits.length; i++) {
+        var pt = T.pits[i];
+        if (pt.up > 0) {
+          var pu = 1 - pt.up / 0.45;
+          var pc = this.shockwalls.put(pt.x, 0, pt.y, 0, pr * (0.55 + 0.25 * pu), 30 + 110 * Math.sqrt(pu), pr * (0.55 + 0.25 * pu));
+          this.shockwalls.wall(pc, foam, 0.7 * (1 - pu));
+          var pg = this.glows.put(pt.x, 1.4, pt.y, 0, pr, 1, pr);
+          this.glows.disc(pg, lcl, 0, 1.2, 1, 0.5 * (1 - pu));
+          continue;
+        }
+        var pk = 1 - pt.t / N.abyss.tell;
+        var pri = this.rings.put(pt.x, 1.6, pt.y, 0, pr, 1, pr);
+        this.rings.disc(pri, lcl, Math.min(0.5, 6 / pr), 0, 0.06, 0.45 + 0.45 * pk);
+        for (var pb = 0; pb < 9; pb++) {
+          var pq = (t * 1.9 + pb * 0.37) % 1, pa = pb * 2.4 + Math.floor(t * 1.9 + pb * 0.37) * 1.3, pd = pr * 0.8 * ((pb * 0.31 + 0.1) % 1);
+          var ps = 4 + 7 * pq;
+          k = this.motes.put(pt.x + Math.cos(pa) * pd, 1 + pq * 14, pt.y + Math.sin(pa) * pd, pb, ps, ps, ps);
+          this.motes.tint(k, foam, 1.4 * (1 - pq) * (0.5 + 0.5 * pk));
+        }
+      }
+    }
+    if (T.eels.length) {
+      var Bt = this.murSegs || this.murSet(), mcl = this.markCol(Bosses.byId('murena').trim);
+      for (i = 0; i < T.eels.length; i++) {
+        var el = T.eels[i], ex0 = el.x, ey0 = el.y, en = el.seg.length, eh = 10 + Math.sin(t * 5 + i) * 1.5;
+        k = Bt.put(el.x, eh, el.y, el.a, 11, 8, 8);
+        if (k >= 0) Bt.tint(k, white, 1);
+        for (var ej = 0; ej < en; ej++) {
+          var es = el.seg[ej], er = 10 * (1 - 0.5 * (ej + 1) / en);
+          k = Bt.put(es.x, eh - ej * 0.6, es.y, Math.atan2(ey0 - es.y, ex0 - es.x), er, er * 0.65, er * 0.65);
+          if (k >= 0) Bt.tint(k, white, 1);
+          ex0 = es.x; ey0 = es.y;
+        }
+        var eca = Math.cos(el.a), esa = Math.sin(el.a);
+        this.halo(el.x + eca * 6 - esa * 4, eh + 4, el.y + esa * 6 + eca * 4, 6, mcl, 0.9);
+        this.halo(el.x + eca * 6 + esa * 4, eh + 4, el.y + esa * 6 - eca * 4, 6, mcl, 0.9);
+        var esh = this.shadows.put(el.x + 4, 0.6, el.y + 3, 0, 9, 1, 9);
+        this.shadows.disc(esh, null, 0, 1, 1, 0.3);
       }
     }
   },

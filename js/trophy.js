@@ -37,7 +37,16 @@ var Trophy = {
       en: { n: 'CARGO', d: 'Every 7 seconds a container drops on the toughest enemy nearby' } },
     { id: 'tr_beacon', boss: 'beacon', ic: '✦',
       ru: { n: 'СТОРОЖ', d: 'Раз в 12 секунд рядом встает столб-прожектор и 8 секунд крутит цепи по врагам' },
-      en: { n: 'WATCHMAN', d: 'Every 12 seconds a searchlight post stands next to you and swings its chains at enemies for 8 seconds' } }
+      en: { n: 'WATCHMAN', d: 'Every 12 seconds a searchlight post stands next to you and swings its chains at enemies for 8 seconds' } },
+    { id: 'tr_flagship', boss: 'flagship', ic: '✷',
+      ru: { n: 'КАНОНАДА', d: 'Раз в 7 секунд 6 ядер по одному летят в случайных врагов рядом и рвутся' },
+      en: { n: 'CANNONADE', d: 'Every 7 seconds 6 cannonballs fly one by one at random enemies nearby and burst' } },
+    { id: 'tr_leviathan', boss: 'leviathan', ic: '⇑',
+      ru: { n: 'ПУЧИНА', d: 'Раз в 8 секунд там, где врагов гуще всего, снизу бьет столб: урон и оглушение' },
+      en: { n: 'ABYSS', d: 'Every 8 seconds a column bursts up where enemies are thickest: damage and stun' } },
+    { id: 'tr_murena', boss: 'murena', ic: '§',
+      ru: { n: 'УГОРЬ', d: 'Железный угорь плывет рядом, бросается на ближних врагов и кусает всех на пути туда и обратно' },
+      en: { n: 'EEL', d: 'An iron eel swims next to you, lunges at nearby enemies and bites everyone on its way there and back' } }
   ],
 
   N: {
@@ -52,13 +61,17 @@ var Trophy = {
     slam: { every: 3, r: 230, dmg: 100, knock: 60 },
     shade: { dash: 1.35, n: 11, fan: 0.9, pow: 0.9, inv: 0.6 },
     cargo: { cd: 7, range: 560, tell: 0.7, r: 85, dmg: 120, knock: 40 },
-    watch: { cd: 12, life: 8, off: 90, r: 120, spin: 5, tick: 0.25, dmg: 26, cap: 2 }
+    watch: { cd: 12, life: 8, off: 90, r: 120, spin: 5, tick: 0.25, dmg: 26, cap: 2 },
+    cannon: { cd: 7, n: 6, gap: 0.14, range: 560, sp: 820, r: 50, dmg: 32 },
+    abyss: { cd: 8, range: 520, r: 110, tell: 0.6, dmg: 70, frz: 0.7 },
+    eel: { cd: 1.3, range: 340, over: 70, sp: 950, back: 560, swim: 420, w: 14, dmg: 55, orbit: 70, segs: 7, gap: 10 }
   },
 
-  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [],
+  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [],
   reset: function () {
     this.mines.length = 0; this.posts.length = 0; this.spears.length = 0;
     this.drones.length = 0; this.chills.length = 0; this.drops.length = 0; this.watch.length = 0;
+    this.shells.length = 0; this.pits.length = 0; this.eels.length = 0;
   },
 
   byBoss: function (b) {
@@ -92,6 +105,11 @@ var Trophy = {
         this.drones.push({ x: p.x, y: p.y, a: i / this.N.drone.n * Math.PI * 2, tg: null, cd: i * 0.08, look: i * 0.07 });
       }
     }
+    if (t.boss === 'murena') {
+      var sg = [];
+      for (var j = 0; j < this.N.eel.segs; j++) sg.push({ x: p.x, y: p.y });
+      this.eels.push({ x: p.x, y: p.y, a: 0, ph: 0, mode: 0, tx: 0, ty: 0, cd: 1, hit: [], seg: sg });
+    }
     s.dashN = 0;
     FX.ring(p.x, p.y, 20, 260, this.col, 0.7, 6);
     FX.burst(p.x, p.y, 24, this.col, 240, 0.6, 4);
@@ -99,6 +117,7 @@ var Trophy = {
 
   state: function (p) {
     return p.trs || (p.trs = { salvo: 2, mine: 1, post: 1.5, chill: 2, spear: 1.5, beamA: 0, beamT: 0, cargo: 2, watch: 1.5,
+      cannon: 2, can: 0, canT: 0, abyss: 2.5,
       dashN: 0, dashing: false, hit: [], hx: 1, hy: 0, da: 0, drT: 0, drHit: 0 });
   },
 
@@ -135,6 +154,11 @@ var Trophy = {
     if (tr.beacon && (s.watch -= dt) <= 0) { s.watch = N.watch.cd; this.plantWatch(p, s); }
     if (this.drops.length) this.stepDrops(dt, k);
     if (this.watch.length) this.stepWatch(dt, k);
+    if (tr.flagship) this.cannonade(p, s, dt);
+    if (tr.leviathan && (s.abyss -= dt) <= 0) s.abyss = this.openAbyss(p) ? N.abyss.cd : 1;
+    if (this.shells.length) this.stepShells(dt, k);
+    if (this.pits.length) this.stepPits(dt, k);
+    if (this.eels.length) this.stepEels(p, dt, k);
 
     if (this.mines.length) this.stepMines(dt, k);
     if (this.posts.length) this.stepPosts(dt, k);
@@ -345,6 +369,143 @@ var Trophy = {
     }
   },
 
+  cannonade: function (p, s, dt) {
+    var N = this.N.cannon, tg;
+    if (s.can > 0) {
+      if ((s.canT -= dt) > 0) return;
+      tg = this.randFoe(p, N.range);
+      if (!tg) { s.can = 0; return; }
+      s.can--; s.canT = N.gap;
+      this.fireShell(p, tg);
+      return;
+    }
+    if ((s.cannon -= dt) > 0) return;
+    if (!this.randFoe(p, N.range)) { s.cannon = 0.5; return; }
+    s.cannon = N.cd; s.can = N.n; s.canT = 0;
+  },
+  randFoe: function (p, range) {
+    var list = Game.enemies, best = null, n = 0, R2 = range * range;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.dead || e.zz || e.inv || e.sub || U.dist2(p.x, p.y, e.x, e.y) > R2) continue;
+      if (Math.random() * ++n < 1) best = e;
+    }
+    return best;
+  },
+  fireShell: function (p, tg) {
+    var N = this.N.cannon, a = U.angleTo(p.x, p.y, tg.x, tg.y), sd = Math.random() < 0.5 ? 1 : -1;
+    var ox = p.x - Math.sin(a) * sd * p.r * 0.7, oy = p.y + Math.cos(a) * sd * p.r * 0.7;
+    var T = U.dist(ox, oy, tg.x, tg.y) / N.sp;
+    var tx = tg.x + (tg.vx || 0) * T, ty = tg.y + (tg.vy || 0) * T;
+    T = Math.max(0.15, U.dist(ox, oy, tx, ty) / N.sp);
+    this.shells.push({ x0: ox, y0: oy, x: ox, y: oy, tx: tx, ty: ty, t: 0, T: T });
+    FX.burst(ox, oy, 5, Bosses.byId('flagship').trim, 170, 0.25, 3);
+    Snd.play('shot', true);
+  },
+  stepShells: function (dt, k) {
+    var N = this.N.cannon, near = this._near || (this._near = []), R = N.r * Game.player.st.radius;
+    for (var i = this.shells.length - 1; i >= 0; i--) {
+      var o = this.shells[i], q = Math.min(1, (o.t += dt) / o.T);
+      o.x = o.x0 + (o.tx - o.x0) * q; o.y = o.y0 + (o.ty - o.y0) * q;
+      if (q < 1) continue;
+      this.shells.splice(i, 1);
+      Game.grid.query(o.tx, o.ty, R + 40, near);
+      for (var j = 0; j < near.length; j++) {
+        var e = near[j], rr = R + e.r;
+        if (e.dead || e.zz || U.dist2(o.tx, o.ty, e.x, e.y) > rr * rr) continue;
+        Enemies.damage(e, N.dmg * k, false, o.tx, o.ty, e.boss ? 0 : 14);
+      }
+      World.damageArea(o.tx, o.ty, R, N.dmg * k);
+      FX.blast(o.tx, o.ty, R * 0.8, Bosses.byId('flagship').trim);
+      Snd.play('splash');
+    }
+  },
+
+  openAbyss: function (p) {
+    var N = this.N.abyss, list = Game.enemies, near = this._near || (this._near = []);
+    var best = null, bn = 0, R2 = N.range * N.range, tries = 0, L = list.length, off = Math.floor(Math.random() * (L || 1));
+    for (var i = 0; i < L && tries < 40; i++) {
+      var e = list[(i + off) % L];
+      if (e.dead || e.zz || e.inv || e.sub || U.dist2(p.x, p.y, e.x, e.y) > R2) continue;
+      tries++;
+      Game.grid.query(e.x, e.y, N.r, near);
+      var n = near.length + (e.boss ? 3 : 0);
+      if (n > bn) { bn = n; best = e; }
+    }
+    if (!best) return false;
+    this.pits.push({ x: best.x, y: best.y, t: N.tell, up: 0 });
+    Snd.play('bubble');
+    return true;
+  },
+  stepPits: function (dt, k) {
+    var N = this.N.abyss, near = this._near || (this._near = []), R = N.r * Game.player.st.radius;
+    for (var i = this.pits.length - 1; i >= 0; i--) {
+      var o = this.pits[i];
+      if (o.up > 0) { if ((o.up -= dt) <= 0) this.pits.splice(i, 1); continue; }
+      if ((o.t -= dt) > 0) continue;
+      o.up = 0.45;
+      Game.grid.query(o.x, o.y, R + 40, near);
+      for (var j = 0; j < near.length; j++) {
+        var e = near[j], rr = R + e.r;
+        if (e.dead || e.zz || U.dist2(o.x, o.y, e.x, e.y) > rr * rr) continue;
+        Enemies.damage(e, N.dmg * k, true, o.x, o.y, 0);
+        if (e.dead) continue;
+        if (e.boss || e.elite || e.def.heavy || e.def.nest) e.slowT = Math.max(e.slowT, 1);
+        else e.frz = Math.max(e.frz, N.frz);
+      }
+      World.damageArea(o.x, o.y, R, N.dmg * k);
+      FX.ring(o.x, o.y, 10, R + 20, Bosses.byId('leviathan').trim, 0.4, 5);
+      FX.burst(o.x, o.y, 18, '#e8fbff', 260, 0.7, 4);
+      FX.shake(3);
+      Snd.play('splash');
+    }
+  },
+
+  stepEels: function (p, dt, k) {
+    var N = this.N.eel, near = this._near || (this._near = []);
+    for (var i = 0; i < this.eels.length; i++) {
+      var o = this.eels[i], wx, wy, sp, j, e;
+      if (o.mode === 0) {
+        o.ph += dt * 1.8;
+        wx = p.x + Math.cos(o.ph) * N.orbit; wy = p.y + Math.sin(o.ph) * N.orbit; sp = N.swim;
+        if ((o.cd -= dt) <= 0) {
+          var tg = Game.nearestEnemy(o.x, o.y, N.range);
+          if (tg && !tg.sub) {
+            var a = U.angleTo(o.x, o.y, tg.x, tg.y), d = U.dist(o.x, o.y, tg.x, tg.y) + N.over;
+            o.tx = o.x + Math.cos(a) * d; o.ty = o.y + Math.sin(a) * d;
+            o.mode = 1; o.hit.length = 0;
+            wx = o.tx; wy = o.ty; sp = N.sp;
+            Snd.play('dash', true);
+          } else o.cd = 0.3;
+        }
+      } else if (o.mode === 1) { wx = o.tx; wy = o.ty; sp = N.sp; }
+      else { wx = p.x; wy = p.y; sp = N.back; }
+      var dx = wx - o.x, dy = wy - o.y, dl = Math.sqrt(dx * dx + dy * dy), st = sp * dt;
+      if (dl > 0.5) o.a = U.turn(o.a, Math.atan2(dy, dx), (o.mode ? 14 : 6) * dt);
+      if (dl > st) { o.x += dx / dl * st; o.y += dy / dl * st; } else { o.x = wx; o.y = wy; }
+      if (o.mode === 1 && dl <= st) o.mode = 2;
+      else if (o.mode === 2 && U.dist2(o.x, o.y, p.x, p.y) < N.orbit * N.orbit) { o.mode = 0; o.cd = N.cd; o.ph = U.angleTo(p.x, p.y, o.x, o.y); }
+      if (o.mode) {
+        Game.grid.query(o.x, o.y, N.w + 50, near);
+        for (j = 0; j < near.length; j++) {
+          e = near[j];
+          if (e.dead || e.zz || e.sub || o.hit.indexOf(e) >= 0) continue;
+          var rr = e.r + N.w;
+          if (U.dist2(o.x, o.y, e.x, e.y) > rr * rr) continue;
+          o.hit.push(e);
+          Enemies.damage(e, N.dmg * k, false, o.x, o.y, e.boss ? 0 : 24);
+          FX.spray(o.x, o.y, o.a + Math.PI, 3, Bosses.byId('murena').trim, 200);
+        }
+      }
+      var hx = o.x, hy = o.y;
+      for (j = 0; j < o.seg.length; j++) {
+        var sg = o.seg[j], sx = sg.x - hx, sy = sg.y - hy, sl = Math.sqrt(sx * sx + sy * sy);
+        if (sl > N.gap) { sg.x = hx + sx / sl * N.gap; sg.y = hy + sy / sl * N.gap; }
+        hx = sg.x; hy = sg.y;
+      }
+    }
+  },
+
   stepSpears: function (dt, k) {
     var N = this.N.spear, near = this._near || (this._near = []);
     var stuck = 0;
@@ -503,6 +664,47 @@ var Trophy = {
       ctx.fillStyle = '#3a3a40';
       ctx.fillRect(w.x - 8, w.y - 8, 16, 16);
     }
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 2;
+    for (i = 0; i < this.shells.length; i++) {
+      var sh = this.shells[i];
+      ctx.fillStyle = '#2a2e34'; ctx.strokeStyle = '#ff6a3a';
+      ctx.beginPath(); ctx.arc(sh.x, sh.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    for (i = 0; i < this.pits.length; i++) {
+      var pt = this.pits[i], pr = N.abyss.r * p.st.radius;
+      if (pt.up > 0) {
+        ctx.fillStyle = '#e8fbff'; ctx.globalAlpha = pt.up / 0.45 * 0.6;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pr, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
+      var pk = 1 - pt.t / N.abyss.tell;
+      ctx.strokeStyle = '#5ad8ff'; ctx.lineWidth = 3; ctx.globalAlpha = 0.35 + 0.5 * pk;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pr, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#e8fbff';
+      for (var pb = 0; pb < 6; pb++) {
+        var pa = pb * 2.4 + Game.time * 3, pd = pr * 0.7 * ((pb * 0.37 + Game.time) % 1);
+        ctx.beginPath(); ctx.arc(pt.x + Math.cos(pa) * pd, pt.y + Math.sin(pa) * pd, 3 + 2 * pk, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineCap = 'round';
+    for (i = 0; i < this.eels.length; i++) {
+      var el = this.eels[i], ex0 = el.x, ey0 = el.y, en = el.seg.length;
+      ctx.strokeStyle = '#36443f';
+      for (var ej = 0; ej < en; ej++) {
+        ctx.lineWidth = 13 - 7 * ej / en;
+        ctx.beginPath(); ctx.moveTo(ex0, ey0); ctx.lineTo(el.seg[ej].x, el.seg[ej].y); ctx.stroke();
+        ex0 = el.seg[ej].x; ey0 = el.seg[ej].y;
+      }
+      var eca = Math.cos(el.a), esa = Math.sin(el.a);
+      ctx.fillStyle = '#4a5a54';
+      ctx.beginPath(); ctx.arc(el.x, el.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#62ffb4';
+      ctx.beginPath(); ctx.arc(el.x + eca * 4 - esa * 4, el.y + esa * 4 + eca * 4, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(el.x + eca * 4 + esa * 4, el.y + esa * 4 - eca * 4, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.lineCap = 'butt';
     ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffd24a';
     for (i = 0; i < this.drones.length; i++) {

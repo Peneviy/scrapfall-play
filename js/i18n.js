@@ -75,6 +75,7 @@ var I18N = {
     bossIn: 'На горизонте',
     bossOut: 'Пройден',
     bossWake: 'Проснулся', bossHunt: 'Не дождался',
+    bossWakeF: 'Проснулась', bossHuntF: 'Не дождалась', bossOutF: 'Пройдена',
     stageGoal: 'Босс через {t}', stageBossNear: 'Босс на подходе', lairWait: '{n} ждёт · сила {p}%',
     arenaWait: '{n} ждёт на арене · сила {p}%', arenaShut: 'Вход завален: бой до конца',
     arenaLate: 'Арена ждёт, а толпа гуще: {n}', arenaNew: 'Босс на острове-арене: плыви по стрелке',

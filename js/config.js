@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.17a',
+  version: '3.18',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -74,7 +74,7 @@ var CFG = {
           ban: ['swarm', 'shellback', 'splitter'], w: { grunt: 0.3, runner: 0.5 }, cnt: 0.67,
           sea: { hp: 1.35, dmg: 1.35, loot: 1.55 },
           add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 },
-          bosses: { 1: 'crane', 3: 'beacon' } } }
+          bosses: { 0: 'flagship', 1: 'crane', 2: 'leviathan', 3: 'beacon', 4: 'murena' } } }
     ],
     soon: 5
   },

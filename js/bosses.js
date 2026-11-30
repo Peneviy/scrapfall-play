@@ -543,6 +543,16 @@ var Bosses = {
 
   sea: [
     {
+      id: 'flagship', map: 'sea', water: true, ship: true, shape: 6, hpMul: 1, dmgMul: 1.1, speed: 72, r: 50, tier: 0,
+      body: '#56606a', trim: '#ff6a3a',
+      ru: { n: 'ФЛАГМАН', d: 'Броненосец кружит бортом к тебе: пушки бьют по одной, каждый раз в новом порядке. Вспышка у ствола - сейчас выстрел' },
+      en: { n: 'FLAGSHIP', d: 'An ironclad circles you broadside: its guns fire one at a time, in a new order every time. A muzzle flash means a shot' },
+      phases: [0.5],
+      ai: function (e, dt, d) { Bosses.flagStep(e, dt, d); },
+      onPhase: function (e) { e.m.q = null; },
+      onReset: function (e) { if (e.m) e.m.q = null; }
+    },
+    {
       id: 'crane', map: 'sea', shape: 4, hpMul: 1.1, dmgMul: 1.15, speed: 0, r: 52, tier: 0,
       body: '#c98a2a', trim: '#ffb02e',
       ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьет по меткам, а брошенные контейнеры остаются стенами' },
@@ -553,6 +563,15 @@ var Bosses = {
       onPhase: function (e) { e.t1 = 0.8; e.n1 = 0; }
     },
     {
+      id: 'leviathan', map: 'sea', water: true, shape: 5, hpMul: 0.8, dmgMul: 1.25, speed: 66, r: 48, tier: 0,
+      body: '#2c3a46', trim: '#5ad8ff',
+      ru: { n: 'ЛЕВИАФАН', d: 'Подлодка: под водой торчит только рубка, по ней урон слабее. Пускает торпеды и бьет снизу по метке, всплыл - бей в полную силу' },
+      en: { n: 'LEVIATHAN', d: 'A submarine: underwater only its tower shows and takes less damage. Fires torpedoes and strikes from below; surfaced, it takes full damage' },
+      phases: [0.5],
+      ai: function (e, dt, d) { Bosses.levStep(e, dt, d); },
+      onPhase: function (e) { e.m.nx = 0; e.t1 = 0.6; }
+    },
+    {
       id: 'beacon', map: 'sea', shape: 8, hpMul: 1.2, dmgMul: 1.4, speed: 0, r: 46, tier: 1,
       body: '#e8e2d4', trim: '#ffe36a',
       ru: { n: 'МАЯК', d: 'Луч маяка жжет все, что в нем: прячься за скалы. Зовет сторожей - столбы-прожекторы с цепями' },
@@ -561,6 +580,16 @@ var Bosses = {
       phases: [0.5],
       ai: function (e, dt, d) { Bosses.beaconStep(e, dt, d); },
       onPhase: function (e) { e.t1 = 0.6; }
+    },
+    {
+      id: 'murena', map: 'sea', water: true, fem: true, shape: 3, hpMul: 1.25, dmgMul: 1.4, speed: 120, r: 40, tier: 1,
+      body: '#36443f', trim: '#62ffb4',
+      ru: { n: 'МУРЕНА', d: 'Железное морское чудище, не стреляет вовсе: бросается по полосе, бьет хвостом, обвивает кольцом с одним разрывом и бьет снизу' },
+      en: { n: 'MORAY', d: 'An iron sea monster that never shoots: lunges along a lane, whips its tail, coils around you with one gap and strikes from below' },
+      phases: [0.6, 0.3],
+      ai: function (e, dt, d) { Bosses.murStep(e, dt, d); },
+      onPhase: function (e) { e.t1 = 0.5; },
+      onReset: function (e) { e.sub = 0; e.dry = false; if (e.m) e.m.seg = null; }
     }
   ],
 
@@ -672,10 +701,11 @@ var Bosses = {
     return e;
   },
 
-  spot: function (x, y, dMin, dMax, ang, self) {
+  wetPad: 150,
+  spot: function (x, y, dMin, dMax, ang, self, wet) {
     var best = null, head = Math.atan2(this.headY, this.headX);
     var moving = Input.move.x || Input.move.y;
-    for (var t = 0; t < 16; t++) {
+    for (var t = 0; t < (wet ? 40 : 16); t++) {
       var a;
       if (ang !== undefined) a = ang + (Math.random() < 0.5 ? -1 : 1) * U.rand(0.5, 1);
       else {
@@ -685,6 +715,7 @@ var Bosses = {
       var d = U.rand(dMin, dMax);
       best = { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d };
       var ar = World.arenas.length && World.arenaAt(best.x, best.y, 60);
+      if (wet && World.land(best.x, best.y, this.wetPad)) continue;
       if (World.freeAt(best.x, best.y, 110) && !this.crowded(best.x, best.y, self) && !(ar && ar.st < 2)) return best;
     }
     return best;
@@ -712,7 +743,9 @@ var Bosses = {
     FX.burst(e.x, e.y, 24, e.bd.trim, 240, 0.6, 4);
     FX.shake(10);
     Snd.play(e.rep ? 'rep' : 'boss');
-    UI.banner(I18N.t(hunt ? 'bossHunt' : 'bossWake'), I18N.name(e.bd));
+    var wk = hunt ? 'bossHunt' : 'bossWake';
+    if (e.bd.fem && I18N.lang === 'ru') wk += 'F';
+    UI.banner(I18N.t(wk), I18N.name(e.bd));
     this.emit('wake', e);
   },
 
@@ -735,7 +768,7 @@ var Bosses = {
 
   move: function (e) {
     var L = CFG.boss.lair, p = Game.player;
-    var s = this.spot(p.x, p.y, L.move, L.moveMax, Math.atan2(this.headY, this.headX), e);
+    var s = this.spot(p.x, p.y, L.move, L.moveMax, Math.atan2(this.headY, this.headX), e, e.wb);
     FX.burst(e.x, e.y, 14, e.bd.trim, 200, 0.4, 3);
     e.x = e.anchorX = s.x;
     e.y = e.anchorY = s.y;
@@ -781,7 +814,7 @@ var Bosses = {
         return;
       }
     }
-    if (this.chase(e, dt, d)) return;
+    if (this.chase(e, dt, d)) { if (e.wb) { this.wetSteer(e); this.murFollow(e); } return; }
     if (e.openT > 0) {
       e.openT -= dt;
       e.vx = e.vy = 0;
@@ -795,13 +828,14 @@ var Bosses = {
       if (ph > e.ph) { this.phaseUp(e, ph); return; }
     }
     bd.ai(e, dt, d);
-    if (d > this.K.chase.from && !(e.aim > 0) && !(e.charge > 0) && !(e.openT > 0) && !e.mech && !e.rep && !e.inv && !e.arena) {
+    if (d > this.K.chase.from && !(e.aim > 0) && !(e.charge > 0) && !(e.openT > 0) && !e.mech && !e.rep && !e.inv && !e.arena && !e.wb) {
       var asp = this.chaseSpeed(e, d);
       if (e.vx * e.vx + e.vy * e.vy < asp * asp) {
         var ca = Math.atan2(Game.player.y - e.y, Game.player.x - e.x);
         e.vx = Math.cos(ca) * asp; e.vy = Math.sin(ca) * asp;
       }
     }
+    if (e.wb && !e.dry && !(e.aim > 0) && !bd.ship) this.wetSteer(e);
   },
 
   chaseSpeed: function (e, d) {
@@ -825,7 +859,7 @@ var Bosses = {
     } else if (d > C.tp) {
       e.tpT += dt;
       if (e.tpT > C.tpT) {
-        var s = this.spot(p.x, p.y, C.tpMin, C.tpMax, Math.atan2(this.headY, this.headX), e);
+        var s = this.spot(p.x, p.y, C.tpMin, C.tpMax, Math.atan2(this.headY, this.headX), e, e.wb);
         e.tpX = s.x; e.tpY = s.y; e.tpW = C.tpTell;
         this.mark({ k: 'disc', x: s.x, y: s.y, r: e.r * 2.2, t: C.tpTell, c: e.bd.trim, o: e });
         FX.ring(s.x, s.y, 10, e.r * 2.2, e.bd.trim, C.tpTell, 4, true);
@@ -1059,6 +1093,484 @@ var Bosses = {
     if (e.m.pq.length) Snd.play('tell');
   },
 
+  wetSteer: function (e) {
+    var v2 = e.vx * e.vx + e.vy * e.vy;
+    if (v2 < 100 || World.land(e.x, e.y, 0)) return;
+    var v = Math.sqrt(v2), a = Math.atan2(e.vy, e.vx), look = e.r + 50 + v * 0.3;
+    if (this.landRay(e.x, e.y, a, look) >= look) { e.wsd = 0; return; }
+    var sd = e.wsd || (this.landRay(e.x, e.y, a + 0.8, look) >= this.landRay(e.x, e.y, a - 0.8, look) ? 1 : -1);
+    e.wsd = sd;
+    for (var k = 1; k <= 4; k++) {
+      var na = a + sd * k * 0.45;
+      if (k === 4 || this.landRay(e.x, e.y, na, look) >= look) { e.vx = Math.cos(na) * v; e.vy = Math.sin(na) * v; return; }
+    }
+  },
+  landRay: function (x, y, a, max) {
+    var cx = Math.cos(a), cy = Math.sin(a);
+    for (var s = 24; s < max; s += 24) if (World.land(x + cx * s, y + cy * s, 0)) return s;
+    return max;
+  },
+  wetPt: { x: 0, y: 0 },
+  waterNear: function (x, y, max, pad, fa) {
+    var o = this.wetPt;
+    o.x = x; o.y = y;
+    if (!World.land(x, y, pad)) return o;
+    for (var r = 24; r <= max; r += 24) {
+      for (var i = 0; i < 12; i++) {
+        var a = fa + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (!World.land(px, py, pad) && !World.blocked(px, py)) { o.x = px; o.y = py; return o; }
+      }
+    }
+    return null;
+  },
+  wetSpeed: function (e, d, k) {
+    return d > this.K.chase.from ? Math.max(e.speed * k, this.chaseSpeed(e, d)) : e.speed * k;
+  },
+  wetHit: function (e, R, k, knock, foeK) {
+    var p = Game.player, near = this.tmpA, i;
+    FX.ring(e.x, e.y, 10, R + 40, '#e8fbff', 0.45, 6);
+    FX.burst(e.x, e.y, 28, '#e8fbff', 300, 0.7, 5);
+    FX.burst(e.x, e.y, 12, e.bd.trim, 220, 0.5, 4);
+    FX.shake(9);
+    Snd.play('boom');
+    if (p.alive && p.dashT <= 0 && U.dist2(e.x, e.y, p.x, p.y) < (R + p.r * 0.5) * (R + p.r * 0.5)) {
+      p.hurt(e.dmg * k);
+      Enemies.shove(U.angleTo(e.x, e.y, p.x, p.y), knock, 0.3);
+    }
+    Game.grid.query(e.x, e.y, R + 40, near);
+    for (i = 0; i < near.length; i++) {
+      var o = near[i];
+      if (o.dead || o.boss || U.dist2(e.x, e.y, o.x, o.y) > (R + o.r) * (R + o.r)) continue;
+      Enemies.damage(o, e.dmg * foeK, false, e.x, e.y, 40);
+    }
+    e.atkCd = Math.max(e.atkCd, 1);
+  },
+
+  flagStep: function (e, dt, d) {
+    var K = this.K.flagship, p = Game.player, m = e.m, ph2 = e.ph > 0, i;
+    if (!m.q) {
+      m.q = []; m.sh = []; m.vol = m.vol || 0;
+      if (e.castA === undefined) e.castA = e.ang;
+      e.castX = 0;
+      e.castM = e.castM || (Math.random() < 0.5 ? 1 : -1);
+      e.t1 = U.rand(0.8, 1.2); e.t2 = U.rand(K.mineCd[0], K.mineCd[1]);
+    }
+    var th = Math.atan2(e.y - p.y, e.x - p.x);
+    this.flagSteer(e, dt, th + e.castM * (Math.PI / 2 + U.clamp((d - K.keep) / K.keep, -0.8, 0.8)), this.wetSpeed(e, d, 1));
+    for (i = m.sh.length - 1; i >= 0; i--) {
+      var s = m.sh[i];
+      if ((s.t -= dt) > 0) continue;
+      m.sh.splice(i, 1);
+      var g = this.flagGun(e, s.g, s.s);
+      Game.spawnEnemyBullet(g.x, g.y, s.a, K.sp, e.dmg * K.k, K.c, { r: K.r, life: K.len / K.sp });
+      FX.burst(g.x, g.y, 8, '#d8d2c8', 150, 0.4, 4);
+      Snd.play('shotBig');
+    }
+    if (ph2 && (e.t2 -= dt) <= 0) { e.t2 = U.rand(K.mineCd[0], K.mineCd[1]); this.flagMines(e); }
+    if (m.q.length) {
+      if ((e.t1 -= dt) > 0) return;
+      this.flagAim(e, m.q.pop());
+      if (m.q.length) e.t1 = ph2 ? U.rand(K.gap2[0], K.gap2[1]) : U.rand(K.gap[0], K.gap[1]);
+      else e.t1 = ph2 ? U.rand(K.pause2[0], K.pause2[1]) : U.rand(K.pause[0], K.pause[1]);
+      return;
+    }
+    if ((e.t1 -= dt) > 0 || m.sh.length || !p.alive || d > K.keep + 420) return;
+    if (m.vol >= K.heatN) { m.vol = 0; e.t1 = 0.5; this.open(e, K.heatT, K.heatK, 'heat'); return; }
+    m.vol++;
+    if (Math.random() < 0.3) e.castM = -e.castM;
+    var n = ph2 ? U.irand(K.shots2[0], K.shots2[1]) : U.irand(K.shots[0], K.shots[1]);
+    for (i = 0; i < n; i++) {
+      var gi = U.irand(0, K.guns - 1);
+      if (i && gi === m.q[i - 1]) gi = (gi + U.irand(1, K.guns - 1)) % K.guns;
+      m.q.push(gi);
+    }
+    e.t1 = 0;
+  },
+  flagSteer: function (e, dt, want, sp) {
+    var K = this.K.flagship;
+    if (e.avT > 0) e.avT -= dt;
+    if (this.landRay(e.x, e.y, e.castA, K.look) < K.look) {
+      if (!e.castX) e.castX = this.landRay(e.x, e.y, e.castA + 0.7, K.look) >= this.landRay(e.x, e.y, e.castA - 0.7, K.look) ? 1 : -1;
+      e.avT = K.avoid;
+    }
+    if (e.avT > 0) want = e.castA + e.castX * 1.2;
+    else e.castX = 0;
+    e.castA = U.turn(e.castA, want, K.turn * dt);
+    e.castA = Math.atan2(Math.sin(e.castA), Math.cos(e.castA));
+    e.ang = e.castA;
+    e.vx = Math.cos(e.castA) * sp; e.vy = Math.sin(e.castA) * sp;
+  },
+  gunPt: { x: 0, y: 0 },
+  flagGun: function (e, i, s) {
+    var K = this.K.flagship, a = e.castA !== undefined ? e.castA : e.ang, ca = Math.cos(a), sa = Math.sin(a), o = this.gunPt;
+    var al = (K.bow - (K.bow - K.stern) * i / (K.guns - 1)) * e.r, lat = K.side * e.r * s;
+    o.x = e.x + ca * al - sa * lat; o.y = e.y + sa * al + ca * lat;
+    return o;
+  },
+  flagAim: function (e, gi) {
+    var K = this.K.flagship, p = Game.player, a = e.castA, ca = Math.cos(a), sa = Math.sin(a);
+    var s = ca * (p.y - e.y) - sa * (p.x - e.x) > 0 ? 1 : -1;
+    var g = this.flagGun(e, gi, s), tx = p.x, ty = p.y, r = Math.random(), mv = Input.move;
+    if (r < 0.45) {
+      var ld = U.rand(K.lead[0], K.lead[1]) * (K.tell + U.dist(g.x, g.y, p.x, p.y) / K.sp);
+      tx += mv.x * p.st.speed * ld; ty += mv.y * p.st.speed * ld;
+    } else if (r < 0.65) {
+      var fa = Math.atan2(ty - g.y, tx - g.x) + Math.PI / 2, fo = (Math.random() < 0.5 ? -1 : 1) * K.fork;
+      tx += Math.cos(fa) * fo; ty += Math.sin(fa) * fo;
+    }
+    var ap = a + s * Math.PI / 2, ga = Math.atan2(ty - g.y, tx - g.x);
+    ga = ap + U.clamp(Math.atan2(Math.sin(ga - ap), Math.cos(ga - ap)), -K.cone, K.cone);
+    e.m.sh.push({ g: gi, s: s, a: ga, t: K.tell });
+    this.mark({ k: 'line', x: g.x, y: g.y, a: ga, len: K.tail, w: K.r * 2, t: K.tell, c: K.c, o: e, fade: true, pale: true });
+    Snd.play('tell');
+  },
+  flagMines: function (e) {
+    var K = this.K.flagship, a = e.castA, ca = Math.cos(a), sa = Math.sin(a), L = Enemies.lays, p = Game.player, i;
+    for (i = L.length - 1; i >= 0; i--) if (L[i].dead || U.dist2(L[i].x, L[i].y, p.x, p.y) > 2500 * 2500) L.splice(i, 1);
+    for (i = 0; i < K.mines && L.length < Enemies.K.sea.diver.mines; i++) {
+      var lat = (i - (K.mines - 1) / 2) * 56, x = e.x - ca * e.r * 1.35 - sa * lat, y = e.y - sa * e.r * 1.35 + ca * lat;
+      if (World.land(x, y, 24) || World.blocked(x, y)) continue;
+      var c = { x: x, y: y, r: 11, hp: 12, dead: false, hit: 0, ex: true, tw: e, foe: true };
+      World.chunk(Math.floor(x / World.block), Math.floor(y / World.block)).crates.push(c);
+      World.crates.push(c);
+      L.push(c);
+      FX.ring(x, y, 6, 40, K.c, 0.35, 3);
+    }
+    Snd.play('mine');
+  },
+
+  levStep: function (e, dt, d) {
+    var K = this.K.leviathan, p = Game.player, m = e.m, ph2 = e.ph > 0, i;
+    if (m.nx === undefined) { m.nx = 0; e.t1 = U.rand(0.8, 1.2); e.castM = Math.random() < 0.5 ? 1 : -1; }
+    if (e.dv) e.atkCd = Math.max(e.atkCd, 0.2);
+    if (e.mode === 1) {
+      e.vx = e.vy = 0; e.ang = m.a;
+      if ((e.aim -= dt) > 0) return;
+      e.aim = 0;
+      for (i = 0; i < m.L.length; i++) {
+        var q = m.L[i];
+        Enemies.torps.push({ x: q.x, y: q.y, a: q.a, left: q.len, dmg: e.dmg * K.k, t: 0, mk: q.mk });
+        q.mk.o = null;
+      }
+      var bx = e.x + Math.cos(m.a) * e.r, by = e.y + Math.sin(m.a) * e.r;
+      if (ph2) Enemies.torps.push({ x: bx, y: by, a: m.a, left: K.homeSp * K.homeT, dmg: e.dmg * K.k, t: 0, sp: K.homeSp, home: K.homeTurn });
+      FX.burst(bx, by, 12, '#e8fbff', 160, 0.45, 3);
+      Snd.play('splash');
+      e.mode = 0; e.t1 = ph2 ? U.rand(K.cruise2[0], K.cruise2[1]) : U.rand(K.cruise[0], K.cruise[1]);
+      return;
+    }
+    if (e.mode === 2) {
+      e.aim -= dt;
+      var tx = m.tx - e.x, ty = m.ty - e.y, td = Math.sqrt(tx * tx + ty * ty);
+      if (td > 2) {
+        var sp = Math.min(K.dash, td / Math.max(0.08, e.aim - 0.08), td / dt);
+        e.vx = tx / td * sp; e.vy = ty / td * sp; e.ang = Math.atan2(ty, tx);
+      } else e.vx = e.vy = 0;
+      if (e.aim > 0) return;
+      e.aim = 0;
+      this.levErupt(e);
+      return;
+    }
+    if (e.mode === 3) { e.vx = e.vy = 0; e.mode = 4; e.aim = K.dive; Snd.play('bubble'); return; }
+    if (e.mode === 4) {
+      e.vx = e.vy = 0;
+      if ((e.aim -= dt) > 0) return;
+      e.aim = 0;
+      this.levDive(e);
+      e.mode = 0; e.t1 = ph2 ? U.rand(K.cruise2[0], K.cruise2[1]) : U.rand(K.cruise[0], K.cruise[1]);
+      return;
+    }
+    if (!e.dv) this.levDive(e);
+    Enemies.orbitMove(e, d, p.x - e.x, p.y - e.y, this.wetSpeed(e, d, K.cruiseK), K.orbit, e.castM);
+    e.ang = Math.atan2(e.vy, e.vx);
+    if (Math.random() < dt * 0.1) e.castM = -e.castM;
+    if ((e.t1 -= dt) > 0 || !p.alive || d > K.reach) return;
+    if (m.nx === 0) this.levTorps(e); else this.levStrike(e);
+    m.nx = 1 - m.nx;
+  },
+  levTorps: function (e) {
+    var K = this.K.leviathan, p = Game.player, m = e.m, n = e.ph > 0 ? K.n2 : K.n, TS = Enemies.K.sea.torp.sp;
+    var pa = Math.atan2(p.y - e.y, p.x - e.x);
+    e.mode = 1; e.aim = K.tell; e.vx = e.vy = 0;
+    m.a = e.ang = pa; m.L = [];
+    for (var i = 0; i < n; i++) {
+      var a = pa + (i - (n - 1) / 2) * K.spread, sx = e.x + Math.cos(a) * e.r, sy = e.y + Math.sin(a) * e.r;
+      var len = Enemies.seaRay(sx, sy, a, K.len);
+      m.L.push({ x: sx, y: sy, a: a, len: len,
+        mk: this.mark({ k: 'line', x: sx, y: sy, a: a, len: len, w: K.w, t: K.tell + len / TS + 0.1, c: K.c, o: e, fade: true, out: 0.3 }) });
+    }
+    Snd.play('rollTell');
+  },
+  levStrike: function (e) {
+    var K = this.K.leviathan, p = Game.player, m = e.m, T = e.ph > 0 ? K.strikeT2 : K.strikeT;
+    var w = this.waterNear(p.x, p.y, K.shore, K.strikeR * 0.5, Math.atan2(e.y - p.y, e.x - p.x));
+    if (!w) { this.levTorps(e); return; }
+    m.tx = w.x; m.ty = w.y;
+    e.mode = 2; e.aim = T;
+    this.mark({ k: 'disc', x: w.x, y: w.y, r: K.strikeR, t: T, c: K.c, o: e });
+    Snd.play('titanTell');
+  },
+  levErupt: function (e) {
+    var K = this.K.leviathan, m = e.m;
+    e.x = m.tx; e.y = m.ty; e.vx = e.vy = 0;
+    e.dv = 0;
+    Snd.play('splash');
+    this.wetHit(e, K.strikeR, K.strikeK, K.knock, K.foeK);
+    e.mode = 3;
+    this.open(e, e.ph > 0 ? K.stay2 : K.stay, K.surfK, 'surf');
+  },
+  levDive: function (e) {
+    e.dv = 1;
+    FX.ring(e.x, e.y, e.r, e.r + 50, '#e8fbff', 0.45, 3);
+    FX.burst(e.x, e.y, 14, '#e8fbff', 150, 0.5, 3);
+    Snd.play('bubble');
+  },
+
+  murStep: function (e, dt, d) {
+    var K = this.K.murena, p = Game.player, m = e.m;
+    if (!m.seg) this.murBody(e);
+    if (m.ha === undefined) { m.ha = e.ang; m.wig = 0; m.coilCd = K.coilFirst; m.last = ''; m.id = 0; e.castM = Math.random() < 0.5 ? 1 : -1; }
+    m.coilCd -= dt;
+    e.dry = false;
+    if (e.mode === 5) { this.murCoilStep(e, dt); return; }
+    if (e.mode === 3) { this.murTailStep(e, dt); return; }
+    if (e.mode === 4) { this.murDiveStep(e, dt); return; }
+    if (e.mode === 1) {
+      e.vx = e.vy = 0; e.ang = m.ha = m.a;
+      this.murFollow(e);
+      if ((e.aim -= dt) > 0) return;
+      e.aim = 0; e.mode = 2; m.go = m.len; m.bit = false; m.id++;
+      Snd.play('roll');
+    }
+    if (e.mode === 2) { this.murDash(e, dt); return; }
+    if (e.mode === 6) {
+      e.vx = e.vy = 0;
+      this.murFollow(e);
+      if ((m.rest -= dt) > 0) return;
+      e.mode = 0; e.t1 = this.murCd(e);
+      return;
+    }
+    var ux = (p.x - e.x) / d, uy = (p.y - e.y) / d, k = U.clamp((d - K.want) / 160, -1, 1), t = 1 - Math.abs(k) * 0.5, mk = e.castM;
+    m.wig += dt * K.wig;
+    var a = Math.atan2(uy * k + ux * mk * t, ux * k - uy * mk * t) + Math.sin(m.wig) * 0.45;
+    if (World.land(e.x, e.y, 0)) {
+      if ((m.wT = (m.wT || 0) - dt) <= 0) { m.wT = 0.3; var w = this.waterNear(e.x, e.y, 420, e.r * 0.6, a); m.wa = w ? Math.atan2(w.y - e.y, w.x - e.x) : a; }
+      a = m.wa;
+    }
+    m.ha = U.turn(m.ha, a, K.turnR * dt);
+    var sp = this.wetSpeed(e, d, 1);
+    e.vx = Math.cos(m.ha) * sp; e.vy = Math.sin(m.ha) * sp; e.ang = m.ha;
+    if (Math.random() < dt * 0.15) e.castM = -e.castM;
+    this.murFollow(e);
+    if ((e.t1 -= dt) > 0 || !p.alive || d > K.reach) return;
+    this.murPick(e, d);
+  },
+  murCd: function (e) { var K = this.K.murena; return e.ph > 0 ? U.rand(K.cd2[0], K.cd2[1]) : U.rand(K.cd[0], K.cd[1]); },
+  tmpB: [],
+  murPick: function (e, d) {
+    var K = this.K.murena, p = Game.player, m = e.m, A = this.tmpB, k;
+    A.length = 0;
+    if (d < K.tailD) A.push('tail', 'tail');
+    A.push('lunge');
+    if (m.coilCd <= 0 && d < K.coilD && !World.land(p.x, p.y, K.coilR + 60)) A.push('coil', 'coil');
+    if (e.ph > 0 && !World.land(p.x, p.y, K.diveR)) A.push('dive');
+    k = A[Math.floor(Math.random() * A.length)];
+    if (k === m.last && A.length > 1) k = A[Math.floor(Math.random() * A.length)];
+    m.last = k;
+    if (k === 'tail') this.murTail(e);
+    else if (k === 'coil') this.murCoil(e);
+    else if (k === 'dive') this.murDive(e);
+    else { m.ser = e.ph > 1; m.left = m.ser ? K.series - 1 : 0; this.murAim(e, m.ser ? K.tellS : K.tell); }
+  },
+  murAim: function (e, T) {
+    var K = this.K.murena, p = Game.player, m = e.m;
+    var a = Math.atan2(p.y - e.y, p.x - e.x), len = Math.min(K.lunge, U.dist(e.x, e.y, p.x, p.y) + K.over);
+    var wl = this.landRay(e.x, e.y, a, len);
+    if (wl < len) len = Math.min(len, wl + K.beach);
+    m.a = m.ha = e.ang = a; m.len = len;
+    e.mode = 1; e.aim = T; e.vx = e.vy = 0;
+    this.mark({ k: 'line', x: e.x, y: e.y, a: a, len: len + e.r, w: e.r * 2 * K.laneK, t: T, c: K.c, o: e });
+    Snd.play('rollTell');
+  },
+  murDash: function (e, dt) {
+    var K = this.K.murena, p = Game.player, m = e.m, near = this.tmpA, i;
+    e.dry = true;
+    e.atkCd = Math.max(e.atkCd, 0.3);
+    var st = Math.min(m.go, K.dash * dt), ca = Math.cos(m.a), sa = Math.sin(m.a), nx = e.x + ca * st, ny = e.y + sa * st;
+    m.go -= st;
+    e.vx = ca * st / dt; e.vy = sa * st / dt; e.ang = m.a;
+    var br = e.r + p.r * 0.6;
+    if (!m.bit && p.alive && p.dashT <= 0 && U.dist2(nx, ny, p.x, p.y) < br * br) {
+      m.bit = true;
+      p.hurt(e.dmg * K.biteK);
+      Enemies.shove(U.angleTo(nx, ny, p.x, p.y), K.knock, 0.25);
+      FX.burst(p.x, p.y, 14, e.bd.trim, 220, 0.4, 4);
+      FX.shake(6);
+    }
+    Game.grid.query(nx, ny, e.r + 40, near);
+    for (i = 0; i < near.length; i++) {
+      var o = near[i];
+      if (o.dead || o.boss || o.mbt === m.id || U.dist2(nx, ny, o.x, o.y) > (e.r + o.r) * (e.r + o.r)) continue;
+      o.mbt = m.id;
+      Enemies.damage(o, e.dmg * K.foeK, false, e.x, e.y, 40);
+    }
+    this.murFollow(e);
+    if (m.go > 0.5) return;
+    if (m.left > 0) { m.left--; this.murAim(e, K.tellS); return; }
+    if (m.ser) { m.ser = false; e.mode = 0; e.t1 = this.murCd(e); this.open(e, K.tired, K.tiredK, 'tired'); return; }
+    e.mode = 6; m.rest = K.rest;
+  },
+  murTail: function (e) {
+    var K = this.K.murena, p = Game.player, m = e.m, S = m.seg, tl = S[S.length >> 1];
+    var a = Math.atan2(p.y - e.y, p.x - e.x);
+    m.a = a; m.sw = Math.random() < 0.5 ? 1 : -1; m.hit = false;
+    m.t0 = Math.atan2(tl.y - e.y, tl.x - e.x);
+    m.th0 = a - m.sw * (K.tailHw + 0.2); m.th1 = a + m.sw * (K.tailHw + 0.2);
+    e.mode = 3; e.aim = K.tailTell; e.vx = e.vy = 0;
+    this.mark({ k: 'fan', x: e.x, y: e.y, a: a, hw: K.tailHw, r: K.tailR, t: K.tailTell, c: K.c, o: e });
+    Snd.play('titanTell');
+  },
+  murTailStep: function (e, dt) {
+    var K = this.K.murena, p = Game.player, m = e.m, S = m.seg, near = this.tmpA, th, i;
+    e.vx = e.vy = 0;
+    if (e.aim > 0) {
+      e.aim -= dt;
+      var k = Math.min(1, (1 - Math.max(0, e.aim) / K.tailTell) * 1.6);
+      th = m.t0 + Math.atan2(Math.sin(m.th0 - m.t0), Math.cos(m.th0 - m.t0)) * k;
+      if (e.aim <= 0) {
+        e.aim = 0; m.sT = K.swing;
+        Snd.play('rockThrow');
+        Game.grid.query(e.x, e.y, K.tailR + 40, near);
+        for (i = 0; i < near.length; i++) {
+          var o = near[i];
+          if (o.dead || o.boss || U.dist2(e.x, e.y, o.x, o.y) > (K.tailR + o.r) * (K.tailR + o.r)) continue;
+          var oa = Math.atan2(o.y - e.y, o.x - e.x) - m.a;
+          if (Math.abs(Math.atan2(Math.sin(oa), Math.cos(oa))) < K.tailHw + 0.15) Enemies.damage(o, e.dmg * K.foeK, false, e.x, e.y, 60);
+        }
+      }
+    } else {
+      m.sT -= dt;
+      th = m.th0 + (m.th1 - m.th0) * (1 - Math.max(0, m.sT) / K.swing);
+      var px = p.x - e.x, py = p.y - e.y, pr = K.tailR + p.r * 0.5;
+      if (!m.hit && p.alive && p.dashT <= 0 && px * px + py * py < pr * pr) {
+        var da = Math.atan2(py, px) - th;
+        if (Math.abs(Math.atan2(Math.sin(da), Math.cos(da))) < 0.35) {
+          m.hit = true;
+          p.hurt(e.dmg * K.tailK);
+          Enemies.shove(th + m.sw * Math.PI / 2, K.tailKnock, 0.3);
+          FX.shake(7);
+        }
+      }
+      if (m.sT <= 0) { e.mode = 0; e.t1 = this.murCd(e); }
+    }
+    e.ang = m.ha = th + Math.PI;
+    var L = K.tailR / S.length;
+    for (i = 0; i < S.length; i++) {
+      var b = th - m.sw * 0.35 * (i / S.length);
+      S[i].x = e.x + Math.cos(b) * (i + 1) * L; S[i].y = e.y + Math.sin(b) * (i + 1) * L;
+    }
+  },
+  murDive: function (e) {
+    var K = this.K.murena, p = Game.player, m = e.m;
+    e.mode = 4; e.aim = K.diveTell;
+    Enemies.dive(e);
+    m.mk = this.mark({ k: 'disc', x: p.x, y: p.y, r: K.diveR, t: K.diveTell, c: K.c, o: e });
+    Snd.play('titanTell');
+  },
+  murDiveStep: function (e, dt) {
+    var K = this.K.murena, p = Game.player, m = e.m, mk = m.mk;
+    e.aim -= dt;
+    if (K.diveTell - e.aim < K.diveTrack && p.alive) {
+      var w = this.waterNear(p.x, p.y, 300, K.diveR * 0.4, Math.atan2(e.y - p.y, e.x - p.x));
+      if (w) { mk.x = w.x; mk.y = w.y; }
+    }
+    var tx = mk.x - e.x, ty = mk.y - e.y, td = Math.sqrt(tx * tx + ty * ty) || 1;
+    var sp = Math.min(K.diveSp, td / Math.max(0.08, e.aim), td / dt);
+    e.vx = tx / td * sp; e.vy = ty / td * sp; e.ang = m.ha = Math.atan2(ty, tx);
+    this.murFollow(e);
+    if (e.aim > 0) return;
+    e.aim = 0;
+    e.x = mk.x; e.y = mk.y; e.vx = e.vy = 0;
+    Enemies.surface(e);
+    this.wetHit(e, K.diveR, K.diveK, K.diveKnock, K.foeK);
+    e.mode = 0; e.t1 = this.murCd(e);
+    this.open(e, K.up, K.upK, 'surf');
+  },
+  murCoil: function (e) {
+    var K = this.K.murena, p = Game.player, m = e.m;
+    m.cx = p.x; m.cy = p.y; m.R = K.coilR;
+    m.f0 = Math.atan2(e.y - p.y, e.x - p.x);
+    m.dir = Math.random() < 0.5 ? 1 : -1;
+    m.wrap = 0; m.arc = 0; m.cT = 0; m.tick = 0; m.hx = e.x; m.hy = e.y;
+    m.coilCd = K.coilCd;
+    e.mode = 5; e.aim = K.wind; e.vx = e.vy = 0;
+    Snd.play('titanTell');
+  },
+  murCoilStep: function (e, dt) {
+    var K = this.K.murena, p = Game.player, m = e.m, near = this.tmpA, i;
+    e.vx = e.vy = 0;
+    m.f0 += m.dir * (e.ph > 1 ? K.spin2 : e.ph > 0 ? K.spin : 0) * dt;
+    if (e.aim > 0) { e.aim = Math.max(0, e.aim - dt); m.wrap = 1 - e.aim / K.wind; }
+    else { m.cT += dt; m.R = K.coilR + (K.coilMin - K.coilR) * Math.min(1, m.cT / K.coilT); }
+    m.arc = m.wrap * (Math.PI * 2 - K.gapW / m.R);
+    var ha = m.f0 + m.dir * m.arc, hx = m.cx + Math.cos(ha) * m.R, hy = m.cy + Math.sin(ha) * m.R;
+    var pull = Math.min(1, m.wrap * K.wind / 0.2);
+    e.x = m.hx + (hx - m.hx) * pull; e.y = m.hy + (hy - m.hy) * pull;
+    e.ang = m.ha = ha + m.dir * Math.PI / 2;
+    var px = p.x - m.cx, py = p.y - m.cy, pd = Math.sqrt(px * px + py * py) || 1;
+    if (p.alive && p.dashT <= 0 && m.arc > 0.2) {
+      var rel = ((Math.atan2(py, px) - m.f0) * m.dir) % (Math.PI * 2), hb = K.band / 2 + p.r * 0.5;
+      if (rel < 0) rel += Math.PI * 2;
+      if (rel < m.arc && Math.abs(pd - m.R) < hb) {
+        var nd = pd < m.R ? m.R - hb : m.R + hb;
+        p.x = m.cx + px / pd * nd; p.y = m.cy + py / pd * nd;
+        World.resolve(p);
+        if ((m.tick -= dt) <= 0) { m.tick = K.tick; p.hurt(e.dmg * K.ringK); }
+      }
+    }
+    if (m.wrap < 1) return;
+    var out = !p.alive || pd > m.R + K.band + 60;
+    if (m.cT < K.coilT && !out) return;
+    if (!out) {
+      FX.ring(m.cx, m.cy, m.R, 10, e.bd.trim, 0.4, 6);
+      FX.shake(10);
+      Snd.play('boom');
+      if (p.dashT <= 0 && pd < m.R + K.band / 2) {
+        p.hurt(e.dmg * K.crushK);
+        Enemies.shove(Math.atan2(py, px), K.knock, 0.3);
+      }
+      Game.grid.query(m.cx, m.cy, m.R + K.band, near);
+      for (i = 0; i < near.length; i++) {
+        var o = near[i];
+        if (!o.dead && !o.boss && U.dist2(m.cx, m.cy, o.x, o.y) < (m.R + K.band / 2) * (m.R + K.band / 2)) Enemies.damage(o, e.dmg * K.foeK, false, m.cx, m.cy, 40);
+      }
+    }
+    var S = m.seg, L = K.gap * e.r;
+    for (i = 0; i < S.length; i++) {
+      var b = ha - m.dir * (i + 1) * L / m.R;
+      S[i].x = m.cx + Math.cos(b) * m.R; S[i].y = m.cy + Math.sin(b) * m.R;
+    }
+    e.mode = 0; e.t1 = this.murCd(e);
+    this.open(e, K.unwind, K.unwindK, 'tired');
+  },
+  murFollow: function (e) {
+    var S = e.m.seg, L = this.K.murena.gap * e.r, px = e.x, py = e.y;
+    if (!S) return;
+    for (var i = 0; i < S.length; i++) {
+      var s = S[i], dx = s.x - px, dy = s.y - py, dd = Math.sqrt(dx * dx + dy * dy);
+      if (dd > L) { s.x = px + dx / dd * L; s.y = py + dy / dd * L; }
+      px = s.x; py = s.y;
+    }
+  },
+  murBody: function (e) {
+    var K = this.K.murena, L = K.gap * e.r, S = e.m.seg = [], a = e.ang + Math.PI;
+    for (var i = 0; i < K.segs; i++) {
+      var b = e.zz ? a + i * 0.62 : a, r = e.zz ? e.r * 0.95 + i * e.r * 0.07 : (i + 1) * L;
+      S.push({ x: e.x + Math.cos(b) * r, y: e.y + Math.sin(b) * r });
+    }
+    return S;
+  },
+
   beamW: 36,
 
   K: {
@@ -1084,7 +1596,23 @@ var Bosses = {
     crane: { turn: 0.9, jib: 300, near: 110, slamTell: 0.95, slamTell2: 0.75, slamR: 72, slamK: 1, knock: 420, slams: 2, slams2: 3, gap: 0.35,
       boxTell: 1.3, fly: 0.6, boxR: 78, boxK: 1.3, life: 9, boxMin: 170, edge: 130, jam: 2.4, jamK: 1.6, cd: [1.1, 1.6], foeK: 3 },
     beacon: { len: 560, w: 40, spin: 0.7, spin2: 1.15, k: 0.55, foeK: 0.8, foeTick: 0.3, warm: 1.2, revCd: [7, 10], revBack: [2.5, 4], revTell: 0.8,
-      heat: [15, 19], heatT: 3, heatK: 1.7, postCd: 12, postFirst: 4, postTell: 1.1, posts: 4, postMin: 190, postMax: 330 }
+      heat: [15, 19], heatT: 3, heatK: 1.7, postCd: 12, postFirst: 4, postTell: 1.1, posts: 4, postMin: 190, postMax: 330 },
+    flagship: { keep: 330, turn: 0.75, look: 220, avoid: 0.8, guns: 6, bow: 0.6, stern: -0.85, side: 0.71, shots: [6, 8], shots2: [9, 11],
+      gap: [0.13, 0.24], gap2: [0.09, 0.17], pause: [1.6, 2.2], pause2: [1.1, 1.5], tell: 0.32, tail: 80,
+      sp: 430, k: 0.45, r: 10, len: 700, lead: [0.75, 1.1], fork: 80, cone: 0.75, heatN: 3, heatT: 2.6, heatK: 1.6,
+      mines: 2, mineCd: [6, 8], c: '#ff6a3a' },
+    leviathan: { subK: 0.4, orbit: 300, cruiseK: 1.3, cruise: [1.3, 1.9], cruise2: [0.9, 1.4], reach: 600,
+      n: 3, n2: 4, spread: 0.42, w: 40, len: 640, tell: 0.75, k: 0.75, homeSp: 300, homeTurn: 1.1, homeT: 4.5,
+      strikeR: 110, strikeT: 1.0, strikeT2: 0.85, dash: 700, strikeK: 1.3, knock: 460, foeK: 2, shore: 420,
+      stay: 3, stay2: 2.2, surfK: 1.2, dive: 0.6, c: '#5ad8ff' },
+    murena: { want: 220, wig: 4, turnR: 3.2, reach: 560, cd: [0.9, 1.4], cd2: [0.6, 1.0],
+      tell: 0.6, tellS: 0.42, lunge: 560, over: 150, beach: 140, dash: 1000, laneK: 1.25, biteK: 1.2, knock: 380, rest: 0.4,
+      series: 3, tired: 1.8, tiredK: 1.6,
+      tailD: 230, tailHw: 0.9, tailR: 270, tailTell: 0.65, swing: 0.22, tailK: 1, tailKnock: 520,
+      diveR: 95, diveTell: 1.15, diveTrack: 0.5, diveSp: 900, diveK: 1.35, diveKnock: 460, up: 1.2, upK: 1.4,
+      coilD: 420, coilFirst: 4, coilCd: 9, coilR: 240, coilMin: 95, coilT: 3, wind: 0.8, gapW: 150, band: 44,
+      spin: 0.5, spin2: 0.8, ringK: 0.45, tick: 0.4, crushK: 1.7, unwind: 1.4, unwindK: 1.5,
+      foeK: 2, segs: 12, gap: 0.62, c: '#62ffb4' }
   },
   marks: [],
   still: { x: 0, y: 0 },
@@ -1123,6 +1651,7 @@ var Bosses = {
     e.m.safe = 0; e.m.inT = 0;
     if (e.twin) { e.twin.dead = true; e.twin = null; }
     if (e.qs) e.qs = 0;
+    if (e.bd && e.bd.onReset) e.bd.onReset(e);
     this.dropPylons(e);
     var A = [this.spears, this.frost, this.marks, this.zones, this.rocks, this.globs, this.scrap, this.cargo];
     for (var a = 0; a < A.length; a++) {
@@ -1689,6 +2218,27 @@ var Bosses = {
       ctx.stroke();
       ctx.fillStyle = bd.trim;
       ctx.fillRect(-e.r * 1.2, -e.r * 0.16, e.r * 2.2, e.r * 0.32);
+    } else if (bd.id === 'flagship') {
+      var R = e.r;
+      ctx.beginPath();
+      ctx.moveTo(R * 1.25, 0); ctx.lineTo(R * 0.75, -R * 0.52); ctx.lineTo(-R * 1.05, -R * 0.5);
+      ctx.lineTo(-R * 1.15, 0); ctx.lineTo(-R * 1.05, R * 0.5); ctx.lineTo(R * 0.75, R * 0.52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#3a4048';
+      ctx.fillRect(-R * 0.45, -R * 0.26, R * 0.8, R * 0.52);
+      ctx.fillStyle = bd.trim;
+      ctx.beginPath(); ctx.arc(-R * 0.15, 0, R * 0.13, 0, Math.PI * 2); ctx.fill();
+    } else if (bd.id === 'leviathan') {
+      var R2 = e.r;
+      if (e.dv) ctx.globalAlpha = alpha * 0.3;
+      ctx.beginPath(); ctx.ellipse(0, 0, R2 * 1.35, R2 * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = e.flash > 0 ? '#ffffff' : '#3d4d5a';
+      ctx.beginPath(); ctx.ellipse(R2 * 0.25, 0, R2 * 0.38, R2 * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = bd.trim;
+      ctx.beginPath(); ctx.arc(R2 * 0.45, 0, R2 * 0.08, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.beginPath();
       var sides = bd.shape;
@@ -1710,6 +2260,30 @@ var Bosses = {
     ctx.globalAlpha = 1;
   },
 
+  murDraw: function (ctx, e, al) {
+    var K = this.K.murena, m = e.m, bd = e.bd, i, rr;
+    ctx.save();
+    ctx.globalAlpha = al * (e.sub ? 0.25 : 1);
+    ctx.fillStyle = e.flash > 0 ? '#ffffff' : bd.body;
+    ctx.strokeStyle = bd.trim;
+    ctx.lineWidth = 2;
+    if (e.mode === 5 && m.arc > 0) {
+      var n = Math.max(2, Math.ceil(m.arc * m.R / 24));
+      for (i = n; i >= 0; i--) {
+        var a = m.f0 + m.dir * m.arc * i / n;
+        rr = K.band / 2 * (0.55 + 0.45 * i / n);
+        ctx.beginPath(); ctx.arc(m.cx + Math.cos(a) * m.R, m.cy + Math.sin(a) * m.R, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    } else {
+      var S = m.seg || this.murBody(e);
+      for (i = S.length - 1; i >= 0; i--) {
+        rr = e.r * (0.72 - 0.42 * i / S.length);
+        ctx.beginPath(); ctx.arc(S[i].x, S[i].y, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  },
+
   draw: function (ctx, e) {
     var bd = e.bd, st = e.state, mid = e.mech || bd.id;
     if (st === 'sleep' || st === 'rise' || st === 'return') {
@@ -1726,6 +2300,7 @@ var Bosses = {
       ctx.setLineDash([]);
     }
     if (st === 'sleep') {
+      if (mid === 'murena') this.murDraw(ctx, e, 0.55);
       this.body(ctx, e, bd, e.x, e.y, e.ang, 0.55);
       ctx.globalAlpha = 0.7;
       ctx.fillStyle = '#e8d5bd';
@@ -1775,7 +2350,18 @@ var Bosses = {
         this.body(ctx, e, bd, e.trail[t].x, e.trail[t].y, e.trail[t].a, 0.06 + t * 0.05);
       }
     }
-    this.body(ctx, e, bd, e.x, e.y, e.ang, bd.id === 'phantom' ? 0.72 : 1);
+    if (mid === 'murena') this.murDraw(ctx, e, 1);
+    this.body(ctx, e, bd, e.x, e.y, e.ang, bd.id === 'phantom' ? 0.72 : (e.sub ? 0.3 : 1));
+    if (mid === 'flagship' && e.m && e.m.sh) {
+      ctx.save();
+      for (var gs = 0; gs < e.m.sh.length; gs++) {
+        var sh = e.m.sh[gs], gp = this.flagGun(e, sh.g, sh.s), gk = 1 - sh.t / this.K.flagship.tell;
+        ctx.globalAlpha = 0.5 + 0.5 * gk;
+        ctx.fillStyle = Math.sin(Game.time * (20 + 30 * gk)) > -0.2 ? '#fff0c8' : bd.trim;
+        ctx.beginPath(); ctx.arc(gp.x, gp.y, 5 + 9 * gk, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
 
     if (mid === 'crane' && e.m && e.m.cd !== undefined) {
       var jc = Math.cos(e.beamA), js = Math.sin(e.beamA), jx = e.x + jc * e.m.cd, jy = e.y + js * e.m.cd;
@@ -1791,7 +2377,7 @@ var Bosses = {
       ctx.restore();
     }
 
-    if (e.aim > 0 && mid !== 'crane' && mid !== 'beacon') {
+    if (e.aim > 0 && mid !== 'crane' && mid !== 'beacon' && !bd.water) {
       ctx.save();
       ctx.globalAlpha = 0.4;
       ctx.strokeStyle = bd.trim;

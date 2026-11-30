@@ -90,6 +90,9 @@ I18N.add('pt', {
     debuff_frz: 'GELO', debuffEff_frz: 'você não se move',
     debuff_slow: 'LENTIDÃO', debuffEff_slow: '-45% de velocidade',
     debuff_hook: 'GANCHO', debuffEff_hook: 'o impulso solta você',
+    debuff_net: 'REDE', debuffEff_net: '-55% de velocidade',
+    debuff_zap: 'CHOQUE', debuffEff_zap: '-35% de velocidade, habilidades recarregam pela metade',
+    debuff_harp: 'ARPÃO', debuffEff_harp: 'o impulso solta você',
     debuff_fire: 'FOGO', debuffEff_fire: 'queima sua máquina',
     aimAuto: 'Mira: auto',
     aimMouse: 'Mira: mouse',
@@ -267,6 +270,21 @@ I18N.add('pt', {
     roller: ['Rolo'],
     medic: ['Médico'],
     hooker: ['Arpoador'],
-    muter: ['Silenciador']
+    muter: ['Silenciador'],
+    sea_grunt: ['Chata'],
+    sea_runner: ['Jet ski'],
+    sea_brute: ['Rebocador'],
+    sea_charger: ['Lancha torpedeira'],
+    sea_nest: ['Doca flutuante'],
+    sea_link: ['Barcos de rede'],
+    sea_hooker: ['Lancha arpoadora'],
+    sea_muter: ['Boia sirene'],
+    sea_spitter: ['Canhoneira'],
+    sea_diver: ['Drone minador'],
+    sea_mortar: ['Barcaça morteiro'],
+    sea_scope: ['Periscópio'],
+    sea_sentry: ['Boia sentinela'],
+    sea_pump: ['Bomba'],
+    sea_frigate: ['Fragata']
   }
 });

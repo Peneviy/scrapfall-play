@@ -20,7 +20,31 @@ var Enemies = {
     larva: { hp: 12, speed: 150, dmg: 0, r: 12, coins: 0, xp: 1, body: '#6e4a3a', trim: '#ff9a4a', from: 1e9, w: 0, larva: true },
     decoy: { hp: 100, speed: 0, dmg: 0, r: 38, coins: 0, xp: 0, body: '#0d2a2c', trim: '#8ff0e0', from: 1e9, w: 0, pylon: true, decoy: true, heavy: true },
     dummy: { hp: 1000, speed: 0, dmg: 0, r: 22, coins: 0, xp: 0, body: '#e9e5dc', trim: '#e2503a', from: 1e9, w: 0, dummy: true, heavy: true },
+    diver: { hp: 34, speed: 105, dmg: 8, r: 13, coins: 0.7, xp: 2.5, body: '#3c5a66', trim: '#ffcf4a', from: 90, w: 0, sea: true, alt: 'runner' },
+    mortar: { hp: 110, speed: 40, dmg: 15, r: 24, coins: 1.8, xp: 6, body: '#4a4238', trim: '#ff9a3a', from: 160, w: 0, sea: true, heavy: true, alt: 'spitter' },
+    scope: { hp: 80, speed: 44, dmg: 12, r: 17, coins: 1.4, xp: 5, body: '#2e3c4a', trim: '#46f0ff', from: 200, w: 0, sea: true, alt: 'charger' },
+    sentry: { hp: 150, speed: 0, dmg: 16, r: 20, coins: 1.5, xp: 5, body: '#3a3a40', trim: '#ffd84a', from: 120, w: 0, sea: true, heavy: true, anchor: true, alt: 'brute' },
+    pump: { hp: 260, speed: 32, dmg: 12, r: 30, coins: 3, xp: 10, body: '#2f4a44', trim: '#7dffd0', from: 280, w: 0, sea: true, heavy: true, alt: 'brute' },
+    frigate: { hp: 650, speed: 58, dmg: 22, r: 44, coins: 12, xp: 40, body: '#3a4450', trim: '#ffd27d', from: 1e9, w: 0, sea: true, heavy: true, ship: true, alt: null },
     boss: { hp: 1400, speed: 38, dmg: 26, r: 46, coins: 70, xp: 60, body: '#2f3f4a', trim: '#f0a24a', w: 0 }
+  },
+
+  sea: {
+    grunt: { ru: 'Плоскодонка', en: 'Flatboat' },
+    runner: { ru: 'Гидроцикл', en: 'Jet ski', step: 'jetStep', r: 13 },
+    brute: { ru: 'Буксир', en: 'Tugboat', step: 'tugStep' },
+    charger: { ru: 'Торпедный катер', en: 'Torpedo boat', step: 'torpStep' },
+    nest: { ru: 'Плавучий док', en: 'Floating dock', step: 'dockStep', r: 34, spd: 34 },
+    link: { ru: 'Сетевики', en: 'Netters' },
+    hooker: { ru: 'Гарпунер', en: 'Harpooner' },
+    muter: { ru: 'Буй-ревун', en: 'Howler buoy', spK: 0.7 },
+    spitter: { ru: 'Канонерка', en: 'Gunboat', step: 'gunStep', r: 18 },
+    diver: { ru: 'Дрон-минер', en: 'Mine drone', step: 'diverStep' },
+    mortar: { ru: 'Мортирная баржа', en: 'Mortar barge', step: 'mortarStep' },
+    scope: { ru: 'Перископ', en: 'Periscope', step: 'scopeStep' },
+    sentry: { ru: 'Сторожевой буй', en: 'Sentry buoy', step: 'sentryStep' },
+    pump: { ru: 'Насос', en: 'Pump', step: 'pumpStep' },
+    frigate: { ru: 'Фрегат', en: 'Frigate', step: 'frigateStep' }
   },
 
   K: {
@@ -38,8 +62,26 @@ var Enemies = {
     medic: { every: 10, max: 3, cd: 6, first: [1.5, 3], range: 300, ward: 3, cut: 0.6, c: '#7dffa8' },
     hooker: { every: 13, max: 2, cd: 7, first: [2, 4], near: 520, len: 560, tell: 0.6, lead: 0.35, sp: 1500, w: 30, pull: 950, pullT: 0.8, catchK: 0.6, c: '#ffd84a' },
     muter: { every: 16, max: 2, cd: 10, first: [2, 4], near: 640, r: 125, tell: 1.2, mute: 3, c: '#c58bff' },
-    esp: { xp: 0.6, fast: 1.6, fastMax: 180, shield: 0.6, r: 120, t: 1.0, k: 1.4, c: ['', '#ffe066', '#5fd4ff', '#ff3b3b'] }
+    esp: { xp: 0.6, fast: 1.6, fastMax: 180, shield: 0.6, r: 120, t: 1.0, k: 1.4, c: ['', '#ffe066', '#5fd4ff', '#ff3b3b'] },
+    sea: {
+      jet: { zz: 0.85, zzF: 2.6, pass: 150, passT: 0.8, passK: 1.25, waveR: 46, push: 420, shoveT: 0.35, waveCd: 1.6, c: '#e8fbff' },
+      tug: { hold: 10, seek: 340, turn: 0.9, n: 3, off: 1.4, side: 1.3 },
+      torp: { near: 560, cd: [4, 5.5], tell: 0.9, len: 620, w: 46, sp: 470, k: 1.3, r: 64, hitR: 22, wait: 0.35, ram: 0.45, ramSp: 620, c: '#ff5a3a' },
+      dock: { keep: 340, cd: [5.5, 7], n: 2 },
+      net: { n: 2, gap: 200, sweep: 430, over: 260, passT: 5, sp: 1.5, turn: 1.6, slow: 0.45, netT: 1.8, dmgK: 0.5, cd: 1.0, max: 2, c: '#e8d9a8' },
+      harp: { len: 620, w: 34 },
+      gun: { keep: 320, cd: [4.2, 5.6], tell: 0.8, turn: 0.25, recoil: 0.35, n: [3, 4], step: 0.17, sp: 290, k: 0.7, r: 9, len: 540, c: '#ff9a3a' },
+      diver: { lead: 0.7, near: 45, min: 110, up: 0.45, lay: 0.5, dive: 0.4, cd: [3.5, 5], orbit: 260, mines: 12, max: 4, c: '#ffcf4a' },
+      mortar: { keep: 480, cd: [4.2, 5.6], n: [1, 3], gap: 0.2, lead: 0.6, spread: 120, r: 70, fly: 1.1, arc: 260, k: 1, max: 3, c: '#ff9a3a' },
+      scope: { near: 165, min: 100, up: 0.35, tell: 1.0, r: 170, k: 0.9, zapT: 3, slow: 0.65, cdK: 0.5, stay: 2, dive: 0.45, cd: [3, 4.5], max: 3, c: '#46f0ff' },
+      sentry: { wake: 230, wind: 0.8, spin: 2.6, r: 120, w: 5, k: 1, push: 520, pushT: 0.3, hitCd: 0.6, rest: 1.2, apart: 200, max: 3, c: '#ffd84a' },
+      pump: { keep: 230, R: 420, rest: 2.2, tell: 0.8, pull: 4.5, v: 120, foe: 90, mine: 150, mineK: 0.22, max: 1, c: '#7dffd0' },
+      frigate: { first: 180, every: [100, 140], side: [180, 360], look: 300, turn: 0.7, aimR: 260, keep: 300, turn2: 0.9,
+        guns: 5, tell: 0.55, gap: 0.3, pause: 2.2, sp: 330, k: 0.55, r: 10, len: 640, chest: 3, c: '#ffd27d' }
+    }
   },
+  torps: [],
+  shv: { t: 0, T: 0, vx: 0, vy: 0 },
   booms: [],
   extraT: { beetle: 0, link: 0, roller: 0, medic: 0, hooker: 0, muter: 0 },
   nCast: { medic: 0, hooker: 0, muter: 0 },
@@ -51,10 +93,19 @@ var Enemies = {
   cbT: -1,
   seen: {},
   nRoll: 0, nNest: 0,
+  nSea: { diver: 0, mortar: 0, scope: 0, sentry: 0, pump: 0, frigate: 0 },
+  shells: [],
+  salvo: [],
+  lays: [],
+  frT: 0,
+  ship: null,
 
   clear: function () {
     this.chains.length = 0; this.seen = {}; this.nRoll = 0; this.nNest = 0; this.booms.length = 0;
     this.locks.length = 0; this.lockCd = 0; this.hexDebt = 0; this.cbT = -1;
+    this.torps.length = 0; this.shv.t = 0;
+    this.shells.length = 0; this.salvo.length = 0; this.lays.length = 0; this.frT = 0;
+    for (var s in this.nSea) this.nSea[s] = 0;
     var S = this.lockStat; S.made = S.big = S.done = S.hits = S.dmg = S.burn = 0;
     for (var k in this.extraT) this.extraT[k] = 0;
     for (k in this.nCast) this.nCast[k] = 0;
@@ -66,7 +117,7 @@ var Enemies = {
       if (Game.time < this.fromT(this.defs[k])) continue;
       if ((T[k] -= dt) > 0) continue;
       T[k] = K[k].every;
-      if (k === 'link' && this.freeChains() >= K.link.max) continue;
+      if (k === 'link' && this.freeChains() >= (this.seaK() ? K.sea.net.max : K.link.max)) continue;
       if (k === 'roller' && this.nRoll >= K.roller.max) continue;
       if (this.defs[k].caster && this.nCast[k] >= K[k].max) continue;
       this.spawnGroup(0, k);
@@ -80,8 +131,30 @@ var Enemies = {
   },
 
   cap: function () {
-    var m = Game.time / 60;
-    return Math.min(CFG.scale.capHard, Math.floor(CFG.scale.capBase + CFG.scale.capPerMin * m));
+    var m = Game.time / 60, sp = Maps.def().sp;
+    var c = Math.min(CFG.scale.capHard, Math.floor(CFG.scale.capBase + CFG.scale.capPerMin * m));
+    return sp && sp.cnt ? Math.floor(c * sp.cnt) : c;
+  },
+
+  seaK: function () {
+    var sp = World.sea && Maps.def().sp;
+    return sp && sp.sea ? sp.sea : null;
+  },
+  banned: function (k) {
+    var sp = Maps.def().sp;
+    return !!(sp && sp.ban && sp.ban.indexOf(k) >= 0);
+  },
+  foeName: function (k) {
+    var s = this.seaK() && this.sea[k];
+    return s ? I18N.foe('sea_' + k, s) : I18N.foe(k, this.defs[k]);
+  },
+  seaUp: function (e, rec, S) {
+    e.sk = rec; e.wet = true;
+    e.hp *= S.hp; e.maxHp = e.hp;
+    e.dmg *= S.dmg; e.coins *= S.loot; e.xp *= S.loot;
+    if (rec.r) e.r = rec.r;
+    if (rec.spd) e.speed = rec.spd * this.speedMult() * U.rand(0.92, 1.08);
+    else if (rec.spK) e.speed *= rec.spK;
   },
 
   cycleMult: function () { return 1 + 0.4 * Math.floor(Game.bossIndex / Bosses.list.length); },
@@ -99,14 +172,17 @@ var Enemies = {
     var pool = [], K = this.K, sp = Maps.def().sp;
     for (var k in this.defs) {
       var d = this.defs[k];
-      if (k === 'boss' || !d.w || Game.time < this.fromT(d)) continue;
+      var w0 = d.w || (sp && sp.add && sp.add[k]) || 0;
+      if (k === 'boss' || !w0 || Game.time < this.fromT(d)) continue;
       if (d.fromBoss && Game.bossIndex < this.fromB(d)) continue;
       if (d.nest && this.nNest >= K.nests) continue;
       if (d.roller && this.nRoll >= K.roller.max) continue;
       if (d.link && (plain || this.freeChains() >= K.link.max)) continue;
-      var w = d.w;
+      if (sp && sp.ban && sp.ban.indexOf(k) >= 0) continue;
+      if (d.sea && (this.nSea[k] >= K.sea[k].max || (plain && (d.anchor || k === 'pump')))) continue;
+      var w = w0;
       if (k === 'grunt' && Game.time > 120) w *= 0.5;
-      if (sp && sp.small && (k === 'grunt' || k === 'swarm')) w *= sp.small;
+      if (sp && sp.w && sp.w[k]) w *= sp.w[k];
       pool.push({ w: w, k: k });
     }
     if (!pool.length) return 'grunt';
@@ -118,6 +194,10 @@ var Enemies = {
   spawn: function (type, x, y, elite, force) {
     if (type !== 'boss' && !force && Game.enemies.length >= CFG.scale.capHard) return null;
     var d = this.defs[type];
+    if (d.sea && World.land(x, y, d.r + 6)) {
+      if (!d.alt) return null;
+      type = d.alt; d = this.defs[type];
+    }
     var e = {
       dead: false, type: type, def: d,
       x: x, y: y, vx: 0, vy: 0,
@@ -138,8 +218,17 @@ var Enemies = {
       esp: 0, esh: 0, eshMax: 0, rep: false,
       lk: null, lkI: 0, lkX: 0, lkY: 0, lkA: 0, lkIn: false, lkU: 0, lkV: 0,
       tautT: 0,
-      camp: null, mini: false
+      camp: null, mini: false,
+      wet: false, sk: null, tow: null,
+      sub: 0, calm: false
     };
+    var seaK = type !== 'boss' && this.sea[type] ? this.seaK() : null;
+    if (seaK && !World.land(x, y, d.r + 6)) this.seaUp(e, this.sea[type], seaK);
+    if (d.sea) {
+      this.nSea[type]++;
+      if (type === 'diver' || type === 'scope') { e.sub = 1; e.inv = true; }
+      else if (d.ship) e.calm = true;
+    }
     if (d.caster) { this.nCast[type]++; e.shootCd = U.rand(this.K[type].first[0], this.K[type].first[1]); }
     if (d.roller) this.nRoll++;
     if (d.nest) this.nNest++;
@@ -227,11 +316,14 @@ var Enemies = {
     Bosses.tick(dt);
     this.flagTick();
     this.extraTick(dt);
+    if (this.seaK()) this.seaTick(dt);
     if (Game.spawnT > 0) return;
 
     var min = this.spawnMin(), fz = Finale.frenzy();
     var rate = Math.max(CFG.spawn.minInterval, CFG.spawn.interval / (1 + CFG.scale.spawnPerMin * min));
     if (fz) rate /= CFG.finale.spawnK;
+    var msp = Maps.def().sp;
+    if (msp && msp.cnt) rate /= msp.cnt;
     Game.spawnT = rate;
     if (Game.enemies.length >= this.cap()) return;
 
@@ -305,8 +397,9 @@ var Enemies = {
     var out = [], defs = this.defs;
     for (var k in defs) {
       var d = defs[k];
-      if (k === 'boss' || d.nest || d.link || d.roller || d.caster || Game.time < this.fromT(d)) continue;
+      if (k === 'boss' || d.nest || d.link || d.roller || d.caster || d.sea || Game.time < this.fromT(d)) continue;
       if (d.fromBoss && Game.bossIndex < this.fromB(d)) continue;
+      if (this.banned(k)) continue;
       out.push(k);
     }
     out.sort(function (a, b) { return defs[b].hp - defs[a].hp; });
@@ -321,6 +414,8 @@ var Enemies = {
     if (f.kind === 'heavy') { elites = [at(0)]; esc = 4; name = 'waveHeavy'; }
     else if (f.kind === 'pack') { elites = [at(1), at(2)]; esc = 12; swarm = 12; name = 'wavePack'; }
     else { for (i = 0; i < f.elites; i++) elites.push(at(i)); esc = f.escort; }
+    var msp = Maps.def().sp, noSw = this.banned('swarm');
+    if (msp && msp.cnt) esc = Math.round(esc * msp.cnt);
     for (i = 0; i < elites.length; i++) {
       e = this.spawn(elites[i], bx + U.rand(-50, 50), by + U.rand(-50, 50), true);
       if (!e) continue;
@@ -328,7 +423,7 @@ var Enemies = {
       if (i === 0) e.flagLoot = true;
     }
     for (i = 0; i < esc; i++) {
-      e = this.spawn(i < swarm ? 'swarm' : this.pickType(true), bx + U.rand(-110, 110), by + U.rand(-110, 110), false);
+      e = this.spawn(i < swarm && !noSw ? 'swarm' : this.pickType(true), bx + U.rand(-110, 110), by + U.rand(-110, 110), false);
       if (e) e.wave = true;
     }
     Snd.play('wave');
@@ -341,7 +436,12 @@ var Enemies = {
     var elite = Game.time > CFG.elite.after * ((msp && msp.from) || 1) && U.chance(CFG.elite.chance * (Nakal.has(3) ? CFG.nakal.eliteK : 1));
     var def = this.defs[type];
     var packChance = Math.min(0.6, CFG.spawn.packChance + min * 0.05);
-    if (def.beetle || def.link || def.roller || def.caster) this.firstSeen(type, def);
+    if (def.beetle || def.link || def.roller || def.caster || def.sea) this.firstSeen(type, def);
+    if (def.sea) {
+      var sb = def.anchor ? this.sentrySpot() : this.seaRing();
+      if (sb) { var se = this.spawn(type, sb.x, sb.y, elite); if (se && def.anchor) se.ang = Math.random() * 6.28; }
+      return;
+    }
     if (def.caster) {
       var cb = U.ring(Game.player.x, Game.player.y, this.ringMin(), this.ringMax());
       this.put(type, cb.x, cb.y);
@@ -358,7 +458,7 @@ var Enemies = {
     }
     if (def.link || def.roller) {
       var lb = U.ring(Game.player.x, Game.player.y, this.ringMin(), this.ringMax());
-      var plan = def.link ? this.lockPlan() : null;
+      var plan = def.link && !this.seaK() ? this.lockPlan() : null;
       if (plan) this.lockStart(plan);
       else if (def.link) this.spawnChain(lb.x, lb.y);
       else this.put(type, lb.x, lb.y);
@@ -384,17 +484,21 @@ var Enemies = {
   firstSeen: function (type, d) {
     if (this.seen[type]) return;
     this.seen[type] = true;
-    UI.toast(I18N.t('newFoe', { n: I18N.foe(type, d) }));
+    UI.toast(I18N.t('newFoe', { n: this.foeName(type) }));
   },
 
   put: function (type, x, y) { return this.spawn(type, x, y, false) || this.summon(type, x, y); },
 
   spawnChain: function (x, y, n) {
     var K = this.K.link, p = Game.player, a = U.angleTo(p.x, p.y, x, y);
-    var c = { m: [], lit: null, next: null, passT: K.pass, cd: 0, lk: null, wrap: false, wA: 0, wR: 0, wDir: 1 };
-    n = n || this.chainN();
+    var S = this.seaK() && !World.land(x, y, 40) ? this.K.sea.net : null;
+    var c = { m: [], lit: null, next: null, passT: K.pass, cd: 0, lk: null, wrap: false, wA: 0, wR: 0, wDir: 1,
+      net: !!S, nm: false, sw: 0, swT: 0, ha: a + Math.PI, cx: x, cy: y, fl: 1 };
+    n = S ? S.n : (n || this.chainN());
     for (var i = 0; i < n; i++) {
-      var e = this.put('link', x + Math.cos(a) * K.gap * i, y + Math.sin(a) * K.gap * i);
+      var ox = S ? -Math.sin(a) * S.gap * (i - (n - 1) / 2) : Math.cos(a) * K.gap * i;
+      var oy = S ? Math.cos(a) * S.gap * (i - (n - 1) / 2) : Math.sin(a) * K.gap * i;
+      var e = this.put('link', x + ox, y + oy);
       if (!e) continue;
       e.chain = c;
       c.m.push(e);
@@ -431,6 +535,7 @@ var Enemies = {
       for (i = m.length - 1; i >= 0; i--) if (m[i].dead) m.splice(i, 1);
       if (!m.length) { C.splice(ci, 1); continue; }
       if (c.lit.dead) this.passLight(c, nb || m[0]);
+      if (c.net && this.netMode(c)) { this.netStep(c, dt); continue; }
       if (c.next && c.next.dead) c.next = null;
       if (m.length > 1 && !(c.lit.frz > 0)) {
         c.passT -= dt;
@@ -470,6 +575,14 @@ var Enemies = {
   linkStep: function (e, dt, d, dx, dy, sp) {
     if (e.lk) { e.vx = e.vy = 0; return; }
     var K = this.K.link, c = e.chain, m = c ? c.m : null, i = m ? m.indexOf(e) : 0;
+    if (c && c.nm) {
+      var S = this.K.sea.net, hx = Math.cos(c.ha), hy = Math.sin(c.ha), side = (i ? -0.5 : 0.5) * c.fl;
+      var nx = c.cx + hx * 40 - hy * side * S.gap - e.x, ny = c.cy + hy * 40 + hx * side * S.gap - e.y;
+      var nd = Math.sqrt(nx * nx + ny * ny) || 1, nv = sp * (c.sw ? S.sp : 1) * U.clamp(nd / 40, 0.3, 1.6);
+      e.vx = nx / nd * nv; e.vy = ny / nd * nv;
+      e.ang = c.ha;
+      return;
+    }
     if (c && c.wrap) {
       var pw = Game.player, wa = c.wA + c.wDir * (i - (m.length - 1) / 2) * this.wrapStep(c);
       var wx = pw.x + Math.cos(wa) * c.wR - e.x, wy = pw.y + Math.sin(wa) * c.wR - e.y, wd = Math.sqrt(wx * wx + wy * wy) || 1;
@@ -516,7 +629,7 @@ var Enemies = {
     var K = this.K.link, C = this.chains, T = K.taut;
     for (var ci = 0; ci < C.length; ci++) {
       var c = C[ci], m = c.m;
-      if (c.lk) continue;
+      if (c.lk || c.nm) continue;
       for (var i = 1; i < m.length; i++) {
         var f = m[i - 1], e = m[i], dx = e.x - f.x, dy = e.y - f.y, d2 = dx * dx + dy * dy;
         if (d2 <= T * T * 1.02) { e.tautT = 0; continue; }
@@ -1158,7 +1271,7 @@ var Enemies = {
   },
 
   hookerStep: function (e, dt, d, dx, dy, sp) {
-    var K = this.K.hooker, p = Game.player;
+    var K = e.wet ? this.K.sea.harp : this.K.hooker, p = Game.player;
     if (!e.cast) {
       this.keepMove(e, d, dx, dy, sp, e.def.keep);
       if ((e.shootCd -= dt) > 0 || d > K.near || !p.alive) return;
@@ -1184,7 +1297,7 @@ var Enemies = {
       if (p.alive && p.dashT <= 0 && U.dist2(hx, hy, p.x, p.y) < hr * hr) {
         e.cast = 3; e.castT = K.pullT;
         p.hook = e;
-        Player.debuffText(p, 'hook');
+        Player.debuffText(p, e.wet ? 'harp' : 'hook');
         p.hurt(e.dmg * K.catchK);
         FX.burst(p.x, p.y, 10, K.c, 180, 0.35, 3);
         FX.shake(5);
@@ -1221,6 +1334,7 @@ var Enemies = {
       if ((e.shootCd -= dt) > 0 || d > K.near || !p.alive) return;
       e.cast = 1; e.castT = K.tell; e.castX = p.x; e.castY = p.y;
       e.rm = Bosses.mark({ k: 'disc', x: p.x, y: p.y, r: K.r, t: K.tell, c: K.c, o: e });
+      if (e.wet) { FX.ring(e.x, e.y, e.r, e.r + 110, K.c, 0.6, 4); FX.ring(e.x, e.y, e.r, e.r + 60, K.c, 0.4, 3); }
       Snd.play('muteTell');
       return;
     }
@@ -1238,14 +1352,600 @@ var Enemies = {
     }
   },
 
+  netMode: function (c) {
+    var m = c.m, nm = m.length > 1, i;
+    for (i = 0; i < m.length && nm; i++) nm = m[i].wet;
+    if (nm) for (i = 0; i < m.length; i++) m[i].inv = false;
+    else if (c.nm) this.lightChain(c);
+    c.nm = nm;
+    return nm;
+  },
+  netStep: function (c, dt) {
+    var S = this.K.sea.net, p = Game.player, a = c.m[0], b = c.m[1];
+    c.cx = (a.x + b.x) / 2; c.cy = (a.y + b.y) / 2;
+    if (c.sw) {
+      c.swT += dt;
+      var ov = (c.cx - p.x) * Math.cos(c.ha) + (c.cy - p.y) * Math.sin(c.ha);
+      if (ov > S.over || c.swT > S.passT) c.sw = 0;
+    } else {
+      var want = Math.atan2(p.y - c.cy, p.x - c.cx);
+      c.ha = U.turn(c.ha, want, S.turn * dt);
+      if (U.dist2(c.cx, c.cy, p.x, p.y) < S.sweep * S.sweep) { c.sw = 1; c.swT = 0; c.ha = want; }
+    }
+    var pa = -(a.x - c.cx) * Math.sin(c.ha) + (a.y - c.cy) * Math.cos(c.ha);
+    if (pa * c.fl < -20) c.fl = -c.fl;
+    if (c.cd > 0) c.cd -= dt;
+    if (c.cd > 0 || !p.alive || p.dashT > 0) return;
+    var bx = b.x - a.x, by = b.y - a.y, L2 = bx * bx + by * by;
+    if (L2 < 1) return;
+    var t = U.clamp(((p.x - a.x) * bx + (p.y - a.y) * by) / L2, 0, 1);
+    var qx = a.x + bx * t - p.x, qy = a.y + by * t - p.y;
+    if (t < 0.04 || t > 0.96 || qx * qx + qy * qy > (p.r + 8) * (p.r + 8)) return;
+    c.cd = S.cd;
+    p.hurt(a.dmg * S.dmgK);
+    p.netT = Math.max(p.netT || 0, S.netT);
+    Player.debuffText(p, 'net');
+    FX.burst(p.x, p.y, 10, S.c, 160, 0.4, 3);
+    FX.ring(p.x, p.y, p.r, p.r + 30, S.c, 0.35, 3);
+    Snd.play('rope');
+  },
+
+  jetStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.jet, p = Game.player, a;
+    if (e.charge > 0) {
+      e.charge -= dt;
+      a = e.chargeAng; sp *= K.passK;
+    } else {
+      a = Math.atan2(dy, dx);
+      if (d > K.pass) a += Math.sin(Game.time * K.zzF + e.phase) * K.zz * U.clamp((d - K.pass) / 200, 0.3, 1);
+      else { e.charge = K.passT; e.chargeAng = a; }
+    }
+    e.ang = a;
+    e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
+    if (e.shootCd > 0) e.shootCd -= dt;
+    var wr = K.waveR + e.r + p.r;
+    if (e.shootCd > 0 || d > wr || !p.alive || p.dashT > 0) return;
+    e.shootCd = K.waveCd;
+    var s = Math.cos(a) * dy - Math.sin(a) * dx >= 0 ? 1 : -1;
+    this.shove(a + s * Math.PI / 2, K.push, K.shoveT);
+    FX.ring(p.x, p.y, p.r, p.r + 46, K.c, 0.35, 4);
+    FX.burst(p.x, p.y, 10, K.c, 200, 0.4, 3);
+    Snd.play('splash');
+  },
+  shove: function (a, v, T) {
+    var S = this.shv;
+    S.t = S.T = T; S.vx = Math.cos(a) * v; S.vy = Math.sin(a) * v;
+  },
+  shoveTick: function (dt) {
+    var S = this.shv, p = Game.player;
+    S.t -= dt;
+    if (!p.alive || p.dashT > 0 || p.hook) return;
+    var k = Math.max(0, S.t / S.T);
+    p.x += S.vx * k * dt; p.y += S.vy * k * dt;
+    World.resolve(p);
+  },
+
+  tugStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.tug, L = World.crates, a = Math.atan2(dy, dx), i, c;
+    if (e.tugOff > 0) {
+      e.tugOff -= dt;
+      a += e.tugSide * K.side;
+      e.ang = a; e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
+      return;
+    }
+    if (e.stuckT > CFG.walls.patience) {
+      var bw = World.blockingWall(e), cr = bw ? Math.cos(a) * (bw.y + bw.h / 2 - e.y) - Math.sin(a) * (bw.x + bw.w / 2 - e.x) : 0;
+      e.tugOff = K.off; e.tugSide = cr > 0 ? -1 : (cr < 0 ? 1 : (Math.random() < 0.5 ? 1 : -1));
+      e.stuckT = 0; e.tow = null;
+      return;
+    }
+    if (!e.tow || e.tow.dead) {
+      var best = null, bd = K.seek * K.seek;
+      for (i = 0; i < L.length; i++) {
+        c = L[i];
+        if (!c.ex || c.dead) continue;
+        var cd2 = U.dist2(e.x, e.y, c.x, c.y), ca = Math.atan2(c.y - e.y, c.x - e.x);
+        if (cd2 < bd && Math.abs(Math.atan2(Math.sin(ca - a), Math.cos(ca - a))) < K.turn && !World.land(c.x, c.y)) { bd = cd2; best = c; }
+      }
+      if (best) a = Math.atan2(best.y - e.y, best.x - e.x);
+    }
+    e.ang = a;
+    e.vx = Math.cos(a) * sp; e.vy = Math.sin(a) * sp;
+    var hx = Math.cos(a), hy = Math.sin(a), F = this.tugTmp, edge = e.r + K.hold, j;
+    e.tow = null; F.length = 0;
+    for (i = 0; i < L.length; i++) {
+      c = L[i];
+      if (c.dead || c.chest || c.stash) continue;
+      var ox = c.x - e.x, oy = c.y - e.y, al = ox * hx + oy * hy, pr = -ox * hy + oy * hx;
+      if (al <= 0 || al > edge + K.n * 40 || Math.abs(pr) > e.r) continue;
+      c.al = al; c.pr = pr;
+      for (j = F.length; j > 0 && F[j - 1].al > al; j--) F[j] = F[j - 1];
+      F[j] = c;
+    }
+    for (i = 0; i < F.length && i < K.n; i++) {
+      c = F[i];
+      var want = edge + c.r;
+      if (c.al > want + 6) break;
+      var pr2 = c.pr * Math.max(0, 1 - 3 * dt), at = Math.max(c.al, want);
+      var nx = e.x + hx * at - hy * pr2, ny = e.y + hy * at + hx * pr2;
+      if (World.land(nx, ny) || World.blocked(nx, ny)) break;
+      c.x = nx; c.y = ny; c.tw = e;
+      if (c.ex && !e.tow) e.tow = c;
+      edge = at + c.r + 2;
+    }
+  },
+  tugTmp: [],
+
+  torpStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.torp, p = Game.player;
+    if (e.charge > 0) {
+      e.charge -= dt;
+      e.ang = e.chargeAng;
+      e.vx = Math.cos(e.chargeAng) * K.ramSp; e.vy = Math.sin(e.chargeAng) * K.ramSp;
+      return;
+    }
+    if (e.cast) {
+      e.vx = e.vy = 0;
+      e.ang = e.castA;
+      if ((e.castT -= dt) > 0) return;
+      if (e.cast === 1) {
+        this.torps.push({ x: e.x + Math.cos(e.castA) * e.r, y: e.y + Math.sin(e.castA) * e.r, a: e.castA, left: e.castM - e.r, dmg: e.dmg * K.k, t: 0, mk: e.rm });
+        if (e.rm) { e.rm.o = null; e.rm = null; }
+        FX.burst(e.x + Math.cos(e.castA) * e.r, e.y + Math.sin(e.castA) * e.r, 8, '#e8fbff', 140, 0.4, 3);
+        Snd.play('splash');
+        e.cast = 2; e.castT = K.wait;
+      } else { e.cast = 0; e.charge = K.ram; e.chargeAng = e.castA; Snd.play('roll'); }
+      return;
+    }
+    e.vx = dx / d * sp; e.vy = dy / d * sp;
+    if ((e.shootCd -= dt) > 0 || d > K.near || !p.alive) return;
+    e.shootCd = U.rand(K.cd[0], K.cd[1]);
+    var a = Math.atan2(dy, dx), len = this.seaRay(e.x, e.y, a, K.len);
+    e.cast = 1; e.castT = K.tell; e.castA = e.ang = a; e.castM = len;
+    e.rm = Bosses.mark({ k: 'line', x: e.x, y: e.y, a: a, len: len, w: K.w, t: K.tell + len / K.sp + 0.1, c: K.c, o: e, fade: true, out: 0.3 });
+    Snd.play('rollTell');
+  },
+  seaRay: function (x, y, a, max) {
+    var cx = Math.cos(a), cy = Math.sin(a);
+    for (var s = 16; s < max; s += 16) if (World.blocked(x + cx * s, y + cy * s) || World.land(x + cx * s, y + cy * s)) return s;
+    return max;
+  },
+  torpTick: function (dt) {
+    var T = this.torps, K = this.K.sea.torp, p = Game.player;
+    for (var i = T.length - 1; i >= 0; i--) {
+      var o = T[i], st = K.sp * dt;
+      o.x += Math.cos(o.a) * st; o.y += Math.sin(o.a) * st;
+      o.left -= st; o.t += dt;
+      var hr = K.hitR + p.r;
+      if (o.left <= 0 || (p.alive && p.dashT <= 0 && U.dist2(o.x, o.y, p.x, p.y) < hr * hr)) {
+        T.splice(i, 1);
+        this.torpBoom(o);
+      }
+    }
+  },
+  torpBoom: function (o) {
+    var K = this.K.sea.torp, p = Game.player, R = K.r;
+    FX.blast(o.x, o.y, R, '#ff8a3c');
+    FX.ring(o.x, o.y, 10, R, '#e8fbff', 0.4, 5);
+    FX.burst(o.x, o.y, 22, '#e8fbff', 260, 0.6, 4);
+    FX.shake(5);
+    Snd.play('boom');
+    var pr = R + p.r * 0.5;
+    if (p.alive && U.dist2(o.x, o.y, p.x, p.y) < pr * pr) p.hurt(o.dmg);
+    World.igniteNear(o.x, o.y, R);
+    if (o.mk && o.mk.t > 0.2) o.mk.t = 0.2;
+  },
+
+  dockStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.dock;
+    this.keepMove(e, d, dx, dy, sp, K.keep);
+    if (World.land(e.x + e.vx * 0.5, e.y + e.vy * 0.5, e.r + 8)) e.vx = e.vy = 0;
+    if ((e.shootCd -= dt) > 0) return;
+    e.shootCd = U.rand(K.cd[0], K.cd[1]);
+    var ba = Math.atan2(-dy, -dx), seen = d < Game.viewRadius();
+    FX.ring(e.x, e.y, e.r, e.r + 50, e.def.trim, 0.4, 3);
+    for (var i = 0; i < K.n; i++) {
+      var sa = ba + (i - (K.n - 1) / 2) * 0.7, sx = e.x + Math.cos(sa) * (e.r + 16), sy = e.y + Math.sin(sa) * (e.r + 16);
+      FX.burst(sx, sy, 6, '#e8fbff', 120, 0.4, 3);
+      if (seen) this.summon('grunt', sx, sy); else this.spawn('grunt', sx, sy, false);
+    }
+  },
+
+  gunStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.gun, p = Game.player, i;
+    if (e.cast) {
+      e.vx = e.vy = 0;
+      e.castT -= dt;
+      var k = e.cast === 1 ? U.clamp((K.tell - e.castT) / K.turn, 0, 1) : 1;
+      e.ang = e.castA + e.castX * k * Math.PI / 2;
+      if (e.castT > 0) return;
+      if (e.cast === 2) { e.cast = 0; return; }
+      var n = e.castL, bx = e.x + Math.cos(e.castA) * e.r * 0.6, by = e.y + Math.sin(e.castA) * e.r * 0.6;
+      for (i = 0; i < n; i++) {
+        Game.spawnEnemyBullet(bx, by, e.castA + (i - (n - 1) / 2) * K.step, K.sp, e.dmg * K.k, K.c, { r: K.r, life: K.len / K.sp });
+      }
+      FX.burst(bx, by, 12, '#d8d2c8', 160, 0.5, 4);
+      FX.shake(2);
+      Snd.play('shotBig');
+      e.cast = 2; e.castT = K.recoil;
+      return;
+    }
+    this.keepMove(e, d, dx, dy, sp, K.keep);
+    if ((e.shootCd -= dt) > 0 || d > K.keep + 220 || !p.alive) return;
+    e.shootCd = U.rand(K.cd[0], K.cd[1]);
+    var a = Math.atan2(dy, dx), n2 = U.irand(K.n[0], K.n[1]);
+    e.cast = 1; e.castT = K.tell; e.castA = a; e.castL = n2;
+    e.castX = Math.random() < 0.5 ? 1 : -1;
+    for (i = 0; i < n2; i++) {
+      Bosses.mark({ k: 'line', x: e.x, y: e.y, a: a + (i - (n2 - 1) / 2) * K.step, len: K.len, w: K.r * 2 + 6, t: K.tell, c: K.c, o: e });
+    }
+    Snd.play('tell');
+  },
+
+  seaRing: function () {
+    var p = Game.player, q = null;
+    for (var i = 0; i < 5; i++) {
+      q = U.ring(p.x, p.y, this.ringMin(), this.ringMax());
+      if (!World.land(q.x, q.y, 40)) break;
+    }
+    return q;
+  },
+  tmpS: [],
+  sentrySpot: function () {
+    var p = Game.player, K = this.K.sea.sentry, C = this.tmpS, L = Game.enemies;
+    var r0 = Game.viewRadius() * 0.95, r1 = this.ringMax() + 200, i, j, q, a, s, x, y;
+    C.length = 0;
+    var ok = function (x, y) {
+      var d2 = U.dist2(x, y, p.x, p.y);
+      if (d2 < r0 * r0 || d2 > r1 * r1 || World.land(x, y, 34) || World.blocked(x, y)) return;
+      for (var k = 0; k < L.length; k++) if (L[k].def.anchor && !L[k].dead && U.dist2(x, y, L[k].x, L[k].y) < K.apart * K.apart) return;
+      C.push(x, y);
+    };
+    for (i = 0; i < World.crates.length; i++) {
+      q = World.crates[i];
+      if (q.ex || q.dead) continue;
+      a = Math.random() * 6.28;
+      ok(q.x + Math.cos(a) * 70, q.y + Math.sin(a) * 70);
+    }
+    for (i = 0; i < World.camps.length; i++) {
+      q = World.camps[i];
+      if (q.st >= 3) continue;
+      a = U.angleTo(q.x, q.y, p.x, p.y);
+      for (s = 80; s < 1000; s += 40) {
+        x = q.x + Math.cos(a) * s; y = q.y + Math.sin(a) * s;
+        if (!World.land(x, y, 34)) { ok(x + Math.cos(a) * 30, y + Math.sin(a) * 30); break; }
+      }
+    }
+    var W = World.near;
+    for (i = 0; i < W.length; i++) {
+      for (j = i + 1; j < W.length; j++) {
+        var A = W[i], B = W[j];
+        var gx = Math.max(B.x - A.x - A.w, A.x - B.x - B.w), gy = Math.max(B.y - A.y - A.h, A.y - B.y - B.h);
+        if (gy < 0 && gx > 80 && gx < 240) {
+          ok((A.x + A.w < B.x ? A.x + A.w : B.x + B.w) + gx / 2, (Math.max(A.y, B.y) + Math.min(A.y + A.h, B.y + B.h)) / 2);
+        } else if (gx < 0 && gy > 80 && gy < 240) {
+          ok((Math.max(A.x, B.x) + Math.min(A.x + A.w, B.x + B.w)) / 2, (A.y + A.h < B.y ? A.y + A.h : B.y + B.h) + gy / 2);
+        }
+      }
+    }
+    if (C.length) { i = Math.floor(Math.random() * C.length / 2) * 2; return { x: C[i], y: C[i + 1] }; }
+    var mv = Input.move;
+    a = (mv.x || mv.y ? Math.atan2(mv.y, mv.x) : Math.random() * 6.28) + U.rand(-0.6, 0.6);
+    s = U.rand(this.ringMin(), this.ringMax());
+    x = p.x + Math.cos(a) * s; y = p.y + Math.sin(a) * s;
+    return World.land(x, y, 34) ? this.seaRing() : { x: x, y: y };
+  },
+
+  orbitMove: function (e, d, dx, dy, sp, R, m) {
+    var ux = dx / d, uy = dy / d, k = U.clamp((d - R) / 120, -1, 1), t = 1 - Math.abs(k) * 0.6;
+    e.vx = (ux * k - uy * m * t) * sp; e.vy = (uy * k + ux * m * t) * sp;
+  },
+  surface: function (e) {
+    e.sub = 0; e.inv = false;
+    FX.ring(e.x, e.y, e.r, e.r + 40, '#e8fbff', 0.4, 3);
+    FX.burst(e.x, e.y, 10, '#e8fbff', 140, 0.45, 3);
+    Snd.play('splash');
+  },
+  dive: function (e) {
+    e.sub = 1; e.inv = true;
+    FX.burst(e.x, e.y, 8, '#e8fbff', 110, 0.4, 3);
+    Snd.play('bubble');
+  },
+
+  diverStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.diver, p = Game.player;
+    if (e.cast) {
+      if ((e.castT -= dt) > 0) return;
+      if (e.cast === 1) { e.cast = 2; e.castT = K.lay; }
+      else if (e.cast === 2) { this.layMine(e); e.cast = 3; e.castT = K.dive; }
+      else { e.cast = 0; this.dive(e); e.shootCd = U.rand(K.cd[0], K.cd[1]); e.castM = Math.random() < 0.5 ? 1 : -1; }
+      return;
+    }
+    if ((e.shootCd -= dt) > 0 || !p.alive) { this.orbitMove(e, d, dx, dy, sp, K.orbit, e.castM || 1); return; }
+    var mv = Input.move, ax = p.x + mv.x * p.st.speed * K.lead, ay = p.y + mv.y * p.st.speed * K.lead, am = K.min + 20;
+    if (U.dist2(ax, ay, p.x, p.y) < am * am) { ax = p.x - dx / d * am; ay = p.y - dy / d * am; }
+    var tx = ax - e.x, ty = ay - e.y, td = Math.sqrt(tx * tx + ty * ty) || 1;
+    if (td < K.near && d > K.min && !World.land(e.x, e.y, 30)) {
+      e.cast = 1; e.castT = K.up;
+      this.surface(e);
+      Bosses.mark({ k: 'disc', x: e.x, y: e.y, r: 34, t: K.up + K.lay, c: K.c, o: e, foe: true });
+      return;
+    }
+    e.vx = tx / td * sp; e.vy = ty / td * sp;
+  },
+  layMine: function (e) {
+    var K = this.K.sea.diver, L = this.lays, p = Game.player, i;
+    for (i = L.length - 1; i >= 0; i--) if (L[i].dead || U.dist2(L[i].x, L[i].y, p.x, p.y) > 2500 * 2500) L.splice(i, 1);
+    if (L.length >= K.mines || World.land(e.x, e.y, 24) || World.blocked(e.x, e.y)) return;
+    var c = { x: e.x, y: e.y, r: 11, hp: 12, dead: false, hit: 0, ex: true, tw: e, foe: true };
+    World.chunk(Math.floor(e.x / World.block), Math.floor(e.y / World.block)).crates.push(c);
+    World.crates.push(c);
+    L.push(c);
+    FX.ring(e.x, e.y, 6, 40, K.c, 0.35, 3);
+    Snd.play('mine');
+  },
+
+  mortarStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.mortar, p = Game.player;
+    this.keepMove(e, d, dx, dy, sp, K.keep);
+    if (World.land(e.x + e.vx * 0.5, e.y + e.vy * 0.5, e.r + 8)) e.vx = e.vy = 0;
+    if ((e.shootCd -= dt) > 0 || d > K.keep + 220 || !p.alive) return;
+    e.shootCd = U.rand(K.cd[0], K.cd[1]);
+    var mv = Input.move, n = U.irand(K.n[0], K.n[1]);
+    var tx = p.x + mv.x * p.st.speed * K.lead, ty = p.y + mv.y * p.st.speed * K.lead;
+    for (var i = 0; i < n; i++) {
+      var x = tx, y = ty, w = i * K.gap;
+      if (i) { var a = Math.random() * 6.28, r = U.rand(K.spread * 0.5, K.spread); x += Math.cos(a) * r; y += Math.sin(a) * r; }
+      var mk = Bosses.mark({ k: 'disc', x: x, y: y, r: K.r, t: w + K.fly, c: K.c, o: null, foe: true });
+      this.shells.push({ x0: e.x, y0: e.y, x: e.x, y: e.y, tx: x, ty: y, k: 0, h: 0, w: w, dmg: e.dmg * K.k, mk: mk });
+    }
+    FX.burst(e.x, e.y, 10, '#d8d2c8', 150, 0.5, 4);
+    Snd.play('rockThrow');
+  },
+  shellTick: function (dt) {
+    var S = this.shells, K = this.K.sea.mortar, p = Game.player;
+    for (var i = S.length - 1; i >= 0; i--) {
+      var s = S[i];
+      if (s.w > 0) { s.w -= dt; continue; }
+      s.k = Math.min(1, s.k + dt / K.fly);
+      s.x = s.x0 + (s.tx - s.x0) * s.k; s.y = s.y0 + (s.ty - s.y0) * s.k;
+      s.h = Math.sin(Math.PI * s.k) * K.arc;
+      if (s.k < 1) continue;
+      S.splice(i, 1);
+      FX.blast(s.x, s.y, K.r, '#ff8a3c');
+      FX.ring(s.x, s.y, 10, K.r, '#e8fbff', 0.4, 4);
+      FX.burst(s.x, s.y, 16, '#e8fbff', 220, 0.5, 4);
+      FX.shake(3);
+      Snd.play('rockLand');
+      var pr = K.r + p.r * 0.5;
+      if (p.alive && U.dist2(s.x, s.y, p.x, p.y) < pr * pr) p.hurt(s.dmg);
+      World.igniteNear(s.x, s.y, K.r);
+    }
+  },
+
+  scopeStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.scope, p = Game.player;
+    if (e.cast) {
+      if ((e.castT -= dt) > 0) return;
+      if (e.cast === 3) {
+        e.cast = 1; e.castT = K.tell;
+        e.rm = Bosses.mark({ k: 'disc', x: e.x, y: e.y, r: K.r, t: K.tell, c: K.c, o: e, foe: true });
+        Snd.play('threadTell');
+      } else if (e.cast === 1) { e.rm = null; this.scopeZap(e); e.cast = 2; e.castT = K.stay; }
+      else if (e.cast === 2) { e.cast = 4; e.castT = K.dive; }
+      else { e.cast = 0; this.dive(e); e.shootCd = U.rand(K.cd[0], K.cd[1]); }
+      return;
+    }
+    var k = d < K.min ? -1 : 1;
+    e.vx = dx / d * sp * k; e.vy = dy / d * sp * k;
+    if ((e.shootCd -= dt) > 0 || d > K.near || d < K.min || !p.alive || World.land(e.x, e.y, 30)) return;
+    e.cast = 3; e.castT = K.up;
+    this.surface(e);
+  },
+  scopeZap: function (e) {
+    var K = this.K.sea.scope, p = Game.player, R = K.r + p.r * 0.5;
+    FX.ring(e.x, e.y, e.r, K.r, K.c, 0.35, 5);
+    FX.burst(e.x, e.y, 18, K.c, 260, 0.4, 3);
+    Snd.play('thread');
+    if (!p.alive || p.dashT > 0 || U.dist2(e.x, e.y, p.x, p.y) > R * R) return;
+    p.hurt(e.dmg * K.k);
+    p.zapT = Math.max(p.zapT, K.zapT);
+    Player.debuffText(p, 'zap');
+    FX.bolt(e.x, e.y, p.x, p.y, K.c);
+    FX.burst(p.x, p.y, 10, K.c, 160, 0.4, 3);
+  },
+
+  sentryStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.sentry, p = Game.player;
+    e.vx = e.vy = 0;
+    e.ang = e.spin;
+    if (e.cast) {
+      e.spin += K.w * dt * (e.cast === 2 ? 1 : 0.5 * (1 - e.castT / K.wind));
+      if (e.cast === 2) this.sentryHit(e, dt);
+      if ((e.castT -= dt) > 0) return;
+      if (e.cast === 1) { e.cast = 2; e.castT = K.spin; Snd.play('thread'); }
+      else { e.cast = 0; e.shootCd = K.rest; }
+      return;
+    }
+    e.spin += dt * 0.4;
+    if ((e.shootCd -= dt) > 0 || d > K.wake || !p.alive) return;
+    e.cast = 1; e.castT = K.wind;
+    e.rm = Bosses.mark({ k: 'disc', x: e.x, y: e.y, r: K.r, t: K.wind, c: K.c, o: e, foe: true });
+    Snd.play('rollTell');
+  },
+  sentryHit: function (e, dt) {
+    var K = this.K.sea.sentry, p = Game.player, R = p.r + 10;
+    if ((e.charge -= dt) > 0 || !p.alive || p.dashT > 0) return;
+    var px = p.x - e.x, py = p.y - e.y;
+    for (var s = 0; s < 2; s++) {
+      var a = e.spin + s * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+      var al = U.clamp(px * ca + py * sa, 0, K.r), qx = px - ca * al, qy = py - sa * al;
+      if (qx * qx + qy * qy > R * R) continue;
+      e.charge = K.hitCd;
+      p.hurt(e.dmg * K.k);
+      this.shove(Math.atan2(py, px), K.push, K.pushT);
+      FX.burst(p.x, p.y, 10, K.c, 180, 0.4, 3);
+      FX.shake(3);
+      return;
+    }
+  },
+
+  pumpStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.pump;
+    this.keepMove(e, d, dx, dy, sp, K.keep);
+    if (World.land(e.x + e.vx * 0.5, e.y + e.vy * 0.5, e.r + 8)) e.vx = e.vy = 0;
+    e.spin += dt * (e.castL === 2 ? 5 : (e.castL === 1 ? 5 * (1 - e.castT / K.tell) : 0.5));
+    if ((e.castT -= dt) <= 0) {
+      if (e.castL === 0) { e.castL = 1; e.castT = K.tell; Snd.play('bubble'); }
+      else if (e.castL === 1) { e.castL = 2; e.castT = K.pull; }
+      else { e.castL = 0; e.castT = K.rest; }
+    }
+    if (e.castL === 2) this.pumpPull(e, dt);
+  },
+  tmpP: [],
+  pumpPull: function (e, dt) {
+    var K = this.K.sea.pump, p = Game.player, R = K.R, i, o, dx, dy, d, k;
+    if (p.alive && p.dashT <= 0 && !p.hook && !World.land(p.x, p.y)) {
+      dx = e.x - p.x; dy = e.y - p.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d < R && d > e.r + p.r) {
+        k = K.v * (0.35 + 0.65 * (1 - d / R)) * dt / d;
+        p.x += dx * k; p.y += dy * k;
+        World.resolve(p);
+      }
+    }
+    var near = this.tmpP;
+    near.length = 0;
+    Game.grid.query(e.x, e.y, R, near);
+    for (i = 0; i < near.length; i++) {
+      o = near[i];
+      if (o === e || o.dead || o.boss || o.zz || o.lk || !o.wet || o.def.pylon || o.def.anchor || o.def.ship) continue;
+      dx = e.x - o.x; dy = e.y - o.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > R || d < e.r + o.r) continue;
+      k = K.foe * (o.def.heavy ? 0.5 : 1) * dt / d;
+      o.x += dx * k; o.y += dy * k;
+    }
+    var L = World.crates;
+    for (i = 0; i < L.length; i++) {
+      o = L[i];
+      if (!o.ex || o.dead) continue;
+      dx = e.x - o.x; dy = e.y - o.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > R) continue;
+      if (d < e.r + o.r + 6) {
+        World.explode(o);
+        this.damage(e, e.maxHp * K.mineK, false, o.x, o.y, 0);
+        if (e.dead) return;
+        continue;
+      }
+      k = Math.min(d, K.mine * dt) / d;
+      var nx = o.x + dx * k, ny = o.y + dy * k;
+      if (World.land(nx, ny) || World.blocked(nx, ny)) continue;
+      o.x = nx; o.y = ny; o.tw = null;
+    }
+  },
+
+  seaTick: function (dt) {
+    var K = this.K.sea.frigate;
+    if (Game.time < K.first || this.nSea.frigate) return;
+    if ((this.frT -= dt) > 0) return;
+    this.frT = this.frigateGo() ? U.rand(K.every[0], K.every[1]) : 5;
+  },
+  frigateGo: function () {
+    var K = this.K.sea.frigate, p = Game.player, R = this.ringMin() + 80;
+    for (var i = 0; i < 6; i++) {
+      var a = Math.random() * 6.28, sd = U.rand(K.side[0], K.side[1]) * (Math.random() < 0.5 ? 1 : -1);
+      var x = p.x + Math.cos(a) * R - Math.sin(a) * sd, y = p.y + Math.sin(a) * R + Math.cos(a) * sd;
+      if (World.land(x, y, 120) || World.blocked(x, y)) continue;
+      var e = this.put('frigate', x, y);
+      if (!e) return false;
+      e.castA = e.ang = a + Math.PI;
+      this.firstSeen('frigate', e.def);
+      return true;
+    }
+    return false;
+  },
+  shipSteer: function (e, dt, want, turn, sp) {
+    var K = this.K.sea.frigate;
+    if (this.seaRay(e.x, e.y, e.castA, K.look) < K.look) {
+      if (!e.castX) e.castX = this.seaRay(e.x, e.y, e.castA + 0.7, K.look) >= this.seaRay(e.x, e.y, e.castA - 0.7, K.look) ? 1 : -1;
+      want = e.castA + e.castX * 1.2;
+    } else e.castX = 0;
+    e.castA = U.turn(e.castA, want, turn * dt);
+    e.ang = e.castA;
+    e.vx = Math.cos(e.castA) * sp; e.vy = Math.sin(e.castA) * sp;
+  },
+  frigateStep: function (e, dt, d, dx, dy, sp) {
+    var K = this.K.sea.frigate;
+    if (e.calm) { this.shipSteer(e, dt, e.castA, K.turn, sp); return; }
+    var th = Math.atan2(-dy, -dx), m = e.castM || 1;
+    this.shipSteer(e, dt, th + m * (Math.PI / 2 + U.clamp((d - K.keep) / K.keep, -0.8, 0.8)), K.turn2, sp * 1.2);
+    if (e.castL > 0) {
+      if ((e.castT -= dt) > 0) return;
+      this.frigateGun(e, K.guns - e.castL);
+      e.castT = K.gap;
+      if (--e.castL === 0) e.shootCd = K.pause;
+      return;
+    }
+    if ((e.shootCd -= dt) > 0 || d > K.keep + 300 || !Game.player.alive) return;
+    e.castL = K.guns; e.castT = 0;
+  },
+  provoke: function (e) {
+    var K = this.K.sea.frigate, p = Game.player, th = Math.atan2(e.y - p.y, e.x - p.x);
+    e.calm = false; e.aggro = true;
+    e.castM = Math.cos(e.castA - th - Math.PI / 2) >= 0 ? 1 : -1;
+    e.castL = 0; e.shootCd = 1.2;
+    FX.ring(e.x, e.y, e.r, e.r + 90, K.c, 0.5, 4);
+    Snd.play('aggro');
+  },
+  frigateGun: function (e, i) {
+    var K = this.K.sea.frigate, p = Game.player, a = e.castA, ca = Math.cos(a), sa = Math.sin(a);
+    var s = ca * (p.y - e.y) - sa * (p.x - e.x) > 0 ? 1 : -1;
+    var al = (0.6 - 1.2 * i / Math.max(1, K.guns - 1)) * e.r, lat = 0.45 * e.r * s;
+    var gx = e.x + ca * al - sa * lat, gy = e.y + sa * al + ca * lat;
+    var ap = a + s * Math.PI / 2, ga = Math.atan2(p.y - gy, p.x - gx);
+    ga = ap + U.clamp(Math.atan2(Math.sin(ga - ap), Math.cos(ga - ap)), -0.5, 0.5);
+    this.salvo.push({ x: gx, y: gy, a: ga, t: K.tell, dmg: e.dmg * K.k, o: e });
+    Bosses.mark({ k: 'line', x: gx, y: gy, a: ga, len: K.len, w: K.r * 2 + 8, t: K.tell, c: K.c, o: e, foe: true });
+    Snd.play('tell');
+  },
+  salvoTick: function (dt) {
+    var S = this.salvo, K = this.K.sea.frigate;
+    for (var i = S.length - 1; i >= 0; i--) {
+      var g = S[i];
+      if (g.o.dead) { S.splice(i, 1); continue; }
+      if ((g.t -= dt) > 0) continue;
+      S.splice(i, 1);
+      Game.spawnEnemyBullet(g.x, g.y, g.a, K.sp, g.dmg, K.c, { r: K.r, life: K.len / K.sp });
+      FX.burst(g.x, g.y, 8, '#d8d2c8', 140, 0.4, 4);
+      Snd.play('shotBig');
+    }
+  },
+  miniBoss: function () {
+    var s = this.ship;
+    return s && !s.dead && !s.calm ? s : null;
+  },
+  seaChest: function (e) {
+    var K = this.K.sea.frigate;
+    var c = { x: e.x, y: e.y, r: 17, hp: 60, dead: false, hit: 0, chest: true, sea: true, loot: 'chest', tier: K.chest };
+    World.chunk(Math.floor(e.x / World.block), Math.floor(e.y / World.block)).crates.push(c);
+    FX.ring(e.x, e.y, 10, 120, CFG.col.ally, 0.6, 4);
+    FX.text(e.x, e.y - 40, I18N.t('campChest'), CFG.col.ally, 16);
+    Snd.play('buy');
+  },
+
   update: function (dt) {
     var p = Game.player, list = Game.enemies, grid = Game.grid;
     grid.clear();
-    for (var i = 0; i < list.length; i++) grid.insert(list[i]);
+    for (var i = 0; i < list.length; i++) if (!list[i].sub) grid.insert(list[i]);
     var lost = this.ringMax() * 1.3, offscreen = Game.viewRadius() * 1.1;
     this.chainStep(dt);
     this.lockStep(dt, lost);
     if (this.booms.length) this.boomStep(dt);
+    if (this.torps.length) this.torpTick(dt);
+    if (this.shv.t > 0) this.shoveTick(dt);
+    if (this.shells.length) this.shellTick(dt);
+    if (this.salvo.length) this.salvoTick(dt);
+    var sea = World.sea, SEA = this.sea, sk, NS = this.nSea, ship = null;
+    if (sea) for (var nk in NS) NS[nk] = 0;
     for (i = 0; i < this.chains.length; i++) {
       if (this.chains[i].lk) continue;
       var hd = this.chains[i].m[0];
@@ -1260,8 +1960,10 @@ var Enemies = {
       if (e.def.roller) nRoll++;
       else if (e.def.nest) nNest++;
       else if (e.def.caster) NC[e.type]++;
+      else if (e.def.sea) { NS[e.type]++; if (e.def.ship) ship = e; }
 
       if (e.flash > 0) e.flash -= dt;
+      e.wet = sea && !World.land(e.x, e.y, e.r + 6);
       if (e.camp && e.zz) { e.vx = e.vy = 0; continue; }
       if (e.def.dummy) { e.vx = e.vy = 0; continue; }
       if (e.ward > 0 && ((e.ward -= dt) <= 0 || e.wardBy.dead)) { e.ward = 0; e.wardBy = null; }
@@ -1274,6 +1976,7 @@ var Enemies = {
       if (e.elite && !e.aggro && d < 380) { e.aggro = true; Snd.play('aggro'); }
 
       if (d > lost && !e.boss && !e.def.pylon && !e.chain && !e.lk) {
+        if (e.def.sea) { e.dead = true; if (e.rm) e.rm.t = 0; continue; }
         var np = U.ring(p.x, p.y, this.ringMin(), this.ringMax());
         e.x = np.x; e.y = np.y;
         if (e.roll || e.cast) {
@@ -1294,6 +1997,8 @@ var Enemies = {
         e.vx = e.vy = 0;
       } else if (e.boss) {
         this.bossAI(e, dt, d);
+      } else if ((e.wet || e.def.sea) && (sk = SEA[e.type]) && sk.step) {
+        this[sk.step](e, dt, d, dx, dy, sp);
       } else if (e.def.pylon) {
         e.vx = e.vy = 0;
         if (!e.owner || e.owner.dead) e.dead = true;
@@ -1335,11 +2040,11 @@ var Enemies = {
           e.shootCd = U.rand(3.5, 5);
           FX.ring(e.x, e.y, e.r, e.r + 60, e.def.trim, 0.4, 3);
           FX.burst(e.x, e.y, 8, e.def.trim, 160, 0.4, 3);
-          var seen = d < Game.viewRadius();
+          var seen = d < Game.viewRadius(), kid = this.banned('swarm') ? 'grunt' : 'swarm';
           for (var sw = 0; sw < 4; sw++) {
             var sa2 = Math.random() * 6.28;
-            if (seen) this.summon('swarm', e.x + Math.cos(sa2) * 42, e.y + Math.sin(sa2) * 42);
-            else this.spawn('swarm', e.x + Math.cos(sa2) * 42, e.y + Math.sin(sa2) * 42, false);
+            if (seen) this.summon(kid, e.x + Math.cos(sa2) * 42, e.y + Math.sin(sa2) * 42);
+            else this.spawn(kid, e.x + Math.cos(sa2) * 42, e.y + Math.sin(sa2) * 42, false);
           }
         }
       } else if (e.def.charger) {
@@ -1363,7 +2068,7 @@ var Enemies = {
       }
 
       var gc = grid.cell, qr = e.r * 2.2;
-      var gx1 = e.lk ? -1e9 : Math.floor((e.x + qr) / gc), gy0 = Math.floor((e.y - qr) / gc), gy1 = Math.floor((e.y + qr) / gc);
+      var gx1 = e.lk || e.def.nest || e.sub || e.def.anchor || e.def.ship ? -1e9 : Math.floor((e.x + qr) / gc), gy0 = Math.floor((e.y - qr) / gc), gy1 = Math.floor((e.y + qr) / gc);
       for (var gx = Math.floor((e.x - qr) / gc); gx <= gx1; gx++) {
         for (var gy = gy0; gy <= gy1; gy++) {
           var bk = grid.bucket(gx, gy);
@@ -1384,10 +2089,15 @@ var Enemies = {
         }
       }
 
-      if (e.def.nest || e.def.pylon || e.zz || fz || e.cast) e.vx = e.vy = 0;
+      if ((e.def.nest && !e.wet) || e.def.pylon || e.zz || fz || e.cast) e.vx = e.vy = 0;
       var wasX = e.x, wasY = e.y;
       e.x += e.vx * dt;
       e.y += e.vy * dt;
+      if (e.def.sea && World.land(e.x, e.y, e.r * 0.5)) {
+        if (!World.land(e.x, wasY, e.r * 0.5)) e.y = wasY;
+        else if (!World.land(wasX, e.y, e.r * 0.5)) e.x = wasX;
+        else { e.x = wasX; e.y = wasY; }
+      }
       if (!e.boss && !e.lk) {
         World.resolve(e);
         var moved = Math.hypot(e.x - wasX, e.y - wasY);
@@ -1419,12 +2129,12 @@ var Enemies = {
 
       e.atkCd -= dt;
       var touch = e.r + p.r;
-      if (d < touch && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20)) {
+      if (d < touch && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20) && !e.sub && !e.calm) {
         e.atkCd = 0.8;
         p.hurt(e.def.beetle ? e.dmg * this.K.beetle.touchK : e.dmg);
       }
     }
-    this.nRoll = nRoll; this.nNest = nNest;
+    this.nRoll = nRoll; this.nNest = nNest; this.ship = ship;
     if (this.chains.length) this.chainTaut(dt);
     if (p.hook && (p.hook.dead || p.hook.cast !== 3 || p.hook.frz > 0)) p.hook = null;
   },
@@ -1460,8 +2170,8 @@ var Enemies = {
   announceUnlock: function () {
     for (var k in this.defs) {
       var d = this.defs[k];
-      if (d.fromBoss === Game.bossIndex && d.ru) {
-        var name = I18N.foe(k, d);
+      if (d.fromBoss && this.fromB(d) === Game.bossIndex && d.ru && !this.banned(k)) {
+        var name = this.foeName(k);
         setTimeout(function () { UI.toast(I18N.t('newFoe', { n: name })); }, 2800);
         return;
       }
@@ -1480,7 +2190,8 @@ var Enemies = {
   damage: function (e, amount, crit, srcX, srcY, knock) {
     if (e.dead) return;
     if (e.boss && e.state !== 'fight' && e.bd) Bosses.hit(e);
-    if (e.inv) { e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#b6e07a', 140); return; }
+    if (e.calm) this.provoke(e);
+    if (e.inv) { if (e.sub) return; e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#b6e07a', 140); return; }
     if (e.def.decoy) { FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 1, e.def.trim, 120); return; }
     var open = e.openT > 0 && e.openK > 1;
     if (open) amount *= e.openK;
@@ -1495,7 +2206,7 @@ var Enemies = {
     }
     e.hp -= amount;
     e.flash = 0.08;
-    if (knock && !e.def.heavy && !e.boss && !e.def.nest && !(e.def.ranged && e.aim > 0) && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
+    if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !(e.def.ranged && e.aim > 0) && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
       var a = U.angleTo(srcX, srcY, e.x, e.y);
       e.x += Math.cos(a) * knock;
       e.y += Math.sin(a) * knock;
@@ -1529,6 +2240,7 @@ var Enemies = {
 
     if (e.def.beetle && e.fuse > 0) { e.fuse = 0; this.beetleBoom(e, true); }
     if (e.esp === 3) this.eliteBomb(e);
+    if (e.def.ship) this.seaChest(e);
     if (e.def.split && !e.splitChild) {
       for (var s = 0; s < 3; s++) {
         var sa = Math.random() * 6.28;
@@ -1587,10 +2299,95 @@ var Enemies = {
     ctx.stroke();
   },
 
+  drawNet: function (ctx, c) {
+    var a = c.m[0], b = c.m[1], S = this.K.sea.net, L = U.dist(a.x, a.y, b.x, b.y) || 1;
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = c.cd > S.cd - 0.3 ? '#ffffff' : S.c;
+    ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#4a3a28'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    for (var s = 18; s < L - 10; s += 22) {
+      var k = s / L;
+      ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+  drawTorps: function (ctx) {
+    var T = this.torps;
+    for (var i = 0; i < T.length; i++) {
+      var o = T[i], ca = Math.cos(o.a), sa = Math.sin(o.a);
+      ctx.strokeStyle = '#e8fbff'; ctx.globalAlpha = 0.7; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x - ca * 70, o.y - sa * 70); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#1d2a33';
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, 15, 5, o.a, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+
+  drawSub: function (ctx, e) {
+    var a = Math.atan2(e.vy, e.vx), t = Game.time, i;
+    ctx.globalAlpha = 0.3; ctx.fillStyle = '#0b2a33';
+    ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r * 1.1, e.r * 0.7, a, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.65; ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 1.5;
+    for (i = 0; i < 3; i++) {
+      var k = (t * 1.5 + i / 3) % 1, bd = e.r * (0.8 + 2.2 * k);
+      ctx.beginPath(); ctx.arc(e.x - Math.cos(a) * bd, e.y - Math.sin(a) * bd, 2 + 3 * k, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (e.type === 'scope') {
+      ctx.globalAlpha = 1; ctx.fillStyle = '#1d2a33'; ctx.fillRect(e.x - 3, e.y - 16, 6, 16);
+      ctx.fillStyle = e.def.trim; ctx.fillRect(e.x - 3, e.y - 18, 9, 5);
+    }
+    ctx.globalAlpha = 1;
+  },
+  drawShells: function (ctx) {
+    var S = this.shells;
+    for (var i = 0; i < S.length; i++) {
+      var s = S[i];
+      if (s.w > 0) continue;
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
+      ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#2b2826'; ctx.strokeStyle = this.K.sea.mortar.c; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(s.x, s.y - s.h * 0.5, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  },
+  drawChains: function (ctx, e) {
+    var K = this.K.sea.sentry, L = e.cast === 2 ? K.r : (e.cast === 1 ? K.r * (0.3 + 0.7 * (1 - e.castT / K.wind)) : K.r * 0.3);
+    if (e.cast === 2) {
+      ctx.globalAlpha = 0.25; ctx.strokeStyle = K.c; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(e.x, e.y, K.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (var s = 0; s < 2; s++) {
+      var a = e.spin + s * Math.PI, x = e.x + Math.cos(a) * L, y = e.y + Math.sin(a) * L;
+      ctx.strokeStyle = '#2a3038'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = e.cast === 2 ? K.c : '#4a4a50';
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+    }
+  },
+  drawVortex: function (ctx, e) {
+    var K = this.K.sea.pump, R = K.R, pull = e.castL === 2, i;
+    ctx.strokeStyle = K.c; ctx.lineWidth = 2;
+    ctx.globalAlpha = pull ? 0.35 : 0.2 + 0.2 * Math.sin(Game.time * 14);
+    ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, Math.PI * 2); ctx.stroke();
+    if (pull) {
+      for (i = 0; i < 3; i++) {
+        var k = 1 - (Game.time * 0.7 + i / 3) % 1;
+        ctx.globalAlpha = 0.35 * (1 - k * 0.5);
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + (R - e.r) * k, e.spin + i * 2, e.spin + i * 2 + 2.4); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  },
+
   draw: function (ctx) {
     var list = Game.enemies;
+    if (this.torps.length) this.drawTorps(ctx);
+    if (this.shells.length) this.drawShells(ctx);
     for (var ci = 0; ci < this.chains.length; ci++) {
       var cm = this.chains[ci].m;
+      if (this.chains[ci].nm) { this.drawNet(ctx, this.chains[ci]); continue; }
       ctx.strokeStyle = this.chains[ci].cd > 0.6 ? '#ffffff' : '#7ae0ff';
       ctx.globalAlpha = 0.7;
       ctx.lineWidth = 3;
@@ -1615,6 +2412,9 @@ var Enemies = {
       if (e.boss && e.bd) { Bosses.draw(ctx, e); this.drawHpBar(ctx, e); continue; }
       if (d.decoy && e.owner) { Bosses.body(ctx, e, e.owner.bd, e.x, e.y, e.ang, 0.72, true); continue; }
       if (d.dummy) { this.drawDummy(ctx, e); continue; }
+      if (e.sub) { this.drawSub(ctx, e); continue; }
+      if (d.anchor) this.drawChains(ctx, e);
+      else if (e.type === 'pump' && e.castL) this.drawVortex(ctx, e);
 
       if (e.elite) GlowCache.draw(ctx, e.esp === 1 ? 'rgba(255,224,102,.4)' : (e.esp === 3 ? 'rgba(255,59,59,.45)' : 'rgba(162,75,214,.35)'), e.x, e.y, e.r * 2.1, 1);
       if (e.esp === 1 && (e.vx || e.vy)) {
@@ -1624,7 +2424,12 @@ var Enemies = {
         ctx.globalAlpha = 1;
       }
       if (e.boss) GlowCache.draw(ctx, 'rgba(240,162,74,.3)', e.x, e.y, e.r * 2.3, 1);
-      if (e.chain && !e.inv) GlowCache.draw(ctx, 'rgba(122,224,255,.45)', e.x, e.y, e.r * 2.4, 1);
+      if (e.chain && !e.inv && !e.chain.nm) GlowCache.draw(ctx, 'rgba(122,224,255,.45)', e.x, e.y, e.r * 2.4, 1);
+      if (e.wet && (e.vx || e.vy) && (e.type === 'runner' || e.type === 'charger')) {
+        ctx.strokeStyle = '#e8fbff'; ctx.globalAlpha = 0.45; ctx.lineWidth = e.r * 0.8;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x - Math.cos(e.ang) * e.r * 3, e.y - Math.sin(e.ang) * e.r * 3); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       ctx.save();
       ctx.translate(e.x, e.y);
@@ -1650,7 +2455,11 @@ var Enemies = {
         ctx.lineTo(-e.r * 0.4, 0);
         ctx.lineTo(-e.r * 0.8, e.r * 0.7);
         ctx.closePath();
-      } else if (e.type === 'brute' || e.type === 'roller' || e.boss) {
+      } else if (d.ship) {
+        ctx.moveTo(e.r * 1.25, 0); ctx.lineTo(e.r * 0.5, -e.r * 0.45); ctx.lineTo(-e.r, -e.r * 0.45);
+        ctx.lineTo(-e.r, e.r * 0.45); ctx.lineTo(e.r * 0.5, e.r * 0.45);
+        ctx.closePath();
+      } else if (e.type === 'brute' || e.type === 'roller' || e.type === 'mortar' || e.boss) {
         ctx.rect(-e.r * 0.85, -e.r * 0.85, e.r * 1.7, e.r * 1.7);
       } else if (e.type === 'nest') {
         for (var nk = 0; nk < 8; nk++) {
@@ -1663,8 +2472,8 @@ var Enemies = {
       } else if (e.type === 'splitter') {
         ctx.moveTo(e.r, 0); ctx.lineTo(0, -e.r); ctx.lineTo(-e.r, 0); ctx.lineTo(0, e.r);
         ctx.closePath();
-      } else if (e.type === 'spitter' || e.type === 'shellback' || e.type === 'muter') {
-        var sides = e.type === 'shellback' ? 6 : 5;
+      } else if (e.type === 'spitter' || e.type === 'shellback' || e.type === 'muter' || e.type === 'pump') {
+        var sides = e.type === 'shellback' || e.type === 'pump' ? 6 : 5;
         for (var k = 0; k < sides; k++) {
           var a = k / sides * Math.PI * 2;
           var px = Math.cos(a) * e.r, py = Math.sin(a) * e.r;
@@ -1736,3 +2545,8 @@ var Enemies = {
     }
   }
 };
+
+(function () {
+  var H = Enemies.K.hooker, S = Enemies.K.sea.harp;
+  for (var k in H) if (!(k in S)) S[k] = H[k];
+})();

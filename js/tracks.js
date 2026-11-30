@@ -71,7 +71,7 @@ var Tracks = {
   },
 
   rec: function (p) {
-    var r = { s: p.seed >>> 0, n: p.night ? 1 : 0, m: p.minor ? 1 : 0, v: p.fav ? 1 : 0, f: p.from || null };
+    var r = { s: p.seed >>> 0, n: p.night ? 1 : 0, m: (p.sea ? !p.lit : p.minor) ? 1 : 0, v: p.fav ? 1 : 0, f: p.from || null };
     if (p.sea) r.w = 1;
     return r;
   },

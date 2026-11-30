@@ -11,6 +11,8 @@ var Player = {
       level: 1, xp: 0, xpNeed: 0,
       fireCd: 0, frzT: 0, dashT: 0, dashCdT: 0, inv: 0, slowT: 0, novaCd: 6, burnCd: 0, killCount: 0,
       muteT: 0, hook: null,
+      netT: 0,
+      zapT: 0,
       fireT: 0, fireD: 0, fireTk: 0,
       orbA: 0, turretCd: 6, fragN: 0,
       evo: {}, evoN: 0, gunN: 0, sporeCd: 3,
@@ -92,13 +94,16 @@ var Player = {
   },
 
   _dbf: [],
+  cdt: function (p, dt) { return p.zapT > 0 ? dt * Enemies.K.sea.scope.cdK : dt; },
   debuffs: function (p) {
     var a = this._dbf;
     a.length = 0;
     if (p.muteT > 0) a.push('mute', p.muteT);
     if (p.frzT > 0) a.push('frz', p.frzT);
     else if (p.slowT > 0) a.push('slow', p.slowT);
-    if (p.hook) a.push('hook', 0);
+    if (p.netT > 0) a.push('net', p.netT);
+    if (p.zapT > 0) a.push('zap', p.zapT);
+    if (p.hook) a.push(p.hook.wet ? 'harp' : 'hook', 0);
     if (p.fireT > 0) a.push('fire', p.fireT);
     return a;
   },
@@ -157,10 +162,13 @@ var Player = {
     if (!p.alive) return;
 
     if (p.inv > 0) p.inv -= dt;
-    if (p.dashCdT > 0) p.dashCdT -= dt;
+    var cdt = this.cdt(p, dt);
+    if (p.dashCdT > 0) p.dashCdT -= cdt;
     if (p.dashGapT > 0) p.dashGapT -= dt;
-    if (p.dashCdT <= 0 && p.dashQ < Spells.dashMax(p) - 1 && (p.dashQT -= dt) <= 0) { p.dashQ++; p.dashQT = Spells.dashCd(p); }
+    if (p.dashCdT <= 0 && p.dashQ < Spells.dashMax(p) - 1 && (p.dashQT -= cdt) <= 0) { p.dashQ++; p.dashQT = Spells.dashCd(p); }
     if (p.slowT > 0) p.slowT -= dt;
+    if (p.netT > 0) p.netT -= dt;
+    if (p.zapT > 0) p.zapT -= dt;
     if (p.buffs.rage > 0) p.buffs.rage -= dt;
     if (p.buffs.haste > 0) p.buffs.haste -= dt;
     if (p.st.regen > 0) p.heal(p.st.regen * dt);
@@ -186,7 +194,7 @@ var Player = {
       World.touchCrates(p);
       if (!Save.data.set.low) FX.burst(p.x, p.y, 2, Content.skin(p.skin).trail, 40, 0.3, 3);
     } else {
-      var spd = p.st.speed * (p.slowT > 0 ? 0.55 : 1);
+      var spd = p.st.speed * (p.slowT > 0 ? 0.55 : 1) * (p.netT > 0 ? Enemies.K.sea.net.slow : 1) * (p.zapT > 0 ? Enemies.K.sea.scope.slow : 1);
       if (!hooked) {
         p.x += mv.x * spd * dt;
         p.y += mv.y * spd * dt;
@@ -265,7 +273,7 @@ var Player = {
     }
 
     if (p.st.nova > 0) {
-      if (!mute) p.novaCd -= dt;
+      if (!mute) p.novaCd -= cdt;
       if (mute) {
       } else if (p.novaCd <= 0 && p.evo.nova) {
         p.novaCd = 6;
@@ -287,12 +295,12 @@ var Player = {
       if (p.tideT >= 0) this.tide(p, dt);
     }
 
-    if (!mute && p.evo.chain && p.st.chain > 0 && (p.stormCd -= dt) <= 0) {
+    if (!mute && p.evo.chain && p.st.chain > 0 && (p.stormCd -= cdt) <= 0) {
       p.stormCd = 4;
       this.storm(p);
     }
 
-    if (!mute && p.st.spore > 0 && (p.sporeCd -= dt) <= 0) {
+    if (!mute && p.st.spore > 0 && (p.sporeCd -= cdt) <= 0) {
       p.sporeCd = p.evo.spore ? 10 : 5;
       this.spores(p);
     }
@@ -330,7 +338,7 @@ var Player = {
     }
 
     if (p.st.turret > 0 && !mute) {
-      p.turretCd -= dt;
+      p.turretCd -= cdt;
       var bat = p.evo.turret ? 2 : 1;
       if (p.turretCd <= 0 && Game.turrets.length < (p.st.turret + 1) * bat) {
         p.turretCd = 12;

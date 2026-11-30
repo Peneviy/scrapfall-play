@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.15',
+  version: '3.16',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -69,7 +69,10 @@ var CFG = {
     list: [
       { id: 'scrap', theme: 'scrap', hp: 1, dmg: 1, coin: 1, score: 1 },
       { id: 'sea', theme: 'sea', need: 'scrap', hp: 1.25, dmg: 1.25, coin: 1.25, score: 1.25,
-        sp: { from: 0.5, fromBoss: 1, small: 0.4, plateau: 1.7, opening: { grunt: 8, runner: 6, spitter: 3, brute: 1 } } }
+        sp: { from: 0.5, fromBoss: 1, plateau: 1.7, opening: { grunt: 5, runner: 3, spitter: 3, brute: 1 },
+          ban: ['swarm', 'shellback', 'splitter'], w: { grunt: 0.3, runner: 0.5 }, cnt: 0.67,
+          sea: { hp: 1.35, dmg: 1.35, loot: 1.55 },
+          add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 } } }
     ],
     soon: 5
   },
@@ -111,7 +114,7 @@ var CFG = {
     techGlow: 'rgba(176,126,245,.5)',
     buff: { rage: '#ffa726', haste: '#7ec8ff', shield: '#b07ef5' },
     debuff: '#ff4d6d',
-    debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c' },
+    debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c', net: '#e8d9a8', harp: '#ffd84a', zap: '#46f0ff' },
     enemyShot: '#ff4d8d',
     enemyShotGlow: 'rgba(255,77,141,.35)',
     spit: '#b6e07a',

@@ -157,7 +157,7 @@ var Save = {
       cd: 1 - 0.03 * u.cd,
       radius: 1 + 0.04 * (u.radius || 0),
       tech: 1 + 0.05 * (u.tech || 0),
-      regen: 0.5 * (u.regen || 0),
+      regen: 0.25 * (u.regen || 0),
       enemyHp: (1 + p * N.hp) * mh,
       startLevel: 1 + p * N.startLevel
     };

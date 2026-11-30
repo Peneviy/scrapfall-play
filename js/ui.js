@@ -690,13 +690,13 @@ var UI = {
       this.el('buffStrip').innerHTML = bh;
     }
 
-    var boss = Game.activeBoss();
+    var boss = Game.activeBoss() || Enemies.miniBoss();
     var bar = this.el('bossBar');
     if (boss) {
       bar.classList.remove('hidden');
       if (this.barBoss !== boss) {
         this.barBoss = boss;
-        this.el('bossName').textContent = I18N.name(boss.bd);
+        this.el('bossName').textContent = boss.bd ? I18N.name(boss.bd) : Enemies.foeName(boss.type);
       }
       this.el('bossFill').style.width = U.clamp(boss.hp / boss.maxHp * 100, 0, 100) + '%';
       this.el('bossHpText').textContent = Math.ceil(boss.hp / boss.maxHp * 100) + '%';

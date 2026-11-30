@@ -133,6 +133,7 @@ var Models = {
     var top = M.shade(body, 1.6);
     var HALF = Math.PI / 2;
     var boat = hull === 'boat';
+    if (boat && window.Enemies && Enemies.sea[type]) return this.seaFoe(type, d);
     var afloat = { grunt: 1, runner: 1, brute: 1, charger: 1, hooker: 1, spitter: 1, shellback: 1, splitter: 1, medic: 1, muter: 1 };
     var ks = boat && afloat[type] ? 0.8 : 1;
     return this.build(function (raw) {
@@ -365,6 +366,224 @@ var Models = {
       } else {
         add(B(1.4, 1.2, 1.4), body, 0, 0.9, 0);
         add(B(0.12, 0.2, 0.7), trim, 0.72, 1.1, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      }
+    });
+  },
+
+  seaFoe: function (type, d) {
+    var M = this, B = M.B, C = M.C, K = M.K, S = M.S, T = M.T;
+    var body = d.body, trim = d.trim, top = M.shade(body, 1.5), dark = M.DARK, metal = M.METAL;
+    var HALF = Math.PI / 2, foam = '#cfeef2', rubber = '#26221f', rope = '#8a6a45';
+    return this.build(function (a) {
+      var hull = function (len, hw, x, bow, h, side, deck) {
+        var R = hw / 0.866, bz = bow / (1.5 * R), x1 = x + len / 2;
+        a(B(len, h, hw * 2), side, x, h / 2, 0);
+        a(C(R, R, h, 3), side, x1 + bow / 3, h / 2, 0, 0, HALF, 0, 1, 1, bz);
+        a(B(len - 0.06, 0.06, hw * 2 - 0.14), deck, x, h + 0.02, 0);
+        a(C(R * 0.84, R * 0.84, 0.06, 3), deck, x1 - 0.03 + bow * 0.84 / 3, h + 0.02, 0, 0, HALF, 0, 1, 1, bz);
+      };
+      var wake = function (x0, hw, wl) {
+        var wr = hw * 0.8 / 0.866;
+        a(C(wr, wr, 0.02, 3), foam, x0 - wl * 2 / 3, 0.02, 0, 0, HALF, 0, 1, 1, wl / (1.5 * wr));
+      };
+      var i, x, z;
+      if (type === 'grunt') {
+        a(B(1.8, 0.32, 1.24), '#c9b48a', -0.08, 0.16, 0);
+        a(B(0.42, 0.08, 1.24), '#c9b48a', 0.95, 0.3, 0, 0, 0, 0.55);
+        a(B(1.7, 0.05, 1.08), '#5a4636', -0.08, 0.33, 0);
+        a(B(1.84, 0.06, 0.06), body, -0.08, 0.34, 0.62);
+        a(B(1.84, 0.06, 0.06), body, -0.08, 0.34, -0.62);
+        a(B(0.7, 0.48, 0.8), body, -0.2, 0.6, 0);
+        a(B(0.78, 0.08, 0.88), top, -0.2, 0.86, 0);
+        a(B(0.08, 0.14, 0.6), trim, 0.16, 0.66, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(B(0.5, 0.12, 0.12), metal, 0.48, 0.45, 0.3);
+        a(B(0.5, 0.12, 0.12), metal, 0.48, 0.45, -0.3);
+        a(B(0.26, 0.46, 0.3), metal, -1.1, 0.42, 0);
+        a(B(0.14, 0.4, 0.14), dark, -1.16, 0.1, 0);
+        wake(-1.0, 0.6, 0.7);
+      } else if (type === 'runner') {
+        hull(1.0, 0.42, -0.35, 0.95, 0.3, '#ece7dc', body);
+        a(B(0.62, 0.16, 0.34), dark, -0.42, 0.42, 0);
+        a(B(0.2, 0.34, 0.22), body, 0.12, 0.5, 0, 0, 0, -0.35);
+        a(B(0.07, 0.06, 0.66), metal, 0.06, 0.68, 0);
+        a(S(0.17, 6, 4), trim, 0.22, 0.76, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(B(0.5, 0.05, 0.5), trim, 0.5, 0.33, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(C(0.1, 0.12, 0.22, 6), metal, -0.9, 0.16, 0, 0, 0, HALF);
+        wake(-0.9, 0.45, 1.0);
+      } else if (type === 'brute') {
+        hull(1.3, 0.82, -0.25, 0.72, 0.36, '#8a3a2a', '#3d3f42');
+        for (i = 0; i < 3; i++) {
+          x = -0.85 + i * 0.5;
+          a(T(0.17, 0.07, 5, 10), rubber, x, 0.3, 0.86);
+          a(T(0.17, 0.07, 5, 10), rubber, x, 0.3, -0.86);
+        }
+        a(T(0.2, 0.09, 5, 10), rubber, 1.08, 0.3, 0.16, 0, HALF, 0);
+        a(T(0.2, 0.09, 5, 10), rubber, 1.08, 0.3, -0.16, 0, HALF, 0);
+        a(B(0.72, 0.56, 0.96), body, -0.2, 0.66, 0);
+        a(B(0.8, 0.08, 1.04), top, -0.2, 0.97, 0);
+        a(B(0.06, 0.14, 0.8), trim, 0.17, 0.78, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(B(0.6, 0.12, 0.04), trim, -0.2, 0.78, 0.49, 0, 0, 0, 1, 1, 1, 'glow');
+        a(B(0.6, 0.12, 0.04), trim, -0.2, 0.78, -0.49, 0, 0, 0, 1, 1, 1, 'glow');
+        a(C(0.16, 0.19, 0.5, 8), '#2b2826', -0.72, 0.9, 0);
+        a(C(0.17, 0.17, 0.1, 8), trim, -0.72, 1.0, 0);
+        wake(-0.92, 0.7, 0.8);
+      } else if (type === 'charger') {
+        hull(1.25, 0.48, -0.35, 1.05, 0.28, '#9aa3a8', '#4a4f55');
+        for (i = -1; i <= 1; i += 2) {
+          a(C(0.11, 0.11, 0.95, 8), body, -0.15, 0.44, i * 0.3, 0, 0, HALF);
+          a(C(0.08, 0.08, 0.04, 8), trim, 0.33, 0.44, i * 0.3, 0, 0, HALF, 1, 1, 1, 'glow');
+        }
+        a(B(0.46, 0.32, 0.42), body, -0.62, 0.5, 0);
+        a(B(0.08, 0.1, 0.36), trim, -0.38, 0.56, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(C(0.025, 0.025, 0.6, 4), dark, -0.72, 0.9, 0);
+        a(B(0.18, 0.2, 0.3), metal, -1.02, 0.3, 0);
+        wake(-1.0, 0.5, 1.0);
+      } else if (type === 'nest') {
+        for (i = -1; i <= 1; i += 2) {
+          a(B(1.9, 0.42, 0.5), '#6d6a62', -0.05, 0.21, i * 0.72);
+          a(B(1.9, 0.05, 0.42), '#4d4b47', -0.05, 0.44, i * 0.72);
+          a(S(0.08, 5, 4), trim, 0.85, 0.52, i * 0.72, 0, 0, 0, 1, 1, 1, 'glow');
+          a(S(0.08, 5, 4), trim, -0.95, 0.52, i * 0.72, 0, 0, 0, 1, 1, 1, 'glow');
+        }
+        a(B(0.5, 0.2, 1.94), body, 0.72, 0.42, 0);
+        a(B(0.42, 0.34, 0.6), top, 0.72, 0.68, -0.5);
+        a(B(0.05, 0.12, 0.5), trim, 0.95, 0.72, -0.5, 0, 0, 0, 1, 1, 1, 'glow');
+        a(B(1.35, 0.06, 0.9), '#3a3530', -0.35, 0.12, 0, 0, 0, 0.08);
+        a(B(0.7, 0.2, 0.5), '#c9b48a', -0.2, 0.22, 0);
+        a(B(0.3, 0.2, 0.3), M.shade('#7d5a44', 1), -0.25, 0.4, 0);
+        a(C(0.06, 0.08, 1.1, 6), '#e2a05c', 0.55, 1.0, 0.72);
+        a(B(1.2, 0.07, 0.07), '#e2a05c', 0.05, 1.52, 0.45, 0.45, 0.55, 0);
+        a(B(0.05, 0.35, 0.05), dark, -0.42, 1.3, 0.14);
+      } else if (type === 'link') {
+        hull(1.05, 0.52, -0.3, 0.72, 0.3, '#d8d2c0', body);
+        a(C(0.22, 0.22, 0.86, 10), rope, -0.62, 0.55, 0, HALF);
+        a(C(0.27, 0.27, 0.05, 10), dark, -0.62, 0.55, 0.45, HALF);
+        a(C(0.27, 0.27, 0.05, 10), dark, -0.62, 0.55, -0.45, HALF);
+        for (i = 0; i < 3; i++) a(S(0.07, 5, 4), '#ff8a3c', -0.62, 0.8, -0.28 + i * 0.28);
+        a(B(0.42, 0.4, 0.5), body, 0.12, 0.52, 0);
+        a(B(0.48, 0.06, 0.56), top, 0.12, 0.74, 0);
+        a(B(0.06, 0.12, 0.4), trim, 0.35, 0.58, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(S(0.1, 5, 4), trim, 0.12, 0.86, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        wake(-0.85, 0.5, 0.6);
+      } else if (type === 'hooker') {
+        hull(1.15, 0.58, -0.32, 0.85, 0.3, '#b8b0a0', '#4a3a2c');
+        a(C(0.18, 0.22, 0.2, 8), metal, 0.48, 0.42, 0);
+        a(C(0.07, 0.09, 0.8, 6), dark, 0.82, 0.62, 0, 0, 0, HALF);
+        a(K(0.11, 0.32, 4), trim, 1.3, 0.62, 0, 0, 0, -HALF, 1, 1, 1, 'glow');
+        a(T(0.2, 0.06, 4, 10), '#d6c39a', 0.02, 0.4, 0, HALF);
+        a(B(0.5, 0.46, 0.7), body, -0.55, 0.6, 0);
+        a(B(0.56, 0.07, 0.76), top, -0.55, 0.86, 0);
+        a(B(0.06, 0.12, 0.56), trim, -0.29, 0.68, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        wake(-0.9, 0.55, 0.7);
+      } else if (type === 'muter') {
+        a(C(0.82, 0.74, 0.46, 12), '#c8402a', 0, 0.2, 0);
+        a(C(0.84, 0.84, 0.1, 12), '#efe9dc', 0, 0.3, 0);
+        a(C(0.7, 0.7, 0.06, 12), '#5a2a24', 0, 0.45, 0);
+        for (i = 0; i < 4; i++) {
+          var la = i * HALF + HALF / 2;
+          a(B(0.08, 0.95, 0.08), dark, Math.cos(la) * 0.32, 0.9, Math.sin(la) * 0.32, Math.sin(la) * 0.25, 0, -Math.cos(la) * 0.25);
+        }
+        a(C(0.3, 0.3, 0.08, 8), dark, 0, 1.36, 0);
+        a(K(0.38, 0.6, 8), body, 0, 1.62, 0, Math.PI);
+        a(T(0.36, 0.05, 4, 12), trim, 0, 1.9, 0, HALF, 0, 0, 1, 1, 1, 'glow');
+        a(S(0.12, 5, 4), trim, 0, 1.55, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(T(0.5, 0.04, 4, 12), trim, 0, 0.52, 0, HALF, 0, 0, 1, 1, 1, 'glow');
+      } else if (type === 'spitter') {
+        hull(1.35, 0.62, -0.25, 0.8, 0.32, '#7a7f84', '#5a4e40');
+        for (i = 0; i < 3; i++) {
+          x = -0.6 + i * 0.45;
+          for (z = -1; z <= 1; z += 2) {
+            a(C(0.07, 0.09, 0.42, 6), rubber, x, 0.44, z * 0.7, HALF);
+            a(C(0.05, 0.05, 0.03, 6), trim, x, 0.44, z * 0.9, HALF, 0, 0, 1, 1, 1, 'glow');
+          }
+        }
+        a(B(0.55, 0.4, 0.62), body, -0.45, 0.58, 0);
+        a(B(0.6, 0.07, 0.68), top, -0.45, 0.8, 0);
+        a(B(0.06, 0.12, 0.5), trim, -0.17, 0.64, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(C(0.035, 0.045, 1.0, 5), dark, 0.25, 0.85, 0);
+        a(B(0.3, 0.14, 0.03), trim, 0.1, 1.28, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        wake(-0.95, 0.6, 0.7);
+      } else if (type === 'diver') {
+        a(C(0.38, 0.38, 1.2, 10), body, -0.1, 0.3, 0, 0, 0, HALF);
+        a(S(0.38, 10, 6), body, 0.5, 0.3, 0);
+        a(K(0.38, 0.55, 10), M.shade(body, 0.8), -0.98, 0.3, 0, 0, 0, HALF);
+        for (i = 0; i < 2; i++) a(C(0.4, 0.4, 0.08, 10), trim, -0.45 + i * 0.55, 0.3, 0, 0, 0, HALF, 1, 1, 1, 'glow');
+        a(B(0.08, 0.6, 0.06), dark, -1.05, 0.3, 0);
+        a(B(0.08, 0.06, 0.8), dark, -1.05, 0.3, 0);
+        a(B(0.1, 0.12, 0.26), trim, 0.86, 0.36, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(B(0.5, 0.14, 0.08), metal, -0.05, 0.64, 0.2);
+        a(B(0.5, 0.14, 0.08), metal, -0.05, 0.64, -0.2);
+        a(S(0.3, 8, 6), '#2a2c30', -0.05, 0.86, 0);
+        a(T(0.3, 0.05, 4, 10), '#b3301c', -0.05, 0.86, 0, HALF);
+        a(C(0.04, 0.06, 0.18, 5), '#6a6f76', -0.05, 1.2, 0);
+      } else if (type === 'mortar') {
+        hull(1.5, 0.66, -0.15, 0.5, 0.34, '#6a5a48', '#4a3e32');
+        a(C(0.44, 0.5, 0.14, 12), dark, 0.15, 0.42, 0);
+        a(C(0.3, 0.36, 0.75, 10), body, 0.25, 0.75, 0, 0, 0, -0.5);
+        a(C(0.27, 0.27, 0.05, 10), trim, 0.43, 1.1, 0, 0, 0, -0.5, 1, 1, 1, 'glow');
+        for (i = 0; i < 3; i++) {
+          a(S(0.13, 6, 4), '#2b2826', -0.4 + i * 0.22, 0.47, 0.46);
+          a(S(0.13, 6, 4), '#2b2826', -0.4 + i * 0.22, 0.47, -0.46);
+        }
+        a(B(0.42, 0.42, 0.62), body, -0.78, 0.55, 0);
+        a(B(0.48, 0.07, 0.68), top, -0.78, 0.78, 0);
+        a(B(0.06, 0.1, 0.46), trim, -0.55, 0.62, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        wake(-0.95, 0.6, 0.5);
+      } else if (type === 'scope') {
+        a(C(0.42, 0.42, 1.6, 10), '#2a3640', -0.1, 0.12, 0, 0, 0, HALF);
+        a(S(0.42, 10, 6), '#2a3640', 0.7, 0.12, 0);
+        a(K(0.42, 0.5, 10), '#2a3640', -1.15, 0.12, 0, 0, 0, HALF);
+        a(B(0.6, 0.5, 0.36), body, 0.05, 0.55, 0);
+        a(B(0.64, 0.06, 0.4), top, 0.05, 0.82, 0);
+        a(B(0.05, 0.1, 0.3), trim, 0.36, 0.66, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(C(0.05, 0.05, 0.7, 6), dark, 0.2, 1.15, 0);
+        a(B(0.24, 0.12, 0.1), dark, 0.28, 1.5, 0);
+        a(B(0.04, 0.08, 0.08), trim, 0.41, 1.5, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        for (z = -1; z <= 1; z += 2) {
+          a(C(0.025, 0.03, 0.8, 4), metal, -0.15, 1.2, z * 0.16);
+          a(S(0.07, 6, 4), trim, -0.15, 1.62, z * 0.16, 0, 0, 0, 1, 1, 1, 'glow');
+        }
+      } else if (type === 'sentry') {
+        a(C(0.8, 0.7, 0.5, 12), '#2a2a2e', 0, 0.22, 0);
+        a(C(0.82, 0.82, 0.14, 12), trim, 0, 0.4, 0);
+        a(C(0.6, 0.8, 0.3, 12), '#2a2a2e', 0, 0.62, 0);
+        a(C(0.42, 0.6, 0.14, 12), trim, 0, 0.84, 0);
+        a(C(0.2, 0.24, 0.3, 8), metal, 0, 1.06, 0);
+        a(T(0.26, 0.05, 4, 10), dark, 0, 1.2, 0, HALF);
+        a(S(0.13, 6, 4), trim, 0, 1.32, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      } else if (type === 'pump') {
+        a(C(1.0, 0.95, 0.36, 8), '#5a5a52', 0, 0.18, 0);
+        a(C(0.96, 0.96, 0.06, 8), '#3e3e38', 0, 0.38, 0);
+        a(C(0.6, 0.3, 0.5, 12), body, 0, 0.62, 0);
+        a(C(0.3, 0.3, 0.04, 10), dark, 0, 0.86, 0);
+        a(T(0.58, 0.06, 4, 14), trim, 0, 0.88, 0, HALF, 0, 0, 1, 1, 1, 'glow');
+        for (i = 0; i < 3; i++) {
+          var pa = i * 2.094 + 0.5, pc = Math.cos(pa), ps = Math.sin(pa);
+          a(B(0.34, 0.3, 0.3), metal, pc * 0.74, 0.56, ps * 0.74, 0, -pa, 0);
+          a(B(0.3, 0.09, 0.09), dark, pc * 0.5, 0.7, ps * 0.5, 0, -pa, 0);
+          a(S(0.06, 5, 4), trim, pc * 0.9, 0.76, ps * 0.9, 0, 0, 0, 1, 1, 1, 'glow');
+        }
+      } else if (type === 'frigate') {
+        hull(1.7, 0.42, -0.2, 0.75, 0.34, '#cfc8b8', '#5a4a38');
+        for (i = 0; i < 5; i++) {
+          x = 0.55 - i * 0.3;
+          for (z = -1; z <= 1; z += 2) {
+            a(C(0.05, 0.06, 0.26, 6), rubber, x, 0.44, z * 0.46, HALF);
+            a(C(0.035, 0.035, 0.02, 6), trim, x, 0.44, z * 0.6, HALF, 0, 0, 1, 1, 1, 'glow');
+          }
+        }
+        a(B(0.7, 0.32, 0.56), body, -0.25, 0.5, 0);
+        a(B(0.4, 0.26, 0.5), top, -0.1, 0.79, 0);
+        a(B(0.06, 0.1, 0.42), trim, 0.11, 0.84, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        a(C(0.1, 0.12, 0.36, 8), '#2b2826', -0.5, 0.84, 0);
+        a(C(0.11, 0.11, 0.06, 8), trim, -0.5, 1.03, 0);
+        for (i = 0; i < 2; i++) {
+          x = i ? -0.85 : 0.45;
+          a(C(0.025, 0.035, 1.1, 5), dark, x, 1.0, 0);
+          a(B(0.04, 0.04, 0.6), dark, x, 1.32, 0);
+        }
+        a(B(0.28, 0.14, 0.02), trim, 0.31, 1.5, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        wake(-1.1, 0.45, 0.8);
       }
     });
   },
@@ -1013,6 +1232,25 @@ var Models = {
     });
   },
 
+  seaChest: function () {
+    var M = this, B = M.B, S = M.S, K = M.K;
+    return this.build(function (add) {
+      add(B(2.3, 1.2, 1.5), '#3e5a5a', 0, 0.6, 0);
+      add(B(2.42, 0.34, 1.62), '#2f4646', 0, 1.34, 0);
+      for (var i = -1; i <= 1; i += 2) {
+        add(B(0.16, 1.56, 1.6), '#6a6f76', i * 0.72, 0.8, 0);
+        add(B(0.14, 0.16, 1.66), '#8a8f96', i * 0.72, 1.56, 0);
+      }
+      add(B(2.46, 0.14, 0.14), '#6a6f76', 0, 0.36, 0.78);
+      var sh = [[-0.95, 0.3, 0.76, '#e8d9c4'], [0.3, 1.0, 0.76, '#f0b8a8'], [-0.3, 0.45, -0.76, '#e8d9c4'], [0.95, 0.9, -0.76, '#f0b8a8'],
+        [-0.4, 1.52, 0.4, '#e8d9c4'], [0.4, 1.52, -0.3, '#f0b8a8']];
+      for (i = 0; i < sh.length; i++) add(S(0.2, 7, 5), sh[i][3], sh[i][0], sh[i][1], sh[i][2], 0, 0, 0, 1, 0.55, 1);
+      add(K(0.12, 0.34, 6), '#d8c8a8', 1.05, 1.58, 0.5, 0, 0, -0.8);
+      add(B(0.36, 0.44, 0.1), '#7dffd0', 0, 0.95, 0.8, 0, 0, 0, 1, 1, 1, 'glow');
+      add(B(1.2, 0.08, 0.08), '#7dffd0', 0, 1.2, 0.82, 0, 0, 0, 1, 1, 1, 'glow');
+    });
+  },
+
   raft: function () {
     var M = this, C = M.C, T = M.T, B = M.B, HALF = Math.PI / 2;
     return this.build(function (add) {
@@ -1046,6 +1284,288 @@ var Models = {
       layer(0, 0.34, '#8dbf5c', 105, 0.5);
       layer(0, 0.37, '#74a84c', 150, 0.3);
     });
+  },
+
+  postKinds: { hut: 1, pier: 1, bwall: 1, tower: 1, mast: 1, bunker: 1, blocks: 1, hulk: 1 },
+  post: function (w, add, r, occ) {
+    var M = this, B = M.fastBox, HP = Math.PI / 2, i, j, su, sv;
+    var C = function (rt, rb, h, n) { return M.tpl('C' + rt + ',' + rb + ',' + h + ',' + n, function () { return M.C(rt, rb, h, n); }); };
+    var TD = M.tpl('dod', function () { return new THREE.DodecahedronGeometry(1); });
+    var TRI = M.tpl('C1,1,1,3', function () { return M.C(1, 1, 1, 3); });
+    var TIRE = M.tpl('Tt', function () { return M.T(3.2, 1.3, 5, 10); });
+    var pick = function (a) { return a[Math.floor(r() * a.length)]; };
+    var ax = w.w >= w.h, L = ax ? w.w : w.h, D = ax ? w.h : w.w;
+    var dr = w.door || [0, 1], du = ax ? dr[0] : dr[1], dv = ax ? dr[1] : dr[0];
+    var bx = function (su, sy, sv, col, u, y, v, t, yaw, p) {
+      if (ax) add(B(su, sy, sv), col, u, y, v, t || 0, yaw || 0, -(p || 0));
+      else add(B(sv, sy, su), col, v, y, u, p || 0, yaw || 0, -(t || 0));
+    };
+    var at = function (geo, col, u, y, v, sx, sy, sz, rx, ry, rz) {
+      add(geo, col, ax ? u : v, y, ax ? v : u, rx || 0, ry || 0, rz || 0, sx, sy, sz);
+    };
+    var lie = function (geo, col, u, y, v, k) {
+      var alongX = ax ? !k : !!k;
+      add(geo, col, ax ? u : v, y, ax ? v : u, alongX ? 0 : HP, 0, alongX ? HP : 0);
+    };
+    var gable = function (col, u, y, v, wd, ht, th) {
+      add(TRI, col, ax ? u : v, y + ht / 3, ax ? v : u, -HP, 0, ax ? HP : 0, wd / 1.732, th, ht / 1.5);
+    };
+    var woods = ['#8a6a45', '#6b4f33', '#a07c52', '#7a5c3a'], greys = ['#8a8274', '#77705f', '#9a917c'];
+    var irons = ['#5d5752', '#7a3b2a', '#6e6a64', '#8a6a2f', '#4a3e34'], tarps = ['#2f5f7a', '#4d6a4a', '#7a6a3a', '#5a3f4a'];
+    var slabs = ['#9a978f', '#8a877f', '#a8a49a', '#7f7c74'], sheets = ['#8a4a2a', '#6e6a64', '#5d5752', '#7a3b2a', '#8a6a2f'];
+
+    if (w.kind === 'hut') {
+      var fl = 9 + r() * 4, pc = 13, n = dv || du;
+      var bl = L - 8 - (du ? pc : 0), bd = D - 8 - (dv ? pc : 0), bu = -du * pc / 2, bv = -dv * pc / 2;
+      var hb = 19 + r() * 6, y0 = fl + 2.4, wt = y0 + hb, grey = r() < 0.45, wc = grey ? pick(greys) : pick(woods);
+      var nu = Math.max(2, Math.round(L / 24));
+      for (i = 0; i <= nu; i++) {
+        su = -L / 2 + 4 + (L - 8) * i / nu;
+        for (j = -1; j <= 1; j += 2) at(C(1.5, 2, fl + 5, 5), '#4a3a2c', su, (fl - 5) / 2, j * (D / 2 - 4));
+        if (i < nu && r() < 0.6) bx((L - 8) / nu * 1.08, 1.2, 1.2, '#5a4636', su + (L - 8) / nu / 2, fl * 0.45, (r() < 0.5 ? -1 : 1) * (D / 2 - 4), 0, 0, (r() < 0.5 ? 1 : -1) * 0.36);
+      }
+      for (su = -L / 2 + 2.6; su < L / 2 - 1; su += 4.6) bx(4.3, 2.4, D - 4, pick(woods), su, fl + 1.2, (r() - 0.5) * 0.8);
+      bx(bl, hb, bd, wc, bu, y0 + hb / 2, bv);
+      var bc = grey ? greys : woods;
+      for (su = bu - bl / 2 + 2; su < bu + bl / 2 - 1; su += 4.5) {
+        for (j = -1; j <= 1; j += 2) if (r() < 0.75) bx(2.4, hb * (0.9 + r() * 0.1), 0.8, pick(bc), su, y0 + hb * 0.47, bv + j * (bd / 2 + 0.3));
+      }
+      for (sv = bv - bd / 2 + 2; sv < bv + bd / 2 - 1; sv += 5) {
+        for (j = -1; j <= 1; j += 2) if (r() < 0.6) bx(0.8, hb * (0.9 + r() * 0.1), 2.6, pick(bc), bu + j * (bl / 2 + 0.3), y0 + hb * 0.47, sv);
+      }
+      var np = 2 + Math.floor(r() * 3);
+      for (i = 0; i < np; i++) {
+        j = r() < 0.5 ? 1 : -1;
+        bx(7 + r() * 9, 6 + r() * 8, 0.9, i ? pick(irons) : pick(tarps), bu + (r() - 0.5) * (bl - 14), y0 + 4 + r() * (hb - 11), bv + j * (bd / 2 + 0.9), 0, 0, (r() - 0.5) * 0.2);
+      }
+      var dOff = (r() - 0.5) * (dv ? bl : bd) * 0.3;
+      for (j = -1; j <= 1; j += 2) {
+        for (i = -1; i <= 1; i += 2) {
+          var wu = bu + i * bl * 0.27;
+          if ((dv === j && Math.abs(wu - (bu + dOff)) < 9) || r() < 0.3) continue;
+          var wy = y0 + hb * 0.58, wv = bv + j * (bd / 2 + 0.5);
+          bx(6, 5.5, 1.1, '#1c1a18', wu, wy, wv);
+          bx(8, 1, 1.6, woods[1], wu, wy - 3.2, wv);
+          bx(8, 1, 1.6, woods[1], wu, wy + 3.2, wv);
+          if (r() < 0.4) bx(9, 1.3, 1.7, pick(woods), wu, wy, wv, 0, 0, (r() < 0.5 ? 1 : -1) * 0.6);
+        }
+      }
+      if (r() < 0.5) bx(1.1, 4.5, 5, '#1c1a18', bu + (du ? -du : 1) * (bl / 2 + 0.5), y0 + hb * 0.62, bv);
+      var dbx = function (sa, sy, sb, col, a, y, b, lean) {
+        if (dv) bx(sa, sy, sb, col, a, y, b, lean || 0);
+        else bx(sb, sy, sa, col, b, y, a, 0, 0, lean || 0);
+      };
+      var aC = dv ? bu : bv, face = dv ? bv + dv * bd / 2 : bu + du * bl / 2, edge = n * (dv ? D / 2 : L / 2), fLen = dv ? bl : bd;
+      var da = aC + dOff;
+      dbx(7.5, 13, 1.2, '#241e18', da, y0 + 6.5, face + n * 0.4);
+      dbx(6.4, 12.4, 0.8, pick(woods), da + 0.4, y0 + 6.3, face + n * 0.9);
+      dbx(9.5, 1.4, 1.8, woods[1], da, y0 + 13.6, face + n * 0.9);
+      var rl = edge - n * 2.4;
+      if (da - 4 - (aC - fLen / 2 - 3) > 4) dbx(da - 4 - (aC - fLen / 2 - 3), 1.2, 1.2, '#5a4636', (da - 4 + aC - fLen / 2 - 3) / 2, fl + 9.5, rl);
+      if (aC + fLen / 2 + 3 - (da + 4) > 4) dbx(aC + fLen / 2 + 3 - (da + 4), 1.2, 1.2, '#5a4636', (aC + fLen / 2 + 3 + da + 4) / 2, fl + 9.5, rl);
+      for (su = aC - fLen / 2 - 3; su <= aC + fLen / 2 + 3; su += 9) if (Math.abs(su - da) > 4) dbx(1.4, 8.4, 1.4, '#5a4636', su, fl + 6.6, rl);
+      for (j = -1; j <= 1; j += 2) dbx(1.2, fl + 7, 1.2, '#5a4636', da + j * 2.8, (fl + 1) / 2, edge + n * 1.6, -n * 0.3);
+      for (i = 0; i < 3; i++) {
+        var ry = 2.5 + i * 3;
+        dbx(5.6, 0.9, 0.9, '#6b4f33', da, ry, edge + n * (1.6 + ((fl + 1) / 2 - ry) * 0.31));
+      }
+      var rc = pick(['#6e6a64', '#6e6a64', '#8a4a2a', '#6b5a48', '#5d5752']), ov = 4, top;
+      var slope = function (sl, t, yc, vc, w2) {
+        bx(w2, 1.6, sl, rc, bu, yc, vc, t);
+        var ct = Math.cos(t), st = Math.sin(t), ru = M.shade(rc, 0.8);
+        for (var cu = bu - w2 / 2 + 1.5; cu < bu + w2 / 2 - 1; cu += 4.2) bx(1.1, 0.7, sl - 1, ru, cu, yc + 0.9 * ct, vc + 0.9 * st, t);
+        var nq = 1 + Math.floor(r() * 2);
+        for (var q = 0; q < nq; q++) {
+          var s = (r() - 0.5) * sl * 0.5;
+          bx(7 + r() * 9, 0.6, 6 + r() * 7, r() < 0.4 ? pick(tarps) : pick(irons), bu + (r() - 0.5) * w2 * 0.6, yc - s * st + 1.4 * ct, vc + s * ct + 1.4 * st, t, (r() - 0.5) * 0.3);
+        }
+      };
+      if (r() < 0.65) {
+        var th = 0.4 + r() * 0.14, hw = bd / 2 + ov, sl = hw / Math.cos(th), rh = (bd / 2) * Math.tan(th);
+        for (j = -1; j <= 1; j += 2) slope(sl, j * th, wt + rh - (hw / 2) * Math.tan(th), bv + j * hw / 2, bl + 8);
+        bx(bl + 9, 1.6, 3, M.shade(rc, 0.7), bu, wt + rh + 0.8, bv);
+        for (j = -1; j <= 1; j += 2) gable(wc, bu + j * (bl / 2 - 0.4), wt, bv, bd, rh, 1.4);
+        if (r() < 0.35) at(TIRE, '#211e1c', bu + (r() - 0.5) * bl * 0.5, wt + rh + 2, bv, 1, 1, 1, HP);
+        top = wt + rh;
+      } else {
+        var ts = 0.2 + r() * 0.08, sg = r() < 0.5 ? 1 : -1, hw2 = bd / 2 + ov, rise = hw2 * Math.tan(ts);
+        slope(hw2 * 2 / Math.cos(ts), sg * ts, wt - 1 + rise, bv, bl + 8);
+        bx(bl, rise * 2, 1.2, wc, bu, wt + rise - 1, bv - sg * bd / 2);
+        for (j = -1; j <= 1; j += 2) bx(1.2, rise * 1.6, bd * 0.5, wc, bu + j * bl / 2, wt + rise * 0.8 - 1, bv - sg * bd / 4);
+        top = wt + rise * 2;
+      }
+      if (r() < 0.55) {
+        var pu = bu + (r() < 0.5 ? 1 : -1) * bl * 0.3;
+        at(C(1.3, 1.3, 13, 6), '#3d3f42', pu, top + 2, bv - bd * 0.15);
+        bx(4, 0.8, 4, '#2a2826', pu, top + 8.8, bv - bd * 0.15);
+      }
+      at(C(4, 4, 8, 8), pick(['#7a3b2a', '#2f5560', '#8a6a2f']), bu + (r() - 0.5) * bl * 0.6, 4, dv ? -dv * (D / 2 - 9) : (r() - 0.5) * 8);
+      occ.push([-w.w / 2, w.w / 2, top]);
+    } else if (w.kind === 'pier') {
+      var dk = 6.5, out = du || 1;
+      for (su = -L / 2 + 5; su < L / 2; su += 20) for (j = -1; j <= 1; j += 2) at(C(1.4, 1.7, 15, 5), '#4a3a2c', su, 0, j * (D / 2 - 2.5));
+      for (j = -1; j <= 1; j += 2) bx(L - 2, 1.8, 1.8, '#5a4636', 0, dk - 1.6, j * (D / 2 - 3.5));
+      for (su = -L / 2 + 2.2; su < L / 2 - 1; su += 4.4) {
+        if (r() < 0.07) continue;
+        bx(3.7, 1.2, D - 1 + (r() - 0.5) * 2.4, pick(woods.concat(greys)), su, dk + (r() - 0.5) * 0.3, (r() - 0.5) * 1.2, (r() - 0.5) * 0.06, (r() - 0.5) * 0.06);
+      }
+      var eu = out * (L / 2 - 5);
+      for (j = -1; j <= 1; j += 2) at(C(1.8, 1.8, 6, 6), '#3d3f42', eu, dk + 2.5, j * (D / 2 - 3));
+      at(M.tpl('Tr', function () { return M.T(2.4, 0.6, 4, 10); }), '#c8b48a', eu - out * 9, dk + 1.2, -D * 0.2, 1, 1, 1, HP);
+      bx(6, 5, 6, '#6b4a2a', eu - out * 20, dk + 3, D * 0.2, 0, 0.4);
+      if (r() < 0.6) at(C(1.8, 1.5, 3, 7), '#5d5752', eu - out * 28, dk + 2, -D * 0.25);
+      occ.push([-w.w / 2, w.w / 2, 9]);
+    } else if (w.kind === 'bwall') {
+      var gp = w.gap || [0, 0], u0 = -L / 2, TW = M.tpl('Tw', function () { return M.T(3, 0.35, 3, 8); });
+      while (u0 < L / 2 - 0.5) {
+        var seg = Math.min(L / 2 - u0, 34 + r() * 30);
+        if (L / 2 - u0 - seg < 14) seg = L / 2 - u0;
+        var uc = u0 + seg / 2;
+        if (r() < 0.6) {
+          bx(seg, 3, 14, '#6f6c64', uc, 1.5, 0);
+          for (su = u0; su < u0 + seg - 0.5; su += 11) {
+            var sw = Math.min(11, u0 + seg - su), hh = 27 + r() * 6;
+            bx(sw - 0.7, hh, 9, pick(slabs), su + sw / 2, hh / 2, (r() - 0.5) * 1.2, r() < 0.12 ? (r() - 0.5) * 0.25 : 0, (r() - 0.5) * 0.04);
+            if (r() < 0.25) bx(sw * 0.5, 6 + r() * 10, 9.4, '#5a4a3a', su + sw / 2, 8 + r() * 10, 0);
+          }
+        } else {
+          for (su = u0 + 2; su <= u0 + seg - 1; su += 16) at(C(1.2, 1.5, 31, 5), '#3d3f42', su, 15.5, 0);
+          bx(seg, 1.4, 1.4, '#3d3f42', uc, 26, 1.4);
+          bx(seg, 1.4, 1.4, '#3d3f42', uc, 7, 1.4);
+          for (su = u0; su < u0 + seg - 1; su += 6.5) {
+            var shh = 21 + r() * 7;
+            bx(7.6, shh, 1.1, pick(sheets), su + 3.8, shh / 2 + 1 + r() * 2, 2.6 + (r() - 0.5) * 1.2, (r() - 0.5) * 0.1, 0, (r() - 0.5) * 0.1);
+          }
+        }
+        if (r() < 0.6) for (su = u0 + 2.5; su < u0 + seg; su += 5) at(TW, '#4a4640', su, 33, 0, 1, 1, 1, 0, ax ? HP : 0, 0);
+        u0 += seg;
+      }
+      for (j = 0; j < 2; j++) {
+        if (!gp[j]) continue;
+        var ge = j ? L / 2 : -L / 2, gs = j ? 1 : -1;
+        bx(10, 3.5, 9, pick(slabs), ge + gs * 7, 2, (r() - 0.5) * 4, (r() - 0.5) * 0.5, r(), (r() - 0.5) * 0.4);
+        for (i = 0; i < 4; i++) at(TD, pick(slabs), ge + gs * (2 + r() * 14), 1.5, (r() - 0.5) * 16, 2.5 + r() * 2.5, 1.6 + r() * 1.5, 2.5 + r() * 2.5, r(), r(), r());
+        for (i = 0; i < 3; i++) bx(0.7, 10 + r() * 8, 0.7, '#4a3e34', ge - gs * (1 + r() * 3), 22 + r() * 6, (r() - 0.5) * 6, (r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.8);
+      }
+      occ.push([-w.w / 2, w.w / 2, 32]);
+    } else if (w.kind === 'tower') {
+      var tw = 46 + r() * 8, lg = '#5d5752';
+      for (i = 0; i < 4; i++) {
+        var lu = (i & 1 ? 1 : -1) * 11, lv = (i & 2 ? 1 : -1) * 11;
+        bx(2.4, tw + 2, 2.4, lg, lu, tw / 2, lv, -(lv > 0 ? 1 : -1) * 0.03, 0, -(lu > 0 ? 1 : -1) * 0.03);
+      }
+      for (j = -1; j <= 1; j += 2) {
+        for (i = 0; i < 2; i++) {
+          var yb = tw * (0.28 + i * 0.4);
+          bx(1.2, 30, 1.2, lg, 0, yb, j * 11, 0, 0, (i ? 1 : -1) * 0.62);
+          bx(1.2, 30, 1.2, lg, j * 11, yb, 0, (i ? 1 : -1) * 0.62);
+        }
+        bx(24, 1.4, 1.4, lg, 0, tw * 0.5, j * 11);
+        bx(1.4, 1.4, 24, lg, j * 11, tw * 0.5, 0);
+      }
+      bx(30, 3, 30, '#6b4f33', 0, tw + 1.5, 0);
+      for (j = -1; j <= 1; j += 2) {
+        bx(30, 9, 1.2, pick(sheets), 0, tw + 7.5, j * 14.4);
+        bx(1.2, 9, 30, pick(sheets), j * 14.4, tw + 7.5, 0);
+        for (i = 0; i < 2; i++) bx(1.4, 14, 1.4, lg, j * 13, tw + 10, (i ? 1 : -1) * 13);
+      }
+      for (i = 0; i < 4; i++) {
+        if (dv) bx(6.5, 3, 4, i % 2 ? '#b8a27a' : '#a8926a', -10 + i * 6.6, tw + 13.5, dv * 13.4, 0, (r() - 0.5) * 0.2);
+        else bx(4, 3, 6.5, i % 2 ? '#b8a27a' : '#a8926a', du * 13.4, tw + 13.5, -10 + i * 6.6, 0, (r() - 0.5) * 0.2);
+      }
+      bx(34, 1.4, 34, '#6e6a64', 0, tw + 17.6, 0, 0.1);
+      bx(14, 1.5, 12, '#8a4a2a', 5, tw + 18.1, -4, 0.1);
+      var sx = du * 8, sz = dv * 8;
+      bx(1.4, 5, 1.4, lg, sx, tw + 5.5, sz);
+      lie(C(3.2, 3.6, 6, 8), '#3d3f42', sx, tw + 9, sz, du ? 0 : 1);
+      lie(C(2.9, 2.9, 0.6, 8), '#2a2c30', sx + du * 3.2, tw + 9, sz + dv * 3.2, du ? 0 : 1);
+      var lb = dv ? [0, -dv * 14.8] : [-du * 14.8, 0];
+      for (i = 0; i < Math.floor(tw / 5); i++) bx(dv ? 5 : 0.8, 0.8, dv ? 0.8 : 5, lg, lb[0], 3 + i * 5, lb[1]);
+      for (j = -1; j <= 1; j += 2) bx(0.9, tw, 0.9, lg, lb[0] + (dv ? j * 2.6 : 0), tw / 2, lb[1] + (dv ? 0 : j * 2.6));
+      occ.push([-15, 15, tw + 18]);
+    } else if (w.kind === 'mast') {
+      var mh = w.mh || 110, sec = 12, ns = Math.ceil((mh - 5) / sec);
+      bx(16, 5, 16, '#8a877f', 0, 2.5, 0);
+      for (i = 0; i < ns; i++) {
+        var ys = 5 + i * sec, mc = i % 2 ? '#cfc8b4' : '#9a4a34', ww = 7 - i * 3 / ns;
+        for (j = 0; j < 4; j++) bx(1, sec + 0.4, 1, mc, (j & 1 ? 1 : -1) * ww / 2, ys + sec / 2, (j & 2 ? 1 : -1) * ww / 2);
+        for (j = -1; j <= 1; j += 2) {
+          bx(ww + 1, 0.8, 0.8, mc, 0, ys + sec, j * ww / 2);
+          bx(0.8, 0.8, ww + 1, mc, j * ww / 2, ys + sec, 0);
+        }
+        bx(0.7, sec * 1.15, 0.7, mc, 0, ys + sec / 2, ww / 2, 0, 0, i % 2 ? 0.5 : -0.5);
+      }
+      at(C(4.5, 1.2, 1.6, 10), '#a8a49a', 0, mh * 0.6, 5, 1, 1, 1, 1.1);
+      bx(0.6, 14, 0.6, '#3d3f42', 2, mh + 7, 0);
+      bx(0.6, 10, 0.6, '#3d3f42', -2, mh + 5, 1);
+      at(C(1.7, 1.7, 2.6, 8), '#5a1a14', 0, mh + 1.3, 0);
+      occ.push([-8, 8, 6]);
+    } else if (w.kind === 'bunker') {
+      var bn = dv || 1;
+      bx(L - 8, 24, D - 8, '#8d8a80', 0, 12, 0);
+      bx(L, 4, D, '#9a978f', 0, 25.5, 0);
+      bx(L - 10, 3, D - 12, '#a8a49a', 0, 29, 0);
+      for (su = -L / 2 + 14; su < L / 2 - 8; su += 22) for (j = -1; j <= 1; j += 2) bx(12, 2.4, 1, '#1c1a18', su, 17, j * (D / 2 - 3.6));
+      for (j = -1; j <= 1; j += 2) bx(1, 2.4, 10, '#1c1a18', j * (L / 2 - 3.6), 17, 0);
+      var dpos = (r() - 0.5) * L * 0.4;
+      bx(14, 18, 1.2, '#4a4f58', dpos, 9, bn * (D / 2 - 3.4));
+      bx(16, 1.6, 2, '#3d3f42', dpos, 18.6, bn * (D / 2 - 3.2));
+      bx(14.2, 1.6, 1.4, '#8a3a2a', dpos, 13, bn * (D / 2 - 3.1));
+      for (su = -L / 2 + 6; su < L / 2 - 4; su += 7) bx(6.2, 3, 4, r() < 0.5 ? '#b8a27a' : '#a8926a', su, 32, -bn * (D / 2 - 6), 0, (r() - 0.5) * 0.2);
+      at(C(2, 2, 8, 6), '#5d5752', L * 0.3, 33, 0);
+      bx(5, 1, 5, '#3d3f42', L * 0.3, 37.2, 0);
+      for (i = 0; i < 2; i++) bx(10 + r() * 14, 0.8, 8 + r() * 8, '#6f9a5a', (r() - 0.5) * L * 0.6, 30.6, (r() - 0.5) * D * 0.3);
+      occ.push([-w.w / 2, w.w / 2, 30]);
+    } else if (w.kind === 'blocks') {
+      for (su = -L / 2 + 7; su < L / 2 - 5; su += 15 + r() * 4) {
+        if (r() < 0.55) bx(12.5, 11 + r() * 3, 12.5, pick(slabs), su, 6.5, (r() - 0.5) * 3, (r() - 0.5) * 0.1, (r() - 0.5) * 0.5);
+        else {
+          var hc = r() < 0.5 ? '#3d3f42' : '#7a3b2a';
+          bx(2.4, 22, 2.4, hc, su, 8, 0, 0.8);
+          bx(2.4, 22, 2.4, hc, su, 8, 0, -0.8);
+          bx(22, 2.4, 2.4, hc, su, 8, 0, 0, 0, 0.55);
+        }
+      }
+      occ.push([-w.w / 2, w.w / 2, 14]);
+    } else if (w.kind === 'hulk') {
+      var rs = ['#5a3a2c', '#6b4232', '#4f3428'], bow = du || 1;
+      var list = (r() < 0.5 ? 1 : -1) * (0.05 + r() * 0.05), pch = -bow * 0.045;
+      var hl = L * 0.72, bwl = L * 0.24, hc2 = -bow * L * 0.1;
+      var yy = function (u, y) { return y - u * pch; };
+      bx(hl, 30, D, rs[0], hc2, yy(hc2, 9), 0, list, 0, pch);
+      bx(hl + 0.6, 3, D + 0.8, '#8a3a2a', hc2, yy(hc2, 1.5), 0, list, 0, pch);
+      bx(hl + 0.4, 1.6, D + 0.6, rs[2], hc2, yy(hc2, 23.5), 0, list, 0, pch);
+      var bu2 = hc2 + bow * (hl / 2 + bwl / 3);
+      add(TRI, rs[0], ax ? bu2 : 0, yy(bu2, 9), ax ? 0 : bu2, 0, ax ? (bow > 0 ? HP : -HP) : (bow > 0 ? 0 : Math.PI), 0, D / 1.732, 30, bwl / 1.5);
+      bx(hl - 4, 1.6, D - 5, '#4a4038', hc2, yy(hc2, 24.4), 0, list, 0, pch);
+      for (j = -1; j <= 1; j += 2) bx(hl - 2, 4, 1.2, rs[1], hc2, yy(hc2, 26.6), j * (D / 2 - 0.8), list, 0, pch);
+      for (i = 0; i < 3; i++) {
+        var hu = hc2 + (i - 1) * hl * 0.2 + bow * hl * 0.1;
+        bx(15, 3, D * 0.45, i === 1 ? '#141210' : '#3a3430', hu, yy(hu, 26.2), 0, list, 0, pch);
+      }
+      var sc = hc2 - bow * (hl / 2 - L * 0.11);
+      bx(L * 0.17, 20, D * 0.72, '#a8a294', sc, yy(sc, 34.5), 0, list, 0, pch);
+      bx(L * 0.175, 3, D * 0.74, '#1c1a18', sc, yy(sc, 40), 0, list, 0, pch);
+      bx(L * 0.19, 2, D * 0.8, '#6e6a64', sc, yy(sc, 45.5), 0, list, 0, pch);
+      bx(2.4, 13, D * 0.73, '#8a4a2a', sc + bow * 5, yy(sc, 32), 0, list, 0, pch);
+      var fu = sc - bow * L * 0.03;
+      at(C(4.6, 5.4, 15, 8), '#7a3424', fu, yy(fu, 53), 0);
+      at(C(4.7, 4.7, 2.5, 8), '#1f1c1a', fu, yy(fu, 59.6), 0);
+      for (j = -1; j <= 1; j += 2) {
+        for (i = 0; i < 2; i++) {
+          var ho = hc2 + (r() - 0.5) * hl * 0.7;
+          bx(8 + r() * 8, 6 + r() * 6, 1, '#141210', ho, yy(ho, 12), j * (D / 2 + 0.4), list, 0, pch);
+        }
+        for (i = 0; i < 4; i++) {
+          var hs = hc2 + (r() - 0.5) * hl * 0.9;
+          bx(2 + r() * 2, 8 + r() * 10, 0.8, '#8a4a2a', hs, yy(hs, 15), j * (D / 2 + 0.45), list, 0, pch);
+        }
+      }
+      var mu = hc2 + bow * hl * 0.18;
+      add(C(1.5, 2.1, 52, 6), '#5d5752', ax ? mu : 4, yy(mu, 29), ax ? 4 : mu, ax ? 0 : HP, 0.5, ax ? HP : 0);
+      if (r() < 0.5) bx(34, 16, 15, pick(['#2f5560', '#7a3424', '#6b6a3a']), hc2 + bow * hl * 0.02, yy(hc2, 33.5), (r() - 0.5) * 6, list + 0.06, 0.15, pch);
+      occ.push([-w.w / 2, w.w / 2, 40]);
+    }
   },
 
   turret: function () {
@@ -1200,6 +1720,81 @@ var Models = {
       } else if (kind === 'drift') {
         add(C(0.2, 0.27, 3.0, 6), '#ffffff', 0, 0.12, 0, 0, 0, Math.PI / 2);
         add(C(0.09, 0.12, 0.9, 5), '#ffffff', 0.5, 0.42, 0.2, 0.5, 0, 0.9);
+      } else if (kind === 'fire') {
+        add(C(0.95, 1, 0.06, 12), '#3a3632', 0, 0.03, 0);
+        for (var fs = 0; fs < 8; fs++) {
+          var fa = fs / 8 * Math.PI * 2;
+          add(new THREE.DodecahedronGeometry(0.26), fs % 2 ? '#6f7b80' : '#58656e', Math.cos(fa) * 1.05, 0.14, Math.sin(fa) * 1.05, fa, fs, 0, 1, 0.7, 1);
+        }
+        for (var fg = 0; fg < 3; fg++) {
+          var ga2 = fg / 3 * Math.PI * 2 + 0.4;
+          add(C(0.09, 0.11, 1.1, 5), fg ? '#2a211c' : '#3a2a20', Math.cos(ga2) * 0.3, 0.16, Math.sin(ga2) * 0.3, 0, -ga2, Math.PI / 2 - 0.25);
+        }
+        add(B(0.3, 0.06, 0.3), '#7a2a14', 0.05, 0.1, -0.1);
+        for (var ft = 0; ft < 3; ft++) {
+          var ta = ft / 3 * Math.PI * 2;
+          add(C(0.035, 0.035, 1.9, 4), '#5a4636', Math.cos(ta) * 0.42, 0.9, Math.sin(ta) * 0.42, -Math.sin(ta) * 0.24, 0, Math.cos(ta) * 0.24);
+        }
+        add(B(0.03, 0.6, 0.03), '#3a3632', 0, 1.45, 0);
+        add(C(0.26, 0.2, 0.3, 8), '#3d3f42', 0, 1.0, 0);
+      } else if (kind === 'net') {
+        for (var nsd = -1; nsd <= 1; nsd += 2) add(B(0.12, 2.3, 0.12), '#6b5a48', nsd * 1.35, 1.15, 0, 0, 0, nsd * 0.04);
+        add(B(2.8, 0.05, 0.05), '#c8b48a', 0, 2.15, 0);
+        for (var nx = -1.2; nx <= 1.21; nx += 0.3) add(B(0.03, 1.35, 0.03), '#3f4a3a', nx, 1.45, 0.02, 0, 0, nx * 0.07);
+        for (var ny = 0.85; ny <= 2.06; ny += 0.24) add(B(2.45, 0.03, 0.03), '#3f4a3a', 0, ny, 0.02);
+        for (var nf = -1; nf <= 1; nf++) add(B(0.16, 0.12, 0.12), '#e8a82e', nf * 0.8, 2.12, 0.06);
+        add(new THREE.IcosahedronGeometry(0.45), '#3f4a3a', 0.6, 0.12, 0.45, 0, 0, 0, 1.2, 0.35, 0.9);
+        add(B(0.5, 0.3, 0.4), '#8a6a45', -0.7, 0.15, 0.5, 0, 0.5, 0);
+      } else if (kind === 'skiff') {
+        var sr = 0.14;
+        add(B(2.2, 0.16, 0.86), '#6b4f33', -0.1, 0.18, 0, sr);
+        for (var sk = -1; sk <= 1; sk += 2) {
+          add(B(2.2, 0.5, 0.08), '#7a5c3a', -0.1, 0.45 + sk * 0.06, sk * 0.45, sr);
+          add(B(2.24, 0.09, 0.11), '#2f5560', -0.1, 0.72 + sk * 0.06, sk * 0.46, sr);
+        }
+        add(C(0.5, 0.5, 0.62, 3), '#7a5c3a', 1.05, 0.46, 0, 0, Math.PI / 2, 0, 1, 1, 0.8);
+        add(B(0.08, 0.5, 0.92), '#6b4f33', -1.2, 0.45, 0, sr);
+        add(B(0.24, 0.06, 0.84), '#8a6a45', 0.2, 0.55, 0, sr);
+        add(B(0.24, 0.06, 0.84), '#8a6a45', -0.7, 0.55, 0, sr);
+        add(B(2.2, 0.05, 0.1), '#a07c52', -0.1, 0.62, 0.15, sr, 0.12, 0);
+        add(B(0.4, 0.05, 0.16), '#a07c52', 1.0, 0.62, 0.27, sr, 0.12, 0);
+      } else if (kind === 'laundry') {
+        for (var lp = -1; lp <= 1; lp += 2) add(B(0.1, 2.0, 0.1), '#6b5a48', lp * 1.7, 1.0, 0, 0, 0, -lp * 0.05);
+        for (var lh = -1; lh <= 1; lh += 2) add(B(1.72, 0.03, 0.03), '#c8b48a', lh * 0.85, 1.83, 0, 0, 0, lh * 0.06);
+        var rag = ['#d8d0c0', '#8a4a3a', '#5a7a8a', '#b8a27a', '#4d6a4a'];
+        for (var lr = 0; lr < 5; lr++) {
+          var lx = -1.3 + lr * 0.62, lw = 0.32 + (lr % 3) * 0.1, lhh = 0.45 + (lr % 2) * 0.3;
+          add(B(lw, lhh, 0.03), rag[lr], lx, 1.78 + Math.abs(lx) * 0.06 - lhh / 2, 0, 0, lr % 2 ? 0.15 : -0.1, 0);
+        }
+        add(B(0.5, 0.03, 0.4), '#d8d0c0', 0.6, 0.02, 0.5, 0, 0.6, 0);
+      } else if (kind === 'garden') {
+        var gp2 = [[-0.7, -0.3], [0.5, -0.5], [0.1, 0.6], [1.1, 0.4]];
+        for (var gi = 0; gi < gp2.length; gi++) {
+          var gx = gp2[gi][0], gz = gp2[gi][1];
+          add(T(0.55, 0.24, 5, 10), '#211e1c', gx, 0.22, gz, Math.PI / 2);
+          add(C(0.46, 0.46, 0.12, 8), '#4a3a2a', gx, 0.32, gz);
+          for (var gs = 0; gs < 3; gs++) {
+            var ga3 = gs * 2.1 + gi;
+            add(new THREE.IcosahedronGeometry(0.16 + (gs % 2) * 0.06), gs ? '#4f9a4a' : '#6bb45a', gx + Math.cos(ga3) * 0.2, 0.48, gz + Math.sin(ga3) * 0.2);
+          }
+          if (gi % 2) add(M.S(0.07, 5, 4), '#c8402c', gx + 0.15, 0.6, gz);
+        }
+        add(C(0.2, 0.16, 0.35, 7), '#5d5752', -0.3, 0.17, 1.0);
+      } else if (kind === 'stack') {
+        add(C(0.5, 0.5, 1.3, 9), '#7a3b2a', -0.6, 0.65, -0.3);
+        add(C(0.53, 0.53, 0.08, 9), '#3a3632', -0.6, 1.0, -0.3);
+        add(C(0.5, 0.5, 1.3, 9), '#2f5560', 0.35, 0.65, -0.55);
+        add(C(0.5, 0.5, 1.3, 9), '#8a6a2f', -0.1, 0.5, 0.7, Math.PI / 2, 0, 0);
+        add(B(1.0, 0.8, 0.9), '#6b4a2a', 0.9, 0.4, 0.3, 0, 0.3, 0);
+        add(B(0.7, 0.55, 0.65), '#7a5530', 0.85, 1.07, 0.3, 0, 0.7, 0);
+        add(new THREE.DodecahedronGeometry(0.6), '#2f5f7a', -1.2, 0.3, 0.5, 0.2, 0.4, 0, 1.1, 0.5, 0.9);
+        add(T(0.3, 0.1, 4, 10), '#c8b48a', 0.2, 0.06, 1.2, Math.PI / 2);
+      } else if (kind === 'sandbag') {
+        var sbc = ['#b8a27a', '#a8926a', '#c8b48a'];
+        for (var sb = 0; sb < 9; sb++) {
+          var up = sb >= 5, si = up ? sb - 5 + 0.5 : sb, sa2 = (si / 4 - 0.5) * 1.1;
+          add(B(0.72, 0.3, 0.42), sbc[sb % 3], Math.sin(sa2) * 2, up ? 0.44 : 0.15, -(1 - Math.cos(sa2)) * 2, 0, sa2, 0);
+        }
       } else if (kind === 'sign') {
         add(B(0.14, 3.2, 0.14), '#5d5752', -0.7, 1.6, 0);
         add(B(0.14, 3.2, 0.14), '#5d5752', 0.7, 1.6, 0);

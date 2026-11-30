@@ -241,6 +241,7 @@ var Game = {
       if (e.dead || e.zz || e.inv) continue;
       if (skip && skip.indexOf(e) >= 0) continue;
       var d = U.dist2(x, y, e.x, e.y);
+      if (e.calm && d > Enemies.K.sea.frigate.aimR * Enemies.K.sea.frigate.aimR) continue;
       if (e.pylon) d *= 0.36;
       else if (e.openT > 0 && e.openK > 1) d *= 0.25;
       else if (e.def.medic) d *= 0.49;
@@ -703,6 +704,14 @@ var Game = {
           ctx.globalAlpha = ga;
         }
         ctx.fillRect(mx - 3, my - 3, 6, 6);
+      } else if (o.def.ship) {
+        ctx.save();
+        ctx.translate(mx, my); ctx.rotate(o.ang);
+        ctx.fillStyle = o.calm ? '#e8e0c8' : '#ff5a3c';
+        ctx.beginPath();
+        ctx.moveTo(6, 0); ctx.lineTo(2, -2.5); ctx.lineTo(-5, -2.5); ctx.lineTo(-5, 2.5); ctx.lineTo(2, 2.5);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
       } else if (o.elite || o.wave) {
         ctx.fillStyle = '#e45cff';
         var s = o.elite ? 4 : 3;
@@ -742,7 +751,7 @@ var Game = {
     this.overBars(ctx, p, x, y - 1, w, false);
   },
 
-  _obIds: ['mute', 'frz', 'slow', 'hook', 'fire'],
+  _obIds: ['mute', 'frz', 'slow', 'net', 'zap', 'hook', 'harp', 'fire'],
   overBars: function (ctx, p, x, y, w, label) {
     var dmax = Spells.dashMax(p), cd = Spells.dashCd(p) || 1, i;
     var dn = (p.dashCdT <= 0 ? 1 : 0) + (dmax > 1 ? p.dashQ : 0);

@@ -90,6 +90,9 @@ I18N.add('tr', {
     debuff_frz: 'BUZ', debuffEff_frz: 'hareket edemezsin',
     debuff_slow: 'YAVAŞLIK', debuffEff_slow: '-%45 hız',
     debuff_hook: 'KANCA', debuffEff_hook: 'atılma kurtarır',
+    debuff_net: 'AĞ', debuffEff_net: '-%55 hız',
+    debuff_zap: 'ŞOK', debuffEff_zap: '-%35 hız, yetenekler yarı hızda dolar',
+    debuff_harp: 'ZIPKIN', debuffEff_harp: 'atılma kurtarır',
     debuff_fire: 'ATEŞ', debuffEff_fire: 'makineni yakar',
     aimAuto: 'Nişan: otomatik',
     aimMouse: 'Nişan: fare',
@@ -267,6 +270,21 @@ I18N.add('tr', {
     roller: ['Silindir'],
     medic: ['Sıhhiyeci'],
     hooker: ['Kancacı'],
-    muter: ['Susturucu']
+    muter: ['Susturucu'],
+    sea_grunt: ['Düz tekne'],
+    sea_runner: ['Jet ski'],
+    sea_brute: ['Römorkör'],
+    sea_charger: ['Torpido botu'],
+    sea_nest: ['Yüzer havuz'],
+    sea_link: ['Ağ tekneleri'],
+    sea_hooker: ['Zıpkıncı'],
+    sea_muter: ['Siren şamandırası'],
+    sea_spitter: ['Gambot'],
+    sea_diver: ['Mayın dronu'],
+    sea_mortar: ['Havan mavnası'],
+    sea_scope: ['Periskop'],
+    sea_sentry: ['Nöbetçi şamandıra'],
+    sea_pump: ['Pompa'],
+    sea_frigate: ['Fırkateyn']
   }
 });

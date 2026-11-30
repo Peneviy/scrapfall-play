@@ -939,8 +939,11 @@ var Snd = {
     avoid: 1,
     seaWind: 0.5,
     surf: 0.3,
-    buoy: 0.05,
-    buoyOften: 0.3,
+    buoy: 0.035,
+    buoyOften: 0.25,
+    bourdon: 0.3,
+    seaArp: 0.6,
+    seaLute: 0.88,
     cut: 1,
     night: 0.35,
     heart: 0.16,
@@ -968,18 +971,28 @@ var Snd = {
     { n: 'вера', q: 0, h: 1, m: [[0, 4, 1], [1, 5, 1], [2, 4, 1], [3, 2, 1], [4, 1, 1], [5, 2, 1], [6, 0, 2]] },
     { n: 'тепло', q: 0, h: 1, m: [[0, 1, 1], [1, 2, 1], [2, 4, 2], [4, 2, 1], [5, 1, 1], [6, 0, 2]] }
   ].concat([
-    { n: 'прилив', q: 1, m: [[0, 0, 2], [2, 1, 1], [3, 2, 3], [6, 4, 5], [11, 5, 1], [12, 4, 2], [14, 2, 1], [15, 4, 9]] },
-    { n: 'качка', q: 1, m: [[0, 4, 2], [2, 2, 1], [3, 4, 3], [6, 7, 6], [12, 4, 2], [14, 2, 1], [15, 1, 9]] },
-    { n: 'парус', q: 1, m: [[0, 0, 3], [3, 2, 2], [5, 4, 1], [6, 7, 5], [11, 6, 1], [12, 4, 12]] },
-    { n: 'чайка', q: 1, m: [[0, 4, 3], [3, 7, 5], [8, 4, 1], [9, 2, 3], [12, 4, 2], [14, 5, 1], [15, 7, 3], [18, 4, 6]] },
-    { n: 'волна', q: 1, m: [[0, 2, 2], [2, 1, 1], [3, 4, 3], [6, 7, 2], [8, 5, 1], [9, 4, 3], [12, 2, 3], [15, 4, 9]] },
-    { n: 'отлив', q: 0, m: [[0, 4, 2], [2, 3, 1], [3, 2, 2], [5, 1, 1], [6, 0, 6], [12, 2, 2], [14, 1, 1], [15, 0, 9]] },
-    { n: 'причал', q: 0, m: [[0, 2, 3], [3, 4, 2], [5, 2, 1], [6, 1, 3], [9, 2, 3], [12, 0, 12]] },
+    { n: 'прилив', q: 1, tn: 'whistle', m: [[0, 0, 2], [2, 1, 1], [3, 2, 3], [6, 4, 5], [11, 5, 1], [12, 4, 2], [14, 2, 1], [15, 4, 9]] },
+    { n: 'качка', q: 1, tn: 'lute', m: [[0, 4, 2], [2, 2, 1], [3, 4, 3], [6, 7, 6], [12, 4, 2], [14, 2, 1], [15, 1, 9]] },
+    { n: 'парус', q: 1, tn: 'lute', m: [[0, 0, 3], [3, 2, 2], [5, 4, 1], [6, 7, 5], [11, 6, 1], [12, 4, 12]] },
+    { n: 'чайка', q: 1, tn: 'whistle', m: [[0, 4, 3], [3, 7, 5], [8, 4, 1], [9, 2, 3], [12, 4, 2], [14, 5, 1], [15, 7, 3], [18, 4, 6]] },
+    { n: 'волна', q: 1, tn: 'lute', m: [[0, 2, 2], [2, 1, 1], [3, 4, 3], [6, 7, 2], [8, 5, 1], [9, 4, 3], [12, 2, 3], [15, 4, 9]] },
+    { n: 'отлив', q: 0, tn: 'whistle', m: [[0, 4, 2], [2, 3, 1], [3, 2, 2], [5, 1, 1], [6, 0, 6], [12, 2, 2], [14, 1, 1], [15, 0, 9]] },
+    { n: 'причал', q: 0, tn: 'lute', m: [[0, 2, 3], [3, 4, 2], [5, 2, 1], [6, 1, 3], [9, 2, 3], [12, 0, 12]] },
     { n: 'якорь', q: 0, m: [[0, 0, 2], [2, -1, 1], [3, 0, 3], [6, 2, 5], [11, 1, 1], [12, 0, 12]] },
-    { n: 'зыбь', q: 0, m: [[0, 4, 5], [5, 5, 1], [6, 4, 2], [8, 2, 1], [9, 1, 3], [12, 2, 6], [18, 0, 6]] },
-    { n: 'гавань', q: 0, m: [[0, 7, 2], [2, 6, 1], [3, 4, 3], [6, 2, 2], [8, 4, 1], [9, 2, 3], [12, 1, 5], [17, -1, 1], [18, 0, 6]] }
+    { n: 'зыбь', q: 0, tn: 'lute', m: [[0, 4, 5], [5, 5, 1], [6, 4, 2], [8, 2, 1], [9, 1, 3], [12, 2, 6], [18, 0, 6]] },
+    { n: 'гавань', q: 0, tn: 'whistle', m: [[0, 7, 2], [2, 6, 1], [3, 4, 3], [6, 2, 2], [8, 4, 1], [9, 2, 3], [12, 1, 5], [17, -1, 1], [18, 0, 6]] },
+    { n: 'перебор', q: 1, tn: 'lute', m: [[0, 0, 2], [2, 4, 1], [3, 7, 2], [5, 4, 1], [6, 9, 2], [8, 7, 1], [9, 4, 3], [12, 2, 2], [14, 4, 1], [15, 7, 2], [17, 6, 1], [18, 4, 6]] },
+    { n: 'перекат', q: 0, tn: 'lute', m: [[0, 7, 2], [2, 4, 1], [3, 2, 2], [5, 4, 1], [6, 0, 2], [8, 2, 1], [9, 4, 3], [12, 2, 2], [14, 1, 1], [15, 0, 2], [17, -3, 1], [18, 0, 6]] },
+    { n: 'зов', q: 1, tn: 'whistle', m: [[0, 0, 3], [3, 4, 3], [6, 7, 5], [11, 6, 1], [12, 4, 2], [14, 6, 1], [15, 4, 9]] },
+    { n: 'маяк', q: 0, tn: 'whistle', m: [[0, 7, 3], [3, 6, 2], [5, 5, 1], [6, 4, 5], [11, 3, 1], [12, 2, 2], [14, 1, 1], [15, 0, 2], [17, 1, 1], [18, 0, 6]] },
+    { n: 'хоровод', q: 1, tn: 'squeeze', m: [[0, 4, 2], [2, 2, 1], [3, 4, 2], [5, 5, 1], [6, 4, 2], [8, 3, 1], [9, 2, 3], [12, 0, 2], [14, 1, 1], [15, 2, 2], [17, 3, 1], [18, 4, 2], [20, 5, 1], [21, 4, 3]] },
+    { n: 'жига', q: 1, tn: 'squeeze', m: [[0, 0, 1], [1, 1, 1], [2, 2, 1], [3, 4, 3], [6, 4, 2], [8, 5, 1], [9, 4, 2], [11, 3, 1], [12, 2, 1], [13, 3, 1], [14, 4, 1], [15, 7, 3], [18, 6, 2], [20, 5, 1], [21, 4, 3]] },
+    { n: 'палуба', q: 1, tn: 'squeeze', m: [[0, 0, 3], [3, 4, 2], [5, 2, 1], [6, 4, 2], [8, 5, 1], [9, 4, 2], [11, 7, 1], [12, 7, 3], [15, 6, 2], [17, 5, 1], [18, 4, 2], [20, 2, 1], [21, 4, 3]] },
+    { n: 'поклон', q: 0, tn: 'squeeze', m: [[0, 4, 2], [2, 3, 1], [3, 2, 2], [5, 1, 1], [6, 2, 2], [8, 3, 1], [9, 4, 3], [12, 2, 2], [14, 1, 1], [15, 0, 2], [17, 1, 1], [18, 2, 3], [21, 0, 3]] },
+    { n: 'кабестан', q: 0, tn: 'squeeze', m: [[0, 7, 2], [2, 6, 1], [3, 4, 2], [5, 2, 1], [6, 4, 2], [8, 3, 1], [9, 2, 3], [12, 2, 2], [14, 1, 1], [15, 0, 2], [17, -1, 1], [18, 0, 2], [20, 1, 1], [21, 0, 3]] },
+    { n: 'трюм', q: 0, tn: 'squeeze', m: [[0, 2, 2], [2, 1, 1], [3, 2, 2], [5, 4, 1], [6, 4, 3], [9, 3, 2], [11, 2, 1], [12, 0, 2], [14, 1, 1], [15, 2, 2], [17, 1, 1], [18, 0, 2], [20, -1, 1], [21, 0, 3]] }
   ].map(function (o) {
-    return { n: o.n, q: o.q, sea: 1, m: o.m.map(function (x) { return [x[0] / 3, x[1], x[2] / 3]; }) };
+    return { n: o.n, q: o.q, sea: 1, tn: o.tn || '', m: o.m.map(function (x) { return [x[0] / 3, x[1], x[2] / 3]; }) };
   })),
   tailM: [[0, 2, 3], [4, 0, 4]],
   scMin: [0, 2, 3, 5, 7, 8, 10],
@@ -1009,15 +1022,12 @@ var Snd = {
   fluteMin: [0, 2, 3, 5, 7, 8, 10, 12, 14, 15],
   fluteMaj: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
   scDor: [0, 2, 3, 5, 7, 9, 10],
-  scMix: [0, 2, 4, 5, 7, 9, 10],
   degDor: [[0, 1, 5], [10, 0, 4], [5, 0, 4], [3, 0, 3], [7, 1, 2]],
-  degMix: [[0, 0, 5], [10, 0, 4], [5, 0, 4], [7, 1, 3], [2, 1, 2]],
-  seaProgMin: [[0, 1, 2, 1], [0, 1, 0, 2], [0, 2, 1, 2], [0, 3, 1, 2], [0, 1, 3, 2], [0, 4, 1, 2], [0, 2, 0, 1], [0, 1, 0, 4]],
-  seaProgMaj: [[0, 1, 2, 1], [0, 1, 0, 2], [0, 2, 1, 2], [0, 3, 1, 2], [0, 4, 1, 2], [0, 3, 2, 1], [0, 2, 0, 1]],
+  seaProgLit: [[0, 2, 0, 1], [0, 1, 0, 2], [0, 3, 0, 1], [0, 1, 0, 3]],
+  seaProgDark: [[0, 1, 0, 4], [0, 4, 0, 1], [0, 4, 0, 3]],
   fluteDor: [0, 2, 3, 5, 7, 9, 10, 12, 14, 15],
-  fluteMix: [0, 2, 4, 5, 7, 9, 10, 12, 14, 16],
-  degs: function (p) { return p.sea ? (p.minor ? this.degDor : this.degMix) : (p.minor ? this.degMin : this.degMaj); },
-  scale: function (p) { return p.sea ? (p.minor ? this.scDor : this.scMix) : (p.minor ? this.scMin : this.scMaj); },
+  degs: function (p) { return p.sea ? this.degDor : (p.minor ? this.degMin : this.degMaj); },
+  scale: function (p) { return p.sea ? this.scDor : (p.minor ? this.scMin : this.scMaj); },
   vShapes: [[0, 100, 7, 12], [0, 7, 112, 19], [0, 7, 14, 112], [0, 100, 7, 200]],
   vLv: [1, 0.85, 0.75, 0.6],
   lowDay: [0, 6, 8, 14],
@@ -1263,25 +1273,28 @@ var Snd = {
     this.prs = seed;
     var self = this, r = function () { return self.pr(); };
     var M = this.mus, tonic, minor, i, x, tot, last, sea = !!o.sea && !o.fav;
+    var pm = prev ? (prev.lit !== undefined ? !prev.lit : prev.minor) : false;
     if (o.tonic !== undefined) { tonic = o.tonic; minor = !!o.minor; }
     else if (!prev) {
       tonic = Math.floor(r() * 12);
       minor = r() < (night ? 0.8 : 0.55);
     } else {
       tonic = prev.tonic;
-      minor = prev.minor;
+      minor = pm;
       if (night) {
         if (!minor) { tonic += 9; minor = true; } else tonic += r() < 0.5 ? 5 : 7;
-      } else if (r() < (prev.minor ? 0.5 : 0.6)) {
-        if (r() < 0.65) tonic += prev.minor ? 3 : 9;
-        minor = !prev.minor;
+      } else if (r() < (pm ? 0.5 : 0.6)) {
+        if (r() < 0.65) tonic += pm ? 3 : 9;
+        minor = !pm;
       } else tonic += r() < 0.5 ? 5 : 7;
       tonic %= 12;
     }
-    var deg = sea ? (minor ? this.degDor : this.degMix) : (minor ? this.degMin : this.degMaj), prog;
+    var dark = minor, lit = sea && !minor;
+    if (sea) minor = true;
+    var deg = sea ? this.degDor : (minor ? this.degMin : this.degMaj), prog;
     if (o.prog) prog = o.prog.slice();
     else if (sea) {
-      x = minor ? this.seaProgMin : this.seaProgMaj;
+      x = lit ? this.seaProgLit : this.seaProgDark;
       prog = x[Math.floor(r() * x.length)].slice();
     } else if (r() < 0.4) {
       prog = minor ? [0, 2, r() < 0.6 ? 1 : 3, 2] : [0, 1, r() < 0.65 ? 2 : 4, 1];
@@ -1312,8 +1325,8 @@ var Snd = {
         }
       }
     }
-    if (prev && !o.prog && prev.tonic === tonic && prev.minor === minor && prev.prog.join() === prog.join()) {
-      x = prog[1]; prog[1] = prog[2]; prog[2] = x;
+    if (prev && !o.prog && prev.tonic === tonic && pm === dark && prev.prog.join() === prog.join()) {
+      x = prog[1]; prog[1] = prog[sea ? 3 : 2]; prog[sea ? 3 : 2] = x;
     }
     var pool = night ? ['piano', 'bell'] : ['piano', 'bell', 'box'], tone = o.tone || M.tone;
     if (sea) pool = night ? ['squeeze', 'lute'] : ['squeeze', 'whistle', 'lute'];
@@ -1326,23 +1339,25 @@ var Snd = {
     var center = o.center || ((night ? 62 : 66) + Math.floor(r() * 4) + this.tones[tone].reg);
     var hope = o.hope || (!sea && !minor && !night && r() < 0.5);
     var used = prev && !o.fav ? prev.mot : [];
+    var tn = sea ? (this.tones[tone] && this.tones[tone].sea ? tone : 'lute') : '';
+    var own = function (m) { return !m.sea === !sea && (!sea || m.tn === tn); };
     var pick = function (q, avoid) {
       var c = [], k;
       for (k = 0; k < self.motifs.length; k++) {
         var m = self.motifs[k];
-        if (!m.sea !== !sea) continue;
+        if (!own(m)) continue;
         if (q >= 0 && m.q !== q) continue;
         if (avoid.indexOf(k) >= 0 || used.indexOf(k) >= 0) continue;
         if (hope && !m.h && q >= 0) continue;
         c.push(k);
       }
-      if (!c.length) for (k = 0; k < self.motifs.length; k++) if (!self.motifs[k].sea === !sea && avoid.indexOf(k) < 0 && (q < 0 || self.motifs[k].q === q)) c.push(k);
+      if (!c.length) for (k = 0; k < self.motifs.length; k++) if (own(self.motifs[k]) && avoid.indexOf(k) < 0 && (q < 0 || self.motifs[k].q === q)) c.push(k);
       return c[Math.floor(r() * c.length)];
     };
-    var mQ = pick(1, []), mA = pick(0, [mQ]), mD = pick(-1, [mQ, mA]);
+    var mQ = pick(1, []), mA = pick(0, [mQ]), mD = pick(sea ? 1 : -1, [mQ, mA]);
     var p = {
       seed: seed, fav: !!o.fav, night: !!night, sea: sea,
-      from: prev ? { tonic: prev.tonic, minor: prev.minor, tone: prev.tone, mot: prev.mot, prog: prev.prog } : null,
+      from: prev ? { tonic: prev.tonic, minor: pm, tone: prev.tone, mot: prev.mot, prog: prev.prog } : null,
       tonic: tonic, minor: minor, prog: prog, idx: 0, k: 0,
       bpm: bpm, beat: beat, len: 8 * beat,
       t0: 0,
@@ -1355,7 +1370,8 @@ var Snd = {
       mot: [mQ, mA, mD],
       cutMul: 1, arcCut: 1, padLv: 1, varN: 2, breath: false, req: ''
     };
-    p.plan = this.makePlan(mQ, mA, mD, r, !!o.fav);
+    if (sea) p.lit = lit;
+    p.plan = sea ? this.seaPlan(tn, mQ, mA, mD, r) : this.makePlan(mQ, mA, mD, r, !!o.fav);
     if (M.likeBias > 0 && !sea && o.tonic === undefined && !minor && !night && this.sh(seed, 5) < M.likeBias) {
       if (tone !== 'bell' && !M.tone && !o.tone && !(prev && prev.tone === 'bell')) {
         p.center += this.tones.bell.reg - this.tones[tone].reg;
@@ -1365,7 +1381,7 @@ var Snd = {
       if (p.det > 7.8) p.det = 7.8;
       p.likeLike = true;
     }
-    p.arp = !!o.fav || this.sh(seed, 7) < M.arpShare * (night ? 0.5 : 1) * (sea ? 1.5 : 1);
+    p.arp = sea ? tn === 'lute' : (!!o.fav || this.sh(seed, 7) < M.arpShare * (night ? 0.5 : 1));
     p.arpP = Math.floor(this.sh(seed, 11) * 64);
     return p;
   },
@@ -1395,6 +1411,39 @@ var Snd = {
       S('затухание', A, { lv: 0.8, thin: 1, cut: 0.9, pad: 0.95 }),
       S('затухание', -2, { lv: 0.6, cut: 0.85, pad: 0.85 }),
       S('затухание', -1, { cut: 0.8, pad: 0.8 }));
+    return plan;
+  },
+
+  seaPlan: function (tn, Q, A, D, r) {
+    var S = function (sec, m, o) { o = o || {}; o.sec = sec; o.m = m; return o; };
+    var sq = tn === 'squeeze', wh = tn === 'whistle', E = wh ? 1 : 0;
+    var l2 = tn === 'lute' ? 1.05 : 1.1, l3 = tn === 'lute' ? 1.05 : 1.15;
+    var plan = [
+      S('вступление', Q, { frag: 2, at: 4, lv: 0.6, cut: 0.9, pad: 0.9 }),
+      S('вступление', Q, { frag: 3, at: 2, lv: 0.75, cut: 0.95, pad: 0.95 }),
+      S('тема', Q, { lv: 1, ech: E, bd: sq ? 0.6 : 0 }),
+      S('тема', A, { lv: 1, ech: E, bd: sq ? 0.6 : 0 }),
+      S('тема', Q, { lv: 1, v: sq ? 'orn' : (wh && r() < 0.5 ? 'orn' : 'dot'), ech: E, bd: sq ? 0.8 : 0 }),
+      S('тема', A, { lv: 1, v: 'end', ech: E, bd: sq ? 0.8 : 0 })
+    ];
+    if (r() < (sq ? 0.3 : 0.5)) {
+      plan.push(S('тема', -1, { breath: true }), S('тема', Q, { frag: 3, at: 2, lv: 0.7, cut: 0.95, pad: 0.95 }));
+    }
+    plan.push(
+      S('развитие', D, { lv: 1.05, fill: sq ? 0 : 1, cut: 1.15, pad: 1.06, ech: E, bd: sq ? 1 : 0 }),
+      S('развитие', A, { lv: 1.05, fill: sq ? 0 : 1, cut: 1.15, pad: 1.06, ech: E, bd: sq ? 1 : 0 }),
+      S('развитие', D, { lv: l2, v: sq ? 'dot' : 'orn', fill: wh ? 1 : 0, cut: 1.2, pad: 1.08, ech: E, bd: sq ? 1 : 0 }),
+      S('развитие', A, { lv: l2, v: 'end', fill: wh ? 1 : 0, cut: 1.2, pad: 1.08, ech: E, bd: sq ? 1 : 0 }));
+    if (r() < 0.6) {
+      plan.push(
+        S('вершина', Q, { lv: l3, v: sq || wh ? '' : 'dot', o: wh ? 0 : 1, fill: wh ? 1 : 0, cut: 1.25, pad: 1.1, ech: E, bd: sq ? 1 : 0 }),
+        S('вершина', A, { lv: l3, o: wh ? 0 : 1, fill: wh ? 1 : 0, cut: 1.25, pad: 1.1, ech: E, bd: sq ? 1 : 0 }));
+    }
+    plan.push(
+      S('затухание', Q, { lv: 0.8, thin: 1, cut: 0.9, pad: 0.95 }),
+      S('затухание', A, { lv: 0.7, thin: 1, cut: 0.88, pad: 0.9 }),
+      S('затухание', -2, { lv: 0.6, cut: 0.85, pad: 0.85, home: 1 }),
+      S('затухание', -1, { cut: 0.8, pad: 0.8, home: 1 }));
     return plan;
   },
 
@@ -1491,8 +1540,8 @@ var Snd = {
     var frozen = this.drumLv >= 0.5 && !p.req && cur && cur.sec !== 'затухание';
     if (!frozen) p.k++;
     if (p.k >= p.plan.length) { this.newPiece(T); return; }
-    p.idx = (p.idx + 1) % 4;
     var s = p.plan[p.k], wasB = p.breath;
+    p.idx = s.home ? 0 : (p.idx + 1) % 4;
     p.breath = false;
     p.arcCut = s.cut || 1;
     p.padLv = s.pad || 1;
@@ -1551,19 +1600,37 @@ var Snd = {
       src.stop(tp + fall * 5.5);
       src.onended = function () { g.disconnect(); lp.disconnect(); hp.disconnect(); if (pn) pn.disconnect(); };
     }
-    if (M.buoy > 0 && n > 1 && !boss && this.sh(p.seed, 500 + n) < M.buoyOften) {
-      var bf = 440 * Math.pow(2, (64 + (p.tonic + (this.sh(p.seed, 3) < 0.5 ? 0 : 7)) % 12 - 69) / 12);
-      var bt = tp + 0.2 + 0.6 * h2, bv = M.buoy * (0.75 + 0.25 * h);
-      this.seaBell(bt, bf, bv);
-      if (this.sh(p.seed, 600 + n) < 0.6) this.seaBell(bt + 0.55 + 0.5 * h, bf, bv * 0.55);
+    var s = p.plan[p.k], hb = this.sh(p.seed, 500 + n);
+    var on = s && s.m >= 0 && !s.frag && !s.thin && (s.sec === 'тема' || s.sec === 'развитие' || s.sec === 'вершина');
+    if (M.buoy > 0 && on && !boss && hb < M.buoyOften) {
+      var d = this.degs(p)[p.prog[p.idx]];
+      var pc = (4 + p.tonic + d[0] + (Math.floor(hb * 65536) % 2 ? 7 : 0)) % 12;
+      var bm = 57 + (pc - 9 + 12) % 12;
+      this.seaBell(T + (M.sync || 0) + (Math.floor(hb * 4096) % 2 ? 4 : 2) * p.beat, 440 * Math.pow(2, (bm - 69) / 12), M.buoy * (0.75 + 0.25 * h));
     }
   },
 
   seaBell: function (t, f, vol) {
-    var B = this.mb.bus;
-    this.osc({ t: t, type: 'sine', f0: f, dur: 3.4, vol: vol, atk: 0.006, bus: B, verb: 0.6 });
-    this.osc({ t: t, type: 'sine', f0: f * 2.76, dur: 1.2, vol: vol * 0.28, atk: 0.004, bus: B, verb: 0.6 });
-    this.osc({ t: t, type: 'sine', f0: f * 5.4, dur: 0.4, vol: vol * 0.09, atk: 0.003, bus: B, verb: 0.4 });
+    var c = this.ctx, g = c.createGain(), vs = c.createGain(), ks = [1, 2.76], os = [], i;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.04);
+    g.gain.setTargetAtTime(0, t + 0.04, 0.9);
+    for (i = 0; i < ks.length; i++) {
+      var o = c.createOscillator(), og = c.createGain();
+      o.frequency.value = f * ks[i];
+      og.gain.setValueAtTime(i ? 0.14 : 1, t);
+      if (i) og.gain.setTargetAtTime(0, t + 0.04, 0.3);
+      o.connect(og);
+      og.connect(g);
+      o.start(t);
+      o.stop(t + 5);
+      os.push(og);
+    }
+    vs.gain.value = 0.5;
+    g.connect(this.mb.bus);
+    g.connect(vs);
+    vs.connect(this.musVerb);
+    o.onended = function () { g.disconnect(); vs.disconnect(); for (var j = 0; j < os.length; j++) os[j].disconnect(); };
   },
 
   newPiece: function (T) {
@@ -1595,6 +1662,7 @@ var Snd = {
     p.plan = p.plan.slice(0, p.k + 1).concat([
       { sec: 'затухание', m: p.mot[1], lv: 0.8, thin: 1, cut: 0.9, pad: 0.95 },
       { sec: 'затухание', m: -2, lv: 0.6, cut: 0.85, pad: 0.85 }]);
+    if (p.sea) p.plan[p.plan.length - 1].home = 1;
     return true;
   },
 
@@ -1619,7 +1687,9 @@ var Snd = {
     var sea = s.m >= 0 && !!this.motifs[s.m].sea;
     for (i = 0; i < src.length; i++) a.push([src[i][0], src[i][1], src[i][2], 0]);
     if (s.frag) {
-      a = a.slice(0, s.frag);
+      b = s.frag;
+      if (sea) while (b < a.length && [0, 2, 4].indexOf(((a[b - 1][1] % 7) + 7) % 7) < 0) b++;
+      a = a.slice(0, b);
       b = a[0][0];
       for (i = 0; i < a.length; i++) a[i][0] += s.at - b;
       a[a.length - 1][2] = Math.max(a[a.length - 1][2], 8 - a[a.length - 1][0]);
@@ -1627,7 +1697,17 @@ var Snd = {
     if (s.thin) {
       var t = [];
       for (i = 0; i < a.length; i++) if (a[i][0] % 2 === 0) t.push(a[i]);
+      if (sea) {
+        var u = [];
+        for (i = 0; i < t.length; i++) {
+          b = ((t[i][1] % 7) + 7) % 7;
+          if (b === 1 || b === 3 || b === 5) t[i][1] -= 1; else if (b === 6) t[i][1] -= 2;
+          if (!u.length || u[u.length - 1][1] !== t[i][1]) u.push(t[i]);
+        }
+        t = u;
+      }
       for (i = 0; i < t.length; i++) t[i][2] = (i + 1 < t.length ? t[i + 1][0] : 8) - t[i][0];
+      if (sea) for (i = 0; i < t.length; i++) t[i][2] = Math.min(t[i][2], 4);
       a = t;
     }
     if (sea && (s.v === 'dot' || s.v === 'orn')) a = this.seaVar(a, s.v);
@@ -1650,9 +1730,16 @@ var Snd = {
       a = o;
     } else if (s.v === 'end') {
       n = a[a.length - 1];
+      b = n[1];
       if (this.motifs[s.m] && this.motifs[s.m].q) n[1] = n[1] === 4 ? 2 : 4;
       else n[1] = n[1] === 0 ? 2 : 0;
+      if (sea && a.length > 1 && Math.abs(n[1] - a[a.length - 2][1]) > 2) n[1] = b;
       n[2] = Math.max(n[2], 8 - n[0]);
+    }
+    var pc = this.pc;
+    if (pc && pc.sea) {
+      if (s.ech) a = this.seaEcho(a);
+      if (pc.tone === 'squeeze') for (i = 0; i < a.length; i++) a[i][2] = Math.min(a[i][2], s.m === -2 ? 3 : 2);
     }
     var L = a.length, up = function (st) {
       for (var x = st + 1; ; x++) { var m = ((x % 7) + 7) % 7; if (m === 0 || m === 2 || m === 4) return x; }
@@ -1681,7 +1768,19 @@ var Snd = {
     return o;
   },
 
-  melFit: function (s, idx) {
+  seaEcho: function (a) {
+    var L = a.length;
+    if (L < 2) return a;
+    var y = a[L - 1], x = a[L - 2], w = a[L - 3], e = 0.01;
+    if (y[2] < 2 - e || x[2] > 1 + e || Math.abs(x[0] + x[2] - y[0]) > e || x[1] === y[1] || Math.abs(x[1] - y[1]) > 3) return a;
+    if (w && w[1] === y[1] && w[2] <= 1 + e && Math.abs(w[0] + w[2] - x[0]) < e) return a;
+    var t = y[0], len = y[2];
+    y[2] = 2 / 3;
+    a.push([t + 2 / 3, x[1], 1 / 3, 0], [t + 1, y[1], len - 1, 0]);
+    return a;
+  },
+
+  melFit: function (s, idx, near) {
     var p = this.pc, a = this.melShape(s), i;
     var d = this.degs(p)[p.prog[idx]];
     var rs = (p.tonic + d[0]) % 12, cs = this.chordScale(p, d);
@@ -1694,11 +1793,34 @@ var Snd = {
         if (a[i][3] === 1 && moved[a[i][0]] && ((a[i][1] % 7) + 7) % 7 === 1) a[i][1] -= 1;
       }
     }
+    if (p.sea && cs[2] === 4) {
+      for (i = 0; i < a.length; i++) {
+        if ((a[i][3] === 0 || a[i][3] === 2) && a[i][2] >= 2 && ((a[i][1] % 7) + 7) % 7 === 2) a[i][1] -= 2;
+      }
+      if (s.thin) {
+        var u = [];
+        for (i = 0; i < a.length; i++) if (!u.length || u[u.length - 1][1] !== a[i][1]) u.push(a[i]);
+        for (i = 0; i < u.length; i++) u[i][2] = Math.min((i + 1 < u.length ? u[i + 1][0] : 8) - u[i][0], p.tone === 'squeeze' ? 2 : 4);
+        a = u;
+      }
+    }
     var semi = function (st) { return cs[((st % 7) + 7) % 7] + 12 * Math.floor(st / 7); };
     var sum = 0, cnt = 0;
     for (i = 0; i < a.length; i++) if (!a[i][3]) { sum += semi(a[i][1]); cnt++; }
     var r0 = 52 + rs, mean = sum / Math.max(1, cnt);
     r0 += 12 * Math.round((p.center - mean - r0) / 12);
+    if (p.sea && near > 0) {
+      var lim = p.tone === 'squeeze' ? [5, 9] : (p.tone === 'whistle' ? [6, 8] : [9, 9]);
+      var f0 = null, best = 0, bs = 1e9, js = [0, -12, 12], c;
+      for (i = 0; i < a.length; i++) if (!a[i][3] && (!f0 || a[i][0] < f0[0])) f0 = a[i];
+      for (i = 0; f0 && i < 3; i++) {
+        c = r0 + js[i] + mean - p.center;
+        if (i && (c < -lim[0] || c > lim[1])) continue;
+        c = Math.abs(r0 + js[i] + semi(f0[1]) - near);
+        if (c < bs) { bs = c; best = js[i]; }
+      }
+      r0 += best;
+    }
     var c0 = (52 + rs) % 12;
     return { a: a, r0: r0, semi: semi, cs: cs, rs: rs, pcs: [c0, (c0 + cs[2]) % 12, (c0 + 7) % 12] };
   },
@@ -1732,14 +1854,18 @@ var Snd = {
 
   melSlot: function (T, s) {
     if (!s || s.m === undefined || s.m === -1) return;
-    var p = this.pc, M = this.mus, F = this.melFit(s, p.idx), a = F.a, i, j, n;
+    var p = this.pc, M = this.mus, sea = !!p.sea, last = p.lastMel, i, j, n;
+    var F = this.melFit(s, p.idx, sea && last && last.k === p.k - 1 ? last.midi : 0), a = F.a;
     var r0 = F.r0, semi = F.semi, cs = F.cs;
+    if (sea && p.accA && p.accA.k === p.k && p.accA.r0 !== undefined) r0 = p.accA.r0;
     T += M.sync || 0;
     var ct = [0, cs[2], 7], PV = [1, 0.5, 0.26, 0.42], PP = [p.pan, -0.35, 0.4, -p.pan];
-    var key = this.scale(p), B = p.beat, sea = !!p.sea;
+    var key = this.scale(p), B = p.beat;
+    var sus = sea && !!(this.tones[p.tone] || {}).sus;
     var folV = Math.pow(p.padLv || 1, 2 * (M.follow || 0));
-    var acc = M.acc > 0 && this.accWant(p, p.k), accMidi = -1, last = p.lastMel;
-    if (acc && M.accUp) {
+    if (sea && !sus) folV *= M.seaLute;
+    var acc = M.acc > 0 && this.accWant(p, p.k), accMidi = -1;
+    if (acc && M.accUp && !sea) {
       if (p.accA && p.accA.k === p.k) accMidi = p.accA.midi;
       else if (last && last.k === p.k - 1) {
         accMidi = this.accPick(last.midi, F.pcs, this.melFit(s, (p.idx + 3) % 4).pcs);
@@ -1755,6 +1881,7 @@ var Snd = {
       n = a[i];
       var st = semi(n[1]), part = n[3];
       var midi = r0 + st + (part === 2 ? 12 : 0);
+      if (sea && part === 2 && (midi > p.center + 17 || (cs[2] === 4 && ((n[1] % 7) + 7) % 7 === 2))) continue;
       var even = n[0] % 2 === 0, isAcc = acc && !part && n[0] === 0;
       if (acc && n[0] === 0 && accMidi > 0) {
         if (!part) midi = accMidi;
@@ -1765,7 +1892,7 @@ var Snd = {
         t: T + n[0] * B + (this.pr() - 0.5) * 0.02,
         f: 440 * Math.pow(2, (midi - 69) / 12),
         v: M.mel * (s.lv || 1) * PV[part] * (even ? 1 : (sea && n[0] % 1 > 0.01 ? 0.72 : 0.85)) * (0.92 + 0.08 * this.pr()) * folV * (isAcc ? M.acc : 1),
-        d: Math.max(0.3, (isAcc ? Math.max(n[2], 2) : n[2]) * B), tone: p.tone, pan: PP[part], tail: isAcc ? M.accTail : 1,
+        d: Math.max(0.3, (isAcc && !sus ? Math.max(n[2], 2) : n[2]) * B), tone: p.tone, pan: PP[part], tail: isAcc ? M.accTail : 1,
         part: part, k: p.k, sec: s.sec, mot: s.m, strong: !part && even,
         ct: F.pcs.indexOf(((midi % 12) + 12) % 12) >= 0, midi: midi, seed: p.seed, acc: isAcc ? 1 : 0, lead: 0
       };
@@ -1774,14 +1901,15 @@ var Snd = {
         part: 1, k: p.k, sec: s.sec, mot: s.m, strong: false, ct: q.ct, midi: midi - 12, seed: p.seed, acc: 1, lead: 0 });
       if (!part && n[0] >= lastOn) { lastOn = n[0]; lastMidi = midi; held = q; }
     }
-    var ns = p.plan[p.k + 1], ni = (p.idx + 1) % 4;
+    var ns = p.plan[p.k + 1], ni = ns && ns.home ? 0 : (p.idx + 1) % 4;
     p.accA = null;
     if (ns && lastMidi > 0 && M.acc > 0 && this.accWant(p, p.k + 1)) {
-      var NF = this.melFit(ns, ni), A = -1;
-      if (M.accUp) A = this.accPick(lastMidi, NF.pcs, F.pcs);
+      var NF = this.melFit(ns, ni, sea ? lastMidi : 0), A = -1;
+      if (M.accUp && !sea) A = this.accPick(lastMidi, NF.pcs, F.pcs);
       else for (i = 0; i < NF.a.length; i++) if (!NF.a[i][3] && NF.a[i][0] === 0) A = NF.r0 + NF.semi(NF.a[i][1]);
       if (A > 0) {
         p.accA = { k: p.k + 1, midi: A };
+        if (sea) p.accA.r0 = NF.r0;
         var la = 8 - (sea ? 1 / 3 : (M.leadAt || 1));
         if (M.lead && lastOn < la - 0.5) {
           var inKey = function (m) { return key.indexOf(((m - 52 - p.tonic) % 12 + 24) % 12) >= 0; };
@@ -1799,8 +1927,20 @@ var Snd = {
         }
       }
     }
+    if (sea && s.bd > 0 && M.bourdon > 0) this.seaDrone(T, s, F, folV);
     p.lastMel = { k: p.k, midi: lastMidi };
     this.mq.sort(function (x, y) { return x.t - y.t; });
+  },
+
+  seaDrone: function (T, s, F, folV) {
+    var p = this.pc, M = this.mus, B = p.beat, root = 52 + F.rs, b;
+    root += 12 * Math.ceil((p.center - 24 - root) / 12);
+    for (b = 0; b < 7; b++) {
+      var up = b % 2 === 1, midi = root + (up ? 7 : 0);
+      this.mq.push({ t: T + b * B, f: 440 * Math.pow(2, (midi - 69) / 12), v: M.mel * M.bourdon * s.bd * (up ? 0.7 : 1) * folV,
+        d: B * 0.92, tone: p.tone, pan: -0.3, tail: 1,
+        part: 4, k: p.k, sec: s.sec, mot: s.m, strong: false, ct: true, midi: midi, seed: p.seed, acc: 0, lead: 0 });
+    }
   },
 
   arpSeg: function (T, s) {
@@ -1837,7 +1977,7 @@ var Snd = {
       var tn = S.pat[i % S.pat.length];
       if (lv > 0 && tn >= 0 && on && L > 0 && this.drumLv < 0.5 && t >= now - 0.02) {
         var pos = i % S.sub, acc = pos === 0 ? 1 : (S.sub % 2 === 0 && pos === S.sub / 2 ? 0.8 : 0.62);
-        var v = M.arp * lv * acc * (this.pc.night ? M.arpNight : 1) * (0.94 + 0.12 * this.sh(S.seed, i + 31));
+        var v = M.arp * lv * acc * (this.pc.night ? M.arpNight : 1) * (0.94 + 0.12 * this.sh(S.seed, i + 31)) * (this.pc.sea ? M.seaArp : 1);
         this.arpPlay(t, C, tn, v, M.arpCut * (0.85 + 0.25 * lv) * (this.pc.night ? 0.8 : 1), S.step);
         if (S.peak && pos % 2 === 1 && this.sh(S.seed, i + 77) < 0.5) this.arpPlay(t + S.step * 0.5, C, 2, v * 0.35, M.arpCut * 0.7, S.step);
         if (M.arpBass > 0 && (S.sub === 3 ? pos === 0 : pos % (S.sub / 2) === 0)) this.arpBassNote(t, v / M.arp * M.arpBass, S.step);
@@ -2118,7 +2258,7 @@ var Snd = {
     if (!p || !this.ctx) return;
     var self = this, list = [];
     var rec = {
-      at: new Date().toISOString(), ver: window.CFG && CFG.version, seed: p.seed, fav: p.fav, night: p.night, sea: p.sea, from: p.from,
+      at: new Date().toISOString(), ver: window.CFG && CFG.version, seed: p.seed, fav: p.fav, night: p.night, sea: p.sea, lit: p.lit, from: p.from,
       tonic: p.tonic, minor: p.minor, prog: p.prog, bpm: Math.round(p.bpm * 10) / 10, tone: p.tone, center: p.center,
       mot: p.mot.map(function (k) { return self.motifs[k].n; }), cut: Math.round(p.cut), det: Math.round(p.det * 10) / 10,
       sec: Math.round((this.ctx.currentTime - p.t0) * 10) / 10, slot: p.k, part: p.plan[p.k] && p.plan[p.k].sec,
@@ -2262,7 +2402,7 @@ var Snd = {
     if (b === 0 && bar % 2 === 0) this.horn(t, root * 2, 1.4, 0.07, M);
     if (b % 2 === 1 && rnd(6) < 0.35) this.tom(t, 130, 0.16, M);
     if ((b === 0 || b === 6 || b === 10) && bar % 2 === 1 && mot(b) < 0.5) {
-      var sc = p.sea ? (p.minor ? this.fluteDor : this.fluteMix) : (p.minor ? this.fluteMin : this.fluteMaj);
+      var sc = p.sea ? this.fluteDor : (p.minor ? this.fluteMin : this.fluteMaj);
       var fb = 220 * Math.pow(2, ((p.tonic + 7) % 12) / 12) * (night ? 0.5 : 1);
       this.flute(t, fb * Math.pow(2, sc[Math.floor(mot(b * 3 + 1) * sc.length)] / 12), 0.5 + Math.floor(mot(b + 5) * 3) * 0.35, 0.045, M);
     }

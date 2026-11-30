@@ -25,12 +25,12 @@ var Spells = {
 
   update: function (p, dt) {
     if (!p.alive) return;
-    var mute = p.muteT > 0, k = p.st.dmg * p.st.tech, L;
+    var mute = p.muteT > 0, k = p.st.dmg * p.st.tech, L, cdt = Player.cdt(p, dt);
     if ((L = this.lv(p, 'disc'))) {
       if (p.evo.disc) this.circ(p, L, mute);
-      else if (!mute && (p.discCd -= dt) <= 0) p.discCd = this.throwSaws(p, L) ? this.N.disc.cd(L) : 0.5;
+      else if (!mute && (p.discCd -= cdt) <= 0) p.discCd = this.throwSaws(p, L) ? this.N.disc.cd(L) : 0.5;
     }
-    if ((L = this.lv(p, 'rocket')) && !mute && (p.rocketCd -= dt) <= 0) {
+    if ((L = this.lv(p, 'rocket')) && !mute && (p.rocketCd -= cdt) <= 0) {
       p.rocketCd = this.launch(p, L) ? (p.evo.rocket ? this.N.rocket.hailCd : this.N.rocket.cd(L)) : 0.5;
     }
     if ((L = this.lv(p, 'dome'))) this.dome(p, L, dt, mute, k);
@@ -210,7 +210,7 @@ var Spells = {
       return;
     }
     if (mute) return;
-    if ((p.domeCd -= dt) > 0) return;
+    if ((p.domeCd -= Player.cdt(p, dt)) > 0) return;
     p.domeCd = N.cd(L);
     p.domeT = N.dur(L);
     p.domeR = N.r(L) * p.st.radius;

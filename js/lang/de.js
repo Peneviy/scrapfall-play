@@ -90,6 +90,9 @@ I18N.add('de', {
     debuff_frz: 'EIS', debuffEff_frz: 'du stehst fest',
     debuff_slow: 'BREMSE', debuffEff_slow: '-45% Tempo',
     debuff_hook: 'HAKEN', debuffEff_hook: 'Dash reißt dich los',
+    debuff_net: 'NETZ', debuffEff_net: '-55% Tempo',
+    debuff_zap: 'STROMSCHLAG', debuffEff_zap: '-35% Tempo, Fähigkeiten laden halb so schnell',
+    debuff_harp: 'HARPUNE', debuffEff_harp: 'Dash reißt dich los',
     debuff_fire: 'FEUER', debuffEff_fire: 'verbrennt die Maschine',
     aimAuto: 'Zielen: auto',
     aimMouse: 'Zielen: Maus',
@@ -267,6 +270,21 @@ I18N.add('de', {
     roller: ['Walze'],
     medic: ['Sanitäter'],
     hooker: ['Greifer'],
-    muter: ['Dämpfer']
+    muter: ['Dämpfer'],
+    sea_grunt: ['Flachboot'],
+    sea_runner: ['Jetski'],
+    sea_brute: ['Schlepper'],
+    sea_charger: ['Torpedoboot'],
+    sea_nest: ['Schwimmdock'],
+    sea_link: ['Netzboote'],
+    sea_hooker: ['Harpunier'],
+    sea_muter: ['Heulboje'],
+    sea_spitter: ['Kanonenboot'],
+    sea_diver: ['Minendrohne'],
+    sea_mortar: ['Mörserkahn'],
+    sea_scope: ['Periskop'],
+    sea_sentry: ['Wachboje'],
+    sea_pump: ['Pumpe'],
+    sea_frigate: ['Fregatte']
   }
 });

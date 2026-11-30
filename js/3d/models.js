@@ -133,7 +133,7 @@ var Models = {
     var top = M.shade(body, 1.6);
     var HALF = Math.PI / 2;
     var boat = hull === 'boat';
-    if (boat && window.Enemies && Enemies.sea[type]) return this.seaFoe(type, d);
+    if (boat && window.Enemies && (Enemies.sea[type] || type === 'roller')) return this.seaFoe(type, d);
     var afloat = { grunt: 1, runner: 1, brute: 1, charger: 1, hooker: 1, spitter: 1, shellback: 1, splitter: 1, medic: 1, muter: 1 };
     var ks = boat && afloat[type] ? 0.8 : 1;
     return this.build(function (raw) {
@@ -596,6 +596,15 @@ var Models = {
         }
         a(B(0.28, 0.14, 0.02), trim, 0.31, 1.5, 0, 0, 0, 0, 1, 1, 1, 'glow');
         wake(-1.1, 0.45, 0.8);
+      } else if (type === 'roller') {
+        for (i = 0; i < 6; i++) {
+          a(new THREE.SphereGeometry(0.86, 4, 10, i * Math.PI / 3, Math.PI / 3), i % 2 ? '#ece7dc' : '#d8492a', 0, 0, 0, HALF, 0, 0);
+        }
+        a(T(0.87, 0.055, 4, 20), trim, 0, 0, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        for (z = -1; z <= 1; z += 2) {
+          a(C(0.3, 0.3, 0.08, 8), rubber, 0, 0, z * 0.8, HALF, 0, 0);
+          a(C(0.18, 0.18, 0.1, 8), trim, 0, 0, z * 0.84, HALF, 0, 0, 1, 1, 1, 'glow');
+        }
       }
     });
   },
@@ -612,8 +621,14 @@ var Models = {
     var body = sk.body, trim = sk.trim, dark = M.DARK, metal = M.METAL, steel = M.STEEL;
     var HALF = Math.PI / 2;
     var boat = hull === 'boat';
+    var rim = sk.rim, rimG = rim ? M.shade(rim, sk.rimK || 1) : null;
     var chassis = this.build(function (add) {
       var trk = boat ? function () {} : add;
+      var band = function (len, wid, x, y, h) {
+        if (!rim) return;
+        add(B(len, h, wid), rim, x, y, 0);
+        add(B(len + 0.012, 0.05, wid + 0.014), rimG, x, y + h / 2 - 0.03, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      };
       if (boat) {
         var bd = M.boatDims[charId] || M.boatDims.scav;
         var hw = bd.hw, bx0 = bd.x0, bx1 = bd.x1, bow = bd.bow, bl = bx1 - bx0, bc = (bx0 + bx1) / 2;
@@ -626,8 +641,12 @@ var Models = {
         tri(1, 0.55, wood, 0.28);
         add(B(bl + 0.02, 0.12, hw * 2 + 0.04), '#7a2f24', bc, 0.09, 0);
         tri(1.02, 0.12, '#7a2f24', 0.09);
-        add(B(bl + 0.04, 0.14, hw * 2 + 0.08), body, bc, 0.5, 0);
-        tri(1.04, 0.14, body, 0.5);
+        add(B(bl + 0.04, 0.14, hw * 2 + 0.08), rim || body, bc, 0.5, 0);
+        tri(1.04, 0.14, rim || body, 0.5);
+        if (rim) {
+          add(B(bl + 0.052, 0.045, hw * 2 + 0.092), rimG, bc, 0.555, 0, 0, 0, 0, 1, 1, 1, 'glow');
+          add(C(R * 1.046, R * 1.046, 0.045, 3), rimG, bx1 + bow * 1.046 / 3, 0.555, 0, 0, HALF, 0, 1, 1, bz, 'glow');
+        }
         add(B(bl - 0.12, 0.06, hw * 2 - 0.22), deck, bc, 0.6, 0);
         tri(0.86, 0.06, deck, 0.6);
         for (var sx = bx0 + 0.35; sx < bx1 - 0.1; sx += 0.45) add(B(0.03, 0.065, hw * 2 - 0.26), seam, sx, 0.6, 0);
@@ -647,6 +666,7 @@ var Models = {
         trk(B(2.15, 0.12, 0.62), steel, 0, 0.66, 0.85);
         trk(B(2.15, 0.12, 0.62), steel, 0, 0.66, -0.85);
         add(B(1.8, 0.7, 1.3), body, -0.05, 0.85, 0);
+        band(1.82, 1.34, -0.05, 1.07, 0.22);
         add(B(0.3, 0.9, 2.3), metal, 1.15, 0.5, 0, 0, 0, -0.45);
         add(B(0.7, 0.3, 1.0), steel, -0.7, 1.3, 0);
         add(B(0.1, 0.14, 0.24), trim, 1.0, 1.0, 0.45, 0, 0, 0, 1, 1, 1, 'glow');
@@ -655,6 +675,7 @@ var Models = {
         trk(B(2.0, 0.45, 0.42), dark, 0, 0.26, 0.62);
         trk(B(2.0, 0.45, 0.42), dark, 0, 0.26, -0.62);
         add(B(1.9, 0.45, 0.85), body, 0, 0.62, 0);
+        band(1.92, 0.89, 0, 0.745, 0.17);
         add(K(0.42, 0.7, 4), body, 1.2, 0.6, 0, HALF / 2, 0, -HALF, 1, 1, 0.8);
         add(B(0.06, 1.3, 0.06), steel, -0.75, 1.4, 0.3);
         add(B(0.7, 0.08, 1.4), metal, -0.85, 0.95, 0);
@@ -664,6 +685,10 @@ var Models = {
         trk(B(1.8, 0.5, 0.48), dark, 0, 0.28, 0.75);
         trk(B(1.8, 0.5, 0.48), dark, 0, 0.28, -0.75);
         add(C(0.95, 1.0, 0.6, 6), body, 0, 0.78, 0);
+        if (rim) {
+          add(C(0.975, 0.975, 0.18, 6), rim, 0, 0.95, 0);
+          add(C(0.988, 0.988, 0.05, 6), rimG, 0, 1.01, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        }
         add(B(0.5, 0.45, 0.6), metal, -0.75, 1.15, 0.45);
         add(B(0.08, 0.95, 0.08), steel, -0.5, 1.5, -0.55, 0, 0, 0.4);
         add(K(0.32, 0.22, 7), steel, -0.75, 1.95, -0.55, Math.PI);
@@ -675,6 +700,7 @@ var Models = {
         trk(B(1.95, 0.12, 0.52), steel, 0, 0.6, 0.75);
         trk(B(1.95, 0.12, 0.52), steel, 0, 0.6, -0.75);
         add(B(1.6, 0.6, 1.1), body, 0, 0.78, 0);
+        band(1.62, 1.14, 0, 0.95, 0.22);
         add(B(0.3, 0.55, 1.1), body, 0.88, 0.66, 0, 0, 0, -0.5);
         add(C(0.08, 0.1, 0.8, 6), dark, -0.75, 1.3, 0.42);
         add(B(0.06, 0.6, 0.06), metal, -0.55, 1.35, -0.45);

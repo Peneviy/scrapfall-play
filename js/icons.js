@@ -16,7 +16,13 @@ var Icons = {
     cd: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     radius: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3"/>',
     tech: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/><path d="M5 9H2M5 15H2M22 9h-3M22 15h-3"/>',
-    regen: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M12 10.5v6M9 13.5h6"/>'
+    regen: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M12 10.5v6M9 13.5h6"/>',
+    ck_skins: '<path d="M14 4l6 6-8.5 8.5-6-6z"/><path d="M5.5 12.5L3 15c-.9.9-.9 2.6 0 3.5l2.5 2.5c.9.9 2.6.9 3.5 0l2.5-2.5"/><path d="M17 7l2.5-2.5"/>',
+    ck_auras: '<ellipse cx="12" cy="16" rx="9.5" ry="4"/><ellipse cx="12" cy="16" rx="4.5" ry="1.7"/><path d="M6 10.5V8M12 9V4M18 10.5V8"/>',
+    ck_shapes: '<path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8-2.8 6.7-2.8-6.7L2.5 12l6.7-2.8z"/>',
+    ck_tints: '<path d="M12 3c3.6 4.6 6 7.9 6 11a6 6 0 0 1-12 0c0-3.1 2.4-6.4 6-11z"/><path d="M9.3 14.5a2.7 2.7 0 0 0 2.7 2.7"/>',
+    ck_tails: '<circle cx="16.5" cy="7.5" r="3.5"/><path d="M13.5 10.5L4 20M12.5 7.5L7 13M16.5 11.5L11 17"/>',
+    ck_bangs: '<path d="M4 9h3.5L12 5v14l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'
   },
 
   svg: function (name, size) {

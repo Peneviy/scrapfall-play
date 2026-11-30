@@ -68,7 +68,7 @@ var Content = {
     { id: 'chalk', rar: 2, cost: 10000, ru: { n: 'Мел', d: 'Белый, как кость пустыни.' }, en: { n: 'Chalk', d: 'White as desert bone.' }, body: '#e9e5dc', trim: '#7fa6c8', trail: '#ffffff' },
     { id: 'flamingo', rar: 3, cost: 25000, ru: { n: 'Фламинго', d: 'Розовый, чтобы видели издалека.' }, en: { n: 'Flamingo', d: 'Pink, so they see you from afar.' }, body: '#e2629f', trim: '#ffd3e8', trail: '#ff8ac4' },
     { id: 'ingot', rar: 4, cost: 50000, ru: { n: 'Слиток', d: 'Чистое золото. Отдано полсвалки.' }, en: { n: 'Ingot', d: 'Pure gold. Paid with half the scrapyard.' }, body: '#dca22a', trim: '#fff2b8', trail: '#ffd65a' },
-    { id: 'eclipse', rar: 5, cost: 100000, ru: { n: 'Затмение', d: 'Черный корпус и розовая корона по краю.' }, en: { n: 'Eclipse', d: 'A black hull with a pink corona along the edge.' }, body: '#17141f', trim: '#ff5ad1', trail: '#ff8fe6' }
+    { id: 'eclipse', rar: 5, cost: 100000, ru: { n: 'Затмение', d: 'Черный корпус, розовый борт светится, как корона.' }, en: { n: 'Eclipse', d: 'A black hull with a pink side that glows like a corona.' }, body: '#17141f', trim: '#ff5ad1', trail: '#ff8fe6', rim: '#ff5ad1', rimK: 0.85 }
   ],
 
   upgrades: [
@@ -143,6 +143,14 @@ var Content = {
     }
     ctx.fill();
     ctx.stroke();
+    if (sk.rim) {
+      ctx.strokeStyle = sk.rim;
+      ctx.lineWidth = Math.max(2.5, r * 0.16);
+      ctx.shadowColor = sk.rim;
+      ctx.shadowBlur = r * 0.6 * (sk.rimK || 1);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
 
     ctx.fillStyle = dashing ? '#ffffff' : sk.trim;
     ctx.beginPath();

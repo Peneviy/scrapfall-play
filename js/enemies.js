@@ -71,7 +71,7 @@ var Enemies = {
       dock: { keep: 340, cd: [5.5, 7], n: 2 },
       net: { n: 2, gap: 200, sweep: 430, over: 260, passT: 5, sp: 1.5, turn: 1.6, slow: 0.45, netT: 1.8, dmgK: 0.5, cd: 1.0, max: 2, c: '#e8d9a8' },
       harp: { len: 620, w: 34 },
-      gun: { keep: 320, cd: [4.2, 5.6], tell: 0.8, turn: 0.25, recoil: 0.35, n: [3, 4], step: 0.17, sp: 290, k: 0.7, r: 9, len: 540, c: '#ff9a3a' },
+      gun: { keep: 320, cd: [4.2, 5.6], tell: 0.8, turn: 0.25, recoil: 0.35, n: [3, 4], step: 0.17, sp: 290, k: 0.7, r: 9, len: 540, tail: 0.25, c: '#ff9a3a' },
       diver: { lead: 0.7, near: 45, min: 110, up: 0.45, lay: 0.5, dive: 0.4, cd: [3.5, 5], orbit: 260, mines: 12, max: 4, c: '#ffcf4a' },
       mortar: { keep: 480, cd: [4.2, 5.6], n: [1, 3], gap: 0.2, lead: 0.6, spread: 120, r: 70, fly: 1.1, arc: 260, k: 1, max: 3, c: '#ff9a3a' },
       scope: { near: 165, min: 100, up: 0.35, tell: 1.0, r: 170, k: 0.9, zapT: 3, slow: 0.65, cdK: 0.5, stay: 2, dive: 0.45, cd: [3, 4.5], max: 3, c: '#46f0ff' },
@@ -1195,7 +1195,7 @@ var Enemies = {
       e.vx = e.vy = 0;
       e.ang = e.rollA;
       if ((e.rollT -= dt) <= 0) { e.roll = 2; e.rollT = 0; Snd.play('roll'); }
-      else if (Math.random() < dt * 14) FX.burst(e.x + U.rand(-e.r, e.r), e.y + U.rand(-e.r, e.r), 2, '#c9b08a', 90, 0.5, 4);
+      else if (Math.random() < dt * 14) FX.burst(e.x + U.rand(-e.r, e.r), e.y + U.rand(-e.r, e.r), 2, e.wet ? '#e8fbff' : '#c9b08a', 90, 0.5, 4);
       return;
     }
     if (e.roll === 2) {
@@ -1239,7 +1239,7 @@ var Enemies = {
     e.roll = 3; e.rollT = wall ? this.K.roller.stun : 0.4;
     e.vx = e.vy = 0;
     if (wall) {
-      FX.burst(e.x + Math.cos(e.rollA) * e.r, e.y + Math.sin(e.rollA) * e.r, 14, '#c9b08a', 200, 0.6, 5);
+      FX.burst(e.x + Math.cos(e.rollA) * e.r, e.y + Math.sin(e.rollA) * e.r, 14, e.wet ? '#e8fbff' : '#c9b08a', 200, 0.6, 5);
       FX.shake(6);
       Snd.play('rollCrash');
     }
@@ -1583,7 +1583,7 @@ var Enemies = {
     e.cast = 1; e.castT = K.tell; e.castA = a; e.castL = n2;
     e.castX = Math.random() < 0.5 ? 1 : -1;
     for (i = 0; i < n2; i++) {
-      Bosses.mark({ k: 'line', x: e.x, y: e.y, a: a + (i - (n2 - 1) / 2) * K.step, len: K.len, w: K.r * 2 + 6, t: K.tell, c: K.c, o: e });
+      Bosses.mark({ k: 'line', x: e.x, y: e.y, a: a + (i - (n2 - 1) / 2) * K.step, len: K.len * K.tail, w: K.r * 2, t: K.tell, c: K.c, o: e, fade: true, pale: true });
     }
     Snd.play('tell');
   },
@@ -2444,6 +2444,21 @@ var Enemies = {
         ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x - Math.cos(e.ang) * e.r * 3, e.y - Math.sin(e.ang) * e.r * 3); ctx.stroke();
         ctx.globalAlpha = 1;
       }
+      var ball = d.roller && e.wet;
+      if (ball) {
+        ctx.strokeStyle = '#e8fbff';
+        if (e.roll === 2) {
+          ctx.globalAlpha = 0.5; ctx.lineWidth = e.r * 1.4;
+          ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x - Math.cos(e.ang) * e.r * 4.5, e.y - Math.sin(e.ang) * e.r * 4.5); ctx.stroke();
+        } else if (e.roll === 1) {
+          var bq = (Game.time * 2.4) % 1;
+          ctx.globalAlpha = 0.6 * (1 - bq); ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.r * (1 + bq * 0.9), 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 0.55; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       ctx.save();
       ctx.translate(e.x, e.y);
@@ -2459,11 +2474,13 @@ var Enemies = {
       var blink = (e.fuse > 0 || e.roll === 1 || e.cast === 1) && Math.sin(Game.time * 40) > 0;
       if (e.chain && e.inv) ctx.globalAlpha = 0.6;
       if (e.esp === 3 && Math.sin(Game.time * 9) > 0.4) blink = true;
-      ctx.fillStyle = e.flash > 0 || blink ? (e.esp === 3 && !e.flash ? '#ff3b3b' : '#ffffff') : (e.elite ? (e.esp === 1 ? '#c9a23a' : '#8b4bd6') : d.body);
+      ctx.fillStyle = e.flash > 0 || blink ? (e.esp === 3 && !e.flash ? '#ff3b3b' : '#ffffff') : (e.elite ? (e.esp === 1 ? '#c9a23a' : '#8b4bd6') : (ball ? '#d8492a' : d.body));
       ctx.strokeStyle = d.trim;
       ctx.lineWidth = e.boss ? 3 : 2;
       ctx.beginPath();
-      if (e.type === 'runner' || e.type === 'charger' || e.type === 'hooker') {
+      if (ball) {
+        ctx.arc(0, 0, e.r * 0.9, 0, Math.PI * 2);
+      } else if (e.type === 'runner' || e.type === 'charger' || e.type === 'hooker') {
         ctx.moveTo(e.r, 0);
         ctx.lineTo(-e.r * 0.8, -e.r * 0.7);
         ctx.lineTo(-e.r * 0.4, 0);
@@ -2499,6 +2516,16 @@ var Enemies = {
       }
       ctx.fill();
       ctx.stroke();
+      if (ball) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, 0, e.r * 0.9, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#ece7dc';
+        var bs = e.r * 0.6, bo = ((-e.spin * e.r * 0.5) % (bs * 2) + bs * 2) % (bs * 2);
+        for (var bx = -e.r - bs * 2 + bo; bx < e.r; bx += bs * 2) ctx.fillRect(bx, -e.r, bs, e.r * 2);
+        ctx.restore();
+        ctx.strokeStyle = d.trim; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, e.r * 0.9, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.globalAlpha = 1;
       if (d.medic) {
         ctx.fillStyle = d.trim;
@@ -2512,6 +2539,17 @@ var Enemies = {
       ctx.fill();
       ctx.restore();
 
+      if (e.wet && e.type === 'spitter' && e.cast === 1) {
+        var gK = this.K.sea.gun, gk = U.clamp(1 - e.castT / gK.tell, 0, 1), gn = e.castL || 3, gsd = e.ang - e.castX * Math.PI / 2;
+        var gon = Math.sin(Game.time * (16 + 34 * gk)) > -0.2;
+        for (var gi = 0; gi < gn; gi++) {
+          var gxm = gn > 1 ? -0.6 + gi * 0.95 / (gn - 1) : 0;
+          var gx = e.x + Math.cos(gsd) * e.r * 0.95 + Math.cos(e.ang) * gxm * e.r, gy = e.y + Math.sin(gsd) * e.r * 0.95 + Math.sin(e.ang) * gxm * e.r;
+          GlowCache.draw(ctx, 'rgba(255,154,58,.8)', gx, gy, e.r * (0.5 + 0.5 * gk), (0.4 + 0.6 * gk) * (gon ? 1 : 0.5));
+          ctx.fillStyle = gon ? '#fff0c8' : gK.c;
+          ctx.beginPath(); ctx.arc(gx, gy, 2 + 2 * gk, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       if (e.esh > 0) {
         ctx.strokeStyle = this.K.esp.c[2]; ctx.lineWidth = 1 + 4 * e.esh / e.eshMax; ctx.globalAlpha = 0.85;
         ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 9, 0, Math.PI * 2); ctx.stroke();

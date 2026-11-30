@@ -558,7 +558,7 @@ var View3D = {
     var add = function (b) { self.batches.push(b); self.scene.add(b.mesh); return b; };
     for (var k in Enemies.defs) {
       if (k === 'boss' || Enemies.defs[k].decoy) continue;
-      if (hull && (k === 'swarm' || k === 'roller' || k === 'larva' || k === 'lamp')) { set[k] = land[k]; continue; }
+      if (hull && (k === 'swarm' || k === 'larva' || k === 'lamp')) { set[k] = land[k]; continue; }
       if (!hull && Enemies.defs[k].sea) continue;
       var mdl = Models.enemy(k, Enemies.defs[k], hull);
       var max = Enemies.defs[k].dummy ? 4 : (Enemies.defs[k].lamp ? 12 : (Enemies.defs[k].sea ? 24 : CFG.scale.capHard + 20));
@@ -1422,6 +1422,7 @@ var View3D = {
       var afloat = !!boats && (e.wet || !!e.def.sea);
       if (e.sub) { this.syncSub(e); continue; }
       var b = (afloat ? boats : lands)[e.boss ? 'brute' : e.type] || lands.grunt;
+      var ball = afloat && e.def.roller;
       if (afloat && (e.type === 'swarm' || e.def.roller)) afloat = false;
       var r = e.boss ? e.r * 0.8 : e.r;
       var ph = t * (e.def.heavy ? 7 : 11) + e.phase;
@@ -1442,7 +1443,7 @@ var View3D = {
       var k;
       if (e.def.roller) {
         var jx = e.roll === 1 ? Math.sin(t * 70) * 2.5 : 0;
-        k = b.putR(e.x + jx, r * 0.75, e.y, 0, -e.ang, -e.spin, r);
+        k = b.putR(e.x + jx, ball ? r * (0.58 + Math.sin(t * 2.3 + e.phase) * 0.04) : r * 0.75, e.y, 0, -e.ang, -e.spin, r);
       } else {
         k = b.putR(e.x, hover + hop - sink * r * 1.4, e.y, afloat ? Math.sin(t * 1.7 + e.phase) * 0.06 : Math.sin(ph) * 0.07, nest ? e.phase : -e.ang,
           afloat ? Math.cos(t * 1.4 + e.phase) * 0.05 : (nest ? 0 : Math.cos(ph * 2) * 0.03), r);
@@ -1467,6 +1468,8 @@ var View3D = {
       var s = this.shadows.put(e.x + r * 0.15, 0.6, e.y + r * 0.2, 0, r * 1.25, 1, r * 1.25);
       this.shadows.disc(s, null, 0, 1.1, 1, 0.5);
       if (e.def.sea || e.def.anchor) this.syncSeaFoe(e, r, t);
+      if (ball) this.syncBall(e, r, t);
+      else if (afloat && e.type === 'spitter' && e.cast === 1) this.syncGunTell(e, r, t);
       if (afloat && (e.type === 'runner' || e.type === 'charger') && (e.vx || e.vy)) {
         var wl = r * (e.charge > 0 ? 5 : 3.2), wca = Math.cos(e.ang), wsa = Math.sin(e.ang);
         var wk = this.strips.line(e.x - wca * r * 0.8, e.y - wsa * r * 0.8, e.x - wca * (r * 0.8 + wl), e.y - wsa * (r * 0.8 + wl), r * 0.9, 1.2);
@@ -1628,6 +1631,42 @@ var View3D = {
     this.rings.disc(fr, foam, 0.3, 0, 0, 0.7);
     var fw = this.strips.line(mx, my, e.x - ca * r * 2, e.y - sa * r * 2, 7, 1.2);
     this.strips.strip(fw, foam, r * 2.3, -r * 2, 1, 0.5);
+  },
+  syncBall: function (e, r, t) {
+    var foam = this.foamCol || (this.foamCol = Models.color('#e8fbff')), ca = Math.cos(e.ang), sa = Math.sin(e.ang), i, k, q, s;
+    k = this.rings.put(e.x, 1.3, e.y, 0, r * 0.98, 1, r * 0.98);
+    this.rings.disc(k, foam, 0.24, 0, 0, e.roll === 2 ? 0.8 : 0.5);
+    if (e.roll === 1) {
+      for (i = 0; i < 2; i++) {
+        q = (t * 2.4 + i * 0.5) % 1;
+        s = r * (1 + q * 0.9);
+        k = this.rings.put(e.x, 1.2, e.y, 0, s, 1, s);
+        this.rings.disc(k, foam, Math.min(0.5, 5 / s), 0, 0, 0.6 * (1 - q));
+      }
+    } else if (e.roll === 2) {
+      var wl = r * 5;
+      k = this.strips.line(e.x - ca * r * 0.4, e.y - sa * r * 0.4, e.x - ca * (r * 0.4 + wl), e.y - sa * (r * 0.4 + wl), r * 1.5, 1.2);
+      this.strips.strip(k, foam, wl, -wl * 0.8, 1, 0.55);
+      for (i = 0; i < 8; i++) {
+        q = (t * 3.2 + i / 8) % 1;
+        var sd = i % 2 ? 1 : -1, off = r * (0.75 + q * 1.3), back = r * (0.1 + q * 1.1);
+        s = 4.5 * (1 - q * 0.6);
+        k = this.motes.put(e.x - ca * back - sa * sd * off, 4 + Math.sin(q * Math.PI) * r * 0.9, e.y - sa * back + ca * sd * off, q * 6 + i, s, s, s);
+        if (k >= 0) this.motes.tint(k, foam, 1.25);
+      }
+    }
+  },
+  syncGunTell: function (e, r, t) {
+    var K = Enemies.K.sea.gun, c = this.markCol(K.c), hot = this.markCol('#fff0c8');
+    var k = U.clamp(1 - e.castT / K.tell, 0, 1), n = e.castL || 3, on = Math.sin(t * (16 + 34 * k)) > -0.2;
+    var sd = e.ang - e.castX * Math.PI / 2, ca = Math.cos(sd), sa = Math.sin(sd), na = Math.cos(e.ang), nb = Math.sin(e.ang);
+    for (var i = 0; i < n; i++) {
+      var xm = n > 1 ? -0.6 + i * 0.95 / (n - 1) : 0;
+      var x = e.x + ca * r * 0.95 + na * xm * r, y = e.y + sa * r * 0.95 + nb * xm * r, s = r * (0.3 + 0.4 * k);
+      var g = this.glows.put(x, r * 0.5, y, 0, s, 1, s);
+      this.glows.disc(g, on ? hot : c, 0, 1.4, 1, (0.35 + 0.6 * k) * (on ? 1 : 0.55));
+      this.halo(x, r * 0.5, y, s * 1.3, c, (0.25 + 0.5 * k) * (on ? 1 : 0.5));
+    }
   },
   syncSeaFoe: function (e, r, t) {
     var S = Enemies.K.sea, i;
@@ -1979,10 +2018,11 @@ var View3D = {
       if (m.k === 'line') {
         var ca = Math.cos(m.a), sa = Math.sin(m.a);
         var mf = m.fade ? -Math.min(m.len * 0.4, 180) : 0, mo = m.out > 0 ? Math.min(1, m.t / m.out) : 1;
+        if (m.pale) mo *= 0.6;
         var l = this.lines.line(m.x, m.y, m.x + ca * m.len, m.y + sa * m.len, m.w, 1.8);
         this.lines.strip(l, c, m.len, mf, 1, (0.22 + 0.4 * k) * mo);
         var l2 = this.strips.line(m.x, m.y, m.x + ca * m.len * k, m.y + sa * m.len * k, m.w * 0.3, 2.2);
-        this.strips.strip(l2, c, m.len * k + 1, m.fade ? -Math.min(m.len * k * 0.4, 180) : 0, 1, 0.85 * mo);
+        this.strips.strip(l2, c, m.len * k + 1, m.fade ? -Math.min(m.len * k * 0.4, 180) : 0, 1, (m.pale ? 0.55 : 0.85) * mo);
       } else if (m.k === 'disc') {
         var d1 = this.rings.put(m.x, 1.7, m.y, 0, m.r, 1, m.r);
         this.rings.disc(d1, c, Math.min(0.5, 6 / m.r), 0, 0.1, 0.55 + 0.35 * k);
@@ -2545,6 +2585,7 @@ var View3D = {
     else if (key === 'bits') b = new View3D.Batch(new THREE.BoxGeometry(1, 1, 1), this.matFlat, 560, true);
     else if (key === 'glints') b = new View3D.Batch(View3D.shotGeo(View3D.shotShapes.glint.p, 0.3, 0, 1), this.matShot, 560, true);
     else if (key === 'hot') b = new View3D.Batch(this.shots.mesh.geometry, this.matHot, 700, false);
+    else if (key === 'auraGlow') b = View3D.makeDiscs(8, THREE.AdditiveBlending, 2.5);
     else b = View3D.makeDiscs(48, THREE.NormalBlending, 2.5);
     this.cosB[key] = b;
     this.batches.push(b);
@@ -2628,12 +2669,14 @@ var View3D = {
     } else if (id === 'deep') {
       lite = Models.color('#c4ecff');
       k = D.put(x, 1, y, 0, R, 1, R);
-      D.disc(k, Models.color('#1f66b8'), 0, 0.5, 1, 0.24);
-      for (i = 0; i < 2; i++) {
-        a = (t * 0.45 + i * 0.5) % 1;
-        q = R * (0.4 + a * 0.6);
+      D.disc(k, Models.color('#1f66b8'), 0, 0.5, 1, 0.4);
+      k = D.put(x, 1.05, y, 0, R * 0.98, 1, R * 0.98);
+      D.disc(k, col, 2.4 / (R * 0.98), 0, 0, 0.4);
+      for (i = 0; i < 3; i++) {
+        a = (t * 0.45 + i / 3) % 1;
+        q = R * (0.34 + a * 0.64);
         k = D.put(x, 1.1, y, 0, q, 1, q);
-        D.disc(k, a < 0.5 ? lite : col, (2.8 - a * 1.4) / q, 0, 0, 0.4 * (1 - a * 0.85));
+        D.disc(k, a < 0.45 ? lite : col, (4.4 - a * 2) / q, 0, 0, 0.65 * (1 - a) * (1 - a * 0.25));
       }
     } else if (id === 'void') {
       lite = Models.color('#e6ccff');
@@ -2647,38 +2690,66 @@ var View3D = {
         M.tint(k, lite, 1.3);
       }
     } else if (id === 'wrath') {
-      var rin = R * 0.78, red = Models.color('#ff3d2e'), gold = Models.color('#ffd24a');
+      var rin = R * 0.75, red = Models.color('#ff3d2e'), gold = Models.color('#ffd24a');
+      var G = this.cosB.auraGlow || this.cosMake('auraGlow');
+      k = D.put(x, 0.95, y, 0, R * 0.92, 1, R * 0.92);
+      D.disc(k, Models.color('#a8180c'), 0, 0.9, 1, 0.26);
+      k = G.put(x, 1, y, 0, R, 1, R);
+      G.disc(k, Models.color('#ff4a1e'), 0, 1.3, 1, 0.3 + 0.07 * Math.sin(t * 6));
       k = D.put(x, 1.2, y, 0, rin, 1, rin);
-      D.disc(k, col, 2.2 / rin, 0, 0, 0.4);
-      for (i = 0; i < 12; i++) {
-        a = i / 12 * Math.PI * 2 + t * 0.3;
+      D.disc(k, col, 3 / rin, 0, 0, 0.6);
+      for (i = 0; i < 16; i++) {
+        a = i / 16 * Math.PI * 2 + t * 0.35;
         ca = Math.cos(a); sa = Math.sin(a);
-        q = R * (0.19 + 0.07 * Math.sin(t * 5 + i * 1.7) + 0.04 * Math.sin(t * 8.3 + i * 0.9));
-        k = D.put(x + ca * (rin + q * 0.5), 1.05, y + sa * (rin + q * 0.5), a, q * 0.62, 1, R * 0.1);
-        D.disc(k, red, 0, 0.45, 1, 0.42);
-        k = D.put(x + ca * (rin + q * 0.3), 1.1, y + sa * (rin + q * 0.3), a, q * 0.38, 1, R * 0.055);
-        D.disc(k, gold, 0, 0.45, 1, 0.45);
+        q = R * (0.2 + 0.07 * Math.sin(t * 6 + i * 1.7) + 0.05 * Math.sin(t * 9.7 + i * 0.9));
+        k = D.put(x + ca * (rin + q * 0.5), 1.05, y + sa * (rin + q * 0.5), a, q * 0.62, 1, R * 0.085);
+        D.disc(k, red, 0, 0.45, 1, 0.6);
+        k = D.put(x + ca * (rin + q * 0.3), 1.1, y + sa * (rin + q * 0.3), a, q * 0.4, 1, R * 0.05);
+        D.disc(k, gold, 0, 0.45, 1, 0.62);
+      }
+      if (fx) for (i = 0; i < 10; i++) {
+        q = (t * 0.7 + Cos.rnd(i)) % 1;
+        a = Cos.rnd(i + 3) * 6.283 + t * 0.35 + q * 0.9;
+        s = 2.2 * (1 - q * 0.55);
+        lite = q < 0.4 ? gold : (q < 0.75 ? col : red);
+        var er = rin + R * 0.12 * Cos.rnd(i + 7), ex = x + Math.cos(a) * er, ey = y + Math.sin(a) * er, eh = 3 + q * 34;
+        k = M.put(ex, eh, ey, q * 5 + i, s, s, s);
+        M.tint(k, lite, 1.7);
+        this.halo(ex, eh, ey, 7 * (1 - q * 0.5), lite, 0.4 * (1 - q));
       }
     } else if (id === 'sun') {
-      var r0 = R * 0.62, amber = Models.color('#f08a00');
+      var r0 = R * 0.6, amber = Models.color('#f08a00'), wt = Models.color('#fffbe8');
+      var G2 = this.cosB.auraGlow || this.cosMake('auraGlow'), pulse = Math.sin(t * 3);
       lite = Models.color('#fff2b8');
+      k = D.put(x, 0.95, y, 0, R * 0.88, 1, R * 0.88);
+      D.disc(k, amber, 0, 1, 1, 0.22);
+      k = G2.put(x, 1, y, 0, R, 1, R);
+      G2.disc(k, Models.color('#ffb020'), 0, 1.2, 1, 0.32 + 0.08 * pulse);
       k = D.put(x, 1.2, y, 0, r0, 1, r0);
-      D.disc(k, lite, 2 / r0, 0, 0, 0.4);
-      for (i = 0; i < 12; i++) {
-        a = i / 12 * Math.PI * 2 + t * 0.5;
+      D.disc(k, lite, 3 / r0, 0, 0, 0.55 + 0.1 * pulse);
+      for (i = 0; i < 16; i++) {
+        a = i / 16 * Math.PI * 2 + t * 0.5;
         ca = Math.cos(a); sa = Math.sin(a);
-        q = R * (i % 2 ? 0.2 : 0.4);
-        k = D.put(x + ca * (r0 + q * 0.5), 1.05, y + sa * (r0 + q * 0.5), a, q * 0.56, 1, R * 0.1);
-        D.disc(k, amber, 0, 0.45, 1, i % 2 ? 0.26 : 0.36);
+        q = R * (i % 2 ? 0.2 : 0.4 + 0.04 * Math.sin(t * 4 + i));
+        k = D.put(x + ca * (r0 + q * 0.5), 1.05, y + sa * (r0 + q * 0.5), a, q * 0.56, 1, R * 0.095);
+        D.disc(k, amber, 0, 0.45, 1, i % 2 ? 0.32 : 0.44);
         k = D.put(x + ca * (r0 + q * 0.5), 1.1, y + sa * (r0 + q * 0.5), a, q * 0.5, 1, R * 0.05);
-        D.disc(k, col, 0, 0.45, 1, i % 2 ? 0.34 : 0.45);
+        D.disc(k, col, 0, 0.45, 1, i % 2 ? 0.48 : 0.62);
       }
-      if (fx) for (i = 0; i < 8; i++) {
+      for (i = 0; i < 8; i++) {
+        a = i / 8 * Math.PI * 2 - t * 0.8;
+        q = r0 * 0.8;
+        k = D.put(x + Math.cos(a) * q, 1.15, y + Math.sin(a) * q, a, R * 0.07, 1, R * 0.035);
+        D.disc(k, wt, 0, 0.45, 1, 0.45);
+      }
+      if (fx) for (i = 0; i < 12; i++) {
         a = (t * 0.5 + Cos.rnd(i)) % 1;
         q = Cos.rnd(i + 5) * 6.283;
-        s = 2.1 * (1 - a);
-        k = M.put(x + Math.cos(q) * R * (0.5 + 0.45 * Cos.rnd(i + 11)), 3 + a * 34, y + Math.sin(q) * R * (0.5 + 0.45 * Cos.rnd(i + 11)), a * 5, s, s * 1.4, s);
-        M.tint(k, lite, 1.4);
+        s = 2.2 * (1 - a);
+        var sr = R * (0.5 + 0.45 * Cos.rnd(i + 11)), sx = x + Math.cos(q) * sr, sy = y + Math.sin(q) * sr, sh = 3 + a * 34;
+        k = M.put(sx, sh, sy, a * 5, s, s * 1.4, s);
+        M.tint(k, lite, 1.6);
+        this.halo(sx, sh, sy, 7 * (1 - a * 0.5), col, 0.45 * (1 - a));
       }
     }
   },

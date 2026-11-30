@@ -1565,7 +1565,7 @@ var Bosses = {
     }
     for (i = 0; i < M.length; i++) {
       var m = M[i], k = 1 - m.t / m.T;
-      ctx.globalAlpha = 0.18 + 0.3 * k;
+      ctx.globalAlpha = (0.18 + 0.3 * k) * (m.pale ? 0.6 : 1);
       ctx.fillStyle = ctx.strokeStyle = m.c;
       ctx.beginPath();
       if (m.k === 'line') {

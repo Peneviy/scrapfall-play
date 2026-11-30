@@ -238,8 +238,8 @@ var Fit = {
   renderKinds: function () {
     var self = this, K = Cos.kinds, box = UI.el('fitKinds'), html = '', i;
     for (i = 0; i < K.length; i++) {
-      html += '<button type="button" class="sm-chip' + (K[i] === this.kind ? ' on' : '') + '" data-k="' + K[i] + '">' +
-        I18N.t('cosK_' + K[i]) + '</button>';
+      html += '<button type="button" class="sm-chip ck' + (K[i] === this.kind ? ' on' : '') + '" data-k="' + K[i] + '">' +
+        Icons.svg('ck_' + K[i], 16) + '<span>' + I18N.t('cosK_' + K[i]) + '</span></button>';
     }
     box.innerHTML = html;
     var bs = box.querySelectorAll('.sm-chip');

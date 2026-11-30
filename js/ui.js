@@ -1214,8 +1214,8 @@ var UI = {
     var box = document.createElement('div');
     box.className = 'shop-maps cos-kinds';
     for (i = 0; i < K.length; i++) {
-      html += '<button type="button" class="sm-chip' + (K[i] === this.cosKind ? ' on' : '') + '" data-k="' + K[i] + '">' +
-        I18N.t('cosK_' + K[i]) + '</button>';
+      html += '<button type="button" class="sm-chip ck' + (K[i] === this.cosKind ? ' on' : '') + '" data-k="' + K[i] + '">' +
+        Icons.svg('ck_' + K[i], 16) + '<span>' + I18N.t('cosK_' + K[i]) + '</span></button>';
     }
     html += '<button type="button" class="buy-btn fit-open">' + I18N.t('fitTry') + '</button>';
     box.innerHTML = html;

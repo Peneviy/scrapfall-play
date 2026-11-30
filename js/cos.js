@@ -12,8 +12,8 @@ var Cos = {
       ru: { n: 'ДОРОЖНАЯ ПЫЛЬ', d: 'Мягкое песочное кольцо, у земли кружат пылинки.' },
       en: { n: 'Road Dust', d: 'A soft sandy ring, dust motes drift near the ground.' } },
     { id: 'deep', tid: 'aura_deep', rar: 2, src: { coins: 8000 }, col: '#5cc8ff',
-      ru: { n: 'ХОЛОД ГЛУБИНЫ', d: 'Два синих кольца расходятся волной.' },
-      en: { n: 'Chill of the Deep', d: 'Two blue rings spread out like a wave.' } },
+      ru: { n: 'ХОЛОД ГЛУБИНЫ', d: 'Синие кольца расходятся волной над темной глубиной.' },
+      en: { n: 'Chill of the Deep', d: 'Blue rings spread out like a wave over dark depths.' } },
     { id: 'void', tid: 'aura_void', rar: 3, src: { coins: 25000 }, col: '#b06bff',
       ru: { n: 'ШЕПОТ ПУСТОТЫ', d: 'Фиолетовый круг, искры тянутся к центру.' },
       en: { n: 'Whisper of the Void', d: 'A violet circle, sparks are drawn to its center.' } },
@@ -406,18 +406,24 @@ var Cos = {
         ctx.fill();
       }
     } else if (id === 'deep') {
-      ctx.globalAlpha = 0.13;
-      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = '#1f66b8';
       ctx.beginPath();
       ctx.arc(0, 0, R * 0.98, 0, Math.PI * 2);
       ctx.fill();
+      ctx.globalAlpha = 0.6;
       ctx.strokeStyle = col;
-      for (i = 0; i < 2; i++) {
-        a = ((t * 0.45 + i * 0.5) % 1 + 1) % 1;
-        ctx.globalAlpha = 0.95 * (1 - a * 0.85);
+      ctx.lineWidth = R * 0.035;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 0.96, 0, Math.PI * 2);
+      ctx.stroke();
+      for (i = 0; i < 3; i++) {
+        a = ((t * 0.45 + i / 3) % 1 + 1) % 1;
+        ctx.strokeStyle = a < 0.45 ? '#c4ecff' : col;
+        ctx.globalAlpha = 0.85 * (1 - a) * (1 - a * 0.25);
         ctx.lineWidth = R * 0.08 * (1.2 - a * 0.6);
         ctx.beginPath();
-        ctx.arc(0, 0, R * (0.3 + a * 0.66), 0, Math.PI * 2);
+        ctx.arc(0, 0, R * (0.3 + a * 0.64), 0, Math.PI * 2);
         ctx.stroke();
       }
     } else if (id === 'void') {
@@ -444,11 +450,20 @@ var Cos = {
         ctx.stroke();
       }
     } else if (id === 'wrath') {
+      var gw = ctx.createRadialGradient(0, 0, R * 0.25, 0, 0, R);
+      gw.addColorStop(0, 'rgba(255,74,30,.5)');
+      gw.addColorStop(0.7, 'rgba(200,30,12,.3)');
+      gw.addColorStop(1, 'rgba(200,30,12,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = gw;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fill();
       N = 16;
       for (i = 0; i < N; i++) {
-        a = i / N * Math.PI * 2 + t * 0.3;
-        k = R * (0.2 + 0.1 * Math.sin(t * 5 + i * 1.7) + 0.06 * Math.sin(t * 8.3 + i * 0.9));
-        ctx.globalAlpha = 0.9;
+        a = i / N * Math.PI * 2 + t * 0.35;
+        k = R * (0.2 + 0.1 * Math.sin(t * 6 + i * 1.7) + 0.06 * Math.sin(t * 9.7 + i * 0.9));
+        ctx.globalAlpha = 0.95;
         ctx.fillStyle = '#ff3d2e';
         ctx.beginPath();
         ctx.moveTo(Math.cos(a - 0.15) * R * 0.66, Math.sin(a - 0.15) * R * 0.66);
@@ -464,34 +479,62 @@ var Cos = {
         ctx.closePath();
         ctx.fill();
       }
-      ctx.globalAlpha = 0.95;
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = col;
-      ctx.lineWidth = R * 0.06;
+      ctx.lineWidth = R * 0.075;
       ctx.beginPath();
       ctx.arc(0, 0, R * 0.65, 0, Math.PI * 2);
       ctx.stroke();
+      for (i = 0; i < 10; i++) {
+        a = ((t * 0.7 + this.rnd(i)) % 1 + 1) % 1;
+        k = this.rnd(i + 3) * 6.283 + t * 0.35;
+        ctx.globalAlpha = 1 - a;
+        ctx.fillStyle = a < 0.4 ? '#ffd24a' : (a < 0.75 ? col : '#ff3d2e');
+        ctx.beginPath();
+        ctx.arc(Math.cos(k) * R * 0.7, Math.sin(k) * R * 0.5 - a * R * 0.9, R * 0.035 * (1 - a * 0.5), 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (id === 'sun') {
-      N = 12;
+      var pu = Math.sin(t * 3), gs = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R);
+      gs.addColorStop(0, 'rgba(255,190,40,.5)');
+      gs.addColorStop(0.7, 'rgba(240,138,0,.28)');
+      gs.addColorStop(1, 'rgba(240,138,0,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = gs;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fill();
+      N = 16;
       ctx.fillStyle = col;
       for (i = 0; i < N; i++) {
         a = i / N * Math.PI * 2 + t * 0.5;
-        k = R * (i % 2 ? 0.8 : 0.98);
-        ctx.globalAlpha = i % 2 ? 0.6 : 0.9;
+        k = R * (i % 2 ? 0.8 : 0.94 + 0.05 * Math.sin(t * 4 + i));
+        ctx.globalAlpha = i % 2 ? 0.7 : 1;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a - 0.1) * R * 0.58, Math.sin(a - 0.1) * R * 0.58);
+        ctx.moveTo(Math.cos(a - 0.09) * R * 0.58, Math.sin(a - 0.09) * R * 0.58);
         ctx.lineTo(Math.cos(a) * k, Math.sin(a) * k);
-        ctx.lineTo(Math.cos(a + 0.1) * R * 0.58, Math.sin(a + 0.1) * R * 0.58);
+        ctx.lineTo(Math.cos(a + 0.09) * R * 0.58, Math.sin(a + 0.09) * R * 0.58);
         ctx.closePath();
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.85 + 0.15 * pu;
       ctx.strokeStyle = '#fff2b8';
-      ctx.lineWidth = R * 0.055;
+      ctx.lineWidth = R * 0.065;
       ctx.beginPath();
       ctx.arc(0, 0, R * 0.57, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = '#fff6c9';
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = R * 0.03;
+      ctx.strokeStyle = '#fffbe8';
       for (i = 0; i < 8; i++) {
+        a = i / 8 * Math.PI * 2 - t * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * R * 0.38, Math.sin(a) * R * 0.38);
+        ctx.lineTo(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#fff6c9';
+      for (i = 0; i < 12; i++) {
         a = ((t * 0.5 + this.rnd(i)) % 1 + 1) % 1;
         ctx.globalAlpha = 1 - a;
         ctx.beginPath();

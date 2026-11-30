@@ -804,21 +804,7 @@ var Player = {
     }
 
     var au = Cos.cur('auras');
-    if (au.col && p.alive) {
-      var aR = Math.min(p.st.pickup, p.r * 2.6), aw = (Game.time * 0.45) % 1;
-      ctx.strokeStyle = au.col;
-      ctx.globalAlpha = 0.34;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, aR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 0.3 * (1 - aw);
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, aR * (0.55 + 0.45 * aw), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
+    if (au.col && p.alive) this.drawAura(ctx, p, au, Math.min(p.st.pickup, p.r * 2.6));
 
     GlowCache.draw(ctx, 'rgba(255,210,125,.22)', p.x, p.y, p.r * 3.2, 1);
     ctx.strokeStyle = 'rgba(255,255,255,.65)';
@@ -868,6 +854,21 @@ var Player = {
         ctx.restore();
       }
     }
+  },
+
+  drawAura: function (ctx, p, au, aR) {
+    var tr = ctx.getTransform ? ctx.getTransform() : null, sc = tr ? Math.max(0.25, Math.sqrt(tr.a * tr.a + tr.b * tr.b)) : 1;
+    var half = aR * 1.12 + 6, W = Math.ceil(half * 2 * sc);
+    var c = this.auraCv || (this.auraCv = document.createElement('canvas'));
+    if (c.width !== W) { c.width = c.height = W; }
+    var g = c.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, W);
+    g.setTransform(sc, 0, 0, sc, W / 2, W / 2);
+    Cos.aura(g, 0, 0, aR, au, Game.time);
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(c, p.x - half, p.y - half, half * 2, half * 2);
+    ctx.globalAlpha = 1;
   },
 
   drawTurrets: function (ctx) {

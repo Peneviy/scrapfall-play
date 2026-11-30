@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.18',
+  version: '3.19',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -114,6 +114,7 @@ var CFG = {
     allyGlow: 'rgba(255,210,125,.45)',
     tech: '#b07ef5',
     techGlow: 'rgba(176,126,245,.5)',
+    shield: '#8fe3ff',
     buff: { rage: '#ffa726', haste: '#7ec8ff', shield: '#b07ef5' },
     debuff: '#ff4d6d',
     debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c', net: '#e8d9a8', harp: '#ffd84a', zap: '#46f0ff' },

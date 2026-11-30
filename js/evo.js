@@ -27,7 +27,10 @@ var Evo = {
       en: { n: 'BUZZSAW', d: '3 saws never vanish and keep racing around you, cutting everyone in their way' } },
     { id: 'evo_rocket', skill: 'rocket', ic: '⇮', swap: true,
       ru: { n: 'ГРАД', d: 'Раз в 5 секунд 10 ракет летят веером, каждая в своего толстого врага, урон в полтора раза выше' },
-      en: { n: 'HAIL', d: 'Every 5 seconds 10 rockets fly out in a fan, each at its own tough enemy, with 1.5x damage' } },
+      en: { n: 'HAIL', d: 'Every 5 seconds 10 rockets fly out in a fan, each at its own tough enemy, with 1.5x damage' },
+      sea: { tid: 'evo_rocket_sea', ic: '⌓',
+        ru: { n: 'ГРАД', d: 'Раз в 5 секунд 10 снарядов летят навесом, каждый в своего толстого врага, урон в полтора раза выше' },
+        en: { n: 'HAIL', d: 'Every 5 seconds 10 shells arc out, each onto its own tough enemy, with 1.5x damage' } } },
     { id: 'evo_ram', skill: 'ram', ic: '⇛',
       ru: { n: 'БУЛЬДОЗЕР', d: 'Каждый рывок кончается ударной волной, а зарядов рывка становится 2' },
       en: { n: 'BULLDOZER', d: 'Every dash ends in a shockwave, and you get 2 dash charges' } },
@@ -52,6 +55,8 @@ var Evo = {
   ],
 
   key: function (ev) { return ev.skill || ev.gun; },
+
+  look: function (sea) { Skills.look.call({ list: this.list }, sea); },
 
   of: function (key) {
     for (var i = 0; i < this.list.length; i++) if (this.key(this.list[i]) === key) return this.list[i];

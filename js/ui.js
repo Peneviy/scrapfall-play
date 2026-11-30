@@ -646,7 +646,13 @@ var UI = {
     this.el('scoreText').textContent = U.num(Game.finalScore()) + ' ' + I18N.t('scoreShort');
     LB.tick();
     this.el('hpFill').style.width = U.clamp(p.hp / p.st.maxHp * 100, 0, 100) + '%';
-    this.el('hpText').textContent = Math.ceil(p.hp) + ' / ' + Math.round(p.st.maxHp);
+    var shc = Player.shCap(p), shb = this.el('shBar');
+    shb.classList.toggle('hidden', !(shc > 0));
+    if (shc > 0) {
+      this.el('shFill').style.width = U.clamp(p.sh / shc * 100, 0, 100) + '%';
+      shb.classList.toggle('hit', p.shHit > 0);
+    }
+    this.el('hpText').textContent = Math.ceil(p.hp) + ' / ' + Math.round(p.st.maxHp) + (p.sh >= 1 ? ' +' + Math.floor(p.sh) : '');
 
     var dash = this.el('dashBtn');
     dash.classList.toggle('cd', (p.dashCdT > 0 && !p.dashQ) || p.muteT > 0);

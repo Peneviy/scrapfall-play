@@ -88,8 +88,14 @@ var Skills = {
       syn: ['turret', 'orbit', 'tether'],
       ru: { n: 'Разряд', d: 'Попавшая пуля бьёт молнией по врагам рядом' },
       en: { n: 'Arc', d: 'A bullet that hits zaps nearby enemies with lightning' },
+      sea: { tid: 'chain_sea', ic: '⌁',
+        ru: { n: 'Разряд', d: 'Попавшая пуля бьёт молнией по врагам рядом. Со 2-го уровня на воде между ними остаётся сеть, она замедляет' },
+        en: { n: 'Arc', d: 'A bullet that hits zaps nearby enemies with lightning. From level 2 a net stays between them on water and slows them' } },
       apply: function (p) { p.st.chain += 1; },
-      at: function (l) { return I18N.t('at_chain', { n: l + 1 }); },
+      at: function (l) {
+        if (World.sea && l >= 1) return I18N.t('at_chainNet', { n: l + 1, t: Spells.N.net.life(l + 1) });
+        return I18N.t('at_chain', { n: l + 1 });
+      },
     },
     {
       id: 'boots', def: true, max: 4, w: 11, rar: 'common', ic: '▲', col: '#6fe3c3',
@@ -152,12 +158,16 @@ var Skills = {
       },
     },
     {
-      id: 'siphon', kind: 'spell', def: true, max: 1, w: 3, rar: 'leg', ic: '♡', col: '#b07ef5',
+      id: 'siphon', kind: 'spell', def: true, max: 3, w: 3, rar: 'leg', ic: '♡', col: '#b07ef5',
       syn: ['vamp', 'regen'],
-      ru: { n: 'ОТБОР', d: 'Каждое двадцатое убийство лечит 2% здоровья' },
-      en: { n: 'SIPHON', d: 'Every twentieth kill heals 2% health' },
-      apply: function (p) { p.st.siphon += 1; },
-      at: function () { return I18N.t('at_siphon', { n: 2 }); },
+      ru: { n: 'ОТБОР', d: 'Каждое двадцатое убийство лечит 2% здоровья. Со 2-го уровня даёт щит поверх здоровья' },
+      en: { n: 'SIPHON', d: 'Every twentieth kill heals 2% health. From level 2 it also gives a shield on top of health' },
+      shK: [0, 0.15, 0.25], shGain: [0, 0.01, 0.02],
+      apply: function (p, l) { p.st.siphon += 1; p.st.shK = this.shK[Math.min(l, 3) - 1]; },
+      at: function (l) {
+        if (!l) return I18N.t('at_siphon', { n: 2 });
+        return I18N.t('at_siphonSh', { s: Math.round(this.shK[l] * 100), n: Math.round(this.shGain[l] * 100) });
+      },
     },
     {
       id: 'dash', def: true, max: 2, w: 7, rar: 'common', ic: '↯', col: '#6fe3c3',
@@ -214,10 +224,13 @@ var Skills = {
       syn: ['splash', 'turret'],
       ru: { n: 'РАКЕТЫ', d: 'Раз в 3.5 секунды 2 самонаводящиеся ракеты летят в самого толстого врага' },
       en: { n: 'ROCKETS', d: 'Every 3.5 seconds 2 homing rockets fly at the toughest enemy' },
+      sea: { tid: 'mortar', ic: '⌓',
+        ru: { n: 'МОРТИРА', d: 'Раз в 3.5 секунды 2 снаряда летят навесом в самого толстого врага, место падения видно заранее' },
+        en: { n: 'MORTAR', d: 'Every 3.5 seconds 2 shells arc onto the toughest enemy, the landing spot is marked in advance' } },
       apply: function () {},
       at: function (l) {
         var N = Spells.N.rocket, p = Game.player, h = p && p.evo && p.evo.rocket;
-        return I18N.t('at_rocket', { n: h ? N.hailN : N.n(l + 1), t: (h ? N.hailCd : N.cd(l + 1)).toFixed(1), d: Math.round(N.dmg(l + 1) * (h ? N.hailK : 1)) });
+        return I18N.t(World.sea ? 'at_mortar' : 'at_rocket', { n: h ? N.hailN : N.n(l + 1), t: (h ? N.hailCd : N.cd(l + 1)).toFixed(1), d: Math.round(N.dmg(l + 1) * (h ? N.hailK : 1)) });
       },
     },
     {
@@ -236,7 +249,25 @@ var Skills = {
       apply: function () {},
       at: function (l) { var N = Spells.N.dome; return I18N.t('at_dome', { n: String(Math.round(N.dur(l + 1) * 100) / 100), r: N.r(l + 1) }); },
     },
+    {
+      id: 'shove', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '≈', col: '#8fdcff',
+      syn: ['dome', 'frost', 'ram'],
+      ru: { n: 'ТОЛЧОК', d: 'Раз в 8 секунд от машины расходится волна: отбрасывает врагов и их пули, на воде и мины' },
+      en: { n: 'SHOVE', d: 'Every 8 seconds a wave rolls out from your machine: it throws back enemies and their bullets, on water mines too' },
+      apply: function () {},
+      at: function (l) { var N = Spells.N.shove; return I18N.t('at_shove', { t: N.cd(l + 1).toFixed(1), r: N.r(l + 1), d: N.dmg(l + 1) }); },
+    },
   ],
+
+  look: function (sea) {
+    for (var i = 0; i < this.list.length; i++) {
+      var s = this.list[i], v = s.sea;
+      if (!v) continue;
+      if (!s.land) s.land = { tid: s.tid, ic: s.ic, ru: s.ru, en: s.en };
+      var o = sea ? v : s.land;
+      s.tid = o.tid; s.ic = o.ic; s.ru = o.ru; s.en = o.en;
+    }
+  },
 
   byId: function (id) {
     for (var i = 0; i < this.list.length; i++) if (this.list[i].id === id) return this.list[i];

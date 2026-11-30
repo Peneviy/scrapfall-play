@@ -21,7 +21,8 @@ var Player = {
       tideT: -1, tideR: 0,
       tethers: [],
       trail: [], trailT: 0,
-      discCd: 1, rocketCd: 1.5, domeCd: 3, domeT: 0, domeR: 0,
+      discCd: 1, rocketCd: 1.5, domeCd: 3, domeT: 0, domeR: 0, shoveCd: 2,
+      sh: 0, shWait: 0, shHit: 0,
       ramN: 0, ramOn: false, ramHit: null, ramSnd: false, dashQ: 0, dashQT: 0, dashGapT: 0,
       tr: {}, trN: 0, trKill: {}, trs: null,
       alive: true,
@@ -37,7 +38,8 @@ var Player = {
         crit: 0.05, arcs: 0, orbit: 0, turret: 0, frost: 0, thorns: 0, vamp: 0,
         nova: 0, tether: 0, spore: 0, siphon: 0, burn: 0, turretLife: 0, grab: 0,
         dashCd: CFG.player.dashCd, armor: ch.armor,
-        radius: m.radius, tech: m.tech
+        radius: m.radius, tech: m.tech,
+        shMax: m.shield || 0, shK: 0
       },
       buffs: { rage: 0, haste: 0, shield: 0 },
       healK: Nakal.healK(),
@@ -45,6 +47,7 @@ var Player = {
       hurt: function (n, dot) { Player.hurt(this, n, dot); }
     };
     p.hp = p.st.maxHp;
+    p.sh = Player.shCap(p);
     p.xpNeed = Player.xpFor(1);
     if (ch.turret) p.st.turret = 1;
 
@@ -69,6 +72,10 @@ var Player = {
     p.skills[skill.id] = (p.skills[skill.id] || 0) + 1;
     skill.apply(p, p.skills[skill.id]);
   },
+
+  SH: { wait: 4, rate: 0.25 },
+  shCap: function (p) { return p.st.shMax + p.st.shK * p.st.maxHp; },
+  shAdd: function (p, n) { var c = this.shCap(p); if (c > 0) p.sh = Math.min(c, p.sh + n); },
 
   grantLevel: function (p) {
     p.level++;
@@ -131,11 +138,28 @@ var Player = {
       return;
     }
     dmg = dmg * (1 - p.st.armor);
-    p.hp -= dmg;
     p.inv = CFG.player.iframes;
-    FX.shake(6 + Math.min(10, dmg * 0.2));
-    FX.burst(p.x, p.y, 8, '#e2503a', 160, 0.4, 3);
-    Snd.play('hurt');
+    p.shWait = this.SH.wait;
+    if (p.sh > 0) {
+      var ab = Math.min(p.sh, dmg);
+      p.sh -= ab; dmg -= ab; p.shHit = 0.35;
+      if (p.sh <= 0.01) {
+        p.sh = 0;
+        FX.burst(p.x, p.y, 10, CFG.col.shield, 200, 0.4, 3);
+        FX.ring(p.x, p.y, p.r, p.r + 50, CFG.col.shield, 0.35, 4);
+        Snd.play('snap');
+      } else if (dmg <= 0) {
+        FX.ring(p.x, p.y, p.r, p.r + 26, CFG.col.shield, 0.25, 3);
+        FX.shake(2);
+        Snd.play('dash');
+      }
+    }
+    if (dmg > 0) {
+      p.hp -= dmg;
+      FX.shake(6 + Math.min(10, dmg * 0.2));
+      FX.burst(p.x, p.y, 8, '#e2503a', 160, 0.4, 3);
+      Snd.play('hurt');
+    }
 
     if (p.st.thorns > 0) {
       var rad = (120 + p.st.thorns * 50) * p.st.radius;
@@ -172,6 +196,13 @@ var Player = {
     if (p.buffs.rage > 0) p.buffs.rage -= dt;
     if (p.buffs.haste > 0) p.buffs.haste -= dt;
     if (p.st.regen > 0) p.heal(p.st.regen * dt);
+    if (p.shHit > 0) p.shHit -= dt;
+    var shc = this.shCap(p);
+    if (p.sh > shc) p.sh = shc;
+    else if (p.sh < shc) {
+      if (p.shWait > 0) p.shWait -= dt;
+      else p.sh = Math.min(shc, p.sh + shc * this.SH.rate * dt);
+    }
     if (p.fireT > 0) {
       p.fireT -= dt;
       if ((p.fireTk -= dt) <= 0) {
@@ -513,10 +544,12 @@ var Player = {
 
   arc: function (x, y, jumps, dmg, skip) {
     var from = { x: x, y: y };
+    var nl = World.sea ? Spells.lv(Game.player, 'chain') : 0, net = nl >= 2 && Spells.netOk();
     for (var n = 0; n < jumps; n++) {
       var e = Game.nearestEnemy(from.x, from.y, 170, skip);
       if (!e) break;
       FX.bolt(from.x, from.y, e.x, e.y, CFG.col.tech);
+      if (net) Spells.netAdd(from.x, from.y, e.x, e.y, nl);
       Enemies.damage(e, dmg, false, from.x, from.y, 0);
       skip.push(e);
       from = { x: e.x, y: e.y };

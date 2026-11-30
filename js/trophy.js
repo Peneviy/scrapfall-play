@@ -140,7 +140,11 @@ var Trophy = {
     if (tr.crusher && (s.salvo -= dt) <= 0) { s.salvo = N.salvo.cd; this.salvo(p); }
     if (tr.sapper && (s.mine -= dt) <= 0) {
       s.mine = N.mine.cd;
-      if (this.mines.length < N.mine.cap) this.mines.push({ x: p.x - s.hx * 26, y: p.y - s.hy * 26, arm: N.mine.arm, life: N.mine.life });
+      if (this.mines.length < N.mine.cap) {
+        var mx = p.x - s.hx * 26, my = p.y - s.hy * 26, wet = World.sea && !World.land(mx, my);
+        this.mines.push({ x: mx, y: my, arm: N.mine.arm, life: N.mine.life, wet: wet, bob: Math.abs(mx * 0.05 + my * 0.03) % 6.28 });
+        if (wet) FX.ring(mx, my, 4, 22, '#e8fbff', 0.4, 2, true);
+      }
     }
     if (tr.weaver && (s.post -= dt) <= 0) { s.post = N.post.cd; this.plant(p, s); }
     if (tr.frostmaw && (s.chill -= dt) <= 0) {
@@ -271,6 +275,7 @@ var Trophy = {
       var R = N.r * Game.player.st.radius;
       Player.blast(m.x, m.y, R, N.dmg * k);
       FX.blast(m.x, m.y, R * 0.8, Bosses.byId('sapper').trim);
+      if (m.wet) FX.burst(m.x, m.y, 12, '#e8fbff', 220, 0.5, 4);
     }
   },
 
@@ -605,6 +610,25 @@ var Trophy = {
     }
     for (i = 0; i < this.mines.length; i++) {
       var m = this.mines[i];
+      if (m.wet) {
+        var mb = Math.sin(Game.time * 2.2 + m.bob) * 1.5;
+        ctx.strokeStyle = 'rgba(232,251,255,.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(m.x, m.y, 12 + 2 * Math.sin(Game.time * 3 + m.bob), 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#c9ccd0'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (var h = 0; h < 5; h++) {
+          var ha = h / 5 * Math.PI * 2 + 0.3;
+          ctx.moveTo(m.x + Math.cos(ha) * 6, m.y + mb + Math.sin(ha) * 6);
+          ctx.lineTo(m.x + Math.cos(ha) * 10, m.y + mb + Math.sin(ha) * 10);
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#30353b';
+        ctx.beginPath(); ctx.arc(m.x, m.y + mb, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e8b84a'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = m.arm > 0 ? '#7a6a40' : (Math.floor(Game.time * 6) % 2 ? '#ffd27d' : '#fff4d6');
+        ctx.beginPath(); ctx.arc(m.x, m.y + mb, 2.5, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
       ctx.fillStyle = m.arm > 0 ? '#7a6a40' : (Math.floor(Game.time * 6) % 2 ? '#ffd27d' : '#fff4d6');
       ctx.beginPath(); ctx.arc(m.x, m.y, 7, 0, Math.PI * 2); ctx.fill();
     }

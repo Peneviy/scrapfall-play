@@ -531,6 +531,7 @@ var View3D = {
       a(M.C(0.35, 0.35, 0.2, 8), '#5d5752', 0, 0.5, 0);
     });
     this.mines = add(new View3D.Batch(mine.geo, this.matLit, 60, false));
+    this.pmines = add(new View3D.Batch(M.pmine().geo, this.matLit, 60, false));
     this.mineLights = add(new View3D.Batch(new THREE.SphereGeometry(0.3, 6, 4), this.matFlat, 60, true));
     this.postLights = add(new View3D.Batch(new THREE.SphereGeometry(1, 6, 4), this.matFlat, 160, true));
     this.debris = add(new View3D.Batch(new THREE.BoxGeometry(1, 1, 1), this.matFlat, 900, true));
@@ -2386,6 +2387,13 @@ var View3D = {
     this.rings.disc(rg, white, 2.2 / (r + 11), 0, 0, 0.5);
     var pk = this.rings.put(p.x, 1.2, p.y, 0, p.st.pickup, 1, p.st.pickup);
     this.rings.disc(pk, trail, 1.5 / p.st.pickup, 0, 0, 0.12);
+    if (p.shHit > 0) {
+      var shc = this.markCol(CFG.col.shield), sa = p.shHit / 0.35, sr = r + 14;
+      var shr = this.rings.put(p.x, 2.2, p.y, 0, sr, 1, sr);
+      this.rings.disc(shr, shc, 3 / sr, 0, 0, 0.9 * sa);
+      var shw = this.shockwalls.put(p.x, 0, p.y, 0, sr, 26, sr);
+      this.shockwalls.wall(shw, shc, 0.5 * sa);
+    }
     if (p.alive) this.syncAura(p, r);
 
     if (p.st.frost > 0) {
@@ -2957,8 +2965,16 @@ var View3D = {
     }
     for (i = 0; i < T.mines.length; i++) {
       var m = T.mines[i], on = m.arm <= 0, bl = on && Math.floor(t * 6) % 2 === 0;
-      this.mines.put(m.x, 0, m.y, 0, 8, 8, 8);
-      k = this.mineLights.put(m.x, 5.5, m.y, 0, 8, 8, 8);
+      if (m.wet) {
+        var mb = Math.sin(t * 2.2 + m.bob) * 1.3 - 1.5, rp = 13 + 3 * Math.sin(t * 3 + m.bob);
+        this.pmines.put(m.x, mb, m.y, m.bob, 8, 8, 8);
+        k = this.mineLights.put(m.x, 10.6 + mb, m.y, 0, 6, 6, 6);
+        var mw = this.rings.put(m.x, 1.1, m.y, 0, rp, 1, rp);
+        this.rings.disc(mw, white, 1.5 / rp, 0, 0, 0.3);
+      } else {
+        this.mines.put(m.x, 0, m.y, 0, 8, 8, 8);
+        k = this.mineLights.put(m.x, 5.5, m.y, 0, 8, 8, 8);
+      }
       if (k >= 0) this.mineLights.tint(k, bl ? white : cc.mine, on ? 1.5 : 0.6);
       if (on) {
         var mr = this.rings.put(m.x, 1.3, m.y, 0, N.mine.trig + 10, 1, N.mine.trig + 10);
@@ -3182,6 +3198,34 @@ var View3D = {
       this.strips.strip(pl, cc.ram, W * 2, 0, 1, 0.9);
       this.halo(fx, 10, fy, W * 0.8, cc.ram, 0.6);
     }
+    var mc = this.markCol(S.N.mortar.c), dark = this.torpCol || (this.torpCol = Models.color('#1d2a33'));
+    for (i = 0; i < S.shells.length; i++) {
+      var sh = S.shells[i], mr = sh.R * (1 - 0.45 * sh.k), ma = 0.45 + 0.5 * sh.k;
+      var mk = this.rings.put(sh.tx, 1.8, sh.ty, 0, mr, 1, mr);
+      this.rings.disc(mk, mc, Math.min(0.5, 4 / mr), 0, 0, ma);
+      for (var q = 0; q < 4 && !sh.ox && !sh.oy; q++) {
+        var qa = q * Math.PI / 2 + 0.785, qc = Math.cos(qa), qs = Math.sin(qa);
+        var ql = this.lines.line(sh.tx + qc * mr * 0.6, sh.ty + qs * mr * 0.6, sh.tx + qc * mr * 1.12, sh.ty + qs * mr * 1.12, 3, 2);
+        this.lines.strip(ql, mc, mr * 0.52, 0, 0, ma);
+      }
+      var sz = sh.hail ? 10 : 14, sb = this.debris.put(sh.x, sh.h + 10, sh.y, t * 6 + i, sz, sz, sz);
+      if (sb >= 0) this.debris.tint(sb, dark, 1);
+      var sg = this.glows.put(sh.x, sh.h + 9, sh.y, 0, sz + 2, 1, sz + 2);
+      this.glows.disc(sg, mc, 0, 1.4, 1, 0.8);
+      var sw = this.shadows.put(sh.x, 0.6, sh.y, 0, 8 + 7 * sh.k, 1, 8 + 7 * sh.k);
+      this.shadows.disc(sw, null, 0, 1.2, 1, 0.3 + 0.4 * sh.k);
+    }
+    var nc = this.markCol(S.N.net.c);
+    for (i = 0; i < S.nets.length; i++) {
+      var n = S.nets[i], na = Math.min(1, n.t / 0.5), nlen = U.dist(n.x0, n.y0, n.x1, n.y1) || 1;
+      var ox = -(n.y1 - n.y0) / nlen * 5, oy = (n.x1 - n.x0) / nlen * 5;
+      var n0 = this.strips.line(n.x0, n.y0, n.x1, n.y1, 16, 2.6);
+      this.strips.strip(n0, nc, nlen, 0, 1, 0.35 * na);
+      var n1 = this.lines.line(n.x0 + ox, n.y0 + oy, n.x1 + ox, n.y1 + oy, 2.5, 3);
+      this.lines.strip(n1, nc, nlen, 12, 0, 0.9 * na);
+      var n2 = this.lines.line(n.x0 - ox, n.y0 - oy, n.x1 - ox, n.y1 - oy, 2.5, 3);
+      this.lines.strip(n2, nc, nlen, 12, 0, 0.9 * na);
+    }
   },
 
   syncFx: function () {
@@ -3346,6 +3390,13 @@ var View3D = {
       ctx.fillRect(s.x - pw / 2, s.y, pw * hk, 5);
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       for (var tk = 1; tk < 5; tk++) ctx.fillRect(s.x - pw / 2 + pw * tk / 5, s.y, 1, 5);
+      var shc = Player.shCap(p);
+      if (shc > 0) {
+        ctx.fillStyle = 'rgba(20,14,9,.8)';
+        ctx.fillRect(s.x - pw / 2 - 2, s.y + 7, pw + 4, 4);
+        ctx.fillStyle = CFG.col.shield;
+        ctx.fillRect(s.x - pw / 2, s.y + 8, pw * U.clamp(p.sh / shc, 0, 1), 2);
+      }
       Game.overBars(ctx, p, s.x - pw / 2, s.y - 2, pw, this.w >= 560);
     }
     ctx.save();

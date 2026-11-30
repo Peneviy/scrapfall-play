@@ -119,6 +119,8 @@ var Game = {
     Enemies.clear();
     World.reset();
     FX.reset();
+    Skills.look(World.sea);
+    Evo.look(World.sea);
 
     this.player = Player.create(d.char, d.gun, d.skin);
     this.player.x = 0; this.player.y = 0;
@@ -161,6 +163,7 @@ var Game = {
   revive: function () {
     this.player.alive = true;
     this.player.hp = this.player.st.maxHp;
+    this.player.sh = Player.shCap(this.player);
     this.player.inv = 3;
     this.player.fireT = 0;
     this.over = false;
@@ -761,6 +764,19 @@ var Game = {
     ctx.fillRect(x, y, w * k, 4);
     ctx.fillStyle = 'rgba(0,0,0,.4)';
     for (var t = 1; t < 5; t++) ctx.fillRect(x + w * t / 5, y, 1, 4);
+    var shc = Player.shCap(p);
+    if (shc > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,.6)';
+      ctx.fillRect(x - 1, y + 5, w + 2, 4);
+      ctx.fillStyle = CFG.col.shield;
+      ctx.fillRect(x, y + 6, w * U.clamp(p.sh / shc, 0, 1), 2);
+    }
+    if (p.shHit > 0) {
+      ctx.globalAlpha = p.shHit / 0.35;
+      ctx.strokeStyle = CFG.col.shield; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     this.overBars(ctx, p, x, y - 1, w, false);
   },
 

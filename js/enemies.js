@@ -2252,7 +2252,11 @@ var Enemies = {
 
     var pl = Game.player;
     pl.killCount++;
-    if (pl.st.siphon > 0 && pl.killCount % 20 === 0) pl.heal(pl.st.maxHp * 0.02);
+    if (pl.st.siphon > 0 && pl.killCount % 20 === 0) {
+      pl.heal(pl.st.maxHp * 0.02);
+      var sg = Skills.byId('siphon').shGain[Math.min(pl.st.siphon, 3) - 1];
+      if (sg) Player.shAdd(pl, pl.st.maxHp * sg);
+    }
     if (pl.evo.spore && Game.clouds.length) Player.epidemic(e);
     Game.spawnGem(e.x, e.y, Finale.frenzy() ? e.xp * CFG.finale.xp : e.xp);
     if (e.flagLoot) World.drop(e.x, e.y, U.pick(['rage', 'haste', 'shield', 'heal']));

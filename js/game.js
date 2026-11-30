@@ -314,7 +314,7 @@ var Game = {
     if (fit) Fit.step(dt);
     else UI.tickCtrlHint(dt);
     World.refresh(this.player.x, this.player.y, this.viewRadius() + 400);
-    if (World.sea && !fit) World.campTick();
+    if (World.sea && !fit && !World.shut) World.campTick();
     Player.update(this.player, dt);
     if (!fit) Enemies.director(dt);
     Enemies.update(dt);
@@ -685,6 +685,19 @@ var Game = {
       ctx.stroke();
     }
 
+    for (i = 0; i < World.arenas.length; i++) {
+      o = World.arenas[i];
+      if (o.st === 2 || !o.boss) continue;
+      mx = cx + (o.x - p.x) * k;
+      my = cy + (o.y - p.y) * k;
+      ctx.strokeStyle = o.boss.bd.trim;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (o.st === 0) ctx.arc(mx, my, Math.max(5, o.ring * k), o.gateA + 0.35, o.gateA + Math.PI * 2 - 0.35);
+      else ctx.arc(mx, my, Math.max(5, o.ring * k), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     for (i = 0; i < this.enemies.length; i++) {
       o = this.enemies[i];
       if (o.dead) continue;
@@ -693,7 +706,7 @@ var Game = {
       if (mx < x0 || mx > x0 + size || my < y0 || my > y0 + size) continue;
       if (o.boss) {
         ctx.fillStyle = o.bd ? o.bd.trim : '#f0a24a';
-        if (o.bd && (o.state === 'sleep' || o.state === 'return')) {
+        if (o.bd && !o.arena && (o.state === 'sleep' || o.state === 'return')) {
           var ga = ctx.globalAlpha;
           ctx.globalAlpha = 0.6 + 0.35 * Math.sin(this.time * 4 + o.phase);
           ctx.strokeStyle = ctx.fillStyle;
@@ -795,7 +808,14 @@ var Game = {
     var list = this.enemies, s = this._bm || (this._bm = {});
     for (var i = 0; i < list.length; i++) {
       var b = list[i];
-      if (b.boss && !b.dead) this.bossArrow(ctx, b, s);
+      if (!b.boss || b.dead) continue;
+      var ar = b.arena, pl = this.player;
+      if (ar && b.state === 'sleep' && U.dist2(pl.x, pl.y, ar.x, ar.y) > ar.ring * ar.ring) {
+        var ag = this._ag || (this._ag = { x: 0, y: 0, r: 0, bd: null, state: 'sleep', phase: 0 });
+        ag.x = ar.x + Math.cos(ar.gateA) * (ar.ring + 150); ag.y = ar.y + Math.sin(ar.gateA) * (ar.ring + 150);
+        ag.r = b.r; ag.bd = b.bd; ag.phase = b.phase;
+        this.bossArrow(ctx, ag, s);
+      } else this.bossArrow(ctx, b, s);
     }
     var LK = Enemies.locks, ls = this._lm || (this._lm = { x: 0, y: 0, r: 70, bd: { trim: '' }, state: 'lair', phase: 0 });
     for (i = 0; i < LK.length; i++) {

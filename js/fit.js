@@ -306,7 +306,8 @@ var Fit = {
     var self = this, kind = this.kind, it = Cos.cur(kind), box = UI.el('fitLine');
     var owned = Cos.owned(kind, it.id), way = Cos.way(it), html, pr;
     box.style.setProperty('--rar', Cos.rarCol(it.rar));
-    html = '<div class="fit-what"><u class="cos-rar">' + Cos.rarName(it.rar) + '</u><b>' + I18N.name(it) + '</b></div>';
+    html = '<div class="fit-what"><u class="cos-rar">' + Cos.rarName(it.rar) + '</u><b>' + I18N.name(it) + '</b>' +
+      (owned && way === 'ach' ? '<i class="fit-for">✓ ' + Cos.achText(it.src.ach) + '</i>' : '') + '</div>';
     if (owned) {
       html += it === this.worn(kind) ? '<span class="fit-worn">' + I18N.t('equipped') + '</span>' :
         '<button type="button" class="buy-btn fit-act">' + I18N.t('fitWear') + '</button>';

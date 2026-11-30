@@ -115,7 +115,8 @@ var Cos = {
       for (i = 0; i < R.length; i++) m = Math.max(m, R[i].prestige | 0);
       return m;
     } },
-    bosses10: { of: function () { return Bosses.list.length; }, n: function () { return Bosses.defeated(); } },
+    bosses10: { of: function () { return Bosses.list.length; }, vars: function () { return { m: Maps.name('scrap') }; },
+      n: function () { return Bosses.defeated(); } },
     sea: { of: 1, vars: function () { return { m: Maps.name('sea') }; }, n: function () {
       var m = Save.data.m && Save.data.m.sea;
       return m && (m.wins | 0) > 0 ? 1 : 0;

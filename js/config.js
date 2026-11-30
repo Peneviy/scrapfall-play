@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.16',
+  version: '3.17',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -45,7 +45,8 @@ var CFG = {
     auto: { tiers: [0.15, 0.15, 0.10, 0.10, 0.05], queen: 0.05, full: 40 },
     lair: { dMin: 650, dMax: 900, r: 320, rise: 1.5, sleepMax: 2,
             hpPerMin: 0.12, hpMax: 0.6, dmgPerMin: 0.06, dmgMax: 0.3,
-            far: 1500, farT: 5, move: 700, moveMax: 900, hunt: 1.25 } },
+            far: 1500, farT: 5, move: 700, moveMax: 900, hunt: 1.25 },
+    arena: { shut: 300, late: 90, lateK: 1.25, lateMax: 1.5, lateRamp: 240 } },
   stage: { first: [{ at: 45, elites: 2, escort: 8 }, { at: 100, elites: 3, escort: 12 }], mid: 0.5 },
   elite: { after: 90, chance: 0.06 },
 
@@ -72,7 +73,8 @@ var CFG = {
         sp: { from: 0.5, fromBoss: 1, plateau: 1.7, opening: { grunt: 5, runner: 3, spitter: 3, brute: 1 },
           ban: ['swarm', 'shellback', 'splitter'], w: { grunt: 0.3, runner: 0.5 }, cnt: 0.67,
           sea: { hp: 1.35, dmg: 1.35, loot: 1.55 },
-          add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 } } }
+          add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 },
+          bosses: { 1: 'crane', 3: 'beacon' } } }
     ],
     soon: 5
   },

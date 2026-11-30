@@ -31,7 +31,13 @@ var Trophy = {
       en: { n: 'SLAM', d: 'Every 3rd dash ends in a shockwave' } },
     { id: 'tr_phantom', boss: 'phantom', ic: '◐',
       ru: { n: 'ТЕНЬ', d: 'Рывок становится длиннее, в конце выпускает веер пуль и дает миг неуязвимости' },
-      en: { n: 'SHADOW', d: 'Your dash goes farther, ends with a fan of bullets and grants a moment of invulnerability' } }
+      en: { n: 'SHADOW', d: 'Your dash goes farther, ends with a fan of bullets and grants a moment of invulnerability' } },
+    { id: 'tr_crane', boss: 'crane', ic: '▣',
+      ru: { n: 'ГРУЗ', d: 'Раз в 7 секунд на самого крепкого врага рядом падает контейнер' },
+      en: { n: 'CARGO', d: 'Every 7 seconds a container drops on the toughest enemy nearby' } },
+    { id: 'tr_beacon', boss: 'beacon', ic: '✦',
+      ru: { n: 'СТОРОЖ', d: 'Раз в 12 секунд рядом встает столб-прожектор и 8 секунд крутит цепи по врагам' },
+      en: { n: 'WATCHMAN', d: 'Every 12 seconds a searchlight post stands next to you and swings its chains at enemies for 8 seconds' } }
   ],
 
   N: {
@@ -44,13 +50,15 @@ var Trophy = {
     beam: { len: 230, spin: 1.1, tick: 0.15, dmg: 12, w: 12 },
     drone: { n: 6, range: 340, sp: 560, cd: 0.55, dmg: 10, orbit: 46 },
     slam: { every: 3, r: 230, dmg: 100, knock: 60 },
-    shade: { dash: 1.35, n: 11, fan: 0.9, pow: 0.9, inv: 0.6 }
+    shade: { dash: 1.35, n: 11, fan: 0.9, pow: 0.9, inv: 0.6 },
+    cargo: { cd: 7, range: 560, tell: 0.7, r: 85, dmg: 120, knock: 40 },
+    watch: { cd: 12, life: 8, off: 90, r: 120, spin: 5, tick: 0.25, dmg: 26, cap: 2 }
   },
 
-  mines: [], posts: [], spears: [], drones: [], chills: [],
+  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [],
   reset: function () {
     this.mines.length = 0; this.posts.length = 0; this.spears.length = 0;
-    this.drones.length = 0; this.chills.length = 0;
+    this.drones.length = 0; this.chills.length = 0; this.drops.length = 0; this.watch.length = 0;
   },
 
   byBoss: function (b) {
@@ -90,7 +98,7 @@ var Trophy = {
   },
 
   state: function (p) {
-    return p.trs || (p.trs = { salvo: 2, mine: 1, post: 1.5, chill: 2, spear: 1.5, beamA: 0, beamT: 0,
+    return p.trs || (p.trs = { salvo: 2, mine: 1, post: 1.5, chill: 2, spear: 1.5, beamA: 0, beamT: 0, cargo: 2, watch: 1.5,
       dashN: 0, dashing: false, hit: [], hx: 1, hy: 0, da: 0, drT: 0, drHit: 0 });
   },
 
@@ -123,6 +131,10 @@ var Trophy = {
     }
     if (tr.lancer && (s.spear -= dt) <= 0) { s.spear = this.throwSpear(p) ? N.spear.cd : 1; }
     if (tr.warden) this.beam(p, s, dt, k);
+    if (tr.crane && (s.cargo -= dt) <= 0) s.cargo = this.dropCargo(p) ? N.cargo.cd : 1;
+    if (tr.beacon && (s.watch -= dt) <= 0) { s.watch = N.watch.cd; this.plantWatch(p, s); }
+    if (this.drops.length) this.stepDrops(dt, k);
+    if (this.watch.length) this.stepWatch(dt, k);
 
     if (this.mines.length) this.stepMines(dt, k);
     if (this.posts.length) this.stepPosts(dt, k);
@@ -271,6 +283,68 @@ var Trophy = {
     return true;
   },
 
+  dropCargo: function (p) {
+    var N = this.N.cargo, list = Game.enemies, best = null, bh = 0, R2 = N.range * N.range;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.dead || e.zz || e.inv || e.sub || e.hp <= bh) continue;
+      if (U.dist2(p.x, p.y, e.x, e.y) < R2) { bh = e.hp; best = e; }
+    }
+    if (!best) return false;
+    this.drops.push({ x: best.x, y: best.y, t: N.tell });
+    Snd.play('rockThrow');
+    return true;
+  },
+  stepDrops: function (dt, k) {
+    var N = this.N.cargo, near = this._near || (this._near = []), c = Bosses.byId('crane').trim;
+    for (var i = this.drops.length - 1; i >= 0; i--) {
+      var o = this.drops[i];
+      if ((o.t -= dt) > 0) continue;
+      this.drops.splice(i, 1);
+      Game.grid.query(o.x, o.y, N.r + 40, near);
+      for (var j = 0; j < near.length; j++) {
+        var e = near[j], rr = N.r + e.r;
+        if (e.dead || e.zz || U.dist2(o.x, o.y, e.x, e.y) > rr * rr) continue;
+        Enemies.damage(e, N.dmg * k, true, o.x, o.y, e.boss ? 0 : N.knock);
+      }
+      World.damageArea(o.x, o.y, N.r, N.dmg * k);
+      FX.ring(o.x, o.y, 10, N.r + 20, c, 0.35, 4);
+      FX.burst(o.x, o.y, 14, '#c9b08a', 200, 0.6, 5);
+      FX.shake(3);
+      Snd.play('rockLand');
+    }
+  },
+  plantWatch: function (p, s) {
+    var N = this.N.watch;
+    if (this.watch.length >= N.cap) this.watch.shift();
+    var x = p.x - s.hx * N.off, y = p.y - s.hy * N.off;
+    this.watch.push({ x: x, y: y, life: N.life, spin: Math.random() * 6.28, tick: 0 });
+    FX.ring(x, y, 6, 50, Bosses.byId('beacon').trim, 0.35, 3);
+  },
+  stepWatch: function (dt, k) {
+    var N = this.N.watch, near = this._near || (this._near = []);
+    for (var i = this.watch.length - 1; i >= 0; i--) {
+      var o = this.watch[i];
+      if ((o.life -= dt) <= 0) { this.watch.splice(i, 1); continue; }
+      o.spin += N.spin * dt;
+      if ((o.tick -= dt) > 0) continue;
+      o.tick = N.tick;
+      Game.grid.query(o.x, o.y, N.r + 40, near);
+      for (var j = 0; j < near.length; j++) {
+        var e = near[j];
+        if (e.dead || e.zz) continue;
+        var px = e.x - o.x, py = e.y - o.y, rr = e.r + 10;
+        for (var c = 0; c < 2; c++) {
+          var a = o.spin + c * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+          var al = U.clamp(px * ca + py * sa, 0, N.r), qx = px - ca * al, qy = py - sa * al;
+          if (qx * qx + qy * qy > rr * rr) continue;
+          Enemies.damage(e, N.dmg * k, false, o.x, o.y, e.boss ? 0 : 12);
+          break;
+        }
+      }
+    }
+  },
+
   stepSpears: function (dt, k) {
     var N = this.N.spear, near = this._near || (this._near = []);
     var stuck = 0;
@@ -408,6 +482,28 @@ var Trophy = {
       ctx.beginPath(); ctx.moveTo(p.x + bx * 20, p.y + by * 20); ctx.lineTo(p.x + bx * N.beam.len, p.y + by * N.beam.len); ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    for (i = 0; i < this.drops.length; i++) {
+      var dr = this.drops[i], dk = 1 - dr.t / N.cargo.tell;
+      ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 3; ctx.globalAlpha = 0.4 + 0.4 * dk;
+      ctx.beginPath(); ctx.arc(dr.x, dr.y, N.cargo.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#000'; ctx.globalAlpha = 0.2 + 0.3 * dk;
+      ctx.fillRect(dr.x - 30 * dk, dr.y - 14 * dk, 60 * dk, 28 * dk);
+    }
+    ctx.globalAlpha = 1;
+    for (i = 0; i < this.watch.length; i++) {
+      var w = this.watch[i];
+      ctx.globalAlpha = Math.min(1, w.life);
+      ctx.strokeStyle = '#2a3038'; ctx.lineWidth = 4;
+      for (var wc = 0; wc < 2; wc++) {
+        var wa = w.spin + wc * Math.PI, wx = w.x + Math.cos(wa) * N.watch.r, wy = w.y + Math.sin(wa) * N.watch.r;
+        ctx.beginPath(); ctx.moveTo(w.x, w.y); ctx.lineTo(wx, wy); ctx.stroke();
+        ctx.fillStyle = '#ffe36a';
+        ctx.beginPath(); ctx.arc(wx, wy, 8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#3a3a40';
+      ctx.fillRect(w.x - 8, w.y - 8, 16, 16);
+    }
+    ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffd24a';
     for (i = 0; i < this.drones.length; i++) {
       var d = this.drones[i];

@@ -13,13 +13,19 @@ var World = {
   nDefs: 0,
   postDefs: {},
   nPosts: 0,
+  arenas: [],
+  shut: null,
+  falling: [],
+  seen: {},
   K: {
     post: { fish: 0.25, town1: 0.5, town: 0.3, base: 0.6, hulk: 0.2, yard: 138, yardT: 16 },
     isle: { chance: 0.2, camp: 0.6, depth: 2400, tiers: 4, grow: 0.22 },
     camp: { spawn: 1100, wake: 240, drop: 2000, guards: 3, guardEvery: 3, guardsMax: 4, bossHp: 1.5,
             chest: 6, chestPerMin: 0.5, chestMax: 14,
             tierHp: 0.3, tierGuard: 1, tierGuardHp: 0.2, tierChest: 0.5, tierMax: 3, buff: 1, card: 3 },
-    mine: { touch: 2 }
+    mine: { touch: 2 },
+    arena: { R: 640, ring: 470, step: 96, blk: [124, 168], gate: 3, dMin: 1700, dMax: 2400,
+             pass: 6, passW: 3, fall: 1.4, rise: 0.7, far: 5200, box: 120, boxW: 52, boxes: 5 }
   },
 
   reset: function (theme) {
@@ -35,6 +41,10 @@ var World = {
     this.nDefs = 0;
     this.postDefs = {};
     this.nPosts = 0;
+    this.arenas.length = 0;
+    this.shut = null;
+    this.falling.length = 0;
+    this.seen = {};
     this.sea = (theme || (window.Maps ? Maps.theme() : 'scrap')) === 'sea';
   },
 
@@ -104,6 +114,7 @@ var World = {
         c.crates[ci].loot = roll < 4 ? 'scrap' : (roll < 7 ? 'heal' : (roll < 9 ? 'rage' : (roll < 11 ? 'haste' : 'shield')));
       }
     }
+    if (this.arenas.length) this.arenaStrip(c, cx, cy);
     this.chunks[key] = c;
     this.nChunks = (this.nChunks || 0) + 1;
     return c;
@@ -649,6 +660,168 @@ var World = {
     }
   },
 
+  arenaMake: function (bd, px, py) {
+    var K = this.K.arena, A = bd.arena, s = this.arenaSpot(px, py), i;
+    var r = this.rng(A.seed, A.seed * 7 + 3);
+    var ga = Math.atan2(py - s.y, px - s.x);
+    var a = { x: s.x, y: s.y, R: K.R, Rx: K.R * 1.15 + 40, ring: K.ring, id: bd.id, look: A.look, gateA: ga, st: 0,
+      t0: Game.time, late: 0, isles: [], walls: [], gate: [], cover: [], boxes: [], props: [], boss: null };
+    a.isles.push({ x: s.x, y: s.y, r: K.R, main: 1 });
+    for (i = 0; i < 4; i++) {
+      var la = ga + Math.PI * (0.45 + (i >> 1) * 0.37) * (i % 2 ? -1 : 1) + (r() - 0.5) * 0.4;
+      a.isles.push({ x: s.x + Math.cos(la) * K.R * 0.55, y: s.y + Math.sin(la) * K.R * 0.55, r: K.R * (0.42 + r() * 0.12), main: 0 });
+    }
+    var n = Math.round(Math.PI * 2 * K.ring / K.step), g2 = (K.gate - 1) / 2;
+    var f0 = r() * 6.28, f1 = r() * 6.28, f2 = r() * 6.28;
+    for (i = 0; i < n; i++) {
+      var t = i / n * Math.PI * 2, ang = ga + t;
+      var rr = K.ring + A.wob * (0.5 * Math.sin(t * 2 + f0) + 0.35 * Math.sin(t * 3 + f1) + 0.15 * Math.sin(t * 5 + f2));
+      var bs = K.blk[0] + r() * (K.blk[1] - K.blk[0]), bx = s.x + Math.cos(ang) * rr, by = s.y + Math.sin(ang) * rr;
+      var w = { x: bx - bs / 2, y: by - bs / 2, w: bs, h: bs, kind: 'cliff', look: A.look, ang: ang };
+      if (i <= g2 || i >= n - g2) { w.kind = 'gate'; w.up = 0; a.gate.push(w); }
+      else a.walls.push(w);
+    }
+    for (i = 0; i < A.cover; i++) {
+      var ca = ga + Math.PI * 2 * (i + 0.5) / A.cover + (r() - 0.5) * 0.5, cd = 210 + r() * 90;
+      if (Math.abs(Math.atan2(Math.sin(ca - ga), Math.cos(ca - ga))) < 0.5) ca += 0.8;
+      var cx = s.x + Math.cos(ca) * cd, cy = s.y + Math.sin(ca) * cd;
+      if (A.look === 'basalt') {
+        var cs = 76 + r() * 30;
+        a.cover.push({ x: cx - cs / 2, y: cy - cs / 2, w: cs, h: cs, kind: 'cliff', look: A.look });
+      } else {
+        var hz = r() < 0.5;
+        a.cover.push({ x: cx - (hz ? 60 : 24), y: cy - (hz ? 24 : 60), w: hz ? 120 : 48, h: hz ? 48 : 120, kind: 'cont', two: true });
+      }
+    }
+    for (i = 0; i < 16; i++) {
+      var pa = ga + 0.4 + r() * (Math.PI * 2 - 0.8), pd = K.ring + 140 + r() * (K.R - K.ring - 170), kd = r();
+      a.props.push({ k: kd < 0.45 ? 'palm' : (kd < 0.8 ? 'fern' : 'rock'), x: s.x + Math.cos(pa) * pd, y: s.y + Math.sin(pa) * pd,
+        a: r() * 6.28, s: 0.85 + r() * 0.4, ci: r() });
+    }
+    this.arenas.push(a);
+    for (var key in this.chunks) {
+      var kk = key.split(':');
+      this.arenaStrip(this.chunks[key], +kk[0], +kk[1]);
+    }
+    return a;
+  },
+
+  arenaSpot: function (px, py) {
+    var K = this.K.arena, Rx = K.R * 1.15 + 40, b = this.block, best = null, bs = -1, i;
+    var d0 = Math.max(K.dMin, Game.viewRadius() + Rx + 150), seen = [];
+    for (var k in this.seen) { var q = k.split(':'); seen.push((+q[0] + 0.5) * b, (+q[1] + 0.5) * b); }
+    for (var pass = 0; pass < 4 && !best; pass++) {
+      for (var t = 0; t < 36; t++) {
+        var a = Math.random() * Math.PI * 2, d = d0 + Math.random() * (K.dMax - K.dMin) + pass * 450;
+        var x = px + Math.cos(a) * d, y = py + Math.sin(a) * d;
+        if (x * x + y * y < (Rx + 900) * (Rx + 900) || !this.arenaClear(x, y, Rx, pass === 3)) continue;
+        var sc = 1e12;
+        for (i = 0; i < seen.length; i += 2) sc = Math.min(sc, U.dist2(x, y, seen[i], seen[i + 1]));
+        sc = Math.sqrt(sc) + Math.random() * 200;
+        if (sc > bs) { bs = sc; best = { x: x, y: y }; }
+      }
+    }
+    if (best) return best;
+    var ha = Math.atan2(Bosses.headY, Bosses.headX), dd = d0 + K.dMax - K.dMin;
+    return { x: px + Math.cos(ha) * dd, y: py + Math.sin(ha) * dd };
+  },
+  arenaClear: function (x, y, Rx, loose) {
+    var b = this.block, i, j, k, pad = Rx + 640;
+    for (i = 0; i < this.arenas.length; i++) {
+      var o = this.arenas[i], rr0 = Rx + o.Rx + 200;
+      if (U.dist2(x, y, o.x, o.y) < rr0 * rr0) return false;
+    }
+    for (i = Math.floor((x - pad) / b); i <= Math.floor((x + pad) / b); i++) {
+      for (j = Math.floor((y - pad) / b); j <= Math.floor((y + pad) / b); j++) {
+        var d = this.isleDef(i, j);
+        if (!d) continue;
+        for (k = 0; k < d.set.length; k++) {
+          var q = d.set[k], rr = Rx + q.r + 80;
+          if (U.dist2(x, y, q.x, q.y) > rr * rr) continue;
+          if (!loose) return false;
+          var pp = this.postPlan(i, j);
+          if (this.chunk(i, j).camp || (pp && pp.walls.length)) return false;
+        }
+      }
+    }
+    return true;
+  },
+  arenaStrip: function (c, cx, cy) {
+    var b = this.block, ox = cx * b, oy = cy * b, i, j;
+    for (i = 0; i < this.arenas.length; i++) {
+      var a = this.arenas[i], R = a.Rx;
+      if (a.x + R < ox || a.x - R > ox + b || a.y + R < oy || a.y - R > oy + b) continue;
+      for (j = c.walls.length - 1; j >= 0; j--) {
+        var w = c.walls[j], qx = U.clamp(a.x, w.x, w.x + w.w), qy = U.clamp(a.y, w.y, w.y + w.h);
+        if (U.dist2(qx, qy, a.x, a.y) < R * R) c.walls.splice(j, 1);
+      }
+      for (j = c.crates.length - 1; j >= 0; j--) if (U.dist2(c.crates[j].x, c.crates[j].y, a.x, a.y) < R * R) c.crates.splice(j, 1);
+    }
+  },
+  arenaNear: function (x, y, radius) {
+    var N = this.near, i, j;
+    for (i = 0; i < this.arenas.length; i++) {
+      var a = this.arenas[i], rr = radius + a.Rx;
+      if (U.dist2(x, y, a.x, a.y) > rr * rr) continue;
+      for (j = 0; j < a.isles.length; j++) this.isles.push(a.isles[j]);
+      this.isleSets.push(a.isles);
+      for (j = 0; j < a.walls.length; j++) N.push(a.walls[j]);
+      for (j = 0; j < a.cover.length; j++) N.push(a.cover[j]);
+      for (j = 0; j < a.boxes.length; j++) N.push(a.boxes[j]);
+      if (a.st === 1) for (j = 0; j < a.gate.length; j++) N.push(a.gate[j]);
+    }
+  },
+  arenaWall: function (x, y, pad) {
+    for (var i = 0; i < this.arenas.length; i++) {
+      var a = this.arenas[i], rr = a.Rx + pad;
+      if (U.dist2(x, y, a.x, a.y) > rr * rr) continue;
+      if (this.inWalls(a.walls, x, y, pad) || this.inWalls(a.cover, x, y, pad) || this.inWalls(a.boxes, x, y, pad) ||
+        (a.st === 1 && this.inWalls(a.gate, x, y, pad))) return true;
+    }
+    return false;
+  },
+  arenaAt: function (x, y, pad) {
+    for (var i = 0; i < this.arenas.length; i++) {
+      var a = this.arenas[i], rr = a.Rx + pad;
+      if (U.dist2(x, y, a.x, a.y) < rr * rr && this.inIsles(a.isles, x, y, pad)) return a;
+    }
+    return null;
+  },
+  outside: function (pt) {
+    var a = this.shut;
+    if (!a) return pt;
+    var dx = pt.x - a.x, dy = pt.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, R = a.ring + 160;
+    if (d < R) { pt.x = a.x + dx / d * R; pt.y = a.y + dy / d * R; }
+    return pt;
+  },
+  arenaBox: function (a, x, y, life) {
+    var K = this.K.arena, ang = Math.atan2(y - a.y, x - a.x), hz = Math.abs(Math.sin(ang)) > Math.abs(Math.cos(ang));
+    var w = { x: x - (hz ? K.box : K.boxW) / 2, y: y - (hz ? K.boxW : K.box) / 2, w: hz ? K.box : K.boxW, h: hz ? K.boxW : K.box,
+      kind: 'cont', life: life };
+    a.boxes.push(w);
+    if (a.boxes.length > K.boxes) this.arenaFall(a.boxes.shift());
+    return w;
+  },
+  arenaFall: function (w) {
+    w.fall = 0;
+    this.falling.push(w);
+    FX.burst(w.x + w.w / 2, w.y + w.h / 2, 12, '#c9b08a', 200, 0.8, 6);
+  },
+  arenaBreak: function (a) {
+    var K = this.K.arena, i, step = Math.PI * 2 / K.pass, hw = K.passW / 2 * K.step / a.ring;
+    a.st = 2;
+    if (this.shut === a) this.shut = null;
+    for (i = a.walls.length - 1; i >= 0; i--) {
+      var t = a.walls[i].ang - a.gateA;
+      t -= Math.round(t / step) * step;
+      if (Math.abs(t) < hw) { this.arenaFall(a.walls[i]); a.walls.splice(i, 1); }
+    }
+    for (i = 0; i < a.gate.length; i++) this.arenaFall(a.gate[i]);
+    a.gate.length = 0;
+    while (a.boxes.length) this.arenaFall(a.boxes.pop());
+    FX.shake(14);
+  },
+
   refresh: function (x, y, radius) {
     this.near.length = 0;
     this.crates.length = 0;
@@ -670,6 +843,7 @@ var World = {
         if (c.post) for (var li = 0; li < c.post.lights.length; li++) this.lights.push(c.post.lights[li]);
       }
     }
+    if (this.arenas.length) this.arenaNear(x, y, radius);
     if (this.nChunks > 220) {
       var keys = Object.keys(this.chunks);
       for (var k = 0; k < keys.length; k++) {
@@ -723,7 +897,7 @@ var World = {
         }
       }
     }
-    return true;
+    return !(this.arenas.length && this.arenaWall(x, y, pad));
   },
 
   blockingWall: function (o, pad) {
@@ -861,7 +1035,8 @@ var World = {
     bwall: ['#5f5d58', '#8a877f', '#a8a49a'], bunker: ['#5f5d58', '#8d8a80', '#a8a49a'],
     blocks: ['#4d4b47', '#7f7c74', '#9a978f'], tower: ['#4a3e34', '#6b4f33', '#8a6a45'],
     mast: ['#7a3424', '#cfc8b4', '#a8402c'], cont: ['#4a2a22', '#7a3424', '#a0503a'],
-    hulk: ['#3a2a24', '#5a3a2c', '#8a4a2a']
+    hulk: ['#3a2a24', '#5a3a2c', '#8a4a2a'],
+    cliff: ['#3f474c', '#6f7b80', '#87939a'], gate: ['#5a4a38', '#8a7a64', '#b39a78']
   },
 
   draw: function (ctx) {

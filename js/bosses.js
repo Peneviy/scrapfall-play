@@ -541,8 +541,32 @@ var Bosses = {
     }
   ],
 
+  sea: [
+    {
+      id: 'crane', map: 'sea', shape: 4, hpMul: 1.1, dmgMul: 1.15, speed: 0, r: 52, tier: 0,
+      body: '#c98a2a', trim: '#ffb02e',
+      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьет по меткам, а брошенные контейнеры остаются стенами' },
+      en: { n: 'CRANE', d: 'A dock crane in an island arena: its claw slams the marked spots and thrown containers stay as walls' },
+      arena: { seed: 4111, wob: 22, look: 'yard', cover: 2 },
+      phases: [0.5],
+      ai: function (e, dt, d) { Bosses.craneStep(e, dt, d); },
+      onPhase: function (e) { e.t1 = 0.8; e.n1 = 0; }
+    },
+    {
+      id: 'beacon', map: 'sea', shape: 8, hpMul: 1.2, dmgMul: 1.4, speed: 0, r: 46, tier: 1,
+      body: '#e8e2d4', trim: '#ffe36a',
+      ru: { n: 'МАЯК', d: 'Луч маяка жжет все, что в нем: прячься за скалы. Зовет сторожей - столбы-прожекторы с цепями' },
+      en: { n: 'BEACON', d: 'The lighthouse beam burns everything in it: hide behind rocks. Calls watchmen, searchlight posts with chains' },
+      arena: { seed: 7393, wob: 38, look: 'basalt', cover: 5 },
+      phases: [0.5],
+      ai: function (e, dt, d) { Bosses.beaconStep(e, dt, d); },
+      onPhase: function (e) { e.t1 = 0.6; }
+    }
+  ],
+
   byId: function (id) {
     for (var i = 0; i < this.list.length; i++) if (this.list[i].id === id) return this.list[i];
+    for (i = 0; i < this.sea.length; i++) if (this.sea[i].id === id) return this.sea[i];
     if (id === 'queen') return this.queen;
     return this.list[0];
   },
@@ -567,6 +591,7 @@ var Bosses = {
   auto: function (bd) {
     var A = CFG.boss.auto, T = CFG.finale.tiers, top = A.queen;
     for (var t = 0; t < T.length; t++) if (T[t].indexOf(bd.id) >= 0) top = A.tiers[Math.min(t, A.tiers.length - 1)];
+    if (bd.tier !== undefined) top = A.tiers[Math.min(bd.tier, A.tiers.length - 1)];
     return 1 + top * U.clamp(Save.upTotal() / A.full, 0, 1);
   },
 
@@ -612,8 +637,10 @@ var Bosses = {
     var mv = Input.move;
     if (mv.x || mv.y) { this.headX = mv.x; this.headY = mv.y; }
     this.fighting = !!Game.activeBoss();
+    if (World.sea) this.arenaTick(dt);
     if (Finale.tick(dt)) return;
     if (Game.time < Game.nextBoss || this.fighting) return;
+    if (World.arenas.length && this.arenaWait()) return;
     Game.nextBoss = Game.time + CFG.boss.every;
     this.newLair(Game.bossIndex++);
     Enemies.newStage();
@@ -626,7 +653,7 @@ var Bosses = {
     var list = Game.enemies;
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
-      if (e.boss && e.bd && !e.dead && (e.state === 'sleep' || e.state === 'return')) out.push(e);
+      if (e.boss && e.bd && !e.dead && !e.arena && (e.state === 'sleep' || e.state === 'return')) out.push(e);
     }
     if (out.length > 1) out.sort(function (a, b) { return a.lairT - b.lairT; });
     return out;
@@ -640,6 +667,7 @@ var Bosses = {
     Snd.play('boss');
     if (Game.endless) UI.bossBanner(I18N.name(e.bd), true);
     else UI.banner(I18N.t('bossIn') + ' · ' + (index + 1) + '/' + this.list.length, I18N.name(e.bd));
+    if (e.arena) setTimeout(function () { if (!e.dead && e.zz) UI.toast(I18N.t('arenaNew')); }, 2400);
     this.emit('lair', e);
     return e;
   },
@@ -656,7 +684,8 @@ var Bosses = {
       }
       var d = U.rand(dMin, dMax);
       best = { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d };
-      if (World.freeAt(best.x, best.y, 110) && !this.crowded(best.x, best.y, self)) return best;
+      var ar = World.arenas.length && World.arenaAt(best.x, best.y, 60);
+      if (World.freeAt(best.x, best.y, 110) && !this.crowded(best.x, best.y, self) && !(ar && ar.st < 2)) return best;
     }
     return best;
   },
@@ -688,7 +717,7 @@ var Bosses = {
   },
 
   hit: function (e) {
-    if (e.state === 'sleep') this.wake(e, false);
+    if (e.state === 'sleep' && !e.arena) this.wake(e, false);
     else if (e.state === 'return') e.state = 'fight';
   },
 
@@ -717,7 +746,7 @@ var Bosses = {
 
   step: function (e, dt, d) {
     var L = CFG.boss.lair, st = e.state;
-    if (st === 'sleep' || (e.hunt && (e.rep || e.bd === this.queen))) {
+    if ((st === 'sleep' && !e.arena) || (e.hunt && (e.rep || e.bd === this.queen))) {
       if (d > L.far) { e.farT += dt; if (e.farT > L.farT) { this.move(e); return; } }
       else e.farT = 0;
     }
@@ -726,7 +755,7 @@ var Bosses = {
       e.ang = e.sleepAng;
       e.sleepT += dt;
       this.grow(e);
-      if (d < L.r) this.wake(e, false);
+      if (d < L.r && !e.arena) this.wake(e, false);
       return;
     }
     if (st === 'rise') {
@@ -766,7 +795,7 @@ var Bosses = {
       if (ph > e.ph) { this.phaseUp(e, ph); return; }
     }
     bd.ai(e, dt, d);
-    if (d > this.K.chase.from && !(e.aim > 0) && !(e.charge > 0) && !(e.openT > 0) && !e.mech && !e.rep && !e.inv) {
+    if (d > this.K.chase.from && !(e.aim > 0) && !(e.charge > 0) && !(e.openT > 0) && !e.mech && !e.rep && !e.inv && !e.arena) {
       var asp = this.chaseSpeed(e, d);
       if (e.vx * e.vx + e.vy * e.vy < asp * asp) {
         var ca = Math.atan2(Game.player.y - e.y, Game.player.x - e.x);
@@ -780,7 +809,7 @@ var Bosses = {
     return Math.min(Math.max(e.speed, C.max), e.speed + Math.max(0, d - C.from) * C.k);
   },
   chase: function (e, dt, d) {
-    if (e.rep || e.bd === this.queen) return false;
+    if (e.rep || e.bd === this.queen || e.arena) return false;
     var C = this.K.chase, p = Game.player;
     if (e.tpW > 0) {
       e.tpW -= dt;
@@ -823,6 +852,213 @@ var Bosses = {
     return true;
   },
 
+  seenT: 0,
+  arenaTick: function (dt) {
+    var p = Game.player, W = World, K = CFG.boss.arena, KA = W.K.arena, i, j;
+    if ((this.seenT -= dt) <= 0) {
+      this.seenT = 0.5;
+      W.seen[Math.floor(p.x / W.block) + ':' + Math.floor(p.y / W.block)] = 1;
+    }
+    for (i = 0; i < W.arenas.length; i++) {
+      var a = W.arenas[i], e = a.boss;
+      if (a.st === 0) {
+        if (!e || e.dead) this.arenaWin(a);
+        else if (p.alive && e.state === 'sleep' && U.dist2(p.x, p.y, a.x, a.y) < K.shut * K.shut &&
+          !W.inWalls(a.gate, p.x, p.y, p.r + 8)) this.arenaShut(a, e);
+        else if (!a.late && Game.time - a.t0 > K.late) {
+          a.late = 1;
+          UI.toast(I18N.t('arenaLate', { n: I18N.name(e.bd) }));
+        }
+      } else if (a.st === 1) {
+        for (j = 0; j < a.gate.length; j++) a.gate[j].up = Math.min(1, a.gate[j].up + dt / KA.rise);
+        if (!e || e.dead) this.arenaWin(a);
+      }
+      for (j = a.boxes.length - 1; j >= 0; j--) if ((a.boxes[j].life -= dt) <= 0) W.arenaFall(a.boxes.splice(j, 1)[0]);
+    }
+    for (i = W.falling.length - 1; i >= 0; i--) if ((W.falling[i].fall += dt) > KA.fall) W.falling.splice(i, 1);
+  },
+  arenaShut: function (a, e) {
+    a.st = 1;
+    World.shut = a;
+    for (var j = 0; j < a.gate.length; j++) {
+      var g = a.gate[j];
+      g.up = 0;
+      FX.burst(g.x + g.w / 2, g.y + g.h / 2, 16, '#c9b08a', 240, 0.8, 6);
+    }
+    FX.shake(10);
+    Snd.play('quake');
+    Snd.play('rockLand');
+    UI.toast(I18N.t('arenaShut'));
+    this.wake(e, false);
+  },
+  arenaWin: function (a) {
+    if (a.st === 2) return;
+    World.arenaBreak(a);
+    var L = Game.enemies;
+    for (var i = 0; i < L.length; i++) {
+      var o = L[i];
+      if (o.def.lamp && o.owner === a.boss && !o.dead) { o.dead = true; FX.burst(o.x, o.y, 10, o.def.trim, 160, 0.4, 3); }
+    }
+    Snd.play('quake');
+  },
+  arenaWait: function () {
+    var A = World.arenas;
+    for (var i = 0; i < A.length; i++) if (A[i].st < 2 && A[i].boss && !A[i].boss.dead) return A[i].boss;
+    return null;
+  },
+  lateK: function () {
+    var K = CFG.boss.arena, A = World.arenas, k = 1;
+    for (var i = 0; i < A.length; i++) {
+      var t = Game.time - A[i].t0 - K.late;
+      if (A[i].st === 0 && t > 0) k = Math.max(k, K.lateK + (K.lateMax - K.lateK) * Math.min(1, t / K.lateRamp));
+    }
+    return k;
+  },
+
+  craneStep: function (e, dt, d) {
+    var K = this.K.crane, p = Game.player, m = e.m, ph2 = e.ph > 0, i;
+    e.x = e.anchorX; e.y = e.anchorY; e.vx = e.vy = 0;
+    if (m.cd === undefined) { m.cd = K.jib * 0.6; m.ch = 1; m.carry = 0; }
+    if (e.mode === 1 || e.mode === 2) {
+      e.aim -= dt;
+      var k = Math.min(1, (1 - e.aim / m.T) * 1.5);
+      e.beamA = m.a0 + m.da * k;
+      m.cd = m.d0 + (m.td - m.d0) * k;
+      if (e.mode === 1) m.ch = e.aim < 0.15 ? Math.max(0, e.aim / 0.15) : 1;
+      else if (m.carry && e.aim <= K.fly) {
+        m.carry = 0;
+        var ox = e.x + Math.cos(e.beamA) * m.cd, oy = e.y + Math.sin(e.beamA) * m.cd;
+        for (i = 0; i < m.tg.length; i += 2) this.cargo.push({ x0: ox, y0: oy, x1: m.tg[i], y1: m.tg[i + 1], t: 0, T: K.fly, o: e });
+        Snd.play('rockThrow');
+      }
+      if (e.aim > 0) return;
+      e.aim = 0;
+      if (e.mode === 1) { this.craneHit(e, m.tg[0], m.tg[1], K.slamR, K.slamK, false); e.mode = 3; e.t2 = K.gap; return; }
+      for (i = 0; i < m.tg.length; i += 2) this.craneHit(e, m.tg[i], m.tg[i + 1], K.boxR, K.boxK, true);
+      e.mode = 0; e.n1 = 0;
+      e.t1 = U.rand(K.cd[0], K.cd[1]);
+      this.open(e, K.jam, K.jamK, 'jam');
+      return;
+    }
+    if (e.mode === 3) {
+      m.ch = Math.min(1, m.ch + dt / K.gap);
+      if ((e.t2 -= dt) > 0) return;
+      if (++e.n2 < (ph2 ? K.slams2 : K.slams) && p.alive && d < K.jib + 40) { this.craneAim(e, 1); return; }
+      e.mode = 0; e.n2 = 0; e.n1 = 1;
+      e.t1 = U.rand(K.cd[0], K.cd[1]);
+      return;
+    }
+    e.beamA = U.turn(e.beamA, Math.atan2(p.y - e.y, p.x - e.x), K.turn * dt);
+    m.cd += (U.clamp(d, K.near, K.jib) - m.cd) * Math.min(1, dt * 2);
+    m.ch = Math.min(1, m.ch + dt * 2);
+    if ((e.t1 -= dt) > 0 || !p.alive) return;
+    this.craneAim(e, d < K.jib + 40 && !e.n1 ? 1 : 2);
+  },
+  craneAim: function (e, mode) {
+    var K = this.K.crane, p = Game.player, m = e.m, ph2 = e.ph > 0;
+    var pa = Math.atan2(p.y - e.y, p.x - e.x), pd = U.dist(e.x, e.y, p.x, p.y);
+    e.mode = mode;
+    m.tg = [];
+    if (mode === 1) {
+      m.td = U.clamp(pd, K.near, K.jib);
+      m.tg.push(e.x + Math.cos(pa) * m.td, e.y + Math.sin(pa) * m.td);
+      m.T = e.aim = ph2 ? K.slamTell2 : K.slamTell;
+      this.mark({ k: 'disc', x: m.tg[0], y: m.tg[1], r: K.slamR, t: m.T, c: e.bd.trim, o: e });
+      Snd.play('titanTell');
+    } else {
+      var hi = (e.arena ? e.arena.ring : World.K.arena.ring) - K.edge;
+      for (var i = 0; i < (ph2 ? 2 : 1); i++) {
+        var ta = i ? pa + (Math.random() < 0.5 ? -1 : 1) * U.rand(0.5, 0.9) : pa;
+        var td = i ? U.rand(K.boxMin, hi) : U.clamp(pd, K.boxMin, hi);
+        m.tg.push(e.x + Math.cos(ta) * td, e.y + Math.sin(ta) * td);
+        this.mark({ k: 'disc', x: m.tg[i * 2], y: m.tg[i * 2 + 1], r: K.boxR, t: K.boxTell, c: e.bd.trim, o: e });
+      }
+      m.T = e.aim = K.boxTell;
+      m.td = K.jib * 0.7;
+      m.carry = 1; m.ch = 1;
+      Snd.play('rockTell');
+    }
+    var ang = Math.atan2(m.tg[1] - e.y, m.tg[0] - e.x);
+    m.a0 = e.beamA;
+    m.da = Math.atan2(Math.sin(ang - m.a0), Math.cos(ang - m.a0));
+    m.d0 = m.cd;
+  },
+  craneHit: function (e, x, y, R, k, box) {
+    var K = this.K.crane, p = Game.player, near = this.tmpA, i;
+    FX.ring(x, y, 10, R + 30, e.bd.trim, 0.4, 5);
+    FX.burst(x, y, box ? 24 : 16, '#c9b08a', 240, 0.7, 5);
+    FX.shake(box ? 9 : 6);
+    Snd.play('rockLand');
+    if (p.alive && p.dashT <= 0 && U.dist2(x, y, p.x, p.y) < (R + p.r * 0.5) * (R + p.r * 0.5)) {
+      p.hurt(e.dmg * k);
+      Enemies.shove(U.angleTo(x, y, p.x, p.y), K.knock, 0.25);
+    }
+    Game.grid.query(x, y, R + 40, near);
+    for (i = 0; i < near.length; i++) {
+      var o = near[i];
+      if (o.dead || o.boss || U.dist2(x, y, o.x, o.y) > (R + o.r) * (R + o.r)) continue;
+      Enemies.damage(o, e.dmg * K.foeK, false, x, y, 30);
+    }
+    if (box && e.arena) World.arenaBox(e.arena, x, y, K.life);
+  },
+
+  beaconStep: function (e, dt, d) {
+    var K = this.K.beacon, p = Game.player, m = e.m, n = e.ph > 0 ? 2 : 1, i, j;
+    e.x = e.anchorX; e.y = e.anchorY; e.vx = e.vy = 0;
+    if (!m.dir) {
+      m.dir = 1; m.warm = K.warm; m.foeT = 0; m.L = [K.len, K.len]; m.pq = [];
+      m.heat = U.rand(K.heat[0], K.heat[1]);
+      e.t1 = K.postFirst; e.t2 = U.rand(K.revCd[0], K.revCd[1]);
+    }
+    e.beams = n;
+    for (i = m.pq.length - 1; i >= 0; i--) {
+      var q = m.pq[i];
+      if ((q.t -= dt) > 0) continue;
+      m.pq.splice(i, 1);
+      var s = Enemies.summon('lamp', q.x, q.y);
+      if (s) { s.owner = e; s.spin = Math.random() * 6.28; FX.burst(q.x, q.y, 14, e.bd.trim, 200, 0.5, 4); }
+    }
+    if ((e.t1 -= dt) <= 0) { e.t1 = K.postCd; this.beaconPosts(e, n > 1 ? 3 : 2); }
+    if ((m.heat -= dt) <= 0) { m.heat = U.rand(K.heat[0], K.heat[1]); this.open(e, K.heatT, K.heatK, 'heat'); return; }
+    if (e.aim > 0) {
+      e.aim -= dt;
+      if (e.aim <= 0) { m.dir = -m.dir; e.t2 = m.dir < 0 ? U.rand(K.revBack[0], K.revBack[1]) : U.rand(K.revCd[0], K.revCd[1]); }
+    } else if ((e.t2 -= dt) <= 0) { e.aim = K.revTell; Snd.play('wardRev'); }
+    e.beamA += dt * K.spin * (n > 1 ? K.spin2 : 1) * m.dir * (e.aim > 0 ? 0.3 : 1);
+    for (i = 0; i < n; i++) {
+      var ba = e.beamA + i * Math.PI;
+      m.L[i] = e.r + this.ray(e.x + Math.cos(ba) * e.r, e.y + Math.sin(ba) * e.r, ba, K.len - e.r).d;
+    }
+    if (m.warm > 0) { m.warm -= dt; return; }
+    var foe = (m.foeT -= dt) <= 0, L = Game.enemies, hw = K.w / 2;
+    if (foe) m.foeT = K.foeTick;
+    for (i = 0; i < n; i++) {
+      var ca = Math.cos(e.beamA + i * Math.PI), sa = Math.sin(e.beamA + i * Math.PI), len = m.L[i];
+      var px = p.x - e.x, py = p.y - e.y, pr = px * ca + py * sa;
+      if (p.alive && pr > e.r && pr < len && Math.abs(px * sa - py * ca) < hw + p.r * 0.5) p.hurt(e.dmg * K.k);
+      if (!foe) continue;
+      for (j = 0; j < L.length; j++) {
+        var o = L[j];
+        if (o.dead || o.boss || o.def.lamp || o.sub) continue;
+        var ox = o.x - e.x, oy = o.y - e.y, opr = ox * ca + oy * sa;
+        if (opr > e.r && opr < len && Math.abs(ox * sa - oy * ca) < hw + o.r * 0.5) Enemies.damage(o, e.dmg * K.foeK, false, e.x, e.y, 0);
+      }
+    }
+  },
+  beaconPosts: function (e, n) {
+    var K = this.K.beacon, p = Game.player, L = Game.enemies, alive = 0, i;
+    for (i = 0; i < L.length; i++) if (L[i].owner === e && !L[i].dead) alive++;
+    n = Math.min(n, K.posts - alive - e.m.pq.length);
+    for (i = 0; i < 12 && n > 0; i++) {
+      var a = Math.random() * 6.28, r = U.rand(K.postMin, K.postMax), x = e.x + Math.cos(a) * r, y = e.y + Math.sin(a) * r;
+      if (!World.freeAt(x, y, 40) || U.dist2(x, y, p.x, p.y) < 160 * 160) continue;
+      e.m.pq.push({ x: x, y: y, t: K.postTell });
+      this.mark({ k: 'disc', x: x, y: y, r: 46, t: K.postTell, c: e.bd.trim, o: e });
+      n--;
+    }
+    if (e.m.pq.length) Snd.play('tell');
+  },
+
   beamW: 36,
 
   K: {
@@ -844,7 +1080,11 @@ var Bosses = {
     phantom: { cd: [2.6, 3.6], tell: 0.45, every: 3, solid: 1.6, solidK: 1.5, breakHp: 0.08, snap: 1.6, snapK: 1.5, resplit: 3,
       rushCd: [1.0, 1.5], rushTell: 0.5, rushSp: 950, over: 260, cutW: 30, cutT: 1.4, rushes: 3, tired: 2, tiredK: 1.6 },
     queen: { first: 5, cd: [8, 10], again: 2.5, rainT: 1.1, n: [5, 6, 8, 7], r: 70, lie: 0.9, back: 760, dmg: 0.8, over: 2.6, overK: 1.8,
-      cd4: [2.6, 3.4], wallT: 8, walls: 8, wallR: 46, over4: 1.8, wallC: '#ff8a3a' }
+      cd4: [2.6, 3.4], wallT: 8, walls: 8, wallR: 46, over4: 1.8, wallC: '#ff8a3a' },
+    crane: { turn: 0.9, jib: 300, near: 110, slamTell: 0.95, slamTell2: 0.75, slamR: 72, slamK: 1, knock: 420, slams: 2, slams2: 3, gap: 0.35,
+      boxTell: 1.3, fly: 0.6, boxR: 78, boxK: 1.3, life: 9, boxMin: 170, edge: 130, jam: 2.4, jamK: 1.6, cd: [1.1, 1.6], foeK: 3 },
+    beacon: { len: 560, w: 40, spin: 0.7, spin2: 1.15, k: 0.55, foeK: 0.8, foeTick: 0.3, warm: 1.2, revCd: [7, 10], revBack: [2.5, 4], revTell: 0.8,
+      heat: [15, 19], heatT: 3, heatK: 1.7, postCd: 12, postFirst: 4, postTell: 1.1, posts: 4, postMin: 190, postMax: 330 }
   },
   marks: [],
   still: { x: 0, y: 0 },
@@ -854,11 +1094,13 @@ var Bosses = {
   rocks: [],
   globs: [],
   scrap: [],
+  cargo: [],
   tmpA: [],
 
   clear: function () {
     this.marks.length = 0; this.frost.length = 0; this.spears.length = 0;
     this.zones.length = 0; this.rocks.length = 0; this.globs.length = 0; this.scrap.length = 0;
+    this.cargo.length = 0;
   },
 
   mark: function (m) { m.T = m.t; this.marks.push(m); return m; },
@@ -882,7 +1124,7 @@ var Bosses = {
     if (e.twin) { e.twin.dead = true; e.twin = null; }
     if (e.qs) e.qs = 0;
     this.dropPylons(e);
-    var A = [this.spears, this.frost, this.marks, this.zones, this.rocks, this.globs, this.scrap];
+    var A = [this.spears, this.frost, this.marks, this.zones, this.rocks, this.globs, this.scrap, this.cargo];
     for (var a = 0; a < A.length; a++) {
       var L = A[a];
       for (var i = L.length - 1; i >= 0; i--) if (L[i].o === e) L.splice(i, 1);
@@ -1163,6 +1405,7 @@ var Bosses = {
       if (m.follow) { m.x = m.o.x; m.y = m.o.y; }
       if (m.t <= 0 || (m.o && (m.o.dead || (m.o.boss && m.o.state !== 'fight')))) M.splice(i, 1);
     }
+    for (i = this.cargo.length - 1; i >= 0; i--) if ((this.cargo[i].t += dt) >= this.cargo[i].T) this.cargo.splice(i, 1);
     var F = this.frost, KF = this.K.frostmaw;
     for (i = F.length - 1; i >= 0; i--) {
       var w = F[i];
@@ -1312,6 +1555,14 @@ var Bosses = {
   drawMarks: function (ctx) {
     var i, M = this.marks;
     ctx.save();
+    for (i = 0; i < this.cargo.length; i++) {
+      var cg = this.cargo[i], ck = Math.min(1, cg.t / cg.T), cx = cg.x0 + (cg.x1 - cg.x0) * ck, cy = cg.y0 + (cg.y1 - cg.y0) * ck;
+      var ch = Math.sin(ck * Math.PI) * 90 + (1 - ck) * 60;
+      ctx.globalAlpha = 0.35; ctx.fillStyle = '#000';
+      ctx.fillRect(cx - 26, cy - 14, 52, 28);
+      ctx.globalAlpha = 1; ctx.fillStyle = '#7a3424'; ctx.strokeStyle = '#2a1a14'; ctx.lineWidth = 2;
+      ctx.fillRect(cx - 30, cy - 16 - ch, 60, 32); ctx.strokeRect(cx - 30, cy - 16 - ch, 60, 32);
+    }
     for (i = 0; i < M.length; i++) {
       var m = M[i], k = 1 - m.t / m.T;
       ctx.globalAlpha = 0.18 + 0.3 * k;
@@ -1500,17 +1751,18 @@ var Bosses = {
     }
     ctx.restore();
 
-    if (mid === 'warden' && e.beamA !== undefined && !(e.openT > 0)) {
-      var rin = e.m && e.m.safe || 0;
+    var bcn = mid === 'beacon' && e.m && e.m.L;
+    if ((mid === 'warden' || bcn) && e.beamA !== undefined && !(e.openT > 0)) {
+      var rin = bcn ? e.r : (e.m && e.m.safe || 0);
       ctx.save();
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = bcn && e.m.warm > 0 ? 0.15 + 0.3 * (Math.sin(Game.time * 40) > 0 ? 1 : 0) : 0.5;
       ctx.strokeStyle = bd.trim;
-      ctx.lineWidth = Bosses.beamW;
+      ctx.lineWidth = bcn ? this.K.beacon.w : Bosses.beamW;
       for (var bi = 0; bi < (e.beams || 1); bi++) {
-        var ba = e.beamA + bi * Math.PI;
+        var ba = e.beamA + bi * Math.PI, bl = bcn ? e.m.L[bi] : e.beamLen;
         ctx.beginPath();
         ctx.moveTo(e.x + Math.cos(ba) * rin, e.y + Math.sin(ba) * rin);
-        ctx.lineTo(e.x + Math.cos(ba) * e.beamLen, e.y + Math.sin(ba) * e.beamLen);
+        ctx.lineTo(e.x + Math.cos(ba) * bl, e.y + Math.sin(ba) * bl);
         ctx.stroke();
       }
       if (rin) { ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, rin, 0, Math.PI * 2); ctx.stroke(); }
@@ -1525,7 +1777,21 @@ var Bosses = {
     }
     this.body(ctx, e, bd, e.x, e.y, e.ang, bd.id === 'phantom' ? 0.72 : 1);
 
-    if (e.aim > 0) {
+    if (mid === 'crane' && e.m && e.m.cd !== undefined) {
+      var jc = Math.cos(e.beamA), js = Math.sin(e.beamA), jx = e.x + jc * e.m.cd, jy = e.y + js * e.m.cd;
+      ctx.save();
+      ctx.strokeStyle = '#3a3226'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(e.x - jc * e.r * 0.8, e.y - js * e.r * 0.8); ctx.lineTo(jx, jy); ctx.stroke();
+      ctx.strokeStyle = bd.trim; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(jx, jy); ctx.stroke();
+      ctx.translate(jx, jy); ctx.rotate(e.beamA);
+      if (e.m.carry) { ctx.fillStyle = '#7a3424'; ctx.fillRect(-26, -50, 52, 100); }
+      ctx.fillStyle = e.m.ch < 0.5 ? bd.trim : '#5d5752';
+      ctx.fillRect(-12, -12, 24, 24);
+      ctx.restore();
+    }
+
+    if (e.aim > 0 && mid !== 'crane' && mid !== 'beacon') {
       ctx.save();
       ctx.globalAlpha = 0.4;
       ctx.strokeStyle = bd.trim;

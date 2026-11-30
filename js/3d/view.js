@@ -558,10 +558,10 @@ var View3D = {
     var add = function (b) { self.batches.push(b); self.scene.add(b.mesh); return b; };
     for (var k in Enemies.defs) {
       if (k === 'boss' || Enemies.defs[k].decoy) continue;
-      if (hull && (k === 'swarm' || k === 'roller' || k === 'larva')) { set[k] = land[k]; continue; }
+      if (hull && (k === 'swarm' || k === 'roller' || k === 'larva' || k === 'lamp')) { set[k] = land[k]; continue; }
       if (!hull && Enemies.defs[k].sea) continue;
       var mdl = Models.enemy(k, Enemies.defs[k], hull);
-      var max = Enemies.defs[k].dummy ? 4 : (Enemies.defs[k].sea ? 24 : CFG.scale.capHard + 20);
+      var max = Enemies.defs[k].dummy ? 4 : (Enemies.defs[k].lamp ? 12 : (Enemies.defs[k].sea ? 24 : CFG.scale.capHard + 20));
       var b = add(new View3D.Batch(mdl.geo, this.matLit, max, true));
       b.mesh.castShadow = true;
       b.mesh.renderOrder = 2;
@@ -635,12 +635,14 @@ var View3D = {
 
     this.syncDeco(cx, cy);
     this.syncWalls(cx, cy);
+    if (World.arenas.length) this.syncArena();
     this.syncIsles();
     this.fadeWalls(dt);
     this.syncCrates();
     this.syncEnemies();
     this.syncTorps();
     if (Enemies.shells.length) this.syncShells();
+    if (Bosses.cargo.length) this.syncCargo();
     this.syncBosses(dt);
     this.syncPlayer(p, dt);
     this.syncShots();
@@ -698,9 +700,11 @@ var View3D = {
         var sp = new THREE.Group();
         add(sp, bm.spin.geo, mat); add(sp, bm.spin.glow, glow);
         sp.position.set(bm.spin.at[0], bm.spin.at[1], bm.spin.at[2]);
+        if (id === 'crane') sp.rotation.y = 1.6;
         g.add(sp);
       }
-      g.scale.setScalar(bm.main.geo.boundingSphere ? 1.25 / Math.max(1, bm.main.geo.boundingSphere.radius * 0.8) : 1);
+      var fr = bm.fit || (bm.main.geo.boundingSphere && bm.main.geo.boundingSphere.radius);
+      g.scale.setScalar(fr ? 1.25 / Math.max(1, fr * 0.8) : 1);
     }
     th.cache[key] = g;
     return g;
@@ -774,6 +778,7 @@ var View3D = {
     var x0 = Math.floor((cx - 1500) / b), x1 = Math.floor((cx + 1500) / b);
     var y0 = Math.floor((cy - 1300) / b), y1 = Math.floor((cy + 1700) / b);
     var key = x0 + ':' + x1 + ':' + y0 + ':' + y1;
+    if (World.arenas.length !== (this.decoArenaN || 0)) { this.decoArenaN = World.arenas.length; this.decoCache = {}; this.decoKey = null; }
     if (key === this.decoKey) return;
     this.decoKey = key;
     var list = [];
@@ -923,8 +928,23 @@ var View3D = {
         prev = [qx, qy];
       }
     }
+    if (World.arenas.length) this.decoArena(res, ox, oy, b, palettes, sizes);
     this.decoCache[key] = res;
     return res;
+  },
+  decoArena: function (res, ox, oy, b, pal, sz) {
+    var A = World.arenas, i, j;
+    var keep = function (o) { return !World.arenaAt(o.x, o.y, 20); };
+    res.stains = res.stains.filter(keep);
+    res.props = res.props.filter(keep);
+    for (i = 0; i < A.length; i++) {
+      for (j = 0; j < A[i].props.length; j++) {
+        var q = A[i].props[j];
+        if (q.x < ox || q.x >= ox + b || q.y < oy || q.y >= oy + b) continue;
+        var pp = pal[q.k === 'rock' ? 'sand' : q.k];
+        res.props.push({ k: q.k, x: q.x, y: q.y, a: q.a, s: sz[q.k] * q.s, c: Models.color(pp[Math.floor(q.ci * pp.length)]) });
+      }
+    }
   },
 
   syncWalls: function (cx, cy) {
@@ -944,6 +964,8 @@ var View3D = {
       }
       w.frame3 = frame;
     }
+    var F = World.falling;
+    for (i = 0; i < F.length; i++) if (F[i].mesh3) F[i].frame3 = frame;
     for (i = this.walls.length - 1; i >= 0; i--) {
       var o = this.walls[i];
       if (o.frame3 === frame) continue;
@@ -1016,6 +1038,48 @@ var View3D = {
       var HP = Math.PI / 2, wi, wx, wz, wh;
       if (M.postKinds[w.kind]) {
         M.post(w, put, r, occ);
+      } else if (w.kind === 'cliff' && w.look === 'basalt') {
+        var bas = ['#3a3d42', '#2f3236', '#45494f', '#34373c'], HX = function () { return M.tpl('hex', function () { return M.C(1, 1, 1, 6); }); };
+        var bH = 100 + r() * 70, cel = 34, nbx = Math.max(2, Math.round(long / cel)), nbz = Math.max(2, Math.round(short / cel));
+        put(B(long, 10, short), '#2a2c30', 0, 5, 0);
+        for (wi = 0; wi < nbx; wi++) {
+          for (var bj = 0; bj < nbz; bj++) {
+            wx = -long / 2 + long / nbx * (wi + 0.5) + (r() - 0.5) * 8;
+            wz = -short / 2 + short / nbz * (bj + 0.5) + (r() - 0.5) * 8;
+            var be = 1 - Math.max(Math.abs(wx) / (long / 2), Math.abs(wz) / (short / 2));
+            var bhr = cel * (0.5 + r() * 0.12), byw = r() * 1.05;
+            wh = bH * (0.45 + 0.55 * Math.min(1, be * 2.2)) * (0.8 + r() * 0.3);
+            put(HX(), bas[Math.floor(r() * 4)], wx, wh / 2, wz, 0, byw, 0, bhr, wh, bhr);
+            put(HX(), '#5d6168', wx, wh + 1, wz, 0, byw, 0, bhr * 0.9, 2, bhr * 0.9);
+          }
+        }
+        occ.push([-long / 2, long / 2, bH * 0.85]);
+        put(TD(), bas[0], (r() - 0.5) * long * 0.6, 4, (r() < 0.5 ? -1 : 1) * short * 0.48, r(), r(), r(), 12 + r() * 6, 7, 12 + r() * 6);
+      } else if (w.kind === 'cliff') {
+        var gr = ['#6f7b80', '#5a666c', '#87939a', '#4d585e', '#7a858a', '#646e73'], gg = ['#4f9a4a', '#3d8240', '#6bb45a'];
+        var gH = 90 + r() * 80, gy = -4, gl = Math.floor(r() * 6);
+        put(B(long * 1.04, 8, short * 1.04), '#3f474c', 0, 0, 0, 0, (r() - 0.5) * 0.3, 0);
+        while (gy < gH) {
+          var glh = 12 + r() * 18, gk = 1 - Math.max(0, gy / gH) * 0.45;
+          put(B(long * gk * (0.88 + r() * 0.16), glh, short * gk * (0.86 + r() * 0.16)), gr[gl++ % 6],
+            (r() - 0.5) * 10, gy + glh / 2, (r() - 0.5) * 10, 0, (r() - 0.5) * 0.6, 0);
+          gy += glh;
+        }
+        occ.push([-long / 2, long / 2, gy]);
+        if (r() < 0.5) put(TI(), gg[Math.floor(r() * 3)], (r() - 0.5) * long * 0.3, gy + 2, (r() - 0.5) * short * 0.3, r(), r() * 3, 0, 12 + r() * 8, 5, 12 + r() * 8);
+        for (wi = 0; wi < 2; wi++) {
+          put(TD(), gr[Math.floor(r() * 6)], (r() - 0.5) * long * 0.8, 4, (wi ? -1 : 1) * short * 0.48, r(), r(), r(), 11 + r() * 7, 7 + r() * 4, 11 + r() * 7);
+        }
+      } else if (w.kind === 'gate') {
+        var gc = ['#5a4a38', '#8a7a64', '#b39a78', '#7a6a52'];
+        put(TD(), gc[1], 0, long * 0.3, 0, r(), r(), r(), long * 0.5, long * 0.42, short * 0.5);
+        for (wi = 0; wi < 4; wi++) {
+          var ga2 = wi / 4 * 6.28 + r();
+          put(TD(), gc[Math.floor(r() * 4)], Math.cos(ga2) * long * 0.32, long * (0.12 + r() * 0.12), Math.sin(ga2) * short * 0.32,
+            r(), r(), r(), long * (0.2 + r() * 0.1), long * (0.16 + r() * 0.08), long * (0.2 + r() * 0.1));
+        }
+        put(TD(), gc[2], (r() - 0.5) * long * 0.2, long * 0.62, (r() - 0.5) * short * 0.2, r(), r(), r(), long * 0.26, long * 0.2, short * 0.26);
+        occ.push([-long / 2, long / 2, long * 0.7]);
       } else if (w.kind === 'cont') {
         var ccols = ['#7a3424', '#2f5560', '#6b6a3a', '#8a6a2f', '#4a4f58', '#5a2f3a'], ch2 = 44 + r() * 8;
         container(0, 0, long, short, ch2, ccols[Math.floor(r() * ccols.length)], 0);
@@ -1205,6 +1269,40 @@ var View3D = {
     return g;
   },
 
+  syncArena: function () {
+    var A = World.arenas, F = World.falling, KA = World.K.arena, t = Game.time, i, j, m;
+    var dust = this.colDust || (this.colDust = Models.color('#c9b08a'));
+    for (i = 0; i < A.length; i++) {
+      var a = A[i];
+      if (a.st !== 1) continue;
+      for (j = 0; j < a.gate.length; j++) {
+        var g = a.gate[j];
+        if (!(m = g.mesh3)) continue;
+        var u = Math.min(1, g.up), ku = 1 - (1 - u) * (1 - u);
+        m.position.y = -(m.userData.h + 4) * (1 - ku);
+        if (u >= 1) continue;
+        m.position.x = g.x + g.w / 2 + Math.sin(t * 47 + j) * 2.5;
+        for (var d = 0; d < 3; d++) {
+          var dp = (t * 2.2 + d / 3 + j * 0.3) % 1, da = d * 2.1 + j;
+          var dk = this.motes.put(g.x + g.w / 2 + Math.cos(da) * g.w * 0.5, 6 + dp * 50, g.y + g.h / 2 + Math.sin(da) * g.h * 0.5, dp * 3, 9 + dp * 10, 9 + dp * 10, 9 + dp * 10);
+          this.motes.tint(dk, dust, 0.9 * (1 - dp));
+        }
+      }
+    }
+    for (i = 0; i < F.length; i++) {
+      var w = F[i];
+      if (!(m = w.mesh3)) continue;
+      var f = Math.min(1, w.fall / KA.fall);
+      m.position.y = -(m.userData.h + 6) * f * f;
+      m.position.x = w.x + w.w / 2 + Math.sin(t * 53 + i) * 3 * (1 - f);
+      for (var e = 0; e < 2; e++) {
+        var fp = (t * 1.8 + e / 2 + i * 0.37) % 1, fa = e * 3.1 + i;
+        var fk = this.motes.put(w.x + w.w / 2 + Math.cos(fa) * w.w * 0.45, 8 + fp * 60, w.y + w.h / 2 + Math.sin(fa) * w.h * 0.45, fp * 3, 10 + fp * 14, 10 + fp * 14, 10 + fp * 14);
+        this.motes.tint(fk, dust, (1 - f) * (1 - fp));
+      }
+    }
+  },
+
   syncIsles: function () {
     var sets = World.isleSets, frame = this.frameNo || 0, i;
     for (i = 0; i < sets.length; i++) {
@@ -1368,7 +1466,7 @@ var View3D = {
 
       var s = this.shadows.put(e.x + r * 0.15, 0.6, e.y + r * 0.2, 0, r * 1.25, 1, r * 1.25);
       this.shadows.disc(s, null, 0, 1.1, 1, 0.5);
-      if (e.def.sea) this.syncSeaFoe(e, r, t);
+      if (e.def.sea || e.def.anchor) this.syncSeaFoe(e, r, t);
       if (afloat && (e.type === 'runner' || e.type === 'charger') && (e.vx || e.vy)) {
         var wl = r * (e.charge > 0 ? 5 : 3.2), wca = Math.cos(e.ang), wsa = Math.sin(e.ang);
         var wk = this.strips.line(e.x - wca * r * 0.8, e.y - wsa * r * 0.8, e.x - wca * (r * 0.8 + wl), e.y - wsa * (r * 0.8 + wl), r * 0.9, 1.2);
@@ -1548,6 +1646,12 @@ var View3D = {
         var sr = this.rings.put(e.x, 1.6, e.y, 0, K.r, 1, K.r);
         this.rings.disc(sr, kc, Math.min(0.5, 6 / K.r), 0, 0.08, 0.5);
       }
+      if (e.def.lamp) {
+        var lc = this.markCol(e.def.trim), la = e.ang, lx = e.x + Math.cos(la) * r * 3.2, ly = e.y + Math.sin(la) * r * 3.2;
+        var lg = this.glows.put(lx, 1.2, ly, la, r * 2.2, 1, r * 1.4);
+        this.glows.disc(lg, lc, 0, 1.4, 1, 0.45);
+        this.halo(e.x + Math.cos(la) * r * 0.5, r * 2.95, e.y + Math.sin(la) * r * 0.5, r * 0.9, lc, 0.8);
+      }
     } else if (e.type === 'pump' && e.castL) {
       var P = S.pump, pc = this.markCol(P.c), pull = e.castL === 2;
       var er = this.rings.put(e.x, 1.4, e.y, 0, P.R, 1, P.R);
@@ -1578,6 +1682,17 @@ var View3D = {
         var fr = this.rings.put(e.x, 1.5, e.y, 0, r * 1.7, 1, r * 1.7);
         this.rings.disc(fr, this.markCol('#ff5a3c'), 0.12, 0, 0.06, 0.6);
       }
+    }
+  },
+  syncCargo: function () {
+    var C = Bosses.cargo, cc = this.cargoCols || (this.cargoCols = [Models.color('#7a3424'), Models.color('#2f5560'), Models.color('#6b6a3a'), Models.color('#8a6a2f')]);
+    for (var i = 0; i < C.length; i++) {
+      var o = C[i], k = Math.min(1, o.t / o.T), x = o.x0 + (o.x1 - o.x0) * k, y = o.y0 + (o.y1 - o.y0) * k;
+      var h = 110 * (1 - k) + 24 + Math.sin(k * Math.PI) * 70, a = Math.atan2(o.y1 - o.y0, o.x1 - o.x0) + Math.PI / 2;
+      var b = this.debris.put(x, h, y, a + k * 0.6, 110, 44, 48);
+      this.debris.tint(b, cc[i % 4], 1);
+      var s = this.shadows.put(o.x1, 0.6, o.y1, 0, 30 + 30 * k, 1, 30 + 30 * k);
+      this.shadows.disc(s, null, 0, 1.1, 1, 0.2 + 0.4 * k);
     }
   },
   syncShells: function () {
@@ -1735,6 +1850,51 @@ var View3D = {
           var s3 = this.lines.line(bx0, by0, ex, ey, bw, 1.5);
           this.lines.strip(s3, wc, L, 0, 1, 0.45 * bon);
         }
+      }
+      if (mid === 'crane') {
+        var KC = Bosses.K.crane, cm = e.m || {}, cdj = cm.cd !== undefined ? cm.cd : KC.jib * 0.6, chk = cm.ch !== undefined ? cm.ch : 1;
+        var cj = Math.cos(e.beamA), sj = Math.sin(e.beamA), jx = e.x + cj * cdj, jy = e.y + sj * cdj;
+        var jh = ms * 3.58 + g.position.y, clh = 16 + chk * (jh - 84);
+        var steel = this.colClaw || (this.colClaw = Models.color('#3a3f45'));
+        var tk = this.debris.put(jx, jh - 5, jy, e.beamA, 30, 10, 24);
+        this.debris.tint(tk, steel, 1);
+        var ck = this.debris.put(jx, (jh - 8 + clh + 12) / 2, jy, 0, 2.5, Math.max(1, jh - 8 - clh - 12), 2.5);
+        this.debris.tint(ck, steel, 0.8);
+        var cw0 = this.debris.put(jx, clh + 8, jy, e.beamA, 26, 10, 26);
+        this.debris.tint(cw0, steel, 1);
+        for (var cjw = 0; cjw < 4; cjw++) {
+          var cja = e.beamA + cjw * Math.PI / 2 + Math.PI / 4, open = cm.carry ? 6 : (e.mode === 1 ? 14 : 10);
+          var cjk = this.debris.put(jx + Math.cos(cja) * open, clh - 4, jy + Math.sin(cja) * open, cja, 5, 20, 7);
+          this.debris.tint(cjk, steel, 1.1);
+        }
+        if (e.mode === 1) this.halo(jx, clh + 8, jy, 22, Models.color(bd.trim), 0.7);
+        if (cm.carry) {
+          var cc0 = this.cargoCols || (this.cargoCols = [Models.color('#7a3424'), Models.color('#2f5560'), Models.color('#6b6a3a'), Models.color('#8a6a2f')]);
+          var cbx = this.debris.put(jx, clh - 30, jy, e.beamA + Math.PI / 2, 110, 44, 48);
+          this.debris.tint(cbx, cc0[((e.n1 | 0) + Math.floor(Game.time / 9)) % 4], 1);
+        }
+        var csd = this.shadows.put(jx, 0.6, jy, 0, cm.carry ? 56 : 24, 1, cm.carry ? 30 : 24);
+        this.shadows.disc(csd, null, 0, 1.1, 1, 0.25 + 0.35 * (1 - chk));
+      }
+      if (mid === 'beacon' && e.m && e.m.L && st === 'fight' && !(e.openT > 0)) {
+        var KB = Bosses.K.beacon, bc = this.markCol(bd.trim), bwc = this.colBeam || (this.colBeam = Models.color('#fff6cc'));
+        var bon2 = e.m.warm > 0 ? (Math.sin(Game.time * 30) > 0 ? 0.35 : 0.12) : (e.aim > 0 ? 0.35 + 0.65 * (Math.sin(Game.time * 40) > 0 ? 1 : 0) : 1);
+        for (var bk = 0; bk < (e.beams || 1); bk++) {
+          var bba = e.beamA + bk * Math.PI, bcs = Math.cos(bba), bsn = Math.sin(bba), bL = e.m.L[bk], brin = e.r;
+          var bx0b = e.x + bcs * brin, by0b = e.y + bsn * brin, bx1 = e.x + bcs * bL, by1 = e.y + bsn * bL;
+          var bs1 = this.strips.line(bx0b, by0b, bx1, by1, KB.w * 1.15, 13);
+          this.strips.strip(bs1, bc, bL - brin, 0, 1, 0.8 * bon2);
+          var bs2 = this.strips.line(bx0b, by0b, bx1, by1, 9, 13.5);
+          this.strips.strip(bs2, bwc, bL - brin, 0, 1, 0.95 * bon2);
+          var bs3 = this.lines.line(bx0b, by0b, bx1, by1, KB.w, 1.5);
+          this.lines.strip(bs3, bc, bL - brin, 0, 1, 0.45 * bon2);
+          if (bL < KB.len - 2) {
+            var bgl = this.glows.put(bx1, 1.6, by1, 0, 46, 1, 46);
+            this.glows.disc(bgl, bc, 0, 1.4, 1, 0.7 * bon2);
+            this.halo(bx1, 26, by1, 30, bwc, 0.6 * bon2);
+          }
+        }
+        this.halo(e.x, ms * 3.32, e.y, ms * 0.7, bc, 0.9 * bon2);
       }
       if (e.aim > 0 && (mid === 'driller' || (mid === 'lancer' && e.mode !== 1))) {
         var al = mid === 'lancer' ? 250 : (e.m && e.m.x) || 700;
@@ -2720,6 +2880,39 @@ var View3D = {
       this.halo(d.x, dh, d.y, 15, cc.wasp, 0.8);
       var ds = this.shadows.put(d.x + 5, 0.6, d.y + 4, 0, 5, 1, 5);
       this.shadows.disc(ds, null, 0, 1, 1, 0.35);
+    }
+    if (T.drops.length) {
+      var gc = this.markCol(Bosses.byId('crane').trim), gcol = this.cargoCols || (this.cargoCols = [Models.color('#7a3424'), Models.color('#2f5560'), Models.color('#6b6a3a'), Models.color('#8a6a2f')]);
+      for (i = 0; i < T.drops.length; i++) {
+        var dr = T.drops[i], dk = 1 - dr.t / N.cargo.tell;
+        var dri = this.rings.put(dr.x, 1.6, dr.y, 0, N.cargo.r, 1, N.cargo.r);
+        this.rings.disc(dri, gc, Math.min(0.5, 6 / N.cargo.r), 0, 0.06, 0.5 + 0.4 * dk);
+        var dbx = this.debris.put(dr.x, 24 + 260 * (1 - dk) * (1 - dk), dr.y, i * 1.3, 100, 40, 44);
+        this.debris.tint(dbx, gcol[i % 4], 1);
+        var dsh = this.shadows.put(dr.x, 0.6, dr.y, 0, 20 + 36 * dk, 1, 16 + 20 * dk);
+        this.shadows.disc(dsh, null, 0, 1.1, 1, 0.2 + 0.4 * dk);
+      }
+    }
+    if (T.watch.length) {
+      var wcl = this.markCol(Bosses.byId('beacon').trim), rope = this.ropeCol || (this.ropeCol = Models.color('#2a3038'));
+      var wcon = this.colConc || (this.colConc = Models.color('#77736a'));
+      for (i = 0; i < T.watch.length; i++) {
+        var wo = T.watch[i], wa0 = Math.min(1, wo.life / 0.6), wsk = Math.min(1, (N.watch.life - wo.life) / 0.3);
+        var wb0 = this.debris.put(wo.x, 7, wo.y, 0, 26, 14, 26);
+        this.debris.tint(wb0, wcon, 1);
+        var wp = this.debris.put(wo.x, 7 + 30 * wsk, wo.y, 0, 5, 60 * wsk, 5);
+        this.debris.tint(wp, rope, 1);
+        this.halo(wo.x, 62 * wsk, wo.y, 16, wcl, 0.9 * wa0);
+        for (var wc2 = 0; wc2 < 2; wc2++) {
+          var wca = wo.spin + wc2 * Math.PI, wl = N.watch.r * wsk, wx1 = wo.x + Math.cos(wca) * wl, wy1 = wo.y + Math.sin(wca) * wl;
+          var wln = this.lines.line(wo.x, wo.y, wx1, wy1, 5, 10);
+          this.lines.strip(wln, rope, wl, 0, 0, 0.9 * wa0);
+          var wgb = this.debris.put(wx1, 9, wy1, wca, 16, 16, 16);
+          this.debris.tint(wgb, wcl, 1.3);
+        }
+        var wrg = this.rings.put(wo.x, 1.6, wo.y, 0, N.watch.r, 1, N.watch.r);
+        this.rings.disc(wrg, wcl, Math.min(0.5, 6 / N.watch.r), 0, 0.08, 0.4 * wa0);
+      }
     }
   },
 

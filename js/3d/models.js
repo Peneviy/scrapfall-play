@@ -348,6 +348,18 @@ var Models = {
         }
         boatR(1.05);
         add(B(0.1, 0.12, 0.55), trim, 0.68, 0.7, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      } else if (type === 'lamp') {
+        add(B(1.3, 0.36, 1.3), '#77736a', 0, 0.18, 0);
+        add(B(1.34, 0.1, 1.34), trim, 0, 0.32, 0);
+        add(B(1.0, 0.12, 1.0), '#5d5a52', 0, 0.42, 0);
+        add(T(0.22, 0.05, 4, 8), dark, 0.56, 0.5, 0, 0, 0, HALF);
+        add(C(0.3, 0.4, 0.4, 8), '#2a2a2e', 0, 0.68, 0);
+        add(C(0.1, 0.14, 2.0, 6), metal, 0, 1.8, 0);
+        add(T(0.2, 0.04, 4, 8), dark, 0, 2.62, 0, HALF);
+        add(B(0.12, 0.5, 0.72), dark, 0, 2.86, 0);
+        add(C(0.36, 0.3, 0.72, 10), body, 0.04, 2.95, 0, 0, 0, HALF);
+        add(C(0.38, 0.38, 0.06, 10), '#2a2a2e', 0.4, 2.95, 0, 0, 0, HALF);
+        add(C(0.31, 0.31, 0.04, 10), trim, 0.44, 2.95, 0, 0, 0, HALF, 1, 1, 1, 'glow');
       } else if (type === 'dummy') {
         var tilt = 0.6, ny = Math.sin(tilt), nz = Math.cos(tilt), cy0 = 1.62;
         var disc = function (r, col, k, lit) {
@@ -1110,6 +1122,46 @@ var Models = {
           add(K(0.18, 0.7, 4), steel, 1.2, 1.55, qs * 0.95, 0, 0, -HALF - 0.3);
           add(B(0.12, 0.12, 0.6), trim, 0.95, 1.65, qs * 0.85, 0, 0, 0, 1, 1, 1, g);
         }
+      } else if (bd.id === 'crane') {
+        for (var cx = -1; cx <= 1; cx += 2) {
+          for (var cz = -1; cz <= 1; cz += 2) {
+            add(B(0.22, 1.3, 0.22), body, cx * 0.75, 0.65, cz * 0.75);
+            add(B(0.24, 0.1, 0.24), trim, cx * 0.75, 0.42, cz * 0.75);
+            add(B(0.44, 0.16, 0.34), dark, cx * 0.75, 0.08, cz * 0.75);
+          }
+          add(B(1.72, 0.22, 0.22), body, 0, 1.2, cx * 0.75);
+          add(B(0.22, 0.22, 1.72), body, cx * 0.75, 1.2, 0);
+          add(B(0.07, 1.5, 0.07), dark, cx * 0.75, 0.65, 0, 0.98, 0, 0);
+        }
+        add(B(1.3, 0.12, 1.3), dark, 0, 1.36, 0);
+        add(B(0.5, 1.9, 0.5), body, 0, 2.35, 0);
+        for (var ch = 0; ch < 4; ch++) add(B(0.53, 0.05, 0.53), dark, 0, 1.6 + ch * 0.45, 0);
+        add(B(0.06, 1.8, 0.06), dark, 0.26, 2.35, 0, 0, 0, 0.22);
+        add(B(0.06, 1.8, 0.06), dark, 0, 2.35, 0.26, -0.22, 0, 0);
+      } else if (bd.id === 'beacon') {
+        add(C(1.15, 1.3, 0.4, 10), '#6f6a60', 0, 0.2, 0);
+        add(C(0.66, 0.95, 2.4, 12), body, 0, 1.6, 0);
+        for (var bb = 0; bb < 3; bb++) {
+          var by0 = 0.95 + bb * 0.72, br = 0.95 - 0.12 * (by0 - 0.4);
+          add(C(br - 0.03, br + 0.01, 0.3, 12), '#c83a2e', 0, by0, 0);
+        }
+        add(B(0.06, 0.42, 0.3), dark, 0.92, 0.62, 0, 0, 0, 0.12);
+        add(B(0.05, 0.14, 0.1), trim, 0.8, 1.35, 0, 0, 0, 0.12, 1, 1, 1, g);
+        add(B(0.05, 0.14, 0.1), trim, -0.72, 2.1, 0, 0, 0, -0.12, 1, 1, 1, g);
+        add(C(0.86, 0.74, 0.12, 12), dark, 0, 2.86, 0);
+        add(T(0.82, 0.03, 3, 16), metal, 0, 3.06, 0, HALF);
+        for (var bp = 0; bp < 8; bp++) {
+          var bpa = bp / 8 * Math.PI * 2;
+          add(B(0.03, 0.2, 0.03), metal, Math.cos(bpa) * 0.82, 2.96, Math.sin(bpa) * 0.82);
+        }
+        add(C(0.46, 0.46, 0.1, 10), dark, 0, 2.97, 0);
+        for (var bf = 0; bf < 6; bf++) {
+          var bfa = bf / 6 * Math.PI * 2 + 0.26;
+          add(B(0.04, 0.62, 0.04), dark, Math.cos(bfa) * 0.44, 3.32, Math.sin(bfa) * 0.44);
+        }
+        add(C(0.5, 0.48, 0.08, 10), dark, 0, 3.66, 0);
+        add(S(0.46, 10, 6), '#c83a2e', 0, 3.7, 0, 0, 0, 0, 1, 0.62, 1);
+        add(K(0.05, 0.36, 4), dark, 0, 4.12, 0);
       } else {
         add(B(1.6, 1.2, 1.6), body, 0, 1.0, 0);
         add(B(0.1, 0.2, 0.8), trim, 0.82, 1.2, 0, 0, 0, 0, 1, 1, 1, g);
@@ -1127,7 +1179,7 @@ var Models = {
       add(S(0.09, 5, 4), '#ff3b2e', 0.78, back - 0.28, 0.24, 0, 0, 0, 1, 1, 1, 'glow');
       add(S(0.09, 5, 4), '#ff3b2e', 0.78, back - 0.28, -0.24, 0, 0, 0, 1, 1, 1, 'glow');
     });
-    if (bd.id !== 'phantom' && bd.id !== 'hive' && bd.id !== 'queen') {
+    if (bd.id !== 'phantom' && bd.id !== 'hive' && bd.id !== 'queen' && bd.id !== 'crane' && bd.id !== 'beacon') {
       main = { geo: THREE.mergeGeometries([main.geo, menace.geo]), glow: main.glow ? THREE.mergeGeometries([main.glow, menace.glow]) : menace.glow };
     }
 
@@ -1163,8 +1215,40 @@ var Models = {
       });
       spin.at = [0, 1.1, 0];
       spin.axis = 'y';
+    } else if (bd.id === 'crane') {
+      spin = this.build(function (add) {
+        add(C(0.42, 0.42, 0.16, 10), metal, 0, 0.08, 0);
+        add(B(0.55, 0.45, 0.5), body, 0.3, 0.42, 0.45);
+        add(B(0.04, 0.2, 0.4), trim, 0.58, 0.48, 0.45, 0, 0, 0, 1, 1, 1, 'glow');
+        add(B(0.8, 0.4, 0.5), '#6a6a64', -0.45, 0.36, 0);
+        add(B(5.6, 0.2, 0.3), body, 3.0, 0.38, 0);
+        add(B(5.4, 0.04, 0.1), trim, 3.0, 0.5, 0);
+        for (var jz = -1; jz <= 1; jz += 2) {
+          add(B(5.6, 0.05, 0.05), dark, 3.0, 0.24, jz * 0.13);
+          for (var jd = 0; jd < 8; jd++) add(B(0.5, 0.04, 0.04), dark, 0.55 + jd * 0.68, 0.31, jz * 0.16, 0, 0, jd % 2 ? 0.6 : -0.6);
+        }
+        add(S(0.08, 5, 4), trim, 5.82, 0.44, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        add(B(1.8, 0.18, 0.3), body, -1.0, 0.38, 0);
+        add(B(0.5, 0.5, 0.55), '#6a6a64', -1.6, 0.25, 0);
+        add(B(0.52, 0.06, 0.57), trim, -1.6, 0.4, 0);
+        add(K(0.16, 1.2, 4), dark, 0, 1.08, 0);
+        add(B(5.71, 0.035, 0.035), dark, 2.8, 1.04, 0, 0, 0, -0.197);
+        add(B(2.16, 0.035, 0.035), dark, -0.925, 1.04, 0, 0, 0, 0.545);
+      });
+      spin.at = [0, 3.3, 0];
+      spin.axis = 'beam';
+    } else if (bd.id === 'beacon') {
+      spin = this.build(function (add) {
+        add(B(0.36, 0.3, 0.3), metal, 0, 0, 0);
+        add(C(0.2, 0.2, 0.06, 10), trim, 0.2, 0, 0, 0, 0, HALF, 1, 1, 1, 'glow');
+        add(C(0.16, 0.16, 0.06, 10), trim, -0.2, 0, 0, 0, 0, HALF, 1, 1, 1, 'glow');
+        add(S(0.12, 6, 4), '#ffffff', 0, 0.2, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      });
+      spin.at = [0, 3.32, 0];
+      spin.axis = 'beam';
     }
-    return { main: main, spin: spin };
+    var fit = { crane: 3.9, beacon: 2.6 }[bd.id];
+    return { main: main, spin: spin, fit: fit };
   },
 
   crate: function () {

@@ -1024,6 +1024,7 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
   background:var(--teal);box-shadow:0 0 0 2px rgba(12,9,6,.85)}
 .fit-line{grid-area:line;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;min-width:0}
 .fit-what{display:flex;flex-direction:column;min-width:0}
+.fit-for{font-style:normal;font-size:11px;line-height:1.25;color:var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fit-what b{font-size:16px;font-weight:600;letter-spacing:.08em;line-height:1.2;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fit-act{flex:none;border:0;font:inherit;font-size:14px;font-weight:700;letter-spacing:.1em;cursor:pointer}
 .fit-act:hover{filter:brightness(1.12)}

@@ -19,6 +19,8 @@ var Finale = {
     var sd = this.seedNext != null ? this.seedNext : (Date.now() ^ ((Save.data && Save.data.runs) | 0) * 7919);
     this.seedNext = null;
     Game.bossOrder = Bosses.order(Save.data && Save.data.runs ? null : 'crusher', this.rng(sd));
+    var sp = Maps.def().sp, own = sp && sp.bosses;
+    if (own) for (var k in own) Game.bossOrder[k] = own[k];
   },
 
   rng: function (a) {

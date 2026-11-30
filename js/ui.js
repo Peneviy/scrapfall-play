@@ -723,8 +723,10 @@ var UI = {
       }
       var soon = left <= 10;
       var w0 = waiting[0];
-      var goal = Finale.goal() || (w0 ? I18N.t('lairWait', { n: I18N.name(w0.bd), p: Bosses.power(w0) }) + (waiting.length > 1 ? ' +' + (waiting.length - 1) : '')
-        : I18N.t('stageGoal', { t: U.time(Math.max(0, Math.ceil(left))) }));
+      var ab = World.arenas.length && Bosses.arenaWait();
+      var goal = Finale.goal() || (ab && ab.state === 'sleep' ? I18N.t('arenaWait', { n: I18N.name(ab.bd), p: Bosses.power(ab) })
+        : (w0 ? I18N.t('lairWait', { n: I18N.name(w0.bd), p: Bosses.power(w0) }) + (waiting.length > 1 ? ' +' + (waiting.length - 1) : '')
+        : I18N.t('stageGoal', { t: U.time(Math.max(0, Math.ceil(left))) })));
       if (goal !== this.goalText) { this.goalText = goal; this.el('stageGoal').textContent = goal; }
       sb.classList.toggle('soon', soon);
       sb.classList.toggle('intro', Game.stageN === 1 && Game.time < 5);
@@ -1243,7 +1245,8 @@ var UI = {
         div.style.setProperty('--rar', Cos.rarCol(it.rar));
 
         if (owned) {
-          foot = '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>';
+          foot = (way === 'ach' ? '<div class="cos-ach done"><em>✓ ' + Cos.achText(it.src.ach) + '</em></div>' : '') +
+            '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>';
         } else if (way === 'ach') {
           pr = Cos.achProg(it.src.ach);
           done = pr.n >= pr.of;
@@ -1473,8 +1476,8 @@ var UI = {
   },
 
   renderTrophies: function (list) {
-    var self = this;
-    for (var i = 0; i < Bosses.list.length; i++) {
+    var self = this, all = Bosses.list.concat(Bosses.sea);
+    for (var i = 0; i < all.length; i++) {
       (function (b) {
         var wins = Save.data.bosses[b.id] || 0;
         var div = document.createElement('div');
@@ -1498,7 +1501,7 @@ var UI = {
           self.bossView(b.id, c.spinAng);
         };
         list.appendChild(div);
-      })(Bosses.list[i]);
+      })(all[i]);
     }
   },
 

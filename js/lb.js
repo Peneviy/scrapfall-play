@@ -344,12 +344,15 @@ var LB = {
   },
   auraMark: function (el, id) {
     var it = id && window.Cos ? Cos.item('auras', id) : null;
-    if (!it || !it.col) return;
     var ic = document.createElement('i');
+    if (!it || !it.col) {
+      if (el.parentNode) { ic.className = 'lb-au no'; el.parentNode.insertBefore(ic, el); }
+      return;
+    }
     ic.className = 'lb-au' + (it.rar >= 4 ? ' hi' : '');
     ic.style.setProperty('--au', it.col);
     ic.title = I18N.name(it);
-    el.insertBefore(ic, el.firstChild);
+    if (el.parentNode) el.parentNode.insertBefore(ic, el); else el.insertBefore(ic, el.firstChild);
     el.style.color = it.col;
   },
 
@@ -359,10 +362,10 @@ var LB = {
     var a = document.createElement('span'); a.className = 'rank'; a.textContent = e.r;
     var b = document.createElement('span'); b.className = 'nm';
     b.textContent = e.me ? this.myName() : this.nm(e.n, e.g);
-    this.auraMark(b, e.me ? this.aura() : e.a);
     var c = document.createElement('span'); c.className = 'lb-meta'; c.textContent = U.time(e.t) + ' · ' + I18N.t('lbLvl', { n: e.l });
     var d = document.createElement('span'); d.className = 'sc'; d.textContent = U.num(e.s);
     row.appendChild(a); row.appendChild(b); row.appendChild(c); row.appendChild(d);
+    this.auraMark(b, e.me ? this.aura() : e.a);
     return row;
   },
 

@@ -791,6 +791,53 @@ var Game = {
       ctx.globalAlpha = 1;
     }
     this.overBars(ctx, p, x, y - 1, w, false);
+    this.buffIcons(ctx, p, x, y + 2, 10);
+  },
+
+  _bfIds: ['rage', 'haste', 'shield'],
+  buffIcons: function (ctx, p, x, cy, s) {
+    var B = p.buffs, ids = this._bfIds, M = p.bfM || (p.bfM = {}), n = 0;
+    ctx.save();
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i], t = B[id];
+      if (!(t > 0)) { M[id] = 0; continue; }
+      var path = Icons.buffPath(id), col = CFG.col.buff[id];
+      var bx = x - (n + 1) * (s + 6), by = cy - s / 2;
+      n++;
+      ctx.fillStyle = 'rgba(20,14,9,.8)';
+      ctx.fillRect(bx - 2, by - 2, s + 4, s + 4);
+      var timed = id !== 'shield';
+      if (timed && t < 3 && Math.sin(this.time * 14) < 0) ctx.globalAlpha = 0.45;
+      if (path) {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.scale(s / 24, s / 24);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.stroke(path);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = col;
+        ctx.fillRect(bx + s * 0.25, by + s * 0.25, s * 0.5, s * 0.5);
+      }
+      ctx.globalAlpha = 1;
+      if (timed) {
+        if (!(M[id] >= t)) M[id] = t;
+        ctx.fillStyle = col;
+        ctx.fillRect(bx - 1, by + s + 1, (s + 2) * U.clamp(t / M[id], 0, 1), Math.max(1, s * 0.12));
+      } else {
+        ctx.font = '900 ' + Math.round(s * 0.75) + 'px Verdana, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'alphabetic';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(0,0,0,.85)';
+        ctx.strokeText(String(t), bx + s + 3, by + s + 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(t), bx + s + 3, by + s + 2);
+      }
+    }
+    ctx.restore();
   },
 
   _obIds: ['mute', 'frz', 'slow', 'net', 'zap', 'hook', 'harp', 'fire'],

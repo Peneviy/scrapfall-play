@@ -1488,9 +1488,13 @@ var View3D = {
         if (e.esp === 1 || e.esp === 3) this.glows.disc(g, this.espCol(e.esp), 0, 1.6, 1, e.esp === 3 ? 0.5 + 0.35 * Math.sin(t * 9) : 0.6);
         else this.glows.disc(g, purple, 0, 1.6, 1, 0.55);
         if (e.esp === 1 && (e.vx || e.vy)) {
-          var tv = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1, tl = r * 3.2;
-          var tr = this.strips.line(e.x, e.y, e.x - e.vx / tv * tl, e.y - e.vy / tv * tl, r * 0.9, 6);
-          this.strips.strip(tr, this.espCol(1), tl, 0, 0, 0.55);
+          var tv = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1, ux = e.vx / tv, uy = e.vy / tv;
+          var tl = U.clamp(tv * 0.45, r * 0.9, r * 3), sx0 = e.x - ux * r * 0.85, sy0 = e.y - uy * r * 0.85, gold = this.espCol(1);
+          for (var sl = -1; sl <= 1; sl++) {
+            var so = sl * r * 0.5, sk = sl ? 0.65 : 1, ln = tl * sk;
+            var tr = this.lines.line(sx0 - uy * so, sy0 + ux * so, sx0 - uy * so - ux * ln, sy0 + ux * so - uy * ln, r * (sl ? 0.16 : 0.24), 6);
+            this.lines.strip(tr, gold, ln, -ln * 0.9, 1, sl ? 0.6 : 0.8);
+          }
         } else if (e.esh > 0) {
           var ek = 0.35 + 0.6 * e.esh / e.eshMax;
           var er = this.rings.put(e.x, 2, e.y, 0, r * 2, 1, r * 2);
@@ -3527,6 +3531,7 @@ var View3D = {
         ctx.fillRect(s.x - pw / 2, s.y + 8, pw * U.clamp(p.sh / shc, 0, 1), 2);
       }
       Game.overBars(ctx, p, s.x - pw / 2, s.y - 2, pw, this.w >= 560);
+      Game.buffIcons(ctx, p, s.x - pw / 2, s.y + 2.5, this.w >= 560 ? 12 : 11);
     }
     ctx.save();
     ctx.textAlign = 'center';

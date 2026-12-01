@@ -96,7 +96,12 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
   font:inherit;color:var(--bone);cursor:pointer;border:0;padding:8px 4px 7px;background:var(--plate);clip-path:var(--cut);
   box-shadow:inset 0 1px 0 rgba(255,235,200,.12),inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .07s,filter .15s}
 .qu:hover{filter:brightness(1.15)}
-.qu:active{transform:translateY(2px)}
+.qu:not(.can):hover{box-shadow:inset 0 0 0 2px rgba(255,222,160,.45),inset 0 -3px 0 rgba(0,0,0,.35)}
+.qu-buy{display:flex;flex-direction:column;align-items:center;align-self:stretch;gap:1px;margin:0;padding:1px 0 0;border:0;
+  background:none;font:inherit;color:inherit;cursor:pointer;transition:filter .12s,transform .07s;-webkit-tap-highlight-color:transparent}
+.qu-buy:hover{filter:brightness(1.25) drop-shadow(0 0 5px rgba(255,196,80,.9))}
+.qu.poor .qu-buy:hover{filter:brightness(1.2)}
+.qu-buy:active{transform:translateY(2px)}
 .qu-ic{color:var(--paint);line-height:0}
 .qu b{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;line-height:1.1;
   max-width:100%;text-align:center;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
@@ -152,6 +157,8 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .menu-stats div{display:flex;justify-content:space-between;gap:18px;min-width:160px;
   border-bottom:1px solid rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,235,200,.05);padding-bottom:4px}
 .menu-stats b{color:var(--gold);font-weight:600}
+.menu-stats .ms-l{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.menu-stats .ms-l .ico{color:var(--paint);width:15px;height:15px}
 
 .top-bar{position:absolute;top:0;left:0;right:0;z-index:3;height:58px;display:flex;align-items:center;
   justify-content:space-between;gap:8px;padding:0 10px;background:var(--plate);
@@ -225,10 +232,32 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
   background:radial-gradient(circle at 35% 35%,#fff0c0,#c4871a 55%,#5a3a10);clip-path:polygon(50% 0,100% 30%,85% 100%,15% 100%,0 30%)}
 .item .buy.poor .buy-btn{background:var(--noise),linear-gradient(180deg,#5a5047,#3a332c);color:var(--bone2)}
 .item .buy s{text-decoration:none;font-size:12px;font-weight:500;color:#f08a6a;letter-spacing:.04em}
-.item:hover .buy:not(.poor) .buy-btn{filter:brightness(1.12)}
+.item:not(.active):hover{box-shadow:inset 0 0 0 2px rgba(255,222,160,.5),inset 0 1px 0 rgba(255,235,200,.12),inset 0 -3px 0 rgba(0,0,0,.35)}
+.item .buy{pointer-events:none}
+.item .buy .buy-btn{pointer-events:auto;cursor:pointer;transition:filter .12s}
+.item .buy:not(.poor):hover{filter:drop-shadow(0 0 6px rgba(255,196,80,.85))}
+.item .buy:not(.poor) .buy-btn:hover{background:var(--noise),linear-gradient(180deg,#ffe08a,#f6c24e)}
+.item .buy.poor .buy-btn:hover{filter:brightness(1.18)}
+.buy-btn.nudge,.qu-buy.nudge{animation:buyNudge .45s ease-out}
+@keyframes buyNudge{0%{filter:brightness(1.6)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{transform:none;filter:none}}
+.item,.qu{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .item .tag{position:absolute;top:10px;right:12px;font-size:11px;font-weight:700;letter-spacing:.12em;
   color:#1d150b;background:var(--paint);padding:1px 7px;transform:rotate(3deg);text-transform:uppercase}
 .item canvas{align-self:center}
+.cstats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 5px;margin:-2px 0 2px}
+.cst{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 4px;background:rgba(0,0,0,.34);border-radius:3px;
+  font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--bone);font-variant-numeric:tabular-nums;line-height:1.4;cursor:help}
+.cst b{font-weight:600}
+.cst.lo b{color:#f08a6a}
+.cst .ico,.tip h3.tip-ic .ico{color:var(--c,var(--paint))}
+.cst-hp,.tip-hp{--c:#ff7a5c}
+.cst-spd,.tip-spd{--c:#6fe3c3}
+.cst-armor,.tip-armor{--c:#8fe3ff}
+.cst-dmg,.tip-dmg{--c:#ffa726}
+.cst-rate,.tip-rate{--c:#ffd84a}
+.cst-loot,.tip-loot{--c:#f2c46a}
+.cst-pickup,.tip-pickup{--c:#c9a0ff}
+.tip h3.tip-ic{display:flex;align-items:center;gap:6px}
 .spin3d{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 .spin3d:active{cursor:grabbing}
 .item .stats{font-size:12px;color:var(--teal);line-height:1.35;letter-spacing:.02em}
@@ -597,6 +626,7 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
 .buff-strip div{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   padding:3px 9px;border-left:3px solid;background:var(--plate);pointer-events:auto}
 .buff-strip div s{text-decoration:none;font-weight:300;opacity:.85;text-transform:none}
+.buff-strip div .ico{vertical-align:-2px;margin-right:4px}
 .buff-strip div.bad{color:var(--dc,#ff4d6d);border-left-color:var(--dc,#ff4d6d);background:linear-gradient(90deg,rgba(124,18,40,.84),rgba(58,10,22,.72));
   box-shadow:0 0 8px rgba(255,77,109,.4);animation:badIn .25s ease-out}
 .buff-strip div.bad s{color:#ffd9de}

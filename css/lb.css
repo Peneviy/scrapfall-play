@@ -36,9 +36,9 @@
 .lb-plate.off .lbp-next,.lb-plate.off .lbp-prev{display:none}
 .lb-plate.off .lbp-body{animation:none;opacity:.85}
 
-.over-stats .ov-world{font-style:normal;margin-left:auto;margin-right:10px;color:#2a6b5c;font-weight:600;font-size:14px;
-  letter-spacing:.04em;white-space:nowrap;align-self:center}
-.over-stats .ov-world s{text-decoration:none;color:#7a6a58;font-weight:400;font-size:12px;margin-left:4px}
+.over-stats .ov-world{font-style:normal;margin-left:auto;margin-right:10px;color:#eafff7;background:#2a6b5c;font-weight:700;font-size:14px;
+  letter-spacing:.04em;white-space:nowrap;align-self:center;padding:1px 8px;transform:rotate(-2deg);box-shadow:1px 2px 0 rgba(0,0,0,.35)}
+.over-stats .ov-world s{text-decoration:none;color:rgba(234,255,247,.75);font-weight:400;font-size:12px;margin-left:4px}
 
 .lb-on .board-list > div{max-width:640px;margin-left:auto;margin-right:auto}
 .lb-head{text-align:center;color:var(--bone2);font-size:15px;letter-spacing:.04em;padding:2px 0 10px}

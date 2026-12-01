@@ -66,7 +66,7 @@ var LB = {
     var self = this;
     var tr = window.Nakal ? Maps.lbTier(Nakal.tier()) : 0;
     if (this.rows && this.rowsTier === tr && Date.now() - this.at < 60000) { if (cb) cb(true); return; }
-    if (this.loading) return;
+    if (this.loading) { if (cb) this.waits.push(cb); return; }
     this.loading = true;
     this._get('/lb/near?id=' + encodeURIComponent(Metrics.uid) + this.qs(undefined, tr), function (d) {
       self.loading = false;
@@ -78,9 +78,12 @@ var LB = {
         self.me = d.me ? { s: d.me.s, r: d.me.r } : null;
         if (!self.seasons) self.syncBest();
       }
-      if (cb) cb(!!(d && d.rows));
+      var ok = !!(d && d.rows), W = self.waits.splice(0);
+      if (cb) cb(ok);
+      for (var i = 0; i < W.length; i++) W[i](ok);
     });
   },
+  waits: [],
 
   syncBest: function () {
     if (this._synced) return;
@@ -180,9 +183,17 @@ var LB = {
   },
 
   over: function (res) {
-    var el = this.ovEl;
+    var el = this.ovEl, self = this;
     if (!this.on || !el) return;
-    if (!this.rows || !res) { el.classList.add('hidden'); return; }
+    this.ovRes = res;
+    if (!res) { el.classList.add('hidden'); return; }
+    if (!this.rows) {
+      el.classList.add('hidden');
+      this.load(function (ok) {
+        if (ok && self.rows && self.ovRes === res && !UI.el('scrOver').classList.contains('hidden')) self.over(res);
+      });
+      return;
+    }
     var r = this.rankAt(res.score, this.idx(res.score));
     var html = I18N.t('lbOver', { r: r });
     if (this.me && this.me.r && res.score > this.me.s && r < this.me.r) html += ' <s>' + I18N.t('lbUp', { r: this.me.r }) + '</s>';

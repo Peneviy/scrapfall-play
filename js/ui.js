@@ -571,9 +571,29 @@ var UI = {
     document.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse') return;
       self.tipTouchT = Date.now();
+      self.tipHeld = 0;
+      clearTimeout(self.tipHoldT);
       var t = find(e.target);
+      var bb = t && e.target.closest && e.target.closest('.buy-btn,.qu-buy');
+      if (bb) {
+        self.tipHide();
+        self.tipHoldXY = [e.clientX, e.clientY];
+        self.tipHoldT = setTimeout(function () { self.tipHeld = Date.now(); self.tipShow(t); }, 420);
+        return;
+      }
       if (t && t !== self.tipFor) self.tipShow(t); else self.tipHide();
     }, true);
+    var holdEnd = function () { clearTimeout(self.tipHoldT); };
+    document.addEventListener('pointerup', holdEnd, true);
+    document.addEventListener('pointercancel', holdEnd, true);
+    document.addEventListener('pointermove', function (e) {
+      var o = self.tipHoldXY;
+      if (o && Math.abs(e.clientX - o[0]) + Math.abs(e.clientY - o[1]) > 12) holdEnd();
+    }, true);
+    document.addEventListener('click', function (e) {
+      if (self.tipHeld && Date.now() - self.tipHeld < 2000) { self.tipHeld = 0; e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    document.addEventListener('contextmenu', function (e) { if (find(e.target)) e.preventDefault(); });
     var ps = this.el('pauseSkills');
     if (ps) ps.addEventListener('scroll', function () { self.tipHide(); });
     window.addEventListener('resize', function () { self.tipHide(); });
@@ -583,6 +603,18 @@ var UI = {
     var p = Game.player, k = key.split(':'), html = '';
     if (k[0] === 'nk') {
       return '<h3>' + I18N.t('nakal') + '</h3><p>' + I18N.t('nkInfo1') + '</p><p>' + I18N.t('nkInfo2') + '</p><p>' + I18N.t('nkInfo3') + '</p>';
+    }
+    if (k[0] === 'u') {
+      var up = Content.upgrades.filter(function (x) { return x.id === k[1]; })[0];
+      if (!up) return '';
+      var ul = Save.data.up[up.id] || 0;
+      return '<h3 class="tip-ic">' + Icons.svg(up.id, 16) + ' ' + I18N.name(up) + '</h3><p>' + I18N.desc(up) + '</p>' +
+        '<div class="stack">' + I18N.t('stack', { n: ul, m: Save.upMax }) + '</div>' +
+        (ul < Save.upMax ? '<div class="next">' + I18N.t('buy') + ': ' + U.num(Save.upCost(up.id)) + '</div>' : '');
+    }
+    if (k[0] === 'st') {
+      return '<h3 class="tip-ic tip-' + k[1] + '">' + Icons.svg(this._cst[k[1]], 16) + ' ' + I18N.t('st_' + k[1]) + '</h3>' +
+        '<p>' + I18N.t('stTip_' + k[1], { n: k[1] === 'armor' ? k[2] : k[2] + '%' }) + '</p>';
     }
     if (!p) return '';
     if (k[0] === 's') {
@@ -690,9 +722,9 @@ var UI = {
       for (bi = 0; bi < dbf.length; bi += 2) {
         bh += '<div class="bad" style="--dc:' + (CFG.col.debuffs[dbf[bi]] || CFG.col.debuff) + '">' + I18N.t('debuff_' + dbf[bi]) + ' <s>' + I18N.t('debuffEff_' + dbf[bi]) + '</s>' + (dbf[bi + 1] > 0 ? ' ' + Math.ceil(dbf[bi + 1]) : '') + '</div>';
       }
-      if (p.buffs.rage > 0) bh += '<div style="color:' + BC.rage + ';border-color:' + BC.rage + '">' + I18N.t('buff_rage') + ' <s>' + I18N.t('buffEff_rage') + '</s> ' + Math.ceil(p.buffs.rage) + '</div>';
-      if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste') + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
-      if (p.buffs.shield > 0) bh += '<div style="color:' + BC.shield + ';border-color:' + BC.shield + '">' + I18N.t('buff_shield') + ' <s>' + I18N.t('buffEff_shield') + '</s> ' + p.buffs.shield + '</div>';
+      if (p.buffs.rage > 0) bh += '<div style="color:' + BC.rage + ';border-color:' + BC.rage + '">' + Icons.svg('b_rage', 12) + I18N.t('buff_rage') + ' <s>' + I18N.t('buffEff_rage') + '</s> ' + Math.ceil(p.buffs.rage) + '</div>';
+      if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + Icons.svg('b_haste', 12) + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste') + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
+      if (p.buffs.shield > 0) bh += '<div style="color:' + BC.shield + ';border-color:' + BC.shield + '">' + Icons.svg('b_shield', 12) + I18N.t('buff_shield') + ' <s>' + I18N.t('buffEff_shield') + '</s> ' + p.buffs.shield + '</div>';
       this.el('buffStrip').innerHTML = bh;
     }
 
@@ -1176,6 +1208,7 @@ var UI = {
         }
         div.innerHTML =
           (active ? '<div class="tag">' + I18N.t('equipped') + '</div>' : '') +
+          (kind === 'chars' ? self.carStats(it) : '') +
           '<h4>' + I18N.name(it) + '</h4>' +
           '<p>' + I18N.desc(it) + '</p>' + extra +
           (owned ? '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>' : self.buyHtml(it.cost));
@@ -1186,6 +1219,7 @@ var UI = {
           if (View3D.on) self.bigThumb(c, it.id, d.skin, d.gun);
           else Content.drawChar(c.getContext('2d'), 48, 48, 26, it.id, d.skin, -Math.PI / 2, false);
           div.insertBefore(c, div.firstChild);
+          div.querySelector('.cstats').onclick = function (e) { e.stopPropagation(); };
         }
         if (kind === 'guns' && View3D.on) {
           var c3 = document.createElement('canvas');
@@ -1193,24 +1227,57 @@ var UI = {
           div.insertBefore(c3, div.firstChild);
         }
 
-        div.onclick = function () {
-          if (owned) {
-            Save.equip(kind, it.id);
-            Snd.play('buy');
-          } else if (Save.pay(it.cost)) {
+        self.buyBind(div, function () {
+          if (Save.pay(it.cost)) {
             Save.unlock(kind, it.id);
             Save.equip(kind, it.id);
             Snd.play('buy');
+            self.renderShop();
           } else {
             Snd.play('deny');
             self.toast(I18N.t('noCoins'));
-            return;
           }
+        });
+        div.onclick = function () {
+          if (!owned) { self.nudge(div); return; }
+          Save.equip(kind, it.id);
+          Snd.play('buy');
           self.renderShop();
         };
         list.appendChild(div);
       })(items[i]);
     }
+  },
+
+  _cst: { hp: 'st_hp', spd: 'st_spd', armor: 'st_armor', dmg: 'dmg', rate: 'cd', loot: 'loot', pickup: 'st_pickup' },
+  carStats: function (ch) {
+    var m = Save.mult(), P = CFG.player, L = [], self = this;
+    function pc(k) { var n = Math.round((k - 1) * 100); return (n > 0 ? '+' : '') + n + '%'; }
+    L.push(['hp', Math.round(P.hp * ch.hp * m.hp), ch.hp]);
+    L.push(['spd', Math.round(P.speed * ch.speed * m.spd), ch.speed]);
+    if (ch.armor > 0) L.push(['armor', Math.round(ch.armor * 100) + '%', 1]);
+    if (ch.dmg !== 1) L.push(['dmg', pc(ch.dmg), ch.dmg]);
+    if (ch.rate !== 1) L.push(['rate', pc(ch.rate), ch.rate]);
+    if (ch.loot !== 1) L.push(['loot', pc(ch.loot), ch.loot]);
+    if (ch.pickup !== 1) L.push(['pickup', pc(ch.pickup), ch.pickup]);
+    return '<div class="cstats">' + L.map(function (s) {
+      return '<span class="cst cst-' + s[0] + (s[2] < 1 ? ' lo' : '') + '" data-tip="st:' + s[0] + ':' + String(s[1]).replace('%', '') + '">' +
+        Icons.svg(self._cst[s[0]], 14) + '<b>' + s[1] + '</b></span>';
+    }).join('') + '</div>';
+  },
+
+  buyBind: function (div, fn) {
+    var b = div.querySelector('.buy-btn,.qu-buy');
+    if (!b) return false;
+    b.onclick = function (e) { e.stopPropagation(); fn(); };
+    return true;
+  },
+  nudge: function (div) {
+    var b = div.querySelector('.buy-btn,.qu-buy');
+    if (!b) return;
+    b.classList.remove('nudge');
+    void b.offsetWidth;
+    b.classList.add('nudge');
   },
 
   cosKind: 'skins',
@@ -1296,7 +1363,7 @@ var UI = {
           };
         }
 
-        div.onclick = function () {
+        var act = function () {
           var r = Cos.get(kind, it.id), p;
           if (r === 'poor') {
             Snd.play('deny');
@@ -1314,6 +1381,8 @@ var UI = {
           if (!owned) self.toast(Cos.gotText(it));
           self.renderShop();
         };
+        if (!owned && self.buyBind(div, act)) div.onclick = function () { self.nudge(div); };
+        else div.onclick = act;
         list.appendChild(div);
       })(L[i]);
     }
@@ -1371,21 +1440,24 @@ var UI = {
         var cost = max ? 0 : Save.upCost(u.id), need = cost - Save.data.coins;
         var dots = '';
         for (var k = 0; k < Save.upMax; k++) dots += '<i class="' + (k < lvl ? 'on' : '') + '"></i>';
-        var b = document.createElement('button');
+        var b = document.createElement('div');
         b.className = 'qu ' + (max ? 'max' : (need <= 0 ? 'can' : 'poor'));
-        b.title = I18N.desc(u);
+        b.setAttribute('data-tip', 'u:' + u.id);
         b.innerHTML = '<span class="qu-ic">' + Icons.svg(u.id, 22) + '</span>' +
           '<b>' + I18N.name(u) + '</b>' +
           '<span class="lvl-dots">' + dots + '</span>' +
           (max ? '<em>' + I18N.t('lvlMax') + '</em>'
-            : '<em class="coin">' + U.num(cost) + '</em>' +
+            : '<button type="button" class="qu-buy"><em class="coin">' + U.num(cost) + '</em></button>' +
               (need > 0 ? '<s data-short="-' + U.num(need) + '">' + I18N.t('upNeed', { n: U.num(need) }) + '</s>' : ''));
-        b.onclick = function () {
-          if (max || !self.buyUpgrade(u.id)) return;
+        if (!max) self.buyBind(b, function () {
+          if (!self.buyUpgrade(u.id)) return;
+          var tipOn = self.tipFor === b;
           self.refreshMenu();
           var nb = self.el('quickUp').children[self.quickUp.indexOf(u.id)];
           if (nb) nb.classList.add('bought');
-        };
+          if (tipOn && nb) { self.tipFor = null; self.tipShow(nb); }
+        });
+        b.onclick = function () { if (!max) self.nudge(b); };
         box.appendChild(b);
       })(Content.upgrades.filter(function (x) { return x.id === self.quickUp[i]; })[0]);
     }
@@ -1408,9 +1480,10 @@ var UI = {
           '<div class="lvl-dots">' + dots + '</div>' +
           (lock ? '<div class="price">' + I18N.t('upNeedMap', { m: Maps.name(u.need) }) + '</div>'
             : (max ? '<div class="price">' + I18N.t('lvlMax') + '</div>' : self.buyHtml(cost)));
+        self.buyBind(div, function () { if (self.buyUpgrade(u.id)) self.renderShop(); });
         div.onclick = function () {
           if (lock) { Snd.play('deny'); self.toast(I18N.t('upNeedMap', { m: Maps.name(u.need) })); return; }
-          if (self.buyUpgrade(u.id)) self.renderShop();
+          self.nudge(div);
         };
         list.appendChild(div);
       })(Content.upgrades[i]);

@@ -22,11 +22,31 @@ var Icons = {
     ck_shapes: '<path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8-2.8 6.7-2.8-6.7L2.5 12l6.7-2.8z"/>',
     ck_tints: '<path d="M12 3c3.6 4.6 6 7.9 6 11a6 6 0 0 1-12 0c0-3.1 2.4-6.4 6-11z"/><path d="M9.3 14.5a2.7 2.7 0 0 0 2.7 2.7"/>',
     ck_tails: '<circle cx="16.5" cy="7.5" r="3.5"/><path d="M13.5 10.5L4 20M12.5 7.5L7 13M16.5 11.5L11 17"/>',
-    ck_bangs: '<path d="M4 9h3.5L12 5v14l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'
+    ck_bangs: '<path d="M4 9h3.5L12 5v14l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+    best: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3"/><path d="M12 13v4M8 20h8M10 17h4"/>',
+    nakal: '<path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.6-4.4 2.8-5.6.2 1.8 1 2.9 2.2 3.3C11 8.6 10.6 6 12 3z"/>',
+    scrap: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3"/>',
+    st_hp: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
+    st_spd: '<path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-5.5"/><path d="M6 17h1.5M16.5 17H18M12 8.5V10"/>',
+    st_armor: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 3v18M4.5 11.5h15"/>',
+    st_pickup: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M12 7.5l3.2 4.5-3.2 4.5-3.2-4.5z"/>'
+  },
+
+  buffD: {
+    rage: 'M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.6-4.4 2.8-5.6.2 1.8 1 2.9 2.2 3.3C11 8.6 10.6 6 12 3z',
+    haste: 'M5 6l6 6-6 6M13 6l6 6-6 6',
+    shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'
+  },
+  _p2d: {},
+  buffPath: function (id) {
+    if (this._p2d[id] !== undefined) return this._p2d[id];
+    var p = null;
+    try { if (window.Path2D && this.buffD[id]) p = new Path2D(this.buffD[id]); } catch (e) { p = null; }
+    return (this._p2d[id] = p);
   },
 
   svg: function (name, size) {
-    var p = this.paths[name];
+    var p = this.paths[name] || (name.indexOf('b_') === 0 && this.buffD[name.slice(2)] ? '<path d="' + this.buffD[name.slice(2)] + '"/>' : '');
     if (!p) return '';
     size = size || 16;
     return '<svg class="ico" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" ' +

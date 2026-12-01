@@ -2449,10 +2449,15 @@ var Enemies = {
 
       if (e.elite) GlowCache.draw(ctx, e.esp === 1 ? 'rgba(255,224,102,.4)' : (e.esp === 3 ? 'rgba(255,59,59,.45)' : 'rgba(162,75,214,.35)'), e.x, e.y, e.r * 2.1, 1);
       if (e.esp === 1 && (e.vx || e.vy)) {
-        var tv = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1;
-        ctx.strokeStyle = this.K.esp.c[1]; ctx.globalAlpha = 0.45; ctx.lineWidth = e.r;
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x - e.vx / tv * e.r * 3, e.y - e.vy / tv * e.r * 3); ctx.stroke();
-        ctx.globalAlpha = 1;
+        var tv = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1, ux = e.vx / tv, uy = e.vy / tv;
+        var tl = U.clamp(tv * 0.45, e.r * 0.9, e.r * 3), sx0 = e.x - ux * e.r * 0.85, sy0 = e.y - uy * e.r * 0.85;
+        ctx.strokeStyle = this.K.esp.c[1]; ctx.lineCap = 'round';
+        for (var sl = -1; sl <= 1; sl++) {
+          var so = sl * e.r * 0.5, ln = tl * (sl ? 0.65 : 1);
+          ctx.globalAlpha = sl ? 0.4 : 0.55; ctx.lineWidth = e.r * (sl ? 0.16 : 0.24);
+          ctx.beginPath(); ctx.moveTo(sx0 - uy * so, sy0 + ux * so); ctx.lineTo(sx0 - uy * so - ux * ln, sy0 + ux * so - uy * ln); ctx.stroke();
+        }
+        ctx.globalAlpha = 1; ctx.lineCap = 'butt';
       }
       if (e.boss) GlowCache.draw(ctx, 'rgba(240,162,74,.3)', e.x, e.y, e.r * 2.3, 1);
       if (e.chain && !e.inv && !e.chain.nm) GlowCache.draw(ctx, 'rgba(122,224,255,.45)', e.x, e.y, e.r * 2.4, 1);

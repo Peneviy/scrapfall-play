@@ -2076,8 +2076,14 @@ var Enemies = {
           if (e.shootCd <= 0 && d < 340) { e.shootCd = U.rand(3, 4.5); e.aim = 0.5; }
         }
       } else {
-        e.vx = (dx / d) * sp;
-        e.vy = (dy / d) * sp;
+        var dcy = Spells.ghN ? Spells.decoy(e, d) : null;
+        if (dcy) {
+          var dcd = Math.hypot(dcy.x - e.x, dcy.y - e.y) || 1;
+          e.vx = (dcy.x - e.x) / dcd * sp; e.vy = (dcy.y - e.y) / dcd * sp;
+        } else {
+          e.vx = (dx / d) * sp;
+          e.vy = (dy / d) * sp;
+        }
       }
 
       var gc = grid.cell, qr = e.r * 2.2;

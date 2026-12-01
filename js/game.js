@@ -384,6 +384,17 @@ var Game = {
         g.x += Math.cos(a) * pull * dt;
         g.y += Math.sin(a) * pull * dt;
       } else {
+        if (this.turrets.length && Spells.N.drone.pick > 0) {
+          var dp = Spells.dronePull(g, dt);
+          if (dp === 2) {
+            Player.addXp(p, g.v);
+            FX.burst(g.x, g.y, 4, CFG.col.tech, 90, 0.25, 2);
+            this.gems.splice(i, 1);
+            Snd.play('pick');
+            continue;
+          }
+          if (dp === 1) continue;
+        }
         g.x += g.vx * dt; g.y += g.vy * dt;
         g.vx *= 1 - 3 * dt; g.vy *= 1 - 3 * dt;
         g.age += dt;
@@ -405,7 +416,9 @@ var Game = {
       h.life -= dt;
       if (h.life <= 0) { this.heals.splice(i, 1); continue; }
       if (p.hp >= p.st.maxHp) continue;
-      if (U.dist2(h.x, h.y, p.x, p.y) < (p.r + h.r + 6) * (p.r + h.r + 6)) {
+      var hd = this.turrets.length && Spells.N.drone.pickHeal > 0 ? Spells.droneNear(h.x, h.y, Spells.N.drone.pickHeal + h.r) : null;
+      if (hd) FX.burst(hd.x, hd.y, 6, CFG.col.heal, 120, 0.35, 3);
+      if (hd || U.dist2(h.x, h.y, p.x, p.y) < (p.r + h.r + 6) * (p.r + h.r + 6)) {
         p.heal(p.st.maxHp * 0.07);
         FX.text(p.x, p.y - 20, '+' + Math.round(p.st.maxHp * 0.07 * p.healK), CFG.col.heal, 15);
         this.heals.splice(i, 1);

@@ -75,12 +75,20 @@ var Skills = {
     {
       id: 'turret', kind: 'spell', max: 5, w: 8, rar: 'epic', ic: '▣', col: '#b07ef5',
       syn: ['orbit', 'chain'],
-      ru: { n: 'Турель', d: 'Ставит автотурель рядом раз в 12 секунд, с 4-го уровня турели живут дольше' },
-      en: { n: 'Turret', d: 'Drops an auto turret every 12 seconds, from level 4 turrets last longer' },
+      ru: { n: 'Турель', d: 'Раз в 10 секунд ставит автотурель, она подбирает опыт рядом. С каждым уровнем турели умеют больше' },
+      en: { n: 'Turret', d: 'Every 10 seconds drops an auto turret that picks up XP nearby. Each level teaches turrets a new trick' },
+      sea: { tid: 'drone', ic: '⛴',
+        ru: { n: 'Дрон-катер', d: 'Катер с пушкой ходит за лодкой и подбирает опыт на воде. С уровнями катеров больше, и они умеют больше' },
+        en: { n: 'Drone boat', d: 'A gun boat follows your boat and picks up XP on the water. Levels add boats and new tricks' } },
       apply: function (p, l) { if (l <= 3) p.st.turret += 1; else p.st.turretLife += 18; },
       at: function (l) {
-        var t = I18N.t('at_turret', { n: Math.min(l + 1, 3) + 1 });
-        return l >= 3 ? t + ', ' + I18N.t('at_reactor', { n: 15 + (l - 2) * 18 }) : t;
+        var L = l + 1, D = Spells.N.drone, p = Game.player, t;
+        if (World.sea) t = I18N.t('at_boats', { n: Math.min(D.max, Math.min(L, 3) + (p && p.char.turret ? 1 : 0) + (L >= 4 ? 1 : 0)) });
+        else {
+          t = I18N.t('at_turret', { n: Math.min(L, 3) + 1 });
+          if (L >= 4) t += ', ' + I18N.t('at_reactor', { n: D.life + (L - 3) * 18 });
+        }
+        return t + ', ' + I18N.t('at_dr' + Math.min(L, 5));
       },
     },
     {
@@ -204,8 +212,14 @@ var Skills = {
       syn: ['nova', 'frost', 'thorns'],
       ru: { n: 'ГОРН', d: 'Машина постоянно жжёт всех вокруг себя' },
       en: { n: 'FORGE', d: 'Your machine constantly burns everything around it' },
+      sea: { tid: 'ghosts', ic: '◈', col: '#7fe7ff',
+        ru: { n: 'ИЛЛЮЗИИ', d: 'Рядом плывёт энергетическая копия лодки: стреляет слабее, уводит врагов на себя и может погибнуть. С 3-го уровня копий две' },
+        en: { n: 'ILLUSIONS', d: 'An energy copy of your boat sails nearby: it fires weaker shots, draws enemies away and can die. From level 3 there are two' } },
       apply: function (p) { p.st.burn += 1; },
-      at: function (l) { return I18N.t('at_burn', { n: 130 + (l + 1) * 45 }); },
+      at: function (l) {
+        if (World.sea) { var G = Spells.N.ghost; return I18N.t('at_ghost', { n: G.n(l + 1), k: Math.round(G.dmgK(l + 1) * 100) }); }
+        return I18N.t('at_burn', { n: 130 + (l + 1) * 45 });
+      },
     },
     {
       id: 'disc', kind: 'spell', max: 5, w: 7, rar: 'epic', ic: '⊚', col: '#ffb35c',
@@ -257,15 +271,24 @@ var Skills = {
       apply: function () {},
       at: function (l) { var N = Spells.N.shove; return I18N.t('at_shove', { t: N.cd(l + 1).toFixed(1), r: N.r(l + 1), d: N.dmg(l + 1) }); },
     },
+    {
+      id: 'torpedo', kind: 'spell', only: 'sea', max: 5, w: 7, rar: 'epic', ic: '⇝', col: '#7fe7ff',
+      syn: ['rocket', 'chain', 'shove'],
+      ru: { n: 'ТОРПЕДЫ', d: 'Раз в 3 секунды торпеда идёт под водой в ближнего врага и рвётся под ним, мелочь глохнет. С уровнями торпед больше' },
+      en: { n: 'TORPEDOES', d: 'Every 3 seconds a torpedo runs underwater at the nearest enemy and blows up under it, stunning small fry. Levels add torpedoes' },
+      apply: function () {},
+      at: function (l) { var N = Spells.N.torp; return I18N.t('at_torp', { n: N.n(l + 1), d: N.dmg(l + 1), t: N.cd(l + 1).toFixed(1) }); },
+    },
   ],
 
   look: function (sea) {
     for (var i = 0; i < this.list.length; i++) {
       var s = this.list[i], v = s.sea;
       if (!v) continue;
-      if (!s.land) s.land = { tid: s.tid, ic: s.ic, ru: s.ru, en: s.en };
+      if (!s.land) s.land = { tid: s.tid, ic: s.ic, ru: s.ru, en: s.en, col: s.col };
       var o = sea ? v : s.land;
       s.tid = o.tid; s.ic = o.ic; s.ru = o.ru; s.en = o.en;
+      if (s.col) s.col = o.col || s.land.col;
     }
   },
 
@@ -294,6 +317,7 @@ var Skills = {
       if (lvl >= s.max) continue;
       if (!lvl && tk[this.kindOf(s)].length >= this.slots[this.kindOf(s)]) continue;
       if (s.req && !player.skills[s.req]) continue;
+      if (s.only === 'sea' && !World.sea) continue;
       var w = s.w;
       if (s.rar === 'epic' && Game.time < 45) w *= 0.25;
       if (s.rar === 'leg') { if (Game.time < 180) continue; w *= 1; }

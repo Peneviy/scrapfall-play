@@ -18,10 +18,10 @@ var Player = {
       evo: {}, evoN: 0, gunN: 0, sporeCd: 3,
       orbR: 62, millT: 3, millK: 0,
       stormCd: 4,
-      tideT: -1, tideR: 0,
       tethers: [],
       trail: [], trailT: 0,
       discCd: 1, rocketCd: 1.5, domeCd: 3, domeT: 0, domeR: 0, shoveCd: 2,
+      torpCd: 1,
       sh: 0, shWait: 0, shHit: 0,
       ramN: 0, ramOn: false, ramHit: null, ramSnd: false, dashQ: 0, dashQT: 0, dashGapT: 0,
       tr: {}, trN: 0, trKill: {}, trs: null,
@@ -307,8 +307,7 @@ var Player = {
       if (!mute) p.novaCd -= cdt;
       if (mute) {
       } else if (p.novaCd <= 0 && p.evo.nova) {
-        p.novaCd = 6;
-        p.tideT = 0; p.tideR = 0;
+        p.novaCd = Spells.swirlCast(p) ? Spells.N.swirl.cd : 0.5;
       } else if (p.novaCd <= 0) {
         p.novaCd = 6;
         var nr = (180 + p.st.nova * 70) * p.st.radius;
@@ -323,7 +322,6 @@ var Player = {
         }
         World.damageArea(p.x, p.y, nr, 34 * p.st.nova * p.st.dmg * p.st.tech);
       }
-      if (p.tideT >= 0) this.tide(p, dt);
     }
 
     if (!mute && p.evo.chain && p.st.chain > 0 && (p.stormCd -= cdt) <= 0) {
@@ -336,7 +334,7 @@ var Player = {
       this.spores(p);
     }
 
-    if (p.st.burn > 0 && !mute) {
+    if (p.st.burn > 0 && !mute && !World.sea) {
       if (p.evo.burn) this.exhaust(p, dt);
       p.burnCd -= dt;
       if (p.burnCd <= 0) {
@@ -369,18 +367,22 @@ var Player = {
     }
 
     if (p.st.turret > 0 && !mute) {
-      p.turretCd -= cdt;
-      var bat = p.evo.turret ? 2 : 1;
-      if (p.turretCd <= 0 && Game.turrets.length < (p.st.turret + 1) * bat) {
-        p.turretCd = 12;
-        for (var ti = 0; ti < bat; ti++) {
-          var tx = bat > 1 ? (ti ? 34 : -34) : 0;
-          Game.turrets.push({
-            x: p.x + tx + U.rand(-30, 30), y: p.y + U.rand(-30, 30),
-            life: ((p.char.turret ? 30 : 15) + p.st.turretLife) * bat, cd: ti * 0.35, ang: 0, rk: bat > 1
-          });
+      if (World.sea) Spells.droneKeep(p, cdt);
+      else {
+        var DN = Spells.N.drone;
+        p.turretCd -= cdt;
+        var bat = p.evo.turret ? 2 : 1;
+        if (p.turretCd <= 0 && Game.turrets.length < (p.st.turret + 1) * bat) {
+          p.turretCd = DN.every;
+          for (var ti = 0; ti < bat; ti++) {
+            var tx = bat > 1 ? (ti ? 34 : -34) : 0;
+            Game.turrets.push({
+              x: p.x + tx + U.rand(-30, 30), y: p.y + U.rand(-30, 30),
+              life: ((p.char.turret ? DN.lifeTech : DN.life) + p.st.turretLife) * bat, cd: ti * 0.35, ang: 0, rk: bat > 1, n: 0
+            });
+          }
+          FX.ring(p.x, p.y, 6, 40, CFG.col.tech, 0.3, 2);
         }
-        FX.ring(p.x, p.y, 6, 40, CFG.col.tech, 0.3, 2);
       }
     }
   },
@@ -556,49 +558,6 @@ var Player = {
     }
   },
 
-  tide: function (p, dt) {
-    var out = 0.65, back = 0.8, far = 520 * p.st.radius, near = 120;
-    var t0 = p.tideT, r0 = p.tideR, r, i, e, d2;
-    var t = p.tideT += dt;
-    var dmg = 34 * p.st.nova * p.st.dmg * p.st.tech, list = Game.enemies;
-    if (t < out) {
-      r = far * t / out;
-      for (i = 0; i < list.length; i++) {
-        e = list[i];
-        if (e.dead || e.zz) continue;
-        d2 = U.dist2(p.x, p.y, e.x, e.y);
-        if (d2 > r0 * r0 && d2 <= r * r) Enemies.damage(e, dmg, false, p.x, p.y, 0);
-      }
-    } else if (t < out + back) {
-      if (t0 < out) World.damageArea(p.x, p.y, far, dmg);
-      r = far - (far - near) * (t - out) / back;
-      var top = (r0 + 26) * (r0 + 26);
-      for (i = 0; i < list.length; i++) {
-        e = list[i];
-        if (e.dead || e.zz || e.boss || e.def.nest || e.def.roller || e.cast || e.lk) continue;
-        d2 = U.dist2(p.x, p.y, e.x, e.y);
-        if (d2 > r * r && d2 <= top) {
-          var k = r / Math.sqrt(d2);
-          e.x = p.x + (e.x - p.x) * k;
-          e.y = p.y + (e.y - p.y) * k;
-          e.slowT = 0.4;
-        }
-      }
-    } else {
-      r = near;
-      p.tideT = -1;
-      FX.ring(p.x, p.y, 30, near + 70, CFG.col.ally, 0.35, 5);
-      var hit = [];
-      Game.grid.query(p.x, p.y, near + 50, hit);
-      for (i = 0; i < hit.length; i++) {
-        e = hit[i];
-        if (e.dead || e.zz) continue;
-        if (U.dist2(p.x, p.y, e.x, e.y) < (near + 50) * (near + 50)) Enemies.damage(e, dmg, false, p.x, p.y, 40);
-      }
-    }
-    p.tideR = r;
-  },
-
   storm: function (p) {
     var list = Game.enemies, R2 = 560 * 560, best = [], keys = [], i, j, e;
     for (i = 0; i < list.length; i++) {
@@ -763,10 +722,13 @@ var Player = {
   },
 
   updateTurrets: function (dt) {
-    var p = Game.player;
+    var p = Game.player, D = Spells.N.drone, L = p.skills.turret || 0;
+    if (World.sea && Game.turrets.length) Spells.stepDrones(p, dt);
+    if (L >= D.wallL && Game.turrets.length > 1) Spells.stepWalls(dt);
+    else if (Spells.walls.length) Spells.walls.length = 0;
     for (var i = Game.turrets.length - 1; i >= 0; i--) {
       var t = Game.turrets[i];
-      t.life -= dt;
+      if (!t.boat) t.life -= dt;
       if (t.life <= 0) {
         FX.burst(t.x, t.y, 8, CFG.col.tech, 140, 0.4, 3);
         Game.turrets.splice(i, 1);
@@ -778,17 +740,21 @@ var Player = {
       if (!e) continue;
       t.ang = U.angleTo(t.x, t.y, e.x, e.y);
       if (t.cd <= 0) {
-        var rk = t.rk, sp = rk ? 430 : 560;
-        t.cd = rk ? 0.7 : 0.5;
-        Game.bullets.push({
-          dead: false, fresh: false,
-          x: t.x, y: t.y,
-          vx: Math.cos(t.ang) * sp, vy: Math.sin(t.ang) * sp,
-          r: rk ? 5 : 3.5, dmg: (rk ? 12 : 9) * p.st.dmg * p.st.tech, crit: false, c: CFG.col.tech,
-          pierce: 0, splash: rk ? 60 * p.st.radius : 0, frag: 0, ricochet: 0, chain: 0,
-          life: rk ? 1.05 : 0.8, hits: [],
-          rail: null, cluster: false
-        });
+        var rk = t.rk, sp = rk ? 430 : 560, fast = L >= D.fastL ? D.cdFast / D.cd : 1;
+        t.cd = (rk ? 0.7 : D.cd) * fast;
+        var fan = L >= D.fanL && ++t.n % D.fanEvery === 0 ? D.fanN : 1;
+        for (var fi = 0; fi < fan; fi++) {
+          var fa = t.ang + (fi - (fan - 1) / 2) * D.fanA;
+          Game.bullets.push({
+            dead: false, fresh: false,
+            x: t.x, y: t.y,
+            vx: Math.cos(fa) * sp, vy: Math.sin(fa) * sp,
+            r: rk ? 5 : 3.5, dmg: (rk ? D.rk : D.dmg) * p.st.dmg * p.st.tech, crit: false, c: CFG.col.tech,
+            pierce: !rk && L >= D.pierceL ? 1 : 0, splash: rk ? 60 * p.st.radius : 0, frag: 0, ricochet: 0, chain: 0,
+            life: rk ? 1.05 : 0.8, hits: [],
+            rail: null, cluster: false
+          });
+        }
         Snd.play('shot', true);
       }
     }
@@ -810,7 +776,7 @@ var Player = {
       GlowCache.draw(ctx, 'rgba(110,200,255,.10)', p.x, p.y, fr, 1);
     }
 
-    if (p.st.burn > 0) {
+    if (p.st.burn > 0 && !World.sea) {
       var brr = (130 + p.st.burn * 45) * p.st.radius;
       GlowCache.draw(ctx, 'rgba(255,122,92,.10)', p.x, p.y, brr, 1);
       ctx.strokeStyle = 'rgba(255,122,92,.35)';
@@ -820,7 +786,7 @@ var Player = {
       ctx.stroke();
     }
 
-    if (p.st.nova > 0) {
+    if (p.st.nova > 0 && !p.evo.nova) {
       var nr2 = (180 + p.st.nova * 70) * p.st.radius;
       var k = U.clamp(1 - p.novaCd / 6, 0, 1);
       GlowCache.draw(ctx, 'rgba(255,210,125,.13)', p.x, p.y, nr2, 0.25 + k * 0.75);
@@ -866,13 +832,6 @@ var Player = {
       ctx.restore();
       ctx.globalAlpha = 1;
     }
-    if (p.tideT >= 0) {
-      ctx.strokeStyle = 'rgba(255,210,125,.8)';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(4, p.tideR), 0, Math.PI * 2);
-      ctx.stroke();
-    }
 
     if (p.st.orbit > 0) {
       for (var k = 0; k < p.st.orbit; k++) {
@@ -905,10 +864,44 @@ var Player = {
   },
 
   drawTurrets: function (ctx) {
-    for (var i = 0; i < Game.turrets.length; i++) {
-      var t = Game.turrets[i];
+    var W = Spells.walls, T = Game.turrets;
+    if (W.length) {
+      ctx.strokeStyle = CFG.col.tech; ctx.lineWidth = 2;
+      for (var wi = 0; wi < W.length; wi++) {
+        var w = W[wi], nx = -(w.y1 - w.y0), ny = w.x1 - w.x0, nl = Math.hypot(nx, ny) || 1;
+        nx *= 5 / nl; ny *= 5 / nl;
+        ctx.globalAlpha = 0.55 + 0.2 * Math.sin(Game.time * 7 + wi);
+        ctx.beginPath();
+        ctx.moveTo(w.x0 + nx, w.y0 + ny); ctx.lineTo(w.x1 + nx, w.y1 + ny);
+        ctx.moveTo(w.x0 - nx, w.y0 - ny); ctx.lineTo(w.x1 - nx, w.y1 - ny);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    for (var i = 0; i < T.length; i++) {
+      var t = T[i];
       ctx.save();
       ctx.translate(t.x, t.y);
+      if (t.boat) {
+        ctx.rotate(t.hd);
+        var sp2 = Math.hypot(t.vx, t.vy);
+        if (sp2 > 30) {
+          ctx.globalAlpha = Math.min(0.6, sp2 / 300);
+          ctx.fillStyle = '#e8fbff';
+          ctx.beginPath(); ctx.moveTo(-12, -6); ctx.lineTo(-30, -11); ctx.lineTo(-30, 11); ctx.lineTo(-12, 6); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = '#2a2140'; ctx.strokeStyle = CFG.col.tech; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(16, 0); ctx.lineTo(6, -8); ctx.lineTo(-12, -8); ctx.lineTo(-14, 0); ctx.lineTo(-12, 8); ctx.lineTo(6, 8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.rotate(t.ang - t.hd);
+        ctx.fillStyle = CFG.col.tech;
+        ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(3, -2, 12, 4);
+        ctx.restore();
+        continue;
+      }
       ctx.globalAlpha = t.life < 3 ? (0.35 + 0.65 * Math.abs(Math.sin(t.life * 8))) : 1;
       ctx.fillStyle = '#2a2140';
       ctx.strokeStyle = CFG.col.tech;

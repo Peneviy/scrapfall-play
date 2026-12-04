@@ -595,11 +595,22 @@ var View3D = {
   },
 
   toScreen: function (x, y, h, out) {
-    var v = this._v.set(x, h || 0, y).project(this.camera);
+    var cam = this.camera, v = this._v.set(x, h || 0, y).applyMatrix4(cam.matrixWorldInverse);
     out = out || {};
+    if (v.z > -cam.near) {
+      var l = Math.sqrt(v.x * v.x + v.y * v.y), far = (this.w + this.h) * 50;
+      if (l < 1e-6) { v.x = 0; v.y = -1; l = 1; }
+      out.x = this.w / 2 + v.x / l * far;
+      out.y = this.h / 2 - v.y / l * far;
+      out.z = 2;
+      out.back = true;
+      return out;
+    }
+    v.applyMatrix4(cam.projectionMatrix);
     out.x = (v.x + 1) / 2 * this.w;
     out.y = (1 - v.y) / 2 * this.h;
     out.z = v.z;
+    out.back = false;
     return out;
   },
 

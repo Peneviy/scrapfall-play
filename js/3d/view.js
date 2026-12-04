@@ -2119,6 +2119,14 @@ var View3D = {
         this.lines.strip(l, c, m.len, mf, 1, (0.22 + 0.4 * k) * mo);
         var l2 = this.strips.line(m.x, m.y, m.x + ca * m.len * k, m.y + sa * m.len * k, m.w * 0.3, 2.2);
         this.strips.strip(l2, c, m.len * k + 1, m.fade ? -Math.min(m.len * k * 0.4, 180) : 0, 1, (m.pale ? 0.55 : 0.85) * mo);
+      } else if (m.k === 'disc' && m.shrink) {
+        var s1 = this.rings.put(m.x, 1.7, m.y, 0, m.r, 1, m.r);
+        this.rings.disc(s1, c, Math.min(0.5, 7 / m.r), 0, 0.16 + 0.14 * k, 0.6 + 0.35 * k);
+        var sr = m.r * (1 + Bosses.shrinkK * (1 - k));
+        var s2 = this.rings.put(m.x, 1.9, m.y, 0, sr, 1, sr);
+        this.rings.disc(s2, white, Math.min(0.5, 5 / sr), 0, 0, 0.3 + 0.6 * k);
+        var s3 = this.glows.put(m.x, 2, m.y, 0, sr + 5, 1, sr + 5);
+        this.glows.disc(s3, c, Math.min(0.5, 15 / (sr + 5)), 0, 0, 0.45 + 0.5 * k);
       } else if (m.k === 'disc') {
         var d1 = this.rings.put(m.x, 1.7, m.y, 0, m.r, 1, m.r);
         this.rings.disc(d1, c, Math.min(0.5, 6 / m.r), 0, 0.1, 0.55 + 0.35 * k);

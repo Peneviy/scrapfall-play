@@ -42,10 +42,6 @@ var Nakal = {
     var N = CFG.nakal;
     return I18N.t('nkBonus', { s: this.scoreK(n), c: Math.round(n * N.coin * 100), l: n * N.startLevel, h: Math.round(n * N.hp * 100) });
   },
-  winText: function () {
-    var t = this.tier(), up = window.Game && Game.nakalUp;
-    return up ? I18N.t('nkWinUp', { n: t, m: up }) : I18N.t('nkWin', { n: t });
-  },
   pauseText: function () {
     var t = this.tier();
     return (this.rank() > 0 || t > 0) ? I18N.t('nkPause', { n: t, s: this.scoreK(t) }) : '';

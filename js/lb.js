@@ -362,8 +362,9 @@ var LB = {
     }
     ic.className = 'lb-au' + (it.rar >= 4 ? ' hi' : '');
     ic.style.setProperty('--au', it.col);
-    ic.title = I18N.name(it);
-    if (el.parentNode) el.parentNode.insertBefore(ic, el); else el.insertBefore(ic, el.firstChild);
+    ic.setAttribute('data-tip', 'c:auras:' + id + ':lb');
+    if (el.parentNode) { el.parentNode.insertBefore(ic, el); el.setAttribute('data-tip', 'c:auras:' + id + ':lb'); }
+    else el.insertBefore(ic, el.firstChild);
     el.style.color = it.col;
   },
 

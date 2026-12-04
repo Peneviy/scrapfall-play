@@ -214,7 +214,7 @@ var Fit = {
     for (i = 0; i < L.length; i++) {
       var m = L[i], open = Maps.open(m.id);
       html += '<button type="button" class="sm-chip th-' + m.theme + (m.id === st.map ? (open ? ' on' : ' peek') : '') +
-        (open ? '' : ' lock') + '" data-id="' + m.id + '"><i></i>' + Maps.name(m.id) + '</button>';
+        (open ? '' : ' lock') + '" data-id="' + m.id + '">' + UI.mapIc(m.theme) + Maps.name(m.id) + '</button>';
     }
     box.innerHTML = html;
     box.classList.toggle('hidden', L.length < 2);
@@ -261,7 +261,7 @@ var Fit = {
         b.type = 'button';
         b.className = 'fit-it';
         b.setAttribute('data-id', it.id);
-        b.title = I18N.name(it);
+        b.setAttribute('data-tip', 'c:' + kind + ':' + it.id);
         b.style.setProperty('--rar', Cos.rarCol(it.rar));
         var c = document.createElement('canvas');
         c.width = c.height = 96;

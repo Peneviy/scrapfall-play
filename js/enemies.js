@@ -1339,7 +1339,7 @@ var Enemies = {
       this.keepMove(e, d, dx, dy, sp, e.def.keep);
       if ((e.shootCd -= dt) > 0 || d > K.near || !p.alive) return;
       e.cast = 1; e.castT = K.tell; e.castX = p.x; e.castY = p.y;
-      e.rm = Bosses.mark({ k: 'disc', x: p.x, y: p.y, r: K.r, t: K.tell, c: K.c, o: e });
+      e.rm = Bosses.mark({ k: 'disc', shrink: true, x: p.x, y: p.y, r: K.r, t: K.tell, c: K.c, o: e });
       if (e.wet) { FX.ring(e.x, e.y, e.r, e.r + 110, K.c, 0.6, 4); FX.ring(e.x, e.y, e.r, e.r + 60, K.c, 0.4, 3); }
       Snd.play('muteTell');
       return;

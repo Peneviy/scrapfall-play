@@ -79,7 +79,7 @@ var Tracks = {
   same: function (a, b) { return !!a && !!b && this.key(a) === this.key(b); },
 
   name: function (r) {
-    var en = I18N.lang !== 'ru', fx = this.fixed[r.s];
+    var en = true, fx = this.fixed[r.s];
     if (fx && !r.w) return fx[en ? 1 : 0];
     var w = this.W[en ? 'en' : 'ru'], s = r.s >>> 0;
     if (r.w) w = w.sea;
@@ -107,7 +107,8 @@ var Tracks = {
   time: function () {
     if (!this.ready()) return null;
     var p = Snd.pc, now = Snd.musPaused ? (Snd.musHoldT || 0) : Snd.ctx.currentTime;
-    return { t: Math.max(0, now - p.t0), d: p.plan.length * p.len };
+    var d = p.plan.length * p.len, at = Snd.lastChordT ? now - Snd.lastChordT : now - p.t0;
+    return { t: Math.min(d, (p.k || 0) * p.len + Math.max(0, Math.min(p.len, at))), d: d };
   },
 
   onStart: function (p) {

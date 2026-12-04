@@ -1632,6 +1632,7 @@ var Bosses = {
   },
 
   mark: function (m) { m.T = m.t; this.marks.push(m); return m; },
+  shrinkK: 0.8,
   zone: function (z) { z.T = z.t; this.zones.push(z); return z; },
 
   open: function (e, sec, k, kind) {
@@ -2101,6 +2102,16 @@ var Bosses = {
         ctx.lineWidth = m.w;
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(m.x + Math.cos(m.a) * m.len, m.y + Math.sin(m.a) * m.len);
+        ctx.stroke();
+      } else if (m.k === 'disc' && m.shrink) {
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.55 + 0.4 * k;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r * (1 + this.shrinkK * (1 - k)), 0, Math.PI * 2);
         ctx.stroke();
       } else if (m.k === 'disc') {
         ctx.arc(m.x, m.y, m.r * Math.max(0.15, k), 0, Math.PI * 2);

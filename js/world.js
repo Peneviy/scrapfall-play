@@ -1021,11 +1021,12 @@ var World = {
 
   freshBuff: function (t) {
     var p = Game.player, b = p && p.buffs;
-    if (!b || !(t === 'rage' || t === 'haste' || t === 'shield') || !(b[t] > 0)) return t;
-    var free = [];
-    if (!(b.rage > 0)) free.push('rage');
-    if (!(b.haste > 0)) free.push('haste');
-    if (!(b.shield > 0)) free.push('shield');
+    if (!b || !(t === 'rage' || t === 'haste' || t === 'shield')) return t;
+    var D = Game.drops || [], lie = {}, i;
+    for (i = 0; i < D.length; i++) lie[D[i].t] = 1;
+    if (!(b[t] > 0) && !lie[t]) return t;
+    var free = [], all = ['rage', 'haste', 'shield'];
+    for (i = 0; i < all.length; i++) if (!(b[all[i]] > 0) && !lie[all[i]]) free.push(all[i]);
     if (free.length) return U.pick(free);
     return p.hp < p.st.maxHp ? 'heal' : 'scrap';
   },

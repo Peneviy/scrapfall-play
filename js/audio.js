@@ -379,7 +379,7 @@ var Snd = {
     beetleBoom: 0.12, rope: 0.5, linkPass: 0.3, rollTell: 0.5, roll: 0.3, rollCrash: 0.3, muteTell: 0.5,
     unmute: 0.5, bubble: 0.15, fuse: 0.2, rep: 1,
     lockClick: 0.09, lockDone: 1, lockJoin: 0.5, cableBlock: 0.25, cableBurn: 0.8,
-    mine: 0.25 },
+    mine: 0.25, torpGo: 0.3 },
   last: {},
   recent: [],
   pickN: 0,
@@ -510,6 +510,10 @@ var Snd = {
       case 'mine':
         this.burst({ brown: true, type: 'lowpass', f0: 520 * r, f1: 90, dur: 0.32, vol: 0.42, verb: 0.12 });
         this.osc({ type: 'sine', f0: 64 * r, f1: 30, dur: 0.3, vol: 0.34 });
+        break;
+      case 'torpGo':
+        this.burst({ brown: true, type: 'lowpass', f0: 520 * r, f1: 150, dur: 0.2, vol: 0.2 });
+        this.osc({ type: 'sine', f0: 120 * r, f1: 62, dur: 0.17, vol: 0.1 });
         break;
       case 'splash':
         this.burst({ brown: true, type: 'lowpass', f0: 900 * r, f1: 140, dur: 0.18, vol: 0.3, verb: 0.12 });

@@ -23,7 +23,7 @@ var Spells = {
       dmg: function (L) { return 56 + 22 * L; }, R: function (L) { return 66 + 8 * L; }, sp: 420, range: 560, over: 60, stun: 0.45, c: '#7fe7ff' },
     ghost: { n: function (L) { return L >= 3 ? 2 : 1; }, dmgK: function (L) { return 0.45 + 0.07 * L; }, hpK: 0.5,
       takeK: function (L) { return 2.6 - 0.15 * L; }, back: function (L) { return 7 - 0.6 * L; }, ring: 105, leash: 260,
-      dodge: 120, sp: 1.15, r: 16, hitCd: 0.8, boom: 110, boomR: 130, nEvo: 3, c: '#7fe7ff' },
+      dodge: 120, sp: 1.15, r: 16, hitCd: 0.8, boom: 110, boomR: 130, nEvo: 2, c: '#7fe7ff' },
     swirl: { cd: 5, near: 170, far: 470, fly: 0.4, life: 2.6, R: 240, pull: 90, pull0: 250, heavyK: 0.45, tickT: 0.5, tick: 14,
       boom: 60, boomK: 0.55, cand: 14, c: '#e0c48a', cSea: '#8fe8ff' }
   },
@@ -545,7 +545,7 @@ var Spells = {
       this.torps.push({ x: p.x, y: p.y, x0: p.x, y0: p.y, a: a, tg: t, left: Math.min(N.range, U.dist(p.x, p.y, ax, ay)) + N.over, t: 0, L: L });
     }
     FX.burst(p.x, p.y, 8, '#e8fbff', 150, 0.4, 3);
-    Snd.play('bubble');
+    Snd.play('torpGo');
     return true;
   },
 
@@ -581,7 +581,6 @@ var Spells = {
     FX.burst(x, y, 16, '#e8fbff', 280, 0.65, 4);
     FX.ring(x, y, 10, R, N.c, 0.4, 5);
     FX.ring(x, y, 6, R * 0.7, '#ffffff', 0.3, 3, true);
-    FX.shake(2);
     Snd.play('splash');
   },
 

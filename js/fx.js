@@ -106,9 +106,17 @@ var FX = {
     this.texts.push({ x: x, y: y, t: str, c: color || '#fff', s: size || 14, life: 0.8, vy: -46 });
   },
 
-  shake: function (a) {
+  SH: { k: 0.5, cap: 8, near: 260, far: 620 },
+  shake: function (a, x, y) {
     if (Save.data && !Save.data.set.shake) return;
-    this.shakeAmt = Math.min(22, this.shakeAmt + a);
+    a *= this.SH.k;
+    var p = window.Game && Game.player;
+    if (x !== undefined && p) {
+      var d = U.dist(x, y, p.x, p.y);
+      if (d >= this.SH.far) return;
+      if (d > this.SH.near) a *= 1 - (d - this.SH.near) / (this.SH.far - this.SH.near);
+    }
+    this.shakeAmt = Math.min(this.SH.cap, this.shakeAmt + a);
   },
 
   update: function (dt) {

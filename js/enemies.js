@@ -299,7 +299,7 @@ var Enemies = {
       FX.burst(b.x, b.y, 18, '#ff7a3a', 260, 0.5, 4);
       FX.ring(b.x, b.y, 10, R, this.K.esp.c[3], 0.3, 4);
       FX.blast(b.x, b.y, R * 0.8, '#ff7a3a');
-      FX.shake(5);
+      FX.shake(5, b.x, b.y);
       Snd.play('boom');
       var pr = R + p.r * 0.5;
       if (p.alive && U.dist2(b.x, b.y, p.x, p.y) < pr * pr) p.hurt(b.dmg);
@@ -1538,8 +1538,8 @@ var Enemies = {
     FX.blast(o.x, o.y, R, '#ff8a3c');
     FX.ring(o.x, o.y, 10, R, '#e8fbff', 0.4, 5);
     FX.burst(o.x, o.y, 22, '#e8fbff', 260, 0.6, 4);
-    FX.shake(5);
-    Snd.play('boom');
+    FX.shake(3, o.x, o.y);
+    Snd.play('mine');
     var pr = R + p.r * 0.5;
     if (p.alive && U.dist2(o.x, o.y, p.x, p.y) < pr * pr) p.hurt(o.dmg);
     World.igniteNear(o.x, o.y, R);

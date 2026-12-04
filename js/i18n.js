@@ -23,7 +23,7 @@ var I18N = {
     freeCoins: 'Ящик с ломом',
     tabChars: 'Машины', tabWeapons: 'Оружие', tabSkins: 'Стиль', tabUp: 'Модули',
     auth: 'Войти, чтобы попасть в рейтинг',
-    sfx: 'Звук', music: 'Музыка', shake: 'Тряска камеры', lowfx: 'Меньше эффектов',
+    sfx: 'Звук', music: 'Музыка', shake: 'Тряска камеры', shakeS: 'Тряска', lowfx: 'Меньше эффектов',
     quality: 'Качество', qAuto: 'Авто', qHigh: 'Высокое', qLow: 'Низкое',
     viewMode: 'Картинка', view3dNo: '3D в этом браузере не запускается',
     buyTitle: 'Купить лом', pack1: 'Горсть лома', pack2: 'Мешок лома', pack3: 'Кузов лома', pack4: 'Вагон лома', pack5: 'Гора лома',
@@ -179,7 +179,7 @@ var I18N = {
     freeCoins: 'Scrap crate',
     tabChars: 'Machines', tabWeapons: 'Guns', tabSkins: 'Style', tabUp: 'Modules',
     auth: 'Log in to join the ranking',
-    sfx: 'Sound', music: 'Music', shake: 'Screen shake', lowfx: 'Fewer effects',
+    sfx: 'Sound', music: 'Music', shake: 'Screen shake', shakeS: 'Shake', lowfx: 'Fewer effects',
     quality: 'Quality', qAuto: 'Auto', qHigh: 'High', qLow: 'Low',
     viewMode: 'Graphics', view3dNo: '3D does not start in this browser',
     buyTitle: 'Buy scrap', pack1: 'Handful of scrap', pack2: 'Sack of scrap', pack3: 'Truckload of scrap', pack4: 'Wagon of scrap', pack5: 'Mountain of scrap',
@@ -364,6 +364,8 @@ var I18N = {
     for (var i = 0; i < nodes.length; i++) {
       nodes[i].textContent = this.t(nodes[i].getAttribute('data-i18n'));
     }
+    var tn = document.querySelectorAll('[data-i18n-title]');
+    for (var j = 0; j < tn.length; j++) tn[j].title = this.t(tn[j].getAttribute('data-i18n-title'));
     var dw = document.getElementById('dashWord');
     if (dw && dw.parentNode) dw.parentNode.classList.toggle('long', dw.textContent.length > 5);
   }

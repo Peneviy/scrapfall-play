@@ -51,6 +51,8 @@ var UI = {
     this.el('gfxLostQuit').onclick = function () { self.gfxLostEnd(true); };
     this.el('btnAimMode').onclick = function () { self.toggleAim(); this.blur(); };
     this.el('abAim').onclick = function () { self.toggleAim(); this.blur(); };
+    this.el('abPause').onclick = function () { this.blur(); self.togglePause(); };
+    this.el('abDash').onclick = function () { this.blur(); Input.dashWanted = true; };
 
     this.el('btnReroll').onclick = function () { self.reroll(); };
     this.el('btnRevive').onclick = function () { self.revive(); };
@@ -69,6 +71,7 @@ var UI = {
     this.el('setSfx').checked = !!set.sfx;
     this.el('setMusic').checked = !!set.music;
     this.el('setShake').checked = !!set.shake;
+    this.el('pauseShake').checked = !!set.shake;
     this.el('pauseSfx').checked = !!set.sfx;
     this.el('pauseMusic').checked = !!set.music;
     this.el('setSfx').onchange = function () { self.setSound('sfx', this.checked); };
@@ -83,7 +86,14 @@ var UI = {
     var zin = function () { Game.setZoomPct(+this.value); self.syncZoom(); };
     this.el('setZoom').oninput = zin; this.el('pauseZoom').oninput = zin;
     this.syncZoom();
-    this.el('setShake').onchange = function () { set.shake = this.checked ? 1 : 0; Save.flush(true); };
+    var shakeSet = function () {
+      Save.data.set.shake = this.checked ? 1 : 0;
+      self.el('setShake').checked = self.el('pauseShake').checked = this.checked;
+      if (!this.checked) FX.shakeAmt = FX.shakeX = FX.shakeY = 0;
+      Save.flush(true);
+    };
+    this.el('setShake').onchange = shakeSet;
+    this.el('pauseShake').onchange = shakeSet;
     Quality.start(View3D.weak);
     var qb = document.querySelectorAll('#setQ .btn');
     for (var qi = 0; qi < qb.length; qi++) {
@@ -468,6 +478,7 @@ var UI = {
       pn.textContent = nk; pn.classList.toggle('hidden', !nk);
       this.el('pauseSfx').checked = !!Save.data.set.sfx;
       this.el('pauseMusic').checked = !!Save.data.set.music;
+      this.el('pauseShake').checked = !!Save.data.set.shake;
       this.el('scrPause').classList.remove('hidden');
       this.el('hud').classList.add('hidden');
     }

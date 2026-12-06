@@ -613,7 +613,11 @@ var Models = {
     scav: { hw: 1.1, x0: -1.4, x1: 1.0, bow: 1.2 },
     brute: { hw: 1.28, x0: -1.5, x1: 1.15, bow: 1.3 },
     ranger: { hw: 0.95, x0: -1.4, x1: 1.1, bow: 1.25 },
-    rigger: { hw: 1.2, x0: -1.4, x1: 0.95, bow: 1.2 }
+    rigger: { hw: 1.2, x0: -1.4, x1: 0.95, bow: 1.2 },
+    hound: { hw: 0.95, x0: -1.7, x1: 1.2, bow: 1.4 },
+    blade: { hw: 1.15, x0: -1.4, x1: 1.0, bow: 1.25 },
+    tinker: { hw: 1.15, x0: -1.45, x1: 1.0, bow: 1.2 },
+    aegis: { hw: 1.3, x0: -1.4, x1: 0.95, bow: 1.15 }
   },
 
   player: function (charId, sk, gunId, hull) {
@@ -694,6 +698,74 @@ var Models = {
         add(K(0.32, 0.22, 7), steel, -0.75, 1.95, -0.55, Math.PI);
         add(B(0.1, 0.12, 0.26), trim, 0.88, 0.95, 0.3, 0, 0, 0, 1, 1, 1, 'glow');
         add(B(0.1, 0.12, 0.26), trim, 0.88, 0.95, -0.3, 0, 0, 0, 1, 1, 1, 'glow');
+      } else if (charId === 'hound') {
+        trk(B(2.5, 0.4, 0.36), dark, 0, 0.22, 0.64);
+        trk(B(2.5, 0.4, 0.36), dark, 0, 0.22, -0.64);
+        trk(B(2.55, 0.08, 0.38), steel, 0, 0.44, 0.64);
+        trk(B(2.55, 0.08, 0.38), steel, 0, 0.44, -0.64);
+        add(B(2.1, 0.34, 0.92), body, -0.1, 0.52, 0);
+        band(2.12, 0.96, -0.1, 0.6, 0.14);
+        add(B(0.7, 0.3, 0.9), body, 1.15, 0.45, 0, 0, 0, -0.32);
+        add(B(0.3, 0.05, 1.3), metal, -1.12, 0.98, 0);
+        for (var hs = -1; hs <= 1; hs += 2) {
+          add(B(0.07, 0.3, 0.07), steel, -1.08, 0.8, hs * 0.38);
+          add(C(0.07, 0.09, 0.45, 6), dark, -1.2, 0.6, hs * 0.26, 0, 0, HALF);
+          add(B(0.06, 0.06, 0.3), trim, 1.47, 0.4, hs * 0.22, 0, 0, 0, 1, 1, 1, 'glow');
+        }
+      } else if (charId === 'blade') {
+        trk(B(1.9, 0.55, 0.5), dark, 0, 0.3, 0.75);
+        trk(B(1.9, 0.55, 0.5), dark, 0, 0.3, -0.75);
+        trk(B(1.95, 0.12, 0.52), steel, 0, 0.6, 0.75);
+        trk(B(1.95, 0.12, 0.52), steel, 0, 0.6, -0.75);
+        add(B(1.5, 0.62, 1.05), body, -0.1, 0.8, 0);
+        band(1.52, 1.09, -0.1, 0.98, 0.2);
+        add(C(0.62, 0.62, 0.5, 4), body, 0.72, 0.74, 0, 0, Math.PI / 4, 0, 0.9, 1, 1.35);
+        for (var bs = -1; bs <= 1; bs += 2) {
+          add(B(0.42, 0.16, 0.5), metal, 0.25, 0.72, bs * 0.95);
+          add(B(1.7, 0.06, 0.12), steel, 0.95, 0.7, bs * 1.2, 0, -bs * 0.36, 0);
+          add(B(1.55, 0.035, 0.07), '#ff5a7a', 1.0, 0.75, bs * 1.24, 0, -bs * 0.36, 0, 1, 1, 1, 'glow');
+          add(K(0.07, 0.34, 4), '#ff5a7a', 1.83, 0.72, bs * 1.55, 0, -bs * 0.36, -HALF, 1, 1, 1, 'glow');
+        }
+        add(B(0.1, 0.12, 0.22), trim, 1.12, 0.9, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      } else if (charId === 'tinker') {
+        trk(B(1.9, 0.55, 0.5), dark, 0, 0.3, 0.75);
+        trk(B(1.9, 0.55, 0.5), dark, 0, 0.3, -0.75);
+        trk(B(1.95, 0.12, 0.52), steel, 0, 0.6, 0.75);
+        trk(B(1.95, 0.12, 0.52), steel, 0, 0.6, -0.75);
+        add(B(1.75, 0.55, 1.15), body, 0, 0.76, 0);
+        band(1.77, 1.19, 0, 0.92, 0.2);
+        add(B(0.28, 0.5, 1.15), body, 0.95, 0.66, 0, 0, 0, -0.45);
+        var cr = [[-0.62, 0.36, 0.42, '#7a5a32', '#ffd27d'], [-0.62, -0.38, 0.36, '#4c5a63', '#7ee0ff'], [-0.18, -0.42, 0.28, '#5d4a6e', '#b07ef5']];
+        for (var ci = 0; ci < cr.length; ci++) {
+          var c0 = cr[ci], cs = c0[2];
+          add(B(cs, cs * 0.8, cs), c0[3], c0[0], 1.03 + cs * 0.4, c0[1]);
+          add(B(cs + 0.04, 0.04, cs + 0.04), metal, c0[0], 1.05 + cs * 0.8, c0[1]);
+          add(B(0.07, 0.07, 0.07), c0[4], c0[0], 1.1 + cs * 0.8, c0[1], 0, 0, 0, 1, 1, 1, 'glow');
+        }
+        for (var ts = -1; ts <= 1; ts += 2) {
+          add(B(1.1, 0.26, 0.16), '#7a5a32', -0.1, 0.74, ts * 0.86);
+          add(B(1.0, 0.04, 0.17), '#ffd27d', -0.1, 0.8, ts * 0.87, 0, 0, 0, 1, 1, 1, 'glow');
+        }
+        add(C(0.025, 0.025, 0.9, 5), steel, -0.88, 1.5, 0.05);
+        add(C(0.2, 0.04, 0.08, 8), metal, -0.88, 1.95, 0.05, 0, 0, 0.7);
+        add(B(0.1, 0.14, 0.2), trim, 1.07, 0.86, 0.35, 0, 0, 0, 1, 1, 1, 'glow');
+        add(B(0.1, 0.14, 0.2), trim, 1.07, 0.86, -0.35, 0, 0, 0, 1, 1, 1, 'glow');
+      } else if (charId === 'aegis') {
+        trk(B(1.8, 0.5, 0.45), dark, 0, 0.28, 0.72);
+        trk(B(1.8, 0.5, 0.45), dark, 0, 0.28, -0.72);
+        add(C(0.9, 0.98, 0.5, 12), body, 0, 0.72, 0);
+        if (rim) {
+          add(C(0.925, 0.925, 0.16, 12), rim, 0, 0.88, 0);
+          add(C(0.938, 0.938, 0.05, 12), rimG, 0, 0.94, 0, 0, 0, 0, 1, 1, 1, 'glow');
+        }
+        add(T(1.22, 0.06, 6, 28), '#7ee0ff', 0, 0.98, 0, HALF, 0, 0, 1, 1, 1, 'glow');
+        add(T(1.22, 0.09, 6, 28), steel, 0, 0.92, 0, HALF, 0, 0);
+        for (var ai = 0; ai < 6; ai++) {
+          var aa = ai / 6 * Math.PI * 2 + Math.PI / 6;
+          add(B(0.36, 0.08, 0.1), steel, Math.cos(aa) * 1.06, 0.92, Math.sin(aa) * 1.06, 0, -aa, 0);
+        }
+        add(B(0.1, 0.12, 0.26), trim, 0.9, 0.82, 0.25, 0, 0, 0, 1, 1, 1, 'glow');
+        add(B(0.1, 0.12, 0.26), trim, 0.9, 0.82, -0.25, 0, 0, 0, 1, 1, 1, 'glow');
       } else {
         trk(B(1.9, 0.55, 0.5), dark, 0, 0.3, 0.75);
         trk(B(1.9, 0.55, 0.5), dark, 0, 0.3, -0.75);
@@ -720,14 +792,24 @@ var Models = {
       } else if (charId === 'rigger') {
         add(C(0.42, 0.48, 0.32, 6), body, 0, 1.25, 0);
         add(B(0.5, 0.28, 0.5), dark, -0.05, 1.48, 0);
+      } else if (charId === 'hound') {
+        add(C(0.34, 0.4, 0.22, 8), body, 0, 0.8, 0);
+        add(B(0.6, 0.18, 0.4), dark, -0.05, 0.98, 0);
+      } else if (charId === 'blade') {
+        add(C(0.42, 0.5, 0.32, 6), body, 0, 1.26, 0);
+        add(B(0.5, 0.26, 0.6), dark, -0.05, 1.5, 0);
+      } else if (charId === 'aegis') {
+        add(S(0.56, 12, 8), body, 0, 0.97, 0, 0, 0, 0, 1, 0.72, 1);
+        add(S(0.16, 8, 6), '#7ee0ff', -0.12, 1.38, 0, 0, 0, 0, 1, 1, 1, 'glow');
       } else {
         add(C(0.45, 0.5, 0.35, 8), body, 0, 1.22, 0);
         add(B(0.52, 0.3, 0.56), dark, -0.05, 1.48, 0);
       }
-      add(B(0.1, 0.12, 0.36), trim, 0.24, charId === 'ranger' ? 1.24 : 1.5, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      var ty = { ranger: 1.24, hound: 1.0, aegis: 1.2 }[charId] || 1.5;
+      add(B(0.1, 0.12, 0.36), trim, 0.24, ty, 0, 0, 0, 0, 1, 1, 1, 'glow');
     });
 
-    var my = { brute: 1.62, ranger: 1.2, rigger: 1.42 }[charId] || 1.38;
+    var my = { brute: 1.62, ranger: 1.2, rigger: 1.42, hound: 0.98, blade: 1.42, aegis: 1.22 }[charId] || 1.38;
     var barrel = this.build(function (add) {
       var gun = '#2a3236', g = 'glow';
       if (gunId === 'smg') {
@@ -764,7 +846,11 @@ var Models = {
     scav: { side: 1.0, fy: 0.66, fz: 0.8, hl: 0.95, deck: 1.08, bw: 0.55, tt: 1.63, tr: 0.5, my: 1.38, front: 1.05, x0: -0.55, x1: 0.74 },
     brute: { side: 1.15, fy: 0.72, fz: 0.9, hl: 1.05, deck: 1.2, bw: 0.65, tt: 1.84, tr: 0.62, my: 1.62, front: 1.33, x0: -0.6, x1: 0.75 },
     ranger: { side: 0.83, fy: 0.49, fz: 0.64, hl: 1.0, deck: 0.85, bw: 0.43, tt: 1.35, tr: 0.45, my: 1.2, front: 1.25, x0: -0.3, x1: 0.84 },
-    rigger: { side: 0.99, fy: 0.53, fz: 0.82, hl: 0.9, deck: 1.08, bw: 0.95, tt: 1.62, tr: 0.48, my: 1.42, front: 0.95, x0: -0.6, x1: 0.6 }
+    rigger: { side: 0.99, fy: 0.53, fz: 0.82, hl: 0.9, deck: 1.08, bw: 0.95, tt: 1.62, tr: 0.48, my: 1.42, front: 0.95, x0: -0.6, x1: 0.6 },
+    hound: { side: 0.82, fy: 0.48, fz: 0.64, hl: 1.25, deck: 0.69, bw: 0.45, tt: 1.07, tr: 0.4, my: 0.98, front: 1.5, x0: -0.7, x1: 0.95 },
+    blade: { side: 1.0, fy: 0.66, fz: 0.8, hl: 0.85, deck: 1.11, bw: 0.52, tt: 1.63, tr: 0.48, my: 1.42, front: 1.15, x0: -0.6, x1: 0.1 },
+    tinker: { side: 1.0, fy: 0.66, fz: 0.8, hl: 0.95, deck: 1.04, bw: 0.57, tt: 1.63, tr: 0.5, my: 1.38, front: 1.1, x0: -0.55, x1: 0.74 },
+    aegis: { side: 0.95, fy: 0.53, fz: 0.72, hl: 0.95, deck: 0.97, bw: 0.6, tt: 1.37, tr: 0.56, my: 1.22, front: 0.98, x0: -0.5, x1: 0.5 }
   },
 
   kitRack: function (charId, d, n) {
@@ -1551,7 +1637,7 @@ var Models = {
     });
   },
 
-  postKinds: { hut: 1, pier: 1, bwall: 1, tower: 1, mast: 1, bunker: 1, blocks: 1, hulk: 1 },
+  postKinds: { hut: 1, pier: 1, bwall: 1, jwall: 1, tower: 1, mast: 1, bunker: 1, blocks: 1, hulk: 1 },
   post: function (w, add, r, occ) {
     var M = this, B = M.fastBox, HP = Math.PI / 2, i, j, su, sv;
     var C = function (rt, rb, h, n) { return M.tpl('C' + rt + ',' + rb + ',' + h + ',' + n, function () { return M.C(rt, rb, h, n); }); };
@@ -1713,6 +1799,57 @@ var Models = {
         for (i = 0; i < 3; i++) bx(0.7, 10 + r() * 8, 0.7, '#4a3e34', ge - gs * (1 + r() * 3), 22 + r() * 6, (r() - 0.5) * 6, (r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.8);
       }
       occ.push([-w.w / 2, w.w / 2, 32]);
+    } else if (w.kind === 'jwall') {
+      var rusts = ['#7a3b2a', '#8a4a2a', '#6b4232', '#5a3a2c', '#8a6a2f'], paints = ['#4a5a5e', '#6e6a64', '#7a6a3a', '#5a3f4a', '#2f5560'];
+      var TWj = M.tpl('Tw', function () { return M.T(3, 0.35, 3, 8); }), ju = -L / 2, gp = w.gap || [0, 0];
+      var TJ = M.tpl('Tj', function () { return M.T(3.2, 1.3, 4, 7); });
+      while (ju < L / 2 - 0.5) {
+        var js = Math.min(L / 2 - ju, 36 + r() * 26);
+        if (L / 2 - ju - js < 14) js = L / 2 - ju;
+        var jc = ju + js / 2, jk = r();
+        if (jk < 0.4) {
+          var pc0 = pick(paints), tl = (r() - 0.5) * 0.08;
+          bx(js - 2, 12, 15, pc0, jc, 6, 0, tl, (r() - 0.5) * 0.06);
+          bx(js * 0.5, 7, 13, M.shade(pc0, 0.85), jc + (r() - 0.5) * js * 0.2, 15.5, 0, tl);
+          bx(js * 0.48, 3, 13.4, '#1c1a18', jc + (r() - 0.5) * js * 0.2, 15.5, 0, tl);
+          bx(js * 0.3, 8, 15.6, M.RUST, jc + (r() - 0.5) * js * 0.5, 6, 0);
+          if (js > 30) {
+            var pc1 = pick(paints);
+            bx(js * 0.82, 7, 14, pc1, jc + (r() - 0.5) * 6, 22.5, (r() - 0.5) * 2, (r() - 0.5) * 0.12, (r() - 0.5) * 0.18, (r() - 0.5) * 0.06);
+            bx(js * 0.3, 2, 14.4, M.RUST, jc + (r() - 0.5) * js * 0.3, 26.2, 0);
+          }
+          for (i = 0; i < 2; i++) at(TJ, '#211e1c', jc + (i ? 1 : -1) * js * 0.3, 3.4, 8, 1.1, 1.1, 1.1);
+        } else if (jk < 0.7) {
+          for (su = ju + 2; su <= ju + js - 1; su += 15) at(C(1.2, 1.5, 30, 5), '#3d3f42', su, 15, 0);
+          bx(js, 1.4, 1.4, '#4a3e34', jc, 24, 1.4);
+          bx(js, 1.4, 1.4, '#4a3e34', jc, 7, 1.4);
+          for (su = ju; su < ju + js - 1; su += 7) {
+            var jh = 20 + r() * 9;
+            bx(8.4, jh, 1.2, pick(rusts), su + 4, jh / 2 + r() * 2, 2.6 + (r() - 0.5) * 1.4, (r() - 0.5) * 0.12, 0, (r() - 0.5) * 0.14);
+          }
+          if (r() < 0.5) bx(10, 6 + r() * 6, 1.4, pick(paints), jc + (r() - 0.5) * js * 0.5, 12, 3.6, 0, 0, (r() - 0.5) * 0.3);
+        } else {
+          for (su = ju + 7; su < ju + js - 5; su += 14) {
+            var nt = 4 + Math.floor(r() * 3);
+            for (i = 0; i < nt; i++) at(TJ, '#211e1c', su + (r() - 0.5) * 1.2, 2.2 + i * 4.3, (r() - 0.5) * 1.2, 1.55, 1.55, 1.55, HP, r());
+            if (su + 7 < ju + js - 4) {
+              at(C(4.2, 4.2, 13, 8), pick(['#7a3b2a', '#2f5560', '#8a6a2f', '#4a4f58']), su + 7, 6.5, (r() - 0.5) * 3);
+              if (r() < 0.5) at(C(4.2, 4.2, 13, 8), pick(rusts), su + 7, 19.5, (r() - 0.5) * 3);
+            }
+          }
+        }
+        if (r() < 0.45) for (su = ju + 2.5; su < ju + js; su += 5) at(TWj, '#4a4640', su, 31, 0, 1, 1, 1, 0, ax ? HP : 0, 0);
+        else if (r() < 0.5) for (su = ju + 4; su < ju + js - 2; su += 9) bx(1.2, 16, 1.2, '#5d5752', su, 26, (r() < 0.5 ? -1 : 1) * 3, (r() < 0.5 ? -1 : 1) * 0.6);
+        ju += js;
+      }
+      for (j = 0; j < 2; j++) {
+        if (!gp[j]) continue;
+        var je = j ? L / 2 : -L / 2, jg = j ? 1 : -1;
+        bx(12, 5, 9, pick(paints), je + jg * 8, 2.5, (r() - 0.5) * 6, (r() - 0.5) * 0.4, r(), (r() - 0.5) * 0.4);
+        at(TIRE, '#211e1c', je + jg * (6 + r() * 10), 1.6, (r() - 0.5) * 18, 1.3, 1.3, 1.3, HP);
+        for (i = 0; i < 4; i++) at(TD, pick(rusts), je + jg * (2 + r() * 14), 1.5, (r() - 0.5) * 16, 2.5 + r() * 2.5, 1.2 + r() * 1.5, 2.5 + r() * 2.5, r(), r(), r());
+      }
+      occ.push([-w.w / 2, w.w / 2, 30]);
     } else if (w.kind === 'tower') {
       var tw = 46 + r() * 8, lg = '#5d5752';
       for (i = 0; i < 4; i++) {

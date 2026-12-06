@@ -68,6 +68,7 @@ var Trophy = {
   },
 
   mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [],
+  chillN: 0,
   reset: function () {
     this.mines.length = 0; this.posts.length = 0; this.spears.length = 0;
     this.drones.length = 0; this.chills.length = 0; this.drops.length = 0; this.watch.length = 0;
@@ -149,7 +150,7 @@ var Trophy = {
     if (tr.weaver && (s.post -= dt) <= 0) { s.post = N.post.cd; this.plant(p, s); }
     if (tr.frostmaw && (s.chill -= dt) <= 0) {
       s.chill = N.chill.cd;
-      this.chills.push({ x: p.x, y: p.y, r: 0, t: 0 });
+      this.chills.push({ x: p.x, y: p.y, r: 0, t: 0, n: ++this.chillN });
       Snd.play('hurt');
     }
     if (tr.lancer && (s.spear -= dt) <= 0) { s.spear = this.throwSpear(p) ? N.spear.cd : 1; }
@@ -194,6 +195,7 @@ var Trophy = {
       if (al < -e.r || al > N.len + e.r) continue;
       if (Math.abs(px * -sa + py * ca) > N.w * (1 - U.clamp(al / N.len, 0, 1)) + e.r + 3) continue;
       Enemies.damage(e, N.dmg * k * (e.boss ? N.boss : 1), false, bx - ca * 40, by - sa * 40, e.boss ? 0 : N.knock);
+      e.drAt = Game.time; e.drA = s.da;
       n++;
     }
     var tx = bx + ca * N.len * 0.7, ty = by + sa * N.len * 0.7;
@@ -285,11 +287,14 @@ var Trophy = {
       var c = this.chills[i], r0 = c.r;
       c.t += dt;
       c.r = Math.min(R, R * c.t / N.t);
+      if (p.alive) { r0 = Math.max(0, r0 - U.dist(c.x, c.y, p.x, p.y)); c.x = p.x; c.y = p.y; }
       for (var j = 0; j < list.length; j++) {
         var e = list[j];
-        if (e.dead || e.zz) continue;
+        if (e.dead || e.zz || e.chl === c.n) continue;
         var d2 = U.dist2(c.x, c.y, e.x, e.y);
         if (d2 <= r0 * r0 || d2 > c.r * c.r) continue;
+        e.chl = c.n;
+        e.chillAt = Game.time;
         if (e.boss || e.elite || e.def.heavy || e.def.nest) e.slowT = Math.max(e.slowT, 1.5);
         else e.frz = N.frz;
         Enemies.damage(e, N.dmg * k, false, c.x, c.y, 0);
@@ -607,6 +612,23 @@ var Trophy = {
       ctx.lineTo(bx - dsn * N.drill.w, by + dc * N.drill.w);
       ctx.lineTo(bx + dsn * N.drill.w, by - dc * N.drill.w);
       ctx.closePath(); ctx.fill();
+      var den = Game.enemies;
+      ctx.lineCap = 'round';
+      for (i = 0; i < den.length; i++) {
+        var de = den[i], dq = (Game.time - (de.drAt || -9)) / 0.22;
+        if (dq < 0 || dq > 1 || de.dead) continue;
+        var cx = de.x - Math.cos(de.drA) * de.r, cy = de.y - Math.sin(de.drA) * de.r;
+        ctx.strokeStyle = '#ffd890'; ctx.lineWidth = 2.5; ctx.globalAlpha = 1 - dq;
+        ctx.beginPath();
+        for (var dj = 0; dj < 6; dj++) {
+          var dsa = de.drA + Math.PI + (dj % 2 ? 1 : -1) * (0.9 + (dj >> 1) * 0.35), d0 = 4 + dq * (22 + (dj >> 1) * 8);
+          ctx.moveTo(cx + Math.cos(dsa) * d0, cy + Math.sin(dsa) * d0);
+          ctx.lineTo(cx + Math.cos(dsa) * (d0 + 10), cy + Math.sin(dsa) * (d0 + 10));
+        }
+        ctx.stroke();
+        if (dq < 0.55) { ctx.beginPath(); ctx.arc(cx, cy, 5 + dq * 30, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1; ctx.lineCap = 'butt';
     }
     for (i = 0; i < this.mines.length; i++) {
       var m = this.mines[i];

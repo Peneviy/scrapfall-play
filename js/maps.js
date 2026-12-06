@@ -22,7 +22,7 @@ var Maps = {
     return 0;
   },
 
-  blank: function () { return { prestige: 0, nakal: -1, wins: 0, winBest: 0, best: { score: 0, time: 0, level: 1 } }; },
+  blank: function () { return { prestige: 0, nakal: -1, wins: 0, winBest: 0, nkWon: -1, best: { score: 0, time: 0, level: 1 } }; },
   rec: function (id) {
     var d = Save.data;
     id = id || this.cur();

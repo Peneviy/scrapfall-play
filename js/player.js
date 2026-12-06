@@ -13,6 +13,7 @@ var Player = {
       muteT: 0, hook: null,
       netT: 0,
       zapT: 0,
+      jamT: 0, acidT: 0,
       fireT: 0, fireD: 0, fireTk: 0,
       orbA: 0, turretCd: 6, fragN: 0,
       evo: {}, evoN: 0, gunN: 0, sporeCd: 3,
@@ -33,19 +34,24 @@ var Player = {
         maxHp: Math.round(CFG.player.hp * ch.hp * m.hp),
         regen: CFG.player.regen + (m.regen || 0),
         pickup: CFG.player.pickup * ch.pickup,
+        scoop: m.scoop || 0,
+        hold: m.hold || 0,
         xp: m.xp,
         count: 0, spread: 0, pierce: 0, splash: 0, ricochet: 0, chain: 0,
         crit: 0.05, arcs: 0, orbit: 0, turret: 0, frost: 0, thorns: 0, vamp: 0,
         nova: 0, tether: 0, spore: 0, siphon: 0, burn: 0, turretLife: 0, grab: 0,
-        dashCd: CFG.player.dashCd, armor: ch.armor,
-        radius: m.radius, tech: m.tech,
-        shMax: m.shield || 0, shK: 0
+        dashCd: CFG.player.dashCd * (ch.dash || 1), armor: ch.armor,
+        radius: m.radius * (ch.radius || 1), tech: m.tech,
+        shMax: (m.shield || 0) + (ch.shield || 0), shK: 0,
+        range: ch.range || 1, gcd: ch.gcd || 1, parry: ch.parry || 0
       },
       buffs: { rage: 0, haste: 0, shield: 0 },
+      bf: m.bf || Save.bf(0),
       healK: Nakal.healK(),
       heal: function (n) { this.hp = Math.min(this.st.maxHp, this.hp + n * this.healK); },
       hurt: function (n, dot) { Player.hurt(this, n, dot); }
     };
+    if (World.sea) { p.st.speed *= m.helmSpd || 1; p.st.dashCd *= m.helmDash || 1; }
     p.hp = p.st.maxHp;
     p.sh = Player.shCap(p);
     p.xpNeed = Player.xpFor(1);
@@ -102,6 +108,7 @@ var Player = {
 
   _dbf: [],
   cdt: function (p, dt) { return p.zapT > 0 ? dt * Enemies.K.sea.scope.cdK : dt; },
+  gcdt: function (p, dt) { return this.cdt(p, dt) / p.st.gcd; },
   debuffs: function (p) {
     var a = this._dbf;
     a.length = 0;
@@ -112,6 +119,8 @@ var Player = {
     if (p.zapT > 0) a.push('zap', p.zapT);
     if (p.hook) a.push(p.hook.wet ? 'harp' : 'hook', 0);
     if (p.fireT > 0) a.push('fire', p.fireT);
+    if (p.jamT > 0) a.push('jam', p.jamT);
+    if (p.acidT > 0) a.push('acid', p.acidT);
     return a;
   },
   debuffText: function (p, id) {
@@ -179,7 +188,32 @@ var Player = {
       p.hp = 0;
       p.alive = false;
       Game.onDeath();
+    } else if (dmg > 0 && p.hp < p.st.maxHp * this.PK.low && this.pk(p) === 'low') this.perkRage(p, this.PK.lowT, this.PK.lowCd);
+  },
+
+  PK: { low: 0.35, lowT: 4, lowCd: 20, hitT: 2, hitCd: 8 },
+  DBF: { slow: 'slowT', net: 'netT', zap: 'zapT', mute: 'muteT', frz: 'frzT', fire: 'fireT', jam: 'jamT', acid: 'acidT' },
+  pk: function (p) { var k = p.char.pk; return k && k.on; },
+  shrug: function (p, dt) {
+    var k = p.char.pk, D = k && k.dbf, sh = k && k.on === 'shield' && p.sh > 0;
+    if (!D && !sh) return;
+    for (var id in this.DBF) {
+      var f = this.DBF[id], m = sh ? 2 : (D && D[id]) || 1;
+      if (!(p[f] > 0) || m === 1) continue;
+      p[f] = Math.max(p[f] - dt * (m - 1), Math.min(p[f], 1e-3));
     }
+  },
+  cleanse: function (p) {
+    var n = 0;
+    for (var id in this.DBF) if (p[this.DBF[id]] > 1e-3) { p[this.DBF[id]] = 1e-3; n++; }
+    if (n) { FX.ring(p.x, p.y, p.r, p.r + 40, '#ffffff', 0.3, 3); FX.text(p.x, p.y - 34, I18N.t('pkClean'), '#ffffff', 14); }
+  },
+  perkRage: function (p, t, cd) {
+    if (Game.time < (p.pkAt || 0)) return;
+    p.pkAt = Game.time + cd;
+    p.buffs.rage = Math.max(p.buffs.rage, t);
+    FX.text(p.x, p.y - 34, I18N.t('buff_rage'), CFG.col.buff.rage, 15);
+    FX.ring(p.x, p.y, p.r, p.r + 50, CFG.col.buff.rage, 0.35, 4);
   },
 
   update: function (p, dt) {
@@ -193,6 +227,9 @@ var Player = {
     if (p.slowT > 0) p.slowT -= dt;
     if (p.netT > 0) p.netT -= dt;
     if (p.zapT > 0) p.zapT -= dt;
+    if (p.jamT > 0) p.jamT -= dt;
+    if (p.acidT > 0) p.acidT -= dt;
+    this.shrug(p, dt);
     if (p.buffs.rage > 0) p.buffs.rage -= dt;
     if (p.buffs.haste > 0) p.buffs.haste -= dt;
     if (p.st.regen > 0) p.heal(p.st.regen * dt);
@@ -240,6 +277,7 @@ var Player = {
         else p.dashQ--;
         p.dashGapT = CFG.player.dashTime + Spells.N.ram.gap;
         p.dashAng = Math.atan2(mv.y, mv.x);
+        if (this.pk(p) === 'dash') this.cleanse(p);
         Snd.play('dash');
         FX.ring(p.x, p.y, 8, 50, Content.skin(p.skin).trail, 0.25, 2);
       } else {
@@ -256,8 +294,10 @@ var Player = {
       }
     }
 
+    if (p.char.blade) this.blades(p);
+
     var manual = Save.data.set.aim === 'mouse' && !Input.touch && !Game.fit;
-    var target = Game.nearestEnemy(p.x, p.y, p.gun.range + 120);
+    var target = Game.nearestEnemy(p.x, p.y, p.gun.range * p.st.range + 120);
     p.target = target;
     if (manual) {
       var m = Input.worldMouse();
@@ -270,7 +310,7 @@ var Player = {
 
     p.fireCd -= dt;
     if ((manual || target) && p.fireCd <= 0) {
-      p.fireCd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 0.7 : 1);
+      p.fireCd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1) / (p.jamT > 0 ? Enemies.K.cur.jam.k : 1);
       this.shoot(p, p.ang);
     }
 
@@ -304,7 +344,7 @@ var Player = {
     }
 
     if (p.st.nova > 0) {
-      if (!mute) p.novaCd -= cdt;
+      if (!mute) p.novaCd -= this.gcdt(p, dt);
       if (mute) {
       } else if (p.novaCd <= 0 && p.evo.nova) {
         p.novaCd = Spells.swirlCast(p) ? Spells.N.swirl.cd : 0.5;
@@ -345,6 +385,7 @@ var Player = {
         for (var q = 0; q < bh.length; q++) {
           if (bh[q].dead) continue;
           if (U.dist2(p.x, p.y, bh[q].x, bh[q].y) < br * br) {
+            bh[q].burnAt = Game.time;
             Enemies.damage(bh[q], 11 * p.st.burn * p.st.dmg * p.st.tech, false, p.x, p.y, 0);
           }
         }
@@ -384,6 +425,21 @@ var Player = {
           FX.ring(p.x, p.y, 6, 40, CFG.col.tech, 0.3, 2);
         }
       }
+    }
+  },
+
+  BL: { dmg: 12, lv: 0.06, cd: 0.4, reach: 14, knock: 30, c: '#ff5a7a' },
+  blades: function (p) {
+    var B = this.BL, R = p.r + B.reach + 90, near = [], t = Game.time;
+    var dmg = B.dmg * (1 + B.lv * (p.level - 1)) * p.st.dmg;
+    Game.grid.query(p.x, p.y, R, near);
+    for (var i = 0; i < near.length; i++) {
+      var e = near[i], rr = p.r + e.r + B.reach;
+      if (e.dead || e.zz || e.sub || (e.bladeAt || 0) > t) continue;
+      if (U.dist2(p.x, p.y, e.x, e.y) >= rr * rr) continue;
+      e.bladeAt = t + B.cd;
+      Enemies.damage(e, dmg, false, p.x, p.y, B.knock);
+      FX.burst(e.x, e.y, 5, B.c, 150, 0.25, 2);
     }
   },
 
@@ -430,7 +486,7 @@ var Player = {
   bullet: function (p, ang, power, side, frag) {
     var crit = U.chance(p.st.crit);
     var dmg = p.gun.dmg * p.st.dmg * (crit ? 2 : 1) * (power === undefined ? 1 : power);
-    if (p.buffs.rage > 0) dmg *= 1.5;
+    if (p.buffs.rage > 0) dmg *= 1 + p.bf.rage;
     var t = p.target;
     var close = t && !t.dead && U.dist2(p.x, p.y, t.x, t.y) < (p.r + t.r) * (p.r + t.r);
     var off = close ? 0 : 16;
@@ -445,7 +501,7 @@ var Player = {
       splash: (p.gun.splash || 0) * p.st.radius,
       frag: frag ? (CFG.frag.r0 + CFG.frag.rPer * p.st.splash) * p.st.radius : 0,
       ricochet: p.st.ricochet + (ev && g === 'smg' ? 1 : 0), chain: p.st.chain,
-      life: p.gun.range / p.gun.speed,
+      life: p.gun.range * p.st.range / p.gun.speed,
       hits: [],
       rail: null, cluster: ev && g === 'flak'
     };
@@ -668,6 +724,7 @@ var Player = {
         if (e.dead || e.zz || seen.indexOf(e) >= 0) continue;
         if (U.dist2(tr[i].x, tr[i].y, e.x, e.y) < (R + e.r) * (R + e.r)) {
           seen.push(e);
+          e.burnAt = Game.time;
           Enemies.damage(e, dmg, false, tr[i].x, tr[i].y, 0);
         }
       }
@@ -722,7 +779,7 @@ var Player = {
   },
 
   updateTurrets: function (dt) {
-    var p = Game.player, D = Spells.N.drone, L = p.skills.turret || 0;
+    var p = Game.player, D = Spells.N.drone, L = Spells.droneL(p);
     if (World.sea && Game.turrets.length) Spells.stepDrones(p, dt);
     if (L >= D.wallL && Game.turrets.length > 1) Spells.stepWalls(dt);
     else if (Spells.walls.length) Spells.walls.length = 0;
@@ -814,6 +871,7 @@ var Player = {
 
     if (p.inv > 0 && Math.floor(p.inv * 20) % 2 === 0) ctx.globalAlpha = 0.45;
     Content.drawChar(ctx, p.x, p.y, p.r, p.char.id, p.skin, p.ang, p.dashT > 0);
+    Content.drawKit(ctx, p.x, p.y, p.r, p.ang, p.skills, p.evo, p.gun.id);
     ctx.globalAlpha = 1;
 
     var tl = p.evo.tether ? p.tethers : (p.tetherTarget ? [p.tetherTarget] : null);
@@ -834,16 +892,19 @@ var Player = {
     }
 
     if (p.st.orbit > 0) {
+      var mill = p.millK > 0, oc = mill ? '#f2c46a' : CFG.col.tech, bs = mill ? 8 : 6;
       for (var k = 0; k < p.st.orbit; k++) {
         var a = p.orbA + k / p.st.orbit * Math.PI * 2;
         var ox = p.x + Math.cos(a) * p.orbR, oy = p.y + Math.sin(a) * p.orbR;
-        GlowCache.draw(ctx, CFG.col.techGlow, ox, oy, 16, 1);
-        ctx.fillStyle = p.millK > 0 ? '#f2c46a' : CFG.col.tech;
-        ctx.save();
-        ctx.translate(ox, oy);
-        ctx.rotate(a * 3);
-        ctx.fillRect(-6, -3, 12, 6);
-        ctx.restore();
+        var pu = 1 + 0.14 * Math.sin(Game.time * 11 + k * 1.7);
+        GlowCache.draw(ctx, mill ? 'rgba(242,196,106,.55)' : CFG.col.techGlow, ox, oy, (mill ? 24 : 18) * pu, 1);
+        ctx.strokeStyle = oc; ctx.lineCap = 'round'; ctx.globalAlpha = 0.45; ctx.lineWidth = bs * 1.3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.orbR, a - 0.4, a); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+        ctx.fillStyle = oc;
+        ctx.beginPath(); ctx.arc(ox, oy, bs * pu, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f4ecff';
+        ctx.beginPath(); ctx.arc(ox, oy, bs * pu * 0.55, 0, Math.PI * 2); ctx.fill();
       }
     }
   },

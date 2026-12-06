@@ -22,10 +22,13 @@ var Save = {
       tints: { stock: 1 }, tint: 'stock',
       tails: { none: 1 }, tail: 'none',
       bangs: { stock: 1 }, bang: 'stock',
-      up: { dmg: 0, hp: 0, spd: 0, xp: 0, loot: 0, cd: 0, radius: 0, tech: 0, regen: 0 },
+      up: { dmg: 0, hp: 0, spd: 0, xp: 0, loot: 0, cd: 0, radius: 0, tech: 0, regen: 0,
+            scoop: 0, shield: 0, charge: 0, helm: 0, hold: 0 },
       up10: 1,
       bosses: {},
+      kit: {},
       prestige: 0, prestigeOld: 0, nakal: -1,
+      nkWon: null,
       map: 'scrap', m: {},
       wins: 0, winBest: 0,
       noAds: 0, paid: [],
@@ -49,7 +52,7 @@ var Save = {
           if (raw[k] === undefined) continue;
           if (typeof d[k] === 'object' && d[k] !== null && !Array.isArray(d[k])) {
             for (var kk in d[k]) if (raw[k][kk] !== undefined) d[k][kk] = raw[k][kk];
-            if (k === 'chars' || k === 'guns' || k === 'skins' || k === 'bosses' || k === 'set' || k === 'm' ||
+            if (k === 'chars' || k === 'guns' || k === 'skins' || k === 'bosses' || k === 'set' || k === 'm' || k === 'kit' ||
                 k === 'auras' || k === 'shapes' || k === 'tints' || k === 'tails' || k === 'bangs') {
               for (var id in raw[k]) d[k][id] = raw[k][id];
             }
@@ -76,6 +79,7 @@ var Save = {
         mm[ML[mi].id] = {
           prestige: mp, nakal: (mn >= 0 && mn < mp) ? mn : -1,
           wins: Math.max(0, Math.floor(Number(mr.wins) || 0)), winBest: Math.max(0, Math.floor(Number(mr.winBest) || 0)),
+          nkWon: typeof mr.nkWon === 'number' ? Math.max(-1, Math.min(top, Math.floor(mr.nkWon))) : null,
           best: { score: Math.max(0, Number(mb.score) || 0), time: Math.max(0, Number(mb.time) || 0), level: Math.max(1, Math.floor(Number(mb.level) || 1)) }
         };
       }
@@ -125,7 +129,9 @@ var Save = {
   },
 
   upMax: 10,
-  upBase: { dmg: 400, hp: 350, spd: 460, xp: 520, loot: 580, cd: 630, radius: 720, tech: 751.5, regen: 800 },
+  upBase: { dmg: 400, hp: 350, spd: 460, xp: 520, loot: 580, cd: 630, radius: 720, tech: 751.5, regen: 800,
+            scoop: 700, shield: 850, charge: 900, helm: 760, hold: 820 },
+  upK: { scoop: 6, shield: 4, chT: 0.04, chRage: 0.02, chHaste: 0.01, chHit: 5, helmSpd: 0.012, helmDash: 0.02, hold: 0.03 },
   upCost: function (key, lvl) {
     if (lvl === undefined) lvl = this.data.up[key] || 0;
     var base = this.upBase[key] || 400;
@@ -146,7 +152,7 @@ var Save = {
   },
 
   mult: function () {
-    var u = this.data.up, p = Nakal.tier(), N = CFG.nakal;
+    var u = this.data.up, p = Nakal.tier(), N = CFG.nakal, K = this.upK;
     var mc = Maps.k('coin'), mh = Maps.k('hp');
     return {
       dmg: 1 + 0.05 * u.dmg,
@@ -158,15 +164,26 @@ var Save = {
       radius: 1 + 0.04 * (u.radius || 0),
       tech: 1 + 0.05 * (u.tech || 0),
       regen: 0.25 * (u.regen || 0),
+      scoop: K.scoop * (u.scoop || 0),
+      shield: K.shield * (u.shield || 0),
+      bf: this.bf(u.charge || 0),
+      helmSpd: 1 + K.helmSpd * (u.helm || 0),
+      helmDash: 1 - K.helmDash * (u.helm || 0),
+      hold: K.hold * (u.hold || 0),
       enemyHp: (1 + p * N.hp) * mh,
       startLevel: 1 + p * N.startLevel
     };
+  },
+  bf: function (c) {
+    var K = this.upK;
+    return { t: 1 + K.chT * c, rage: 0.5 + K.chRage * c, haste: 0.3 + K.chHaste * c, hits: 3 + Math.floor(c / K.chHit) };
   },
 
   finishRun: function (res) {
     var d = this.data;
     d.runs++;
     d.kills += res.kills;
+    if (res.car && res.kit) (d.kit || (d.kit = {}))[res.car] = res.kit;
     var b = Maps.rec(res.map).best;
     if (res.score > b.score) {
       b.score = res.score;

@@ -2,8 +2,8 @@ var Evo = {
   max: 6,
   list: [
     { id: 'evo_orbit', skill: 'orbit', ic: '●',
-      ru: { n: 'ЖЕРНОВА', d: 'Раз в 3 секунды обломки разлетаются далеко и возвращаются, по пути бьют вдвое сильнее' },
-      en: { n: 'MILLSTONES', d: 'Every 3 seconds the shards fly far out and come back, hitting twice as hard on the way' } },
+      ru: { n: 'ЖЕРНОВА', d: 'Раз в 3 секунды сгустки разлетаются далеко и возвращаются, по пути бьют вдвое сильнее' },
+      en: { n: 'MILLSTONES', d: 'Every 3 seconds the orbs fly far out and come back, hitting twice as hard on the way' } },
     { id: 'evo_turret', skill: 'turret', ic: '▣',
       ru: { n: 'БАТАРЕЯ', d: 'Турели ставятся парой, бьют ракетами со взрывом и живут вдвое дольше' },
       en: { n: 'BATTERY', d: 'Turrets come in pairs, fire exploding rockets and last twice as long' },

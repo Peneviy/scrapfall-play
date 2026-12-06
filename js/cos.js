@@ -130,7 +130,10 @@ var Cos = {
       var R = Cos.recs(), s = 0, i;
       for (i = 0; i < R.length; i++) s += R[i].wins | 0;
       return s;
-    } }
+    } },
+    queen1: { of: 1, n: function () { return Cos.ach.queen5.n(); } },
+    nakal2: { of: 2, n: function () { return Cos.ach.queen3.n(); } },
+    bosses5: { of: 5, vars: function () { return { m: Maps.name('scrap') }; }, n: function () { return Bosses.defeated(); } }
   },
 
   recs: function () {

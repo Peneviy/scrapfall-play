@@ -67,8 +67,8 @@ var Skills = {
     {
       id: 'orbit', kind: 'spell', max: 5, w: 8, rar: 'epic', ic: '●', col: '#b07ef5',
       syn: ['turret', 'chain', 'burn'],
-      ru: { n: 'Спутник', d: 'Вокруг машины крутится обломок и режет врагов, с каждым уровнем обломков больше' },
-      en: { n: 'Satellite', d: 'A shard circles your machine and cuts enemies, each level adds one more' },
+      ru: { n: 'Спутник', d: 'Вокруг машины крутится сгусток энергии и жжет врагов, с каждым уровнем сгустков больше' },
+      en: { n: 'Satellite', d: 'An energy orb circles your machine and burns enemies, each level adds one more' },
       apply: function (p) { p.st.orbit += 1; },
       at: function (l) { return I18N.t('at_orbit', { n: l + 1 }); },
     },
@@ -88,7 +88,7 @@ var Skills = {
           t = I18N.t('at_turret', { n: Math.min(L, 3) + 1 });
           if (L >= 4) t += ', ' + I18N.t('at_reactor', { n: D.life + (L - 3) * 18 });
         }
-        return t + ', ' + I18N.t('at_dr' + Math.min(L, 5));
+        return t + ', ' + I18N.t('at_dr' + Math.min(L + (p && p.char.turret ? 1 : 0), 5));
       },
     },
     {
@@ -323,6 +323,7 @@ var Skills = {
       if (s.rar === 'leg') { if (Game.time < 180) continue; w *= 1; }
       if (lvl > 0) w *= 1.35;
       if (s.id === 'turret' && player.char.turret) w *= 1.6;
+      if (player.char.gcd && /^(nova|disc|rocket|dome|shove|torpedo)$/.test(s.id)) w *= 1.3;
       if (s.syn) {
         for (var q = 0; q < s.syn.length; q++) {
           if (player.skills[s.syn[q]]) { w *= 1.55; break; }

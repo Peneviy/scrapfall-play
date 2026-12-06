@@ -741,7 +741,7 @@ var PF = {
   },
 
   reportScore: function (n) {
-    if (!this.gp) return;
+    if (!this.gp || this.noSave) return;
     try { this.gp.updateScore(Math.max(0, Math.floor(n))); } catch (e) {}
   },
 
@@ -756,7 +756,7 @@ var PF = {
   },
 
   lbSubmit: function (score) {
-    if (!this.lb || !this.authorized) return;
+    if (!this.lb || !this.authorized || this.noSave) return;
     try { this.lb.setLeaderboardScore(CFG.lb.name, Math.floor(score)); } catch (e) {}
   },
 

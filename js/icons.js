@@ -17,6 +17,11 @@ var Icons = {
     radius: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="10" stroke-dasharray="3 3"/>',
     tech: '<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9z"/><path d="M5 9H2M5 15H2M22 9h-3M22 15h-3"/>',
     regen: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M12 10.5v6M9 13.5h6"/>',
+    scoop: '<circle cx="14" cy="10" r="6.5"/><path d="M9.4 14.6L3 21"/><path d="M14 7.5v5M11.5 10h5"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 7.5l4 1.5v3c0 2.6-2 4.2-4 4.8-2-.6-4-2.2-4-4.8V9z"/>',
+    charge: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10.5v3"/><path d="M11.5 8.5l-3 4h4l-2 3"/>',
+    helm: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4.5M12 17.5V22M2 12h4.5M17.5 12H22M4.9 4.9l3.2 3.2M15.9 15.9l3.2 3.2M4.9 19.1l3.2-3.2M15.9 8.1l3.2-3.2"/>',
+    hold: '<path d="M3 11h18l-2.5 8h-13z"/><rect x="8" y="4" width="8" height="7"/><path d="M12 4v7"/>',
     ck_skins: '<path d="M14 4l6 6-8.5 8.5-6-6z"/><path d="M5.5 12.5L3 15c-.9.9-.9 2.6 0 3.5l2.5 2.5c.9.9 2.6.9 3.5 0l2.5-2.5"/><path d="M17 7l2.5-2.5"/>',
     ck_auras: '<ellipse cx="12" cy="16" rx="9.5" ry="4"/><ellipse cx="12" cy="16" rx="4.5" ry="1.7"/><path d="M6 10.5V8M12 9V4M18 10.5V8"/>',
     ck_shapes: '<path d="M12 2.5l2.8 6.7 6.7 2.8-6.7 2.8-2.8 6.7-2.8-6.7L2.5 12l6.7-2.8z"/>',
@@ -36,7 +41,9 @@ var Icons = {
     st_hp: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/>',
     st_spd: '<path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="M12 17l4.5-5.5"/><path d="M6 17h1.5M16.5 17H18M12 8.5V10"/>',
     st_armor: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 3v18M4.5 11.5h15"/>',
-    st_pickup: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M12 7.5l3.2 4.5-3.2 4.5-3.2-4.5z"/>'
+    st_pickup: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M12 7.5l3.2 4.5-3.2 4.5-3.2-4.5z"/>',
+    st_range: '<circle cx="8" cy="16" r="4.5"/><path d="M8 16L20 4M15 4h5v5"/>',
+    st_blade: '<path d="M5 19L18.5 5.5l1-2-2 1L4 18"/><path d="M3.5 15.5l5 5M5 19l-2 2"/>'
   },
 
   buffD: {

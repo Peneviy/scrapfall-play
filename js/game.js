@@ -190,7 +190,7 @@ var Game = {
     bonus = Math.floor(bonus * Save.mult().loot * this.player.char.loot);
     this.payout = this.runCoins + bonus;
     if (this.won) this.payout = Math.floor(this.payout * CFG.finale.winLoot);
-    if (this.doubled) this.payout *= 2;
+    if (this.doubled) this.payout *= CFG.ads.lootX;
     this.scoreParts.time = Math.floor(this.time * CFG.score.perSec);
     this.res = {
       score: this.finalScore(), time: this.time,
@@ -208,7 +208,8 @@ var Game = {
     this.res.coins = this.payout;
     this.res.best = Save.finishRun({
       score: this.res.score, time: this.res.time,
-      level: this.res.level, kills: this.res.kills, map: this.res.map
+      level: this.res.level, kills: this.res.kills, map: this.res.map,
+      car: this.player.char.id, kit: Content.kitOf(this.player)
     });
     Save.addCoins(this.payout);
     PF.lbSubmit(this.res.score);
@@ -304,6 +305,7 @@ var Game = {
       x: x, y: y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
       r: opts.r || 6, dmg: dmg, life: opts.life || 4.5, c: bd ? bd.trim : (color || CFG.col.spit),
       pw: !!opts.pw,
+      cur: opts.cur || null,
       spear: !!opts.spear,
       ang: ang,
       bc: bd ? bd.trim : null, bk: bd ? (bd.id === 'phantom' ? 1 : bd.id === 'queen' ? 2 : 0) : 0
@@ -317,7 +319,7 @@ var Game = {
     if (fit) Fit.step(dt);
     else UI.tickCtrlHint(dt);
     World.refresh(this.player.x, this.player.y, this.viewRadius() + 400);
-    if (World.sea && !fit && !World.shut) World.campTick();
+    if (World.camps.length && !fit && !World.shut) World.campTick();
     Player.update(this.player, dt);
     if (!fit) Enemies.director(dt);
     Enemies.update(dt);
@@ -366,6 +368,7 @@ var Game = {
       if (!b.pw && World.blocked(b.x, b.y)) { FX.spray(b.x, b.y, 0, 2, b.c, 90); this.ebullets.splice(i, 1); continue; }
       var rr = b.r + p.r;
       if (U.dist2(b.x, b.y, p.x, p.y) < rr * rr) {
+        if (b.cur) Enemies.curseHit(p, b.cur);
         p.hurt(b.dmg);
         FX.burst(b.x, b.y, 5, b.c, 140, 0.3, 3);
         this.ebullets.splice(i, 1);
@@ -416,11 +419,13 @@ var Game = {
       h.life -= dt;
       if (h.life <= 0) { this.heals.splice(i, 1); continue; }
       if (p.hp >= p.st.maxHp) continue;
+      if (p.st.scoop > 0) this.healPull(h, p, dt, p.r + h.r + 6 + p.st.scoop);
       var hd = this.turrets.length && Spells.N.drone.pickHeal > 0 ? Spells.droneNear(h.x, h.y, Spells.N.drone.pickHeal + h.r) : null;
       if (hd) FX.burst(hd.x, hd.y, 6, CFG.col.heal, 120, 0.35, 3);
       if (hd || U.dist2(h.x, h.y, p.x, p.y) < (p.r + h.r + 6) * (p.r + h.r + 6)) {
         p.heal(p.st.maxHp * 0.07);
         FX.text(p.x, p.y - 20, '+' + Math.round(p.st.maxHp * 0.07 * p.healK), CFG.col.heal, 15);
+        if (Player.pk(p) === 'heal') Player.cleanse(p);
         this.heals.splice(i, 1);
         Snd.play('coin');
       }
@@ -435,9 +440,10 @@ var Game = {
       d.life -= dt;
       d.bob += dt * 3;
       if (d.life <= 0) { this.drops.splice(i, 1); continue; }
-      var crateHeal = d.t === 'heal' && d.crate;
-      if ((p.st.grab > 0 || crateHeal) && !(d.t === 'heal' && p.hp >= p.st.maxHp)) this.pull(d, p, dt, crateHeal ? 230 : 0);
+      var crateHeal = d.t === 'heal' && d.crate, hk = d.t === 'heal' ? p.st.scoop : 0;
       var rr = p.r + d.r + 8;
+      if ((p.st.grab > 0 || crateHeal) && !(d.t === 'heal' && p.hp >= p.st.maxHp)) this.pull(d, p, dt, crateHeal ? 230 : 0, hk);
+      else if (hk > 0 && p.hp < p.st.maxHp) this.healPull(d, p, dt, rr + hk);
       if (U.dist2(d.x, d.y, p.x, p.y) > rr * rr) continue;
       if (d.t === 'heal' && p.hp >= p.st.maxHp) {
         if (!(p.fullT > 0)) { p.fullT = 5; FX.text(p.x, p.y - 30, I18N.t('hpFull'), CFG.col.heal, 15); }
@@ -448,8 +454,11 @@ var Game = {
     }
   },
 
-  pull: function (o, p, dt, min) {
-    var R = Math.max(p.st.grab > 0 ? 70 + 80 * p.st.grab : 0, p.st.pickup, min || 0), d = U.dist(o.x, o.y, p.x, p.y);
+  pull: function (o, p, dt, min, add) {
+    this.healPull(o, p, dt, Math.max(p.st.grab > 0 ? 70 + 80 * p.st.grab : 0, p.st.pickup, min || 0) + (add || 0));
+  },
+  healPull: function (o, p, dt, R) {
+    var d = U.dist(o.x, o.y, p.x, p.y);
     if (d >= R || d < 1) return;
     var sp = 420 * (1 - d / R) + 260, a = U.angleTo(o.x, o.y, p.x, p.y);
     o.x += Math.cos(a) * sp * dt;
@@ -468,8 +477,9 @@ var Game = {
       FX.text(p.x, p.y - 26, '+' + Math.round(p.st.maxHp * 0.25 * p.healK), CFG.col.heal, 15);
       Snd.play('coin');
     } else {
-      if (d.t === 'shield') p.buffs.shield = Math.min(6, p.buffs.shield + 3);
-      else p.buffs[d.t] = Math.min(28, Math.max(0, p.buffs[d.t]) + 14);
+      var B = p.bf;
+      if (d.t === 'shield') p.buffs.shield = Math.min(2 * B.hits, p.buffs.shield + B.hits);
+      else p.buffs[d.t] = Math.min(28 * B.t, Math.max(0, p.buffs[d.t]) + 14 * B.t);
       FX.ring(p.x, p.y, 10, 70, CFG.col.buff[d.t], 0.35, 3);
       FX.text(p.x, p.y - 26, I18N.t('buff_' + d.t), CFG.col.buff[d.t], 15);
       Snd.play('level');
@@ -840,7 +850,7 @@ var Game = {
     ctx.restore();
   },
 
-  _obIds: ['mute', 'frz', 'slow', 'net', 'zap', 'hook', 'harp', 'fire'],
+  _obIds: ['mute', 'frz', 'slow', 'net', 'zap', 'hook', 'harp', 'fire', 'jam', 'acid'],
   overBars: function (ctx, p, x, y, w, label) {
     var dmax = Spells.dashMax(p), cd = Spells.dashCd(p) || 1, i;
     var dn = (p.dashCdT <= 0 ? 1 : 0) + (dmax > 1 ? p.dashQ : 0);
@@ -895,10 +905,42 @@ var Game = {
     }
     var LK = Enemies.locks, ls = this._lm || (this._lm = { x: 0, y: 0, r: 70, bd: { trim: '' }, state: 'lair', phase: 0 });
     for (i = 0; i < LK.length; i++) {
-      if (LK[i].st !== 2 || LK[i].hx.length < Enemies.K.lock.big) continue;
-      ls.x = LK[i].x; ls.y = LK[i].y; ls.bd.trim = Enemies.heatHex(LK[i].heat);
+      if (LK[i].st !== 1 && LK[i].hx.length < Enemies.K.lock.big) continue;
+      ls.x = LK[i].x; ls.y = LK[i].y; ls.bd.trim = LK[i].st === 1 ? '#7ae0ff' : Enemies.heatHex(LK[i].heat);
       this.bossArrow(ctx, ls, s);
     }
+  },
+
+  HUD_SEL: '.hp-wrap, #buffStrip > *, #skillStrip > *, #abilityBar > *, .hud-row > *, #bossBar, #stageBar, #hudRight > *, #dashBtn',
+  hudBoxes: function () {
+    var now = performance.now(), B = this._hb || (this._hb = []);
+    if (now - (this._hbT || -1e9) < 400) return B;
+    this._hbT = now;
+    B.length = 0;
+    var cr = this.canvas.getBoundingClientRect();
+    if (!cr.width || !cr.height) return B;
+    var kx = this.w / cr.width, ky = this.h / cr.height, L = document.querySelectorAll(this.HUD_SEL);
+    for (var i = 0; i < L.length; i++) {
+      var q = L[i].getBoundingClientRect();
+      if (q.width < 2 || q.height < 2) continue;
+      B.push((q.left - cr.left) * kx, (q.top - cr.top) * ky, (q.right - cr.left) * kx, (q.bottom - cr.top) * ky);
+    }
+    return B;
+  },
+  arrowClear: function (cx, cy, a, r) {
+    var B = this.hudBoxes(), m = 16, ca = Math.cos(a), sa = Math.sin(a);
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < B.length; i += 4) {
+        var x0 = B[i] - m, y0 = B[i + 1] - m, x1 = B[i + 2] + m, y1 = B[i + 3] + m;
+        var px = cx + ca * r, py = cy + sa * r;
+        if (px < x0 || px > x1 || py < y0 || py > y1) continue;
+        if (cx > x0 && cx < x1 && cy > y0 && cy < y1) continue;
+        var tx = Math.abs(ca) > 1e-6 ? ((ca > 0 ? x0 : x1) - cx) / ca : -1e9;
+        var ty = Math.abs(sa) > 1e-6 ? ((sa > 0 ? y0 : y1) - cy) / sa : -1e9;
+        r = Math.max(30, Math.max(tx, ty) - 1);
+      }
+    }
+    return r;
   },
 
   bossArrow: function (ctx, boss, s) {
@@ -943,7 +985,7 @@ var Game = {
     var a = Math.atan2(sy - cy, sx - cx);
     var rx = Math.min(cx - pad, Math.abs(Math.cos(a)) > 0.001 ? Math.abs((cx - pad) / Math.cos(a)) : 1e9);
     var ry = Math.min(cy - pad, Math.abs(Math.sin(a)) > 0.001 ? Math.abs((cy - pad) / Math.sin(a)) : 1e9);
-    var r = Math.min(rx, ry);
+    var r = this.arrowClear(cx, cy, a, Math.min(rx, ry));
     var mx = cx + Math.cos(a) * r, my = cy + Math.sin(a) * r;
     var lair = boss.bd && boss.state !== 'fight' && boss.state !== 'rise';
 

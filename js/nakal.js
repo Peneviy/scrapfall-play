@@ -18,6 +18,13 @@ var Nakal = {
     Maps.rec(id).nakal = n === r ? -1 : n;
     Save.flush(true);
   },
+  won: function (id) {
+    var d = Save.data && Maps.rec(id);
+    if (!d) return -1;
+    if (typeof d.nkWon === 'number') return d.nkWon;
+    return Math.min(this.rank(id), d.wins | 0) - 1;
+  },
+  ranked: function (t, id) { return !(t > 0) || t <= this.won(id) + 1; },
   begin: function () { this.run = this.sel(); },
   tier: function () { return (window.Game && Game.running && this.run >= 0) ? this.run : this.sel(); },
   has: function (n) { return this.tier() >= n; },
@@ -30,6 +37,7 @@ var Nakal = {
 
   win: function () {
     var d = Maps.rec(), r = this.rank(), t = this.run >= 0 ? this.run : this.sel();
+    d.nkWon = Math.max(this.won(), t);
     if (t !== r || r >= this.max()) return 0;
     var keep = d.nakal;
     d.prestige = r + 1;

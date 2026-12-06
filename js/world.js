@@ -19,6 +19,7 @@ var World = {
   seen: {},
   K: {
     post: { fish: 0.25, town1: 0.5, town: 0.3, base: 0.6, hulk: 0.2, yard: 138, yardT: 16 },
+    out: { cell: 3, chance: 0.4, min: 1700, time: 60 },
     isle: { chance: 0.2, camp: 0.6, depth: 2400, tiers: 4, grow: 0.22 },
     camp: { spawn: 1100, wake: 240, drop: 2000, guards: 3, guardEvery: 3, guardsMax: 4, bossHp: 1.5,
             chest: 6, chestPerMin: 0.5, chestMax: 14,
@@ -113,6 +114,9 @@ var World = {
         var roll = r() * 12;
         c.crates[ci].loot = roll < 4 ? 'scrap' : (roll < 7 ? 'heal' : (roll < 9 ? 'rage' : (roll < 11 ? 'haste' : 'shield')));
       }
+      this.postApply(c, cx, cy);
+      var od = c.post && this.outDef(cx, cy);
+      if (od) c.camp = { x: od.x, y: od.y, st: 0, list: [], crates: c.crates, tier: od.tier, seed: od.seed, out: true, ring: c.post.ring };
     }
     if (this.arenas.length) this.arenaStrip(c, cx, cy);
     this.chunks[key] = c;
@@ -224,6 +228,28 @@ var World = {
     return d;
   },
 
+  outDef: function (cx, cy) {
+    var K = this.K.out, n = K.cell, h = n >> 1, sx = Math.floor((cx + h) / n), sy = Math.floor((cy + h) / n);
+    if (cx !== sx * n || cy !== sy * n) return null;
+    var r = this.rng(sx + 6151, sy - 1213);
+    if (r() >= K.chance) return null;
+    var b = this.block, x = cx * b + 230 + r() * (b - 460), y = cy * b + 230 + r() * (b - 460);
+    if (x * x + y * y < K.min * K.min) return null;
+    var t = Math.max(1, this.tier(x, y));
+    return { x: x, y: y, r: 900, tier: t, set: [{ x: x, y: y, r: 900, main: 1 }], seed: Math.floor(r() * 1e6), out: true };
+  },
+  outAt: function (x, y, pad) {
+    if (this.sea) return false;
+    var b = this.block, cx0 = Math.floor(x / b), cy0 = Math.floor(y / b);
+    for (var cx = cx0 - 1; cx <= cx0 + 1; cx++) {
+      for (var cy = cy0 - 1; cy <= cy0 + 1; cy++) {
+        var o = this.chunk(cx, cy).camp;
+        if (o && o.out && Math.abs(x - o.x) < o.ring + pad && Math.abs(y - o.y) < o.ring + pad) return true;
+      }
+    }
+    return false;
+  },
+
   inIsles: function (isles, x, y, pad) {
     for (var i = 0; i < isles.length; i++) {
       var q = isles[i], dx = x - q.x, dy = y - q.y, rr = q.r + pad;
@@ -235,7 +261,7 @@ var World = {
   postPlan: function (cx, cy) {
     var key = cx + ':' + cy, P = this.postDefs, d = P[key];
     if (d !== undefined) return d;
-    var def = this.isleDef(cx, cy);
+    var def = this.sea ? this.isleDef(cx, cy) : this.outDef(cx, cy);
     d = def ? this.postBuild(def, cx, cy) : null;
     if (this.nPosts > 1500) { P = this.postDefs = {}; this.nPosts = 0; }
     P[key] = d;
@@ -256,13 +282,15 @@ var World = {
     var ix = def.x, iy = def.y, R0 = def.r, set = def.set, Ry = K.yard + K.yardT * T, i, j, k;
     var dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
     var u = r(), hulk = T >= 2 && r() < K.hulk, kind = 'wild';
-    if (def.first) kind = 'fish';
+    var fence = def.out ? 'jwall' : 'bwall';
+    if (def.out) { kind = 'base'; hulk = false; }
+    else if (def.first) kind = 'fish';
     else if (T === 0) kind = u < K.fish ? 'fish' : 'wild';
     else if (T === 1) kind = u < K.fish ? 'fish' : (u < K.fish + K.town1 ? 'town' : 'wild');
     else kind = u < K.base ? 'base' : (u < K.base + K.town ? 'town' : 'wild');
     if (kind === 'wild' && !hulk) return null;
     var others = [];
-    for (i = -1; i <= 1; i++) {
+    for (i = -1; i <= 1 && !def.out; i++) {
       for (j = -1; j <= 1; j++) {
         var nd = (i || j) ? this.isleDef(cx + i, cy + j) : null;
         if (nd) others = others.concat(nd.set);
@@ -392,6 +420,7 @@ var World = {
       var H = Ry + 6, t = 16, E = H + t, bw = 104;
       for (k = 0; k < 4; k++) if (!land(ix + (k & 1 ? E : -E), iy + (k & 2 ? E : -E), 46)) return false;
       if (!far({ x: ix - E, y: iy - E, w: 2 * E, h: 2 * E }, 50)) return false;
+      if (def.out) { p.ring = E; p.clear = [{ x: ix - E - 70, y: iy - E - 70, w: 2 * E + 140, h: 2 * E + 140 }]; }
       var main = Math.floor(r() * 4), nb = T >= 3 || r() < 0.35 ? 2 : 1, second = (main + 1 + Math.floor(r() * 3)) % 4;
       var off = [(r() - 0.5) * H * 0.6, (r() - 0.5) * H * 0.6];
       var bs = -1, bl = 92 + r() * 16, bo = (r() - 0.5) * H * 0.5;
@@ -419,14 +448,14 @@ var World = {
         var from = -span;
         for (k = 0; k <= cuts.length; k++) {
           var to = k < cuts.length ? cuts[k][0] : span;
-          if (to - from >= 20) wall(at(D, H + t / 2, (from + to) / 2, t, to - from), 'bwall');
+          if (to - from >= 20) wall(at(D, H + t / 2, (from + to) / 2, t, to - from), fence);
           if (k < cuts.length) from = cuts[k][1];
         }
         if (sd === bs) wall(at(D, (H - 2 + E + 36) / 2, bo, E + 36 - (H - 2), bl), 'bunker', { door: [-D[0], -D[1]] });
       }
       for (k = 0; k < p.walls.length; k++) {
         var w0 = p.walls[k];
-        if (w0.kind !== 'bwall') continue;
+        if (w0.kind !== fence) continue;
         var hor = w0.w >= w0.h, lo0 = hor ? w0.x : w0.y, hi0 = lo0 + (hor ? w0.w : w0.h);
         w0.gap = [0, 0];
         for (j = 0; j < gaps.length; j++) {
@@ -494,7 +523,18 @@ var World = {
       return false;
     };
 
-    if (kind === 'base' && !base()) { p.walls.length = 0; no.length = 0; kind = p.kind = 'town'; }
+    if (kind === 'base' && !base()) {
+      if (def.out) return null;
+      p.walls.length = 0; no.length = 0; kind = p.kind = 'town';
+    }
+    if (def.out) {
+      var fa = r() * 6.283;
+      fire(ix + Math.cos(fa) * Ry * 0.62, iy + Math.sin(fa) * Ry * 0.62);
+      for (k = 0; k < 2; k++) {
+        var sa2 = fa + 2 + k * 1.6 + r() * 0.6, sd2 = Ry * (0.6 + r() * 0.25);
+        prop('stack', ix + Math.cos(sa2) * sd2, iy + Math.sin(sa2) * sd2, r() * 6.28, 10);
+      }
+    }
     if (kind === 'town' && !town()) kind = p.kind = 'wild';
     if (kind === 'fish' && !fish()) kind = p.kind = 'wild';
     if (hulk) ship();
@@ -502,20 +542,21 @@ var World = {
   },
 
   postApply: function (c, cx, cy) {
-    var b = this.block, ox = cx * b, oy = cy * b, i, j, k, w, near = [];
+    var b = this.block, ox = cx * b, oy = cy * b, i, j, k, w, near = [], clr = [];
     var own = this.postPlan(cx, cy);
     for (i = -1; i <= 1; i++) {
       for (j = -1; j <= 1; j++) {
         var np = (i || j) ? this.postPlan(cx + i, cy + j) : own;
         if (!np) continue;
+        if (np.clear) clr = clr.concat(np.clear);
         for (k = 0; k < np.walls.length; k++) {
           w = np.walls[k];
           if (w.x < ox + b + 40 && w.x + w.w > ox - 40 && w.y < oy + b + 40 && w.y + w.h > oy - 40) near.push(w);
         }
       }
     }
-    if (!near.length) return;
-    for (i = c.walls.length - 1; i >= 0; i--) if (this.rectHit(near, c.walls[i], 12)) c.walls.splice(i, 1);
+    if (!near.length && !clr.length) return;
+    for (i = c.walls.length - 1; i >= 0; i--) if (this.rectHit(near, c.walls[i], 12) || this.rectHit(clr, c.walls[i], 0)) c.walls.splice(i, 1);
     for (i = c.crates.length - 1; i >= 0; i--) {
       var o = c.crates[i];
       if (!this.inWalls(near, o.x, o.y, o.r + 10)) continue;
@@ -552,6 +593,7 @@ var World = {
     for (i = 0; i < this.camps.length; i++) {
       var c = this.camps[i], d2 = U.dist2(p.x, p.y, c.x, c.y);
       if (c.st === 0) {
+        if (c.out && Game.time < this.K.out.time) continue;
         if (d2 < K.spawn * K.spawn && d2 > 420 * 420) this.campSpawn(c);
       } else if (c.st === 1) {
         if (d2 > K.drop * K.drop) {
@@ -624,9 +666,11 @@ var World = {
     FX.shake(2);
     Snd.play('crateBreak');
     var n = Math.min(K.chestMax + K.tierMax * T, Math.round((K.chest + Game.time / 60 * K.chestPerMin) * (1 + K.tierChest * T)));
+    var hold = Game.player ? Game.player.st.hold : 0;
     for (i = 0; i < n; i++) {
       var a = i / n * 6.283, rad = 30 + (i % (n > 14 ? 3 : 2)) * 16;
       Game.drops.push({ x: c.x + Math.cos(a) * rad, y: c.y + Math.sin(a) * rad, r: 13, t: 'scrap', life: 45, bob: i, crate: true });
+      if (hold > 0 && Math.random() < hold) Game.drops.push({ x: c.x + Math.cos(a + 0.2) * (rad + 22), y: c.y + Math.sin(a + 0.2) * (rad + 22), r: 13, t: 'scrap', life: 45, bob: i + 1, crate: true });
     }
     Game.drops.push({ x: c.x, y: c.y, r: 13, t: 'heal', life: 45, bob: 0, crate: true });
     if (T >= K.buff) {
@@ -1033,7 +1077,7 @@ var World = {
 
   postCol: {
     hut: ['#5a4636', '#8a6a45', '#a07c52'], pier: ['#4a3a2c', '#7a6248', '#8a6a45'],
-    bwall: ['#5f5d58', '#8a877f', '#a8a49a'], bunker: ['#5f5d58', '#8d8a80', '#a8a49a'],
+    bwall: ['#5f5d58', '#8a877f', '#a8a49a'], jwall: ['#4a2a22', '#7a4a2a', '#8a6a2f'], bunker: ['#5f5d58', '#8d8a80', '#a8a49a'],
     blocks: ['#4d4b47', '#7f7c74', '#9a978f'], tower: ['#4a3e34', '#6b4f33', '#8a6a45'],
     mast: ['#7a3424', '#cfc8b4', '#a8402c'], cont: ['#4a2a22', '#7a3424', '#a0503a'],
     hulk: ['#3a2a24', '#5a3a2c', '#8a4a2a'],

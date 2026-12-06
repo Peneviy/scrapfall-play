@@ -705,6 +705,7 @@ var View3D = {
       add(tur, m.turret.geo, mat); add(tur, m.turret.glow, glow); add(tur, m.barrel.geo, mat);
       tur.rotation.y = 0.35;
       g.add(tur);
+      g.userData.tur = tur;
     } else {
       var bm = Models.boss(Bosses.byId(id));
       add(g, bm.main.geo, mat); add(g, bm.main.glow, glow);
@@ -729,12 +730,38 @@ var View3D = {
     return g;
   },
 
-  thumb: function (canvas, kind, id, skin, ang, dark, gun, size) {
+  thumbKit: function (id, skin, gun, kit) {
+    var th = this.thumbInit(), e = {}, i, self = this;
+    for (i = 0; i < (kit.e || []).length; i++) e[kit.e[i]] = 1;
+    var key = id + ':' + skin + ':' + gun + ':' + this.hull() + ':' + JSON.stringify(kit.s) + ':' + (kit.e || []).join();
+    var kc = th.kits || (th.kits = []);
+    for (i = 0; i < kc.length; i++) if (kc[i].key === key) return kc[i];
+    var k = Models.kit(id, Content.skin(skin), gun || 'pistol', this.hull(), kit.s, e);
+    var it = { key: key, ch: [], tu: [] };
+    var put = function (arr, part) {
+      if (part.geo) arr.push(new THREE.Mesh(part.geo, self.matLit));
+      if (part.glow) arr.push(new THREE.Mesh(part.glow, self.matGlow));
+    };
+    put(it.ch, k.chassis); put(it.tu, k.turret); put(it.tu, k.barrel);
+    kc.push(it);
+    if (kc.length > 12) {
+      var old = kc.shift();
+      old.ch.concat(old.tu).forEach(function (m) { m.geometry.dispose(); });
+    }
+    return it;
+  },
+
+  thumb: function (canvas, kind, id, skin, ang, dark, gun, size, kit) {
     if (!this.on) return false;
-    var th = this.thumbInit();
+    var th = this.thumbInit(), i;
     size = size || 256;
     if (th.size !== size) { th.size = size; th.r.setSize(size, size, false); }
     var obj = this.thumbModel(kind, id, skin, dark, gun);
+    var kt = kind === 'car' && kit && kit.s ? this.thumbKit(id, skin, gun, kit) : null;
+    if (kt) {
+      for (i = 0; i < kt.ch.length; i++) obj.add(kt.ch[i]);
+      for (i = 0; i < kt.tu.length; i++) obj.userData.tur.add(kt.tu[i]);
+    }
     th.s.add(obj);
     obj.rotation.y = ang === undefined ? -0.7 : ang;
     var far = kind === 'car' ? 7.6 : 8.6;
@@ -742,6 +769,10 @@ var View3D = {
     th.cam.lookAt(0, kind === 'car' ? 0.55 : 0.95, 0);
     th.r.render(th.s, th.cam);
     th.s.remove(obj);
+    if (kt) {
+      for (i = 0; i < kt.ch.length; i++) obj.remove(kt.ch[i]);
+      for (i = 0; i < kt.tu.length; i++) obj.userData.tur.remove(kt.tu[i]);
+    }
     var g = canvas.getContext('2d');
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.drawImage(th.r.domElement, 0, 0, canvas.width, canvas.height);
@@ -850,6 +881,7 @@ var View3D = {
           var kq = pst.keep[i];
           if (U.dist2(x, y, kq.x, kq.y) < (kq.r + pad) * (kq.r + pad)) return false;
         }
+        if (pst.ring && U.dist2(x, y, pst.x, pst.y) < 100 * 100) return false;
       }
       return !(cx === 0 && cy === 0 && x * x + y * y < 140 * 140);
     };
@@ -927,12 +959,12 @@ var View3D = {
           res.props.push({ k: pk, x: qx2, y: qy2, a: prot, s: pz, c: Models.color(palettes[pk][Math.floor(pc * 3)]) });
         }
       }
-      if (pst) {
-        var wh = Models.color('#ffffff');
-        for (i = 0; i < pst.props.length; i++) {
-          var pp = pst.props[i];
-          res.props.push({ k: pp.k, x: pp.x, y: pp.y, a: pp.a, s: pp.s, c: wh });
-        }
+    }
+    if (pst) {
+      var wh = Models.color('#ffffff');
+      for (i = 0; i < pst.props.length; i++) {
+        var pp = pst.props[i];
+        res.props.push({ k: pp.k, x: pp.x, y: pp.y, a: pp.a, s: pp.s, c: wh });
       }
     }
     res.wires = [];
@@ -1459,17 +1491,39 @@ var View3D = {
         this.glows.disc(sg, Models.color(e.def.trim), 0, 1.4, 1, 0.6 * swell);
       }
       var sink = e.def.sea && e.cast ? this.sinkK(e) : 0;
+      var bma = t - (e.drAt || -9), bmx = 0, bmy = 0;
+      if (bma >= 0 && bma < 0.16) { var bmk = r * 0.5 * Math.sin(bma / 0.16 * Math.PI); bmx = Math.cos(e.drA) * bmk; bmy = Math.sin(e.drA) * bmk; }
       var k;
       if (e.def.roller) {
         var jx = e.roll === 1 ? Math.sin(t * 70) * 2.5 : 0;
-        k = b.putR(e.x + jx, ball ? r * (0.58 + Math.sin(t * 2.3 + e.phase) * 0.04) : r * 0.75, e.y, 0, -e.ang, -e.spin, r);
+        k = b.putR(e.x + jx + bmx, ball ? r * (0.58 + Math.sin(t * 2.3 + e.phase) * 0.04) : r * 0.75, e.y + bmy, 0, -e.ang, -e.spin, r);
       } else {
-        k = b.putR(e.x, hover + hop - sink * r * 1.4, e.y, afloat ? Math.sin(t * 1.7 + e.phase) * 0.06 : Math.sin(ph) * 0.07, nest ? e.phase : -e.ang,
+        k = b.putR(e.x + bmx, hover + hop - sink * r * 1.4, e.y + bmy, afloat ? Math.sin(t * 1.7 + e.phase) * 0.06 : Math.sin(ph) * 0.07, nest ? e.phase : -e.ang,
           afloat ? Math.cos(t * 1.4 + e.phase) * 0.05 : (nest ? 0 : Math.cos(ph * 2) * 0.03), r);
       }
       if (k < 0) continue;
+      var ica = e.frz > 0 ? 0 : t - (e.chillAt || -9), bra = t - (e.burnAt || -9);
       if (e.flash > 0 || blink || (swell > 0 && e.def.larva && Math.sin(t * 40) > 0)) b.tint(k, white, 6);
+      else if (e.frz > 0 || (ica >= 0 && ica < 1.2)) b.tint(k, this.markCol('#8fe4ff'), e.frz > 0 ? 1.5 : 1.5 - ica * 0.35);
+      else if (bra >= 0 && bra < 0.6) {
+        var bc = this._bc || (this._bc = new THREE.Color()), bw = 0.5 + 0.5 * Math.sin(t * 13 + e.phase), bk = 1 - bra / 0.6;
+        bc.setRGB(1.5, 0.6 + bw * 0.2, 0.4);
+        b.tint(k, bc, 1);
+        bc.setRGB(1, 0.3 + bw * 0.5, 0.06);
+        this.halo(e.x, r * 2, e.y, r * 1.9, bc, 0.8 * bk);
+        var bg = this.glows.put(e.x, 1, e.y, 0, r * 2.1, 1, r * 2.1);
+        if (bg >= 0) this.glows.disc(bg, bc, 0, 1.4, 1, 0.55 * bk);
+      }
       else if (e.def.hooker && e.cast >= 2) b.tint(k, this.markCol(e.def.trim), 2.4);
+      else if (e.cur) {
+        var cc = this.markCol(Enemies.K.cur[e.cur].c), cw = 0.5 + 0.5 * Math.sin(t * 6 + e.phase);
+        b.tint(k, cc, 1.8);
+        this.halo(e.x, r * 2, e.y, r * 1.8, cc, 0.5 + 0.35 * cw);
+        var cg = this.glows.put(e.x, 1, e.y, 0, r * 2.6, 1, r * 2.6);
+        if (cg >= 0) this.glows.disc(cg, cc, 0, 1.4, 1, 0.5 + 0.3 * cw);
+        var cr = this.rings.put(e.x, 2, e.y, 0, r * 1.9, 1, r * 1.9);
+        if (cr >= 0) this.rings.disc(cr, cc, 0.2, 0, 0.1, 0.6 + 0.3 * cw);
+      }
       else if (e.elite) {
         if (e.esp === 1) b.tint(k, this.espCol(1), 1.25);
         else if (e.esp === 3 && Math.sin(t * 9) > 0.4) b.tint(k, this.espCol(3), 1.8);
@@ -1495,6 +1549,7 @@ var View3D = {
         this.strips.strip(wk, this.foamCol || (this.foamCol = Models.color('#e8fbff')), wl, -wl * 0.8, 1, 0.5);
       }
       if (e.elite) {
+        this.saber(e, r, t);
         var g = this.glows.put(e.x, 1, e.y, 0, r * 2.2, 1, r * 2.2);
         if (e.esp === 1 || e.esp === 3) this.glows.disc(g, this.espCol(e.esp), 0, 1.6, 1, e.esp === 3 ? 0.5 + 0.35 * Math.sin(t * 9) : 0.6);
         else this.glows.disc(g, purple, 0, 1.6, 1, 0.55);
@@ -2112,6 +2167,20 @@ var View3D = {
     }
   },
 
+  saber: function (e, r, t) {
+    var col = e.esp === 1 || e.esp === 3 ? this.espCol(e.esp) : this.markCol('#d08cff');
+    var pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < 140 * 140;
+    var sw = near ? Math.sin(t * 9 + e.phase) * 1.1 : Math.sin(t * 3 + e.phase) * 0.25;
+    var ha = e.ang + Math.PI / 2, hx = e.x + Math.cos(ha) * r * 0.75, hy = e.y + Math.sin(ha) * r * 0.75;
+    var ba = e.ang + (near ? 0.2 : 0.55) + sw, L = r * 2.4, h = r * 1.3;
+    var tx = hx + Math.cos(ba) * L, ty = hy + Math.sin(ba) * L;
+    var gl = this.strips.line(hx, hy, tx, ty, r * 0.85, h);
+    this.strips.strip(gl, col, L, 0, 1, 1);
+    var cr = this.strips.line(hx, hy, tx, ty, r * 0.26, h + 0.2);
+    this.strips.strip(cr, this.markCol('#ffffff'), L, 0, 1, 1);
+    this.halo((hx + tx) / 2, h, (hy + ty) / 2, L * 0.7, col, 0.5);
+  },
+
   markCol: function (c) {
     var cc = this.markCols || (this.markCols = {});
     return cc[c] || (cc[c] = Models.color(c));
@@ -2442,18 +2511,26 @@ var View3D = {
     }
 
     if (p.st.orbit > 0) {
-      var mill = p.millK > 0, tech = Models.color(mill ? '#f2c46a' : CFG.col.tech), bs = mill ? 15 : 11;
+      var mill = p.millK > 0, tech = Models.color(mill ? '#f2c46a' : CFG.col.tech), bs = mill ? 8.5 : 6;
+      var oc = this._oc || (this._oc = new THREE.Color()), ot = Game.time;
+      oc.copy(tech).lerp(this.markCol('#ffffff'), 0.55);
       for (var o = 0; o < p.st.orbit; o++) {
         var a = p.orbA + o / p.st.orbit * Math.PI * 2;
         var ox = p.x + Math.cos(a) * p.orbR, oy = p.y + Math.sin(a) * p.orbR;
-        this.blades.put(ox, 14, oy, Game.time * (mill ? 24 : 16) + o, bs, bs, bs);
-        this.halo(ox, 14, oy, mill ? 30 : 20, tech, mill ? 0.8 : 0.6);
-        if (mill) {
-          var og = this.glows.put(ox, 1.3, oy, 0, 26, 1, 26);
-          this.glows.disc(og, tech, 0, 1.4, 1, 0.4);
+        var pu = 1 + 0.14 * Math.sin(ot * 11 + o * 1.7), oz = bs * pu;
+        var ol = this.postLights.put(ox, 14, oy, ot * 3, oz, oz, oz);
+        this.postLights.tint(ol, oc, 1.7);
+        this.halo(ox, 14, oy, (mill ? 36 : 27) * pu, tech, mill ? 0.95 : 0.8);
+        var og = this.glows.put(ox, 1.3, oy, 0, mill ? 30 : 22, 1, mill ? 30 : 22);
+        this.glows.disc(og, tech, 0, 1.4, 1, mill ? 0.5 : 0.35);
+        var ta = a - (mill ? 0.3 : 0.45), tx0 = p.x + Math.cos(ta) * p.orbR, ty0 = p.y + Math.sin(ta) * p.orbR;
+        var ok = this.strips.line(tx0, ty0, ox, oy, oz * 1.3, 14);
+        this.strips.strip(ok, tech, U.dist(tx0, ty0, ox, oy), -U.dist(tx0, ty0, ox, oy) * 0.9, 1, 0.55);
+        for (var oq = 0; oq < 3; oq++) {
+          var qa = ot * 9 + oq * 2.094 + o, qr = oz * 1.7;
+          var om = this.motes.put(ox + Math.cos(qa) * qr, 14 + Math.sin(qa * 1.3) * oz, oy + Math.sin(qa) * qr, qa, 1.6, 1.6, 1.6);
+          this.motes.tint(om, oc, 2);
         }
-        var os = this.shadows.put(ox + 4, 0.6, oy + 4, 0, 11, 1, 11);
-        this.shadows.disc(os, null, 0, 1, 1, 0.35);
       }
     }
 
@@ -2660,6 +2737,8 @@ var View3D = {
     var hot = this.colCrit, red = this.colFoe;
     var L = this.shotLook(), t = Game.time, c = this._c;
     var tint = L.col, halo = L.halo || tint, tk = L.k, ha = L.halo ? 0.8 : 0.6;
+    var crowd = U.clamp((list.length - 40) / 80, 0, 1), sz = 1 - 0.2 * crowd;
+    tk *= 1 - 0.4 * crowd; ha *= 1 - 0.75 * crowd;
     var set = L.shape === 'bolt' ? null : this.shotSet(L.shape, !!L.halo), spin = set ? set.spin : 0;
     var shell = !set && L.halo ? (this.cosB.hot || this.cosMake('hot')) : null;
     var tail = L.tail, streak = null, P = Game.player;
@@ -2672,7 +2751,7 @@ var View3D = {
     for (i = 0; i < list.length; i++) {
       b = list[i];
       var a = Math.atan2(b.vy, b.vx);
-      var r = U.clamp(b.r, 3, 6) * (b.crit ? 1.3 : 1);
+      var r = U.clamp(b.r, 3, 6) * (b.crit ? 1.3 : 1) * sz;
       if (L.hue) tint = halo = c.setHSL(Cos.shotHue(t, b.x, b.y) / 360, 1, 0.66, THREE.SRGBColorSpace);
       if (set) {
         k = set.body.put(b.x, 13, b.y, spin ? a + t * spin : a, r, r, r);
@@ -3059,6 +3138,23 @@ var View3D = {
           this.motes.tint(sm, white, 2 * (1 - sph));
         }
       }
+      var spk = this.markCol('#ffd890'), den = Game.enemies;
+      for (var di = 0; di < den.length; di++) {
+        var de = den[di], dage = t - (de.drAt || -9);
+        if (dage < 0 || dage > 0.22 || de.dead) continue;
+        var dq = dage / 0.22, cx = de.x - Math.cos(de.drA) * de.r, cy = de.y - Math.sin(de.drA) * de.r;
+        for (var dj = 0; dj < 6; dj++) {
+          var dsa = de.drA + Math.PI + (dj % 2 ? 1 : -1) * (0.9 + (dj >> 1) * 0.35), dsl = 6 + dq * (30 + (dj >> 1) * 10);
+          var dm = this.motes.put(cx + Math.cos(dsa) * dsl, 10 + Math.sin(dq * 3) * 9, cy + Math.sin(dsa) * dsl, dsa, 4.2, 1.6, 1.6);
+          if (dm < 0) break;
+          this.motes.tint(dm, dj < 2 ? white : spk, 2.8 * (1 - dq));
+        }
+        if (dage < 0.14) {
+          var dr = this.rings.put(cx, 10, cy, 0, 8 + dq * 46, 1, 8 + dq * 46);
+          this.rings.disc(dr, spk, 0.22, 0, 0, 1 - dq * 1.5);
+          this.halo(cx, 10, cy, 30, spk, 1 - dq);
+        }
+      }
     }
     for (i = 0; i < T.mines.length; i++) {
       var m = T.mines[i], on = m.arm <= 0, bl = on && Math.floor(t * 6) % 2 === 0;
@@ -3255,12 +3351,13 @@ var View3D = {
     var S = Spells, i, k, t = Game.time, white = Models.color('#ffffff');
     var cc = this.spCol || (this.spCol = {
       saw: Models.color('#ff9a3c'), gold: Models.color('#f2c46a'), rk: Models.color('#ff9a3c'),
-      dome: Models.color('#7ee0ff'), mir: Models.color('#e8f4ff'), ram: Models.color('#ffb35c')
+      dome: Models.color('#7ee0ff'), mir: Models.color('#e8f4ff'), ram: Models.color('#ffb35c'),
+      off: Models.color('#a070ff')
     });
     for (i = 0; i < S.saws.length; i++) {
-      var s = S.saws[i], ss = s.circ ? 17 : 13, sc = s.circ ? cc.gold : cc.saw;
-      this.saws.put(s.x, 12, s.y, s.spin, ss, ss, ss);
-      this.halo(s.x, 12, s.y, ss * 1.8, sc, 0.6);
+      var s = S.saws[i], ss = s.circ ? 17 : 13, sc = s.off ? cc.off : (s.circ ? cc.gold : cc.saw);
+      this.saws.put(s.x, s.off ? 3 : 12, s.y, s.spin, ss, ss, ss);
+      if (!s.off) this.halo(s.x, 12, s.y, ss * 1.8, sc, 0.6);
       var sg = this.glows.put(s.x, 1.2, s.y, 0, ss * 1.6, 1, ss * 1.6);
       this.glows.disc(sg, sc, 0, 1.4, 1, 0.45);
     }

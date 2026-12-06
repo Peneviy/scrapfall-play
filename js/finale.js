@@ -10,11 +10,14 @@ var Finale = {
   reps: [],
   repN: 0,
   repWait: 0,
+  chaosT: 0,
+  chaosN: 0,
 
   start: function () {
     this.stage = 'bosses'; this.t = 0; this.frozenAt = -1; this.frozenDur = 0;
     this.eliteT = 0; this.red = 0; this.marks = {};
     this.t0 = 0; this.reps = []; this.repN = 0; this.repWait = 0;
+    this.chaosT = 0; this.chaosN = 0;
     Game.endless = false; Game.won = false; Game.pendingWin = false;
     var sd = this.seedNext != null ? this.seedNext : (Date.now() ^ ((Save.data && Save.data.runs) | 0) * 7919);
     this.seedNext = null;
@@ -35,6 +38,14 @@ var Finale = {
   },
 
   frenzy: function () { return this.stage === 'frenzy'; },
+  crowd: function () { return this.stage === 'frenzy' || this.stage === 'endless'; },
+  chaosLv: function () { return this.stage === 'endless' ? 1 + Math.floor((Game.time - this.chaosT) / CFG.finale.chaos.every) : 0; },
+  foeK: function (k) {
+    var F = CFG.finale;
+    if (this.stage === 'frenzy') return F.hot[k];
+    if (this.stage === 'endless') return 1 + F.chaos[k] * this.chaosLv();
+    return 1;
+  },
   growT: function () { return this.frozenAt >= 0 ? this.frozenAt : Game.time - this.frozenDur; },
   freeze: function () { if (this.frozenAt < 0) this.frozenAt = Game.time - this.frozenDur; },
   thaw: function () { if (this.frozenAt >= 0) { this.frozenDur = Game.time - this.frozenAt; this.frozenAt = -1; } },
@@ -48,8 +59,9 @@ var Finale = {
   tick: function (dt) {
     dt = dt || Game.fixed;
     var hot = this.stage === 'frenzy' || this.stage === 'queen';
-    this.red = U.clamp(this.red + (hot ? dt * 0.5 : -dt * 0.35), 0, 1);
-    if (Game.endless) return false;
+    var redTo = hot ? 1 : (Game.endless ? Math.min(1, 0.2 + 0.1 * this.chaosLv()) : 0);
+    this.red = this.red < redTo ? Math.min(redTo, this.red + dt * 0.5) : Math.max(redTo, this.red - dt * 0.35);
+    if (Game.endless) { this.chaosTick(); return false; }
     if (this.stage === 'bosses') {
       if (Game.bossIndex < Bosses.list.length) return false;
       if (!this.bossLeft()) {
@@ -246,9 +258,40 @@ var Finale = {
     Game.endless = true;
     this.thaw();
     Game.stageT0 = Game.time;
+    this.chaosT = Game.time; this.chaosN = 1;
+    this.chaosRing();
+  },
+
+  chaosRing: function () {
+    var C = CFG.finale.chaos, p = Game.player, n = C.ring, pool = Enemies.flagPool(), i;
+    for (i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2, d = U.rand(300, 380);
+      var e = Enemies.summon(pool[Math.floor(Math.random() * pool.length)], p.x + Math.cos(a) * d, p.y + Math.sin(a) * d);
+      if (e) e.wave = true;
+    }
+    for (i = 0; i < C.elites; i++) this.elite(null);
+    FX.ring(p.x, p.y, 40, 420, '#ff4a2a', 0.9, 8, true);
+    FX.shake(14);
+    Snd.play('frenzy');
+    UI.banner(I18N.t('chaosKind'), I18N.t('chaosName', { n: 1 }));
+  },
+
+  chaosTick: function () {
+    var lv = this.chaosLv();
+    if (lv <= this.chaosN) return;
+    this.chaosN = lv;
+    var p = Game.player;
+    FX.ring(p.x, p.y, 30, 300, '#ff4a2a', 0.6, 5, true);
+    FX.shake(6);
+    Snd.play('phase');
+    UI.toast(I18N.t('chaosUp', { n: lv, k: Math.round(this.foeK('hp') * 100) }));
   },
 
   goal: function () {
+    if (this.stage === 'endless') {
+      var C = CFG.finale.chaos, next = this.chaosT + this.chaosLv() * C.every;
+      return I18N.t('chaosGoal', { n: this.chaosLv(), t: U.time(Math.max(0, Math.ceil(next - Game.time))) });
+    }
     if (this.stage !== 'wait' && this.stage !== 'frenzy') return null;
     var left = U.time(Math.max(0, Math.ceil(this.t - Game.time)));
     return I18N.t(this.stage === 'wait' ? 'frenzySoon' : 'frenzyLeft', { t: left });
@@ -258,22 +301,28 @@ var Finale = {
     var W = {
       ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА · держись {t}',
         queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winNext: 'Дальше', winTake: 'Забрать добычу',
-        winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен' },
+        winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен',
+        chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n} · злее через {t}' },
       en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER · hold on {t}',
         queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winNext: 'Keep going', winTake: 'Take the loot',
-        winsN: 'Wins: {n}', breakWin: 'Victory', winLootX: 'scrap x2', overWon: 'Raid over' },
+        winsN: 'Wins: {n}', breakWin: 'Victory', winLootX: 'scrap x2', overWon: 'Raid over',
+        chaosKind: 'After victory', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: enemies tougher, health {k}%', chaosGoal: 'CHAOS {n} · angrier in {t}' },
       tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU · dayan {t}',
         queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winNext: 'Devam et', winTake: 'Ganimeti al',
-        winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti' },
+        winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti',
+        chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can {k}%', chaosGoal: 'KAOS {n} · {t} sonra daha sert' },
       de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE · halte durch {t}',
         queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winNext: 'Weiter', winTake: 'Beute nehmen',
-        winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei' },
+        winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei',
+        chaosKind: 'Nach dem Sieg', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: Gegner zäher, Leben {k}%', chaosGoal: 'CHAOS {n} · härter in {t}' },
       es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO · aguanta {t}',
         queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winNext: 'Seguir', winTake: 'Llevar el botín',
-        winsN: 'Victorias: {n}', breakWin: 'Victoria', winLootX: 'chatarra x2', overWon: 'Incursión terminada' },
+        winsN: 'Victorias: {n}', breakWin: 'Victoria', winLootX: 'chatarra x2', overWon: 'Incursión terminada',
+        chaosKind: 'Tras la victoria', chaosName: 'CAOS', chaosUp: 'CAOS {n}: enemigos más duros, vida {k}%', chaosGoal: 'CAOS {n} · más duro en {t}' },
       pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA · aguente {t}',
         queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winNext: 'Continuar', winTake: 'Pegar o saque',
-        winsN: 'Vitórias: {n}', breakWin: 'Vitória', winLootX: 'sucata x2', overWon: 'Incursão encerrada' }
+        winsN: 'Vitórias: {n}', breakWin: 'Vitória', winLootX: 'sucata x2', overWon: 'Incursão encerrada',
+        chaosKind: 'Após a vitória', chaosName: 'CAOS', chaosUp: 'CAOS {n}: inimigos mais duros, vida {k}%', chaosGoal: 'CAOS {n} · mais duro em {t}' }
     };
     for (var l in W) {
       if (!I18N[l]) continue;

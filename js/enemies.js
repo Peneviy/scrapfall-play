@@ -50,13 +50,18 @@ var Enemies = {
 
   K: {
     nests: 2,
+    cur: {
+      jam: { types: ['runner', 'charger'], from: 420, chance: 0.2, t: 3, k: 0.6, c: '#ff2a8a' },
+      acid: { types: ['spitter'], from: 540, chance: 0.35, t: 4, k: 0.7, c: '#c8ff3a' }
+    },
     spitAim: 0.45,
     beetle: { every: 6, n: 3, flank: 150, touchK: 0.4, fuseD: 60, fuse: 1.0, shell: 0.7, r: 110, foeDmg: 25, c: '#ff3b3b' },
     link: { every: 10, n: 4, gap: 92, ropeMax: 240, ropeK: 1.5, slow: 1.2, ropeCd: 1.0, pass: 7, passTell: 0.6, orbit: 120, max: 3,
       grow: [480, 720, 960],
       taut: 190, snapT: 0.5, wrapOn: 420, wrapOff: 600, wrapR: 135, wrapIn: 55, wrapSpin: 0.3, wrapSp: 1.4 },
-    lock: { from: [330, 540, 780], gap: 60, near: 1100, R: 42, hexR: 40, gather: 170, come: 420, formMax: 4, turn: 0.5, stuck: 1.5, ghost: 2.5, ring2: 10, out: 12,
+    lock: { from: [330, 540, 780], gap: 60, near: 1100, R: 42, hexR: 40, gather: 170, come: 420, formMax: 6, turn: 0.5, stuck: 1.5, ghost: 2.5, ring2: 10, out: 12,
       grow: 600, cellEvery: 55, chainEvery: 75, cells: 7, links: 24, joinMax: 8, big: 4, bigTurn: 0.6,
+      edge: 0.72, formMin: 4,
       heatFrom: 600, h0: 0.2, n0: 4, n1: 18, hot: 0.3, burnK: 1.4, fire: 3, fireK: 0.12, burnR: 12,
       payCells: 5, payCoins: 4, payXp: 15, payScore: 60 },
     roller: { every: 20, cd: 8, first: [2.5, 4], near: 620, tell: 1.0, sp: 560, len: 1300, hit: 0.35, stun: 1.2, max: 2, c: '#ffb35c' },
@@ -118,13 +123,27 @@ var Enemies = {
       if (Game.time < this.fromT(this.defs[k])) continue;
       if ((T[k] -= dt) > 0) continue;
       T[k] = K[k].every;
-      if (k === 'link' && this.freeChains() >= (this.seaK() ? K.sea.net.max : K.link.max)) continue;
+      if (k === 'link' && this.freeChains() >= (this.seaK() ? K.sea.net.max : K.link.max)) {
+        var lp = this.seaK() ? null : this.lockPlan();
+        if (lp) this.lockStart(lp, this.farChain());
+        continue;
+      }
       if (k === 'roller' && this.nRoll >= K.roller.max) continue;
       if (this.defs[k].caster && this.nCast[k] >= K[k].max) continue;
       this.spawnGroup(0, k);
     }
   },
 
+  farChain: function () {
+    var p = Game.player, best = null, bd = -1;
+    for (var i = 0; i < this.chains.length; i++) {
+      var c = this.chains[i];
+      if (c.lk || c.net || !c.m.length) continue;
+      var d2 = U.dist2(c.m[0].x, c.m[0].y, p.x, p.y);
+      if (d2 > bd) { bd = d2; best = c; }
+    }
+    return best;
+  },
   freeChains: function () {
     var n = 0;
     for (var i = 0; i < this.chains.length; i++) if (!this.chains[i].lk) n++;
@@ -165,7 +184,7 @@ var Enemies = {
     var m = Finale.growT() / 60, s = CFG.scale;
     return (1 + s.hpPerMin * m + s.hpLate * Math.max(0, m - s.lateFrom)) * Save.mult().enemyHp * this.cycleMult();
   },
-  dmgMult: function () { return (1 + CFG.scale.dmgPerMin * (Finale.growT() / 60)) * this.cycleMult() * Maps.k('dmg'); },
+  dmgMult: function () { return (1 + CFG.scale.dmgPerMin * (Finale.growT() / 60)) * CFG.scale.ease * this.cycleMult() * Maps.k('dmg'); },
   speedMult: function () { return Math.min(1.6, 1 + CFG.scale.speedPerMin * (Finale.growT() / 60)); },
 
   fromT: function (d) { var sp = Maps.def().sp; return sp && sp.from ? d.from * sp.from : d.from; },
@@ -219,6 +238,7 @@ var Enemies = {
       fuse: 0, chain: null, roll: 0, rollT: 0, rollA: 0, rollL: 0, rm: null, spin: 0,
       cast: 0, castT: 0, castA: 0, castL: 0, castM: 0, castX: 0, castY: 0, tgt: null, ward: 0, wardBy: null,
       esp: 0, esh: 0, eshMax: 0, rep: false,
+      cur: null,
       lk: null, lkI: 0, lkX: 0, lkY: 0, lkA: 0, lkIn: false, lkU: 0, lkV: 0,
       tautT: 0,
       camp: null, mini: false,
@@ -241,6 +261,9 @@ var Enemies = {
       e.dmg *= 1.5; e.coins *= 4; e.xp *= 3;
       e.r *= 1.2; e.speed *= 0.92;
       if (Nakal.has(3)) this.eliteSpell(e);
+    } else if (type !== 'boss') this.curse(e);
+    if (type !== 'boss' && !e.pylon && (Finale.stage === 'frenzy' || Finale.stage === 'endless')) {
+      e.hp *= Finale.foeK('hp'); e.maxHp = e.hp; e.dmg *= Finale.foeK('dmg');
     }
     if (type === 'boss') {
       var lvl = Math.floor(Game.time / CFG.boss.every);
@@ -264,6 +287,26 @@ var Enemies = {
     if (!best) return null;
     best.dead = true;
     return this.spawn(type, x, y, !!elite, true);
+  },
+
+  curse: function (e) {
+    var C = this.K.cur;
+    if (e.wet) return;
+    for (var id in C) {
+      var c = C[id];
+      if (c.types.indexOf(e.type) < 0 || Game.time < this.fromT(c)) continue;
+      if (U.chance(c.chance)) {
+        e.cur = id;
+        if (!this.seen['cur_' + id]) { this.seen['cur_' + id] = true; UI.toast(I18N.t('curSeen_' + id)); }
+      }
+      return;
+    }
+  },
+  curseHit: function (p, id) {
+    if (!id || p.dashT > 0 || p.inv > 0) return;
+    var c = this.K.cur[id];
+    p[id + 'T'] = c.t;
+    Player.debuffText(p, id);
   },
 
   eliteSpell: function (e) {
@@ -323,7 +366,7 @@ var Enemies = {
     if (this.seaK()) this.seaTick(dt);
     if (Game.spawnT > 0) return;
 
-    var min = this.spawnMin(), fz = Finale.frenzy();
+    var min = this.spawnMin(), fz = Finale.crowd();
     var rate = Math.max(CFG.spawn.minInterval, CFG.spawn.interval / (1 + CFG.scale.spawnPerMin * min));
     if (fz) rate /= CFG.finale.spawnK;
     var msp = Maps.def().sp;
@@ -824,11 +867,13 @@ var Enemies = {
     this.lockLay(lk);
   },
 
-  lockStart: function (plan) {
+  lockStart: function (plan, c0) {
     var L = this.K.lock, p = Game.player, hx = plan.hx, i, k, e;
     var cx = 0, cy = 0;
     for (i = 0; i < hx.length; i++) { cx += hx[i].x; cy += hx[i].y; }
     cx /= hx.length; cy /= hx.length;
+    var ea = U.angleTo(p.x, p.y, cx, cy), ept = World.outside({ x: p.x + Math.cos(ea) * Game.viewRadius() * L.edge, y: p.y + Math.sin(ea) * Game.viewRadius() * L.edge });
+    cx = ept.x; cy = ept.y;
     var back = U.angleTo(p.x, p.y, cx, cy), rd = Math.max(this.ringMin(), U.dist(p.x, p.y, cx, cy) + 240);
     var bx = p.x + Math.cos(back) * rd, by = p.y + Math.sin(back) * rd;
     for (i = hx.length; i < plan.want; i++) {
@@ -837,8 +882,9 @@ var Enemies = {
       hx.push(e);
       this.hexDebt++;
     }
-    var c = this.spawnChain(bx + Math.cos(back) * 80, by + Math.sin(back) * 80);
+    var c = c0 || this.spawnChain(bx + Math.cos(back) * 80, by + Math.sin(back) * 80);
     if (!c) return null;
+    c.wrap = false;
     var lk = { st: 1, t: 0, x: cx, y: cy, a: U.angleTo(cx, cy, p.x, p.y), hx: hx, ch: [], sl: [], sl0: c.m.length, seg: [], ring: false, whole: false,
       C: null, loop: null, P: 0, sF: 0, gx: 0, gy: 0, stuckT: 0, ghostT: 0, cd: 0, cellT: L.cellEvery, chainT: L.chainEvery, joinT: -1,
       peak: hx.length, nl: 0, heat: 0, burn: false, paid: false };
@@ -910,7 +956,7 @@ var Enemies = {
         if (sl[i]) nl++;
       }
       lk.nl = nl;
-      if (!hx.length || (hx.length < 2 && !nl)) { this.lockEnd(lk); LK.splice(li, 1); continue; }
+      if (!hx.length || !nl) { this.lockEnd(lk); LK.splice(li, 1); continue; }
       if (hx.length > lk.peak) {
         if (lk.peak < L.payCells && hx.length >= L.payCells) this.lockStat.big++;
         lk.peak = hx.length;
@@ -932,7 +978,7 @@ var Enemies = {
         var np = World.outside(U.ring(p.x, p.y, this.ringMin(), this.ringMax()));
         lk.x = np.x; lk.y = np.y; lk.a = U.angleTo(np.x, np.y, p.x, p.y);
         snap = true; lk.st = 2;
-      } else if (!stop) {
+      } else if (!stop && lk.st !== 1) {
         if (d > Game.viewRadius() * 1.1) sp *= 1.3;
         lk.a = U.turn(lk.a, Math.atan2(dy, dx), L.turn * (hx.length >= L.big ? L.bigTurn : 1) * dt);
         var ox = lk.x, oy = lk.y, want = d > 40 ? sp * dt : 0;
@@ -964,7 +1010,7 @@ var Enemies = {
       for (i = 0; i < sl.length; i++) {
         if (sl[i] && !this.lockPut(lk, sl[i], ca, sa, L.come * dt, snap)) all = false;
       }
-      if (lk.st === 1 && ((lk.t += dt) > L.formMax || all)) {
+      if (lk.st === 1 && ((lk.t += dt) > L.formMax || (all && lk.t > L.formMin))) {
         lk.st = 2;
         for (i = 0; i < hx.length; i++) this.lockPut(lk, hx[i], ca, sa, 0, true);
         for (i = 0; i < sl.length; i++) if (sl[i]) this.lockPut(lk, sl[i], ca, sa, 0, true);
@@ -2036,7 +2082,7 @@ var Enemies = {
         if (e.aim > 0) {
           e.vx = e.vy = 0;
           e.aim -= dt;
-          if (e.aim <= 0) Game.spawnEnemyBullet(e.x, e.y, e.ang, 230, e.dmg * 0.8, e.elite ? CFG.col.enemyShot : CFG.col.spit);
+          if (e.aim <= 0) Game.spawnEnemyBullet(e.x, e.y, e.ang, 230, e.dmg * 0.8, e.elite ? CFG.col.enemyShot : (e.cur ? this.K.cur[e.cur].c : CFG.col.spit), { cur: e.cur });
         } else {
           e.vx = (dx / d) * sp * dir;
           e.vy = (dy / d) * sp * dir;
@@ -2150,7 +2196,9 @@ var Enemies = {
       var touch = e.r + p.r;
       if (d < touch && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20) && !e.sub && !e.calm) {
         e.atkCd = 0.8;
-        p.hurt(e.def.beetle ? e.dmg * this.K.beetle.touchK : e.dmg);
+        if (e.cur) this.curseHit(p, e.cur);
+        if (Player.pk(p) === 'hit' && p.inv <= 0 && p.dashT <= 0) Player.perkRage(p, Player.PK.hitT, Player.PK.hitCd);
+        p.hurt((e.def.beetle ? e.dmg * this.K.beetle.touchK : e.dmg) * (1 - p.st.parry));
       }
     }
     this.nRoll = nRoll; this.nNest = nNest; this.ship = ship;
@@ -2220,6 +2268,7 @@ var Enemies = {
     if (e.def.decoy) { FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 1, e.def.trim, 120); return; }
     var open = e.openT > 0 && e.openK > 1;
     if (open) amount *= e.openK;
+    if (Game.player && Game.player.acidT > 0) amount *= this.K.cur.acid.k;
     if (e.dv) amount *= Bosses.K.leviathan.subK;
     if (e.shield > 0) amount *= 0.45;
     if (e.def.armor) amount *= 1 - e.def.armor;
@@ -2307,6 +2356,21 @@ var Enemies = {
       Snd.play('kill');
       if (e.elite) FX.ring(e.x, e.y, 10, 90, '#a24bd6', 0.4, 3);
     }
+  },
+
+  drawSaber: function (ctx, e) {
+    var t = Game.time, r = e.r, pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < 140 * 140;
+    var sw = near ? Math.sin(t * 9 + e.phase) * 1.1 : Math.sin(t * 3 + e.phase) * 0.25;
+    var ha = e.ang + Math.PI / 2, hx = e.x + Math.cos(ha) * r * 0.75, hy = e.y + Math.sin(ha) * r * 0.75;
+    var ba = e.ang + (near ? 0.2 : 0.55) + sw, L = r * 2.3;
+    var tx = hx + Math.cos(ba) * L, ty = hy + Math.sin(ba) * L;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = e.esp === 1 ? this.K.esp.c[1] : (e.esp === 3 ? this.K.esp.c[3] : '#d08cff');
+    ctx.globalAlpha = 0.5; ctx.lineWidth = r * 0.5;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.lineWidth = r * 0.16;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineCap = 'butt';
   },
 
   drawDummy: function (ctx, e) {
@@ -2448,6 +2512,7 @@ var Enemies = {
       else if (e.type === 'pump' && e.castL) this.drawVortex(ctx, e);
 
       if (e.elite) GlowCache.draw(ctx, e.esp === 1 ? 'rgba(255,224,102,.4)' : (e.esp === 3 ? 'rgba(255,59,59,.45)' : 'rgba(162,75,214,.35)'), e.x, e.y, e.r * 2.1, 1);
+      if (e.elite) this.drawSaber(ctx, e);
       if (e.esp === 1 && (e.vx || e.vy)) {
         var tv = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1, ux = e.vx / tv, uy = e.vy / tv;
         var tl = U.clamp(tv * 0.45, e.r * 0.9, e.r * 3), sx0 = e.x - ux * e.r * 0.85, sy0 = e.y - uy * e.r * 0.85;
@@ -2481,9 +2546,16 @@ var Enemies = {
         ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
       }
+      if (e.cur) {
+        ctx.strokeStyle = this.K.cur[e.cur].c; ctx.lineWidth = 2.5;
+        ctx.globalAlpha = 0.55 + 0.35 * Math.sin(Game.time * 6 + e.phase);
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
 
       ctx.save();
-      ctx.translate(e.x, e.y);
+      var bma = Game.time - (e.drAt || -9), bmk = bma >= 0 && bma < 0.16 ? e.r * 0.5 * Math.sin(bma / 0.16 * Math.PI) : 0;
+      ctx.translate(e.x + (bmk ? Math.cos(e.drA) * bmk : 0), e.y + (bmk ? Math.sin(e.drA) * bmk : 0));
       ctx.rotate(e.ang);
 
       ctx.globalAlpha = 0.22;
@@ -2497,6 +2569,12 @@ var Enemies = {
       if (e.chain && e.inv) ctx.globalAlpha = 0.6;
       if (e.esp === 3 && Math.sin(Game.time * 9) > 0.4) blink = true;
       ctx.fillStyle = e.flash > 0 || blink ? (e.esp === 3 && !e.flash ? '#ff3b3b' : '#ffffff') : (e.elite ? (e.esp === 1 ? '#c9a23a' : '#8b4bd6') : (ball ? '#d8492a' : d.body));
+      var ica = Game.time - (e.chillAt || -9), bra = Game.time - (e.burnAt || -9);
+      if (!(e.flash > 0 || blink)) {
+        if (e.frz > 0 || (ica >= 0 && ica < 1.2)) ctx.fillStyle = '#7fcfee';
+        else if (bra >= 0 && bra < 0.6) ctx.fillStyle = Math.sin(Game.time * 13 + e.phase) > 0 ? '#ff8a2a' : '#e8452a';
+        else if (e.cur) ctx.fillStyle = this.K.cur[e.cur].c;
+      }
       ctx.strokeStyle = d.trim;
       ctx.lineWidth = e.boss ? 3 : 2;
       ctx.beginPath();

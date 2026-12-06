@@ -91,6 +91,7 @@ var Metrics = {
   },
 
   push: function (e) {
+    if (PF.noSave) return;
     e.at = Date.now();
     this.q.push(e);
     if (this.q.length > this.MAX) this.q = this.q.slice(-this.MAX);
@@ -99,7 +100,7 @@ var Metrics = {
   },
 
   flush: function (final) {
-    if (!this.url || !this.q.length) return;
+    if (PF.noSave || !this.url || !this.q.length) return;
     if (!final && (navigator.onLine === false || this.fails >= 3)) return;
     var batch = this.q;
     this.q = [];

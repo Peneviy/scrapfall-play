@@ -95,7 +95,7 @@ var UI = {
     this.el('setShake').onchange = shakeSet;
     this.el('pauseShake').onchange = shakeSet;
     Quality.start(View3D.weak);
-    var qb = document.querySelectorAll('#setQ .btn');
+    var qb = document.querySelectorAll('#setQ .btn, #pauseQ .btn');
     for (var qi = 0; qi < qb.length; qi++) {
       qb[qi].onclick = function () { Quality.choose(this.getAttribute('data-q')); self.markQ(); };
     }
@@ -152,7 +152,7 @@ var UI = {
   },
 
   markQ: function () {
-    var qb = document.querySelectorAll('#setQ .btn');
+    var qb = document.querySelectorAll('#setQ .btn, #pauseQ .btn');
     for (var i = 0; i < qb.length; i++) qb[i].classList.toggle('active', qb[i].getAttribute('data-q') === Save.data.set.q);
   },
 
@@ -176,6 +176,7 @@ var UI = {
     }
     this.el('setViewNo').classList.toggle('hidden', !(flat && !Game.ctxAlpha));
     this.el('setQRow').classList.toggle('hidden', flat);
+    this.el('pauseQRow').classList.toggle('hidden', flat);
   },
 
   markLang: function () {
@@ -204,6 +205,18 @@ var UI = {
     this.toast(I18N.t(why === 'closed' ? 'adClosed' : 'adFail'));
   },
 
+  perkHtml: function (ch) {
+    var k = ch.pk;
+    if (!k) return '';
+    var up = [], dn = [], D = k.dbf || {}, id;
+    if (k.on) up.push(I18N.t('pkOn_' + k.on));
+    var fast = [], slow = [];
+    for (id in D) (D[id] > 1 ? fast : slow).push(I18N.t('debuff_' + id));
+    if (fast.length) up.push(I18N.t('pkFast', { n: fast.join(', ') }));
+    if (slow.length) dn.push(I18N.t('pkSlow', { n: slow.join(', ') }));
+    return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(' · ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(' · ') + '</s>' : '') + '</div>';
+  },
+
   toast: function (text) {
     var t = this.el('toast');
     t.textContent = text;
@@ -218,11 +231,20 @@ var UI = {
   syncAdButtons: function () {
     var off = !PF.canReward();
     this.el('btnFreeCoins').classList.toggle('hidden', off);
+    this.adSums();
     this.el('btnReroll').classList.toggle('hidden', off || (Game.running && Nakal.has(7)));
     if (off) {
       this.el('btnRevive').classList.add('hidden');
       this.el('btnDouble').classList.add('hidden');
     }
+  },
+
+  crateCoins: function () { return Math.round(CFG.ads.freeCoins * Save.mult().loot); },
+  adSums: function () {
+    var add = '+' + U.num(Math.round((Game.payout || 0) * (CFG.ads.lootX - 1)));
+    this.el('crateSum').textContent = '+' + U.num(this.crateCoins());
+    this.el('dblSum').textContent = add;
+    this.el('winDblSum').textContent = add;
   },
 
   refreshMenu: function () {
@@ -472,6 +494,7 @@ var UI = {
       Game.pause(true);
       this.syncZoom();
       this.renderPauseSkills();
+      this.kitCar(this.el('pauseCar'), Game.player.char.id, Game.player.skin, Game.player.gun.id, Content.kitOf(Game.player));
       this.el('pauseSlots').innerHTML = this.slotsHtml();
       this.el('pauseLvl').textContent = I18N.t('lvlUp') + ' ' + Game.player.level;
       var nk = Nakal.pauseText(), pn = this.el('pauseNakal');
@@ -642,7 +665,7 @@ var UI = {
     }
     if (k[0] === 'st') {
       return '<h3 class="tip-ic tip-' + k[1] + '">' + Icons.svg(this._cst[k[1]], 16) + ' ' + I18N.t('st_' + k[1]) + '</h3>' +
-        '<p>' + I18N.t('stTip_' + k[1], { n: k[1] === 'armor' ? k[2] : k[2] + '%' }) + '</p>';
+        '<p>' + I18N.t('stTip_' + k[1], { n: /^(armor|blade|shield)$/.test(k[1]) ? k[2] : k[2] + '%' }) + '</p>';
     }
     if (k[0] === 'c') {
       var ci = window.Cos && Cos.item(k[1], k[2]);
@@ -757,10 +780,11 @@ var UI = {
       this.buffSig = bsig;
       var bh = '', BC = CFG.col.buff;
       for (bi = 0; bi < dbf.length; bi += 2) {
-        bh += '<div class="bad" style="--dc:' + (CFG.col.debuffs[dbf[bi]] || CFG.col.debuff) + '">' + I18N.t('debuff_' + dbf[bi]) + ' <s>' + I18N.t('debuffEff_' + dbf[bi]) + '</s>' + (dbf[bi + 1] > 0 ? ' ' + Math.ceil(dbf[bi + 1]) : '') + '</div>';
+        var dic = { jam: 'cd', acid: 'dmg' }[dbf[bi]];
+        bh += '<div class="bad" style="--dc:' + (CFG.col.debuffs[dbf[bi]] || CFG.col.debuff) + '">' + (dic ? Icons.svg(dic, 12) : '') + I18N.t('debuff_' + dbf[bi]) + ' <s>' + I18N.t('debuffEff_' + dbf[bi]) + '</s>' + (dbf[bi + 1] > 0 ? ' ' + Math.ceil(dbf[bi + 1]) : '') + '</div>';
       }
-      if (p.buffs.rage > 0) bh += '<div style="color:' + BC.rage + ';border-color:' + BC.rage + '">' + Icons.svg('b_rage', 12) + I18N.t('buff_rage') + ' <s>' + I18N.t('buffEff_rage') + '</s> ' + Math.ceil(p.buffs.rage) + '</div>';
-      if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + Icons.svg('b_haste', 12) + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste') + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
+      if (p.buffs.rage > 0) bh += '<div style="color:' + BC.rage + ';border-color:' + BC.rage + '">' + Icons.svg('b_rage', 12) + I18N.t('buff_rage') + ' <s>' + I18N.t('buffEff_rage', { n: Math.round(p.bf.rage * 100) }) + '</s> ' + Math.ceil(p.buffs.rage) + '</div>';
+      if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + Icons.svg('b_haste', 12) + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste', { n: Math.round(p.bf.haste * 100) }) + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
       if (p.buffs.shield > 0) bh += '<div style="color:' + BC.shield + ';border-color:' + BC.shield + '">' + Icons.svg('b_shield', 12) + I18N.t('buff_shield') + ' <s>' + I18N.t('buffEff_shield') + '</s> ' + p.buffs.shield + '</div>';
       this.el('buffStrip').innerHTML = bh;
     }
@@ -952,8 +976,25 @@ var UI = {
     this.renderCards(cards);
   },
 
+  cardGlow: function (card, big) {
+    var i = this.cards ? this.cards.indexOf(card) : -1, c = i >= 0 && this.el('cardRow').children[i];
+    var p = Game.player, col = big ? '#ffcf4a' : (card.col || '#ffd27d');
+    if (p) {
+      FX.ring(p.x, p.y, p.r, p.r + (big ? 190 : 110), col, big ? 0.8 : 0.5, big ? 7 : 5);
+      if (big) FX.burst(p.x, p.y, 26, col, 280, 0.7, 4);
+    }
+    if (!c) return;
+    var r = c.getBoundingClientRect(), w = document.createElement('div'), k = c.cloneNode(true);
+    w.className = 'card-took' + (big ? ' big' : '');
+    w.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    w.appendChild(k);
+    document.body.appendChild(w);
+    setTimeout(function () { w.remove(); }, 900);
+  },
+
   pickEvo: function (ev) {
     Input.reset();
+    this.cardGlow(ev, true);
     Evo.pick(Game.player, ev);
     Snd.play('buy');
     this.el('scrLevel').classList.add('hidden');
@@ -974,6 +1015,7 @@ var UI = {
 
   pickCard: function (skill) {
     Input.reset();
+    this.cardGlow(skill, false);
     Player.take(Game.player, skill);
     Snd.play('buy');
     this.el('scrLevel').classList.add('hidden');
@@ -1086,6 +1128,7 @@ var UI = {
     this.el('ovTime').textContent = U.time(res.time);
     this.el('ovKills').textContent = res.kills;
     this.el('ovCoins').textContent = U.num(Game.payout);
+    this.adSums();
     var sp = Game.scoreParts;
     this.el('ovBreak').innerHTML =
       '<div><span>' + I18N.t('breakKills') + '</span><b>' + U.num(sp.kills) + '</b></div>' +
@@ -1118,7 +1161,7 @@ var UI = {
     PF.showRewarded(function () {
       if (Game.doubled) return;
       Game.doubled = true;
-      Game.payout *= 2;
+      Game.payout *= CFG.ads.lootX;
       self.el('ovCoins').textContent = U.num(Game.payout);
       self.el('btnDouble').classList.add('hidden');
       Snd.play('coin');
@@ -1132,7 +1175,7 @@ var UI = {
     PF.showRewarded(function () {
       if (!Game.doubled) {
         Game.doubled = true;
-        Game.payout *= 2;
+        Game.payout *= CFG.ads.lootX;
         self.el('ovCoins').textContent = U.num(Game.payout);
         Snd.play('coin');
       }
@@ -1233,34 +1276,52 @@ var UI = {
     var kind = this.tab === 'chars' ? 'chars' : 'guns';
     var items = kind === 'chars' ? Content.chars : Content.guns;
     var cur = kind === 'chars' ? d.char : d.gun;
+    var note = document.createElement('p');
+    note.className = 'shop-note';
+    note.textContent = I18N.t(kind === 'chars' ? 'carNote' : 'gunNote') + (kind === 'chars' && Object.keys(d.kit).length ? ' ' + I18N.t('kitNote') : '');
+    list.appendChild(note);
+    var curCh = Content.char(d.char);
+    var sum = document.createElement('p');
+    sum.className = 'shop-sum';
+    sum.innerHTML = this.comboHtml(curCh, Content.gun(d.gun), kind === 'guns');
+    list.appendChild(sum);
 
     for (var i = 0; i < items.length; i++) {
       (function (it) {
         var owned = Save.has(kind, it.id);
         var active = cur === it.id;
+        var lock = !owned && !!it.need && !Maps.open(it.need);
+        var pr = it.ach ? Cos.achProg(it.ach) : null, can = pr && pr.n >= pr.of;
         var div = document.createElement('div');
         div.className = 'item' + (owned ? ' owned' : ' locked') + (active ? ' active' : '');
 
         var extra = '';
         if (kind === 'guns') {
-          extra = '<div class="stats">' + I18N.t('dps', {
-            d: it.dmg * it.count,
-            r: (1 / it.cd).toFixed(1),
-            g: it.range
-          }) + (it.tag ? ' · ' + I18N.t(it.tag) : '') + '</div>';
+          extra = '<div class="stats">' + I18N.t('dps', self.gunOn(it, curCh, true)) + (it.tag ? ' · ' + I18N.t(it.tag) : '') + '</div>';
         }
         div.innerHTML =
           (active ? '<div class="tag">' + I18N.t('equipped') + '</div>' : '') +
           (kind === 'chars' ? self.carStats(it) : '') +
           '<h4>' + I18N.name(it) + '</h4>' +
-          '<p>' + I18N.desc(it) + '</p>' + extra +
-          (owned ? '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>' : self.buyHtml(it.cost));
+          '<p>' + I18N.desc(it) + '</p>' + (kind === 'chars' ? self.perkHtml(it) : '') + extra +
+          (owned ? (pr && can ? '<div class="cos-ach done"><em>✓ ' + Cos.achText(it.ach) + '</em></div>' : '') +
+            '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>'
+            : lock ? '<div class="price">' + I18N.t('upNeedMap', { m: Maps.name(it.need) }) + '</div>'
+            : pr ? '<div class="cos-ach' + (can ? ' done' : '') + '"><em>' + Cos.achText(it.ach) + '</em>' +
+              (can ? '' : '<b>' + pr.n + ' / ' + pr.of + '</b><span class="cos-bar"><span style="width:' +
+                Math.round(pr.n / pr.of * 100) + '%"></span></span>') + '</div>' +
+              (can ? '<div class="buy"><span class="buy-btn">' + I18N.t('cosClaim') + '</span></div>' : '')
+            : self.buyHtml(it.cost));
 
         if (kind === 'chars') {
           var c = document.createElement('canvas');
           c.width = c.height = 96;
-          if (View3D.on) self.bigThumb(c, it.id, d.skin, d.gun);
-          else Content.drawChar(c.getContext('2d'), 48, 48, 26, it.id, d.skin, -Math.PI / 2, false);
+          var kit = d.kit && d.kit[it.id];
+          if (View3D.on) self.bigThumb(c, it.id, d.skin, d.gun, kit);
+          else {
+            Content.drawChar(c.getContext('2d'), 48, 48, 26, it.id, d.skin, -Math.PI / 2, false);
+            if (kit) Content.drawKit(c.getContext('2d'), 48, 48, 26, -Math.PI / 2, kit.s, kit.e, d.gun);
+          }
           div.insertBefore(c, div.firstChild);
           div.querySelector('.cstats').onclick = function (e) { e.stopPropagation(); };
         }
@@ -1271,7 +1332,7 @@ var UI = {
         }
 
         self.buyBind(div, function () {
-          if (Save.pay(it.cost)) {
+          if (pr ? can : Save.pay(it.cost)) {
             Save.unlock(kind, it.id);
             Save.equip(kind, it.id);
             Snd.play('buy');
@@ -1282,6 +1343,8 @@ var UI = {
           }
         });
         div.onclick = function () {
+          if (lock) { Snd.play('deny'); self.toast(I18N.t('upNeedMap', { m: Maps.name(it.need) })); return; }
+          if (!owned && pr && !can) { Snd.play('deny'); self.toast(Cos.achText(it.ach) + ': ' + pr.n + ' / ' + pr.of); return; }
           if (!owned) { self.nudge(div); return; }
           Save.equip(kind, it.id);
           Snd.play('buy');
@@ -1292,7 +1355,27 @@ var UI = {
     }
   },
 
-  _cst: { hp: 'st_hp', spd: 'st_spd', armor: 'st_armor', dmg: 'dmg', rate: 'cd', loot: 'loot', pickup: 'st_pickup' },
+  gunOn: function (g, ch, mark) {
+    var cr = ch.range || 1, dm = g.dmg * g.count * ch.dmg;
+    var n = { d: dm < 10 ? +dm.toFixed(1) : Math.round(dm), r: (ch.rate / g.cd).toFixed(1), g: Math.round(g.range * cr) };
+    if (mark) {
+      var hl = function (v, k) { return k === 1 ? v : '<b class="' + (k > 1 ? 'cb-up' : 'cb-dn') + '">' + v + '</b>'; };
+      n.d = hl(n.d, ch.dmg); n.r = hl(n.r, ch.rate); n.g = hl(n.g, cr);
+    }
+    return n;
+  },
+  comboHtml: function (ch, g, here) {
+    var w = I18N.t('cbW').split('|'), L = [], cn = I18N.name(ch);
+    if (ch.dmg !== 1) L.push(w[0] + ' x' + ch.dmg);
+    if (ch.rate !== 1) L.push(w[1] + ' x' + ch.rate);
+    if ((ch.range || 1) !== 1) L.push(w[2] + ' x' + ch.range);
+    return '<b>' + cn + ' + ' + I18N.name(g) + ':</b> ' + I18N.t('dps', this.gunOn(g, ch, true)) + '<br>' +
+      (L.length ? I18N.t('cbBy', { c: cn, l: L.join(', ') }) : I18N.t('cbNone', { c: cn })) +
+      (here && L.length ? '. ' + I18N.t('cbHere') : '');
+  },
+
+  _cst: { hp: 'st_hp', spd: 'st_spd', armor: 'st_armor', dmg: 'dmg', rate: 'cd', loot: 'loot', pickup: 'st_pickup',
+    range: 'st_range', dash: 'helm', blade: 'st_blade', gcd: 'charge', radius: 'radius', shield: 'shield' },
   carStats: function (ch) {
     var m = Save.mult(), P = CFG.player, L = [], self = this;
     function pc(k) { var n = Math.round((k - 1) * 100); return (n > 0 ? '+' : '') + n + '%'; }
@@ -1303,6 +1386,12 @@ var UI = {
     if (ch.rate !== 1) L.push(['rate', pc(ch.rate), ch.rate]);
     if (ch.loot !== 1) L.push(['loot', pc(ch.loot), ch.loot]);
     if (ch.pickup !== 1) L.push(['pickup', pc(ch.pickup), ch.pickup]);
+    if (ch.range) L.push(['range', pc(ch.range), 1]);
+    if (ch.dash) L.push(['dash', pc(ch.dash), 1]);
+    if (ch.blade) L.push(['blade', Player.BL.dmg, 1]);
+    if (ch.gcd) L.push(['gcd', pc(ch.gcd), 1]);
+    if (ch.radius) L.push(['radius', pc(ch.radius), 1]);
+    if (ch.shield) L.push(['shield', ch.shield, 1]);
     return '<div class="cstats">' + L.map(function (s) {
       return '<span class="cst cst-' + s[0] + (s[2] < 1 ? ' lo' : '') + '" data-tip="st:' + s[0] + ':' + String(s[1]).replace('%', '') + '">' +
         Icons.svg(self._cst[s[0]], 14) + '<b>' + s[1] + '</b></span>';
@@ -1456,10 +1545,18 @@ var UI = {
       (need > 0 ? '<s>' + I18N.t('upNeed', { n: num(need) }) + '</s>' : '') + '</div>';
   },
 
-  bigThumb: function (c, charId, skinId, gunId) {
+  bigThumb: function (c, charId, skinId, gunId, kit) {
     c.width = c.height = 192;
     c.style.width = c.style.height = '112px';
-    View3D.thumb(c, 'car', charId, skinId, -0.5, false, gunId);
+    View3D.thumb(c, 'car', charId, skinId, -0.5, false, gunId, undefined, kit);
+  },
+
+  kitCar: function (c, charId, skinId, gunId, kit) {
+    if (View3D.thumb(c, 'car', charId, skinId, -0.7, false, gunId, undefined, kit)) return;
+    var g = c.getContext('2d'), r = c.width * 0.22;
+    g.clearRect(0, 0, c.width, c.height);
+    Content.drawChar(g, c.width / 2, c.height * 0.54, r, charId, skinId, -Math.PI / 2, false);
+    if (kit) Content.drawKit(g, c.width / 2, c.height * 0.54, r, -Math.PI / 2, kit.s, kit.e, gunId);
   },
 
   buyUpgrade: function (id) {
@@ -1723,7 +1820,7 @@ var UI = {
     if (left > 0) { this.toast(I18N.t('adWait', { n: left })); return; }
     PF.showRewarded(function () {
       self.lastCrate = PF.now();
-      var amount = Math.round(CFG.ads.freeCoins * Save.mult().loot);
+      var amount = self.crateCoins();
       Save.addCoins(amount);
       Snd.play('coin');
       self.toast(I18N.t('rewardCoins', { n: amount }));

@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.21c',
+  version: '3.28c',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -30,6 +30,7 @@ var CFG = {
     hpPerMin: 0.5,
     hpLate: 0.3, lateFrom: 4,
     dmgPerMin: 0.16,
+    ease: 0.85,
     speedPerMin: 0.045,
     spawnPerMin: 0.62,
     capBase: 90,
@@ -56,7 +57,9 @@ var CFG = {
   finale: { tiers: [['crusher', 'driller', 'sapper'], ['weaver', 'frostmaw', 'lancer'], ['warden', 'hive'], ['titan'], ['phantom']],
     queenTiers: [1, 1, 3],
     delay: 5, frenzy: 150, spawnK: 2, batch: 8, eliteEvery: 12, heavies: 2, xp: 2,
-    queen: { hpMul: 1.6, dmgMul: 0.85, dist: 620 }, winLoot: 2 },
+    queen: { hpMul: 1.6, dmgMul: 0.85, dist: 620 }, winLoot: 2,
+    hot: { hp: 1.5, dmg: 1.25 },
+    chaos: { ring: 30, elites: 3, every: 12, hp: 0.2, dmg: 0.08 } },
 
   nakal: {
     max: 7, coin: 0.2, startLevel: 1, hp: 0.12,
@@ -106,7 +109,8 @@ var CFG = {
     timeout: 12,
     rewardTimeout: 60,
     freeCoinsGap: 90,
-    freeCoins: 120
+    freeCoins: 200,
+    lootX: 3
   },
 
   col: {
@@ -117,7 +121,7 @@ var CFG = {
     shield: '#8fe3ff',
     buff: { rage: '#ffa726', haste: '#7ec8ff', shield: '#b07ef5' },
     debuff: '#ff4d6d',
-    debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c', net: '#e8d9a8', harp: '#ffd84a', zap: '#46f0ff' },
+    debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c', net: '#e8d9a8', harp: '#ffd84a', zap: '#46f0ff', jam: '#ff2a8a', acid: '#c8ff3a' },
     enemyShot: '#ff4d8d',
     enemyShotGlow: 'rgba(255,77,141,.35)',
     spit: '#b6e07a',

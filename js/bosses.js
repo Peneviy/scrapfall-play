@@ -716,6 +716,7 @@ var Bosses = {
       best = { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d };
       var ar = World.arenas.length && World.arenaAt(best.x, best.y, 60);
       if (wet && World.land(best.x, best.y, this.wetPad)) continue;
+      if (World.outAt(best.x, best.y, 160)) continue;
       if (World.freeAt(best.x, best.y, 110) && !this.crowded(best.x, best.y, self) && !(ar && ar.st < 2)) return best;
     }
     return best;

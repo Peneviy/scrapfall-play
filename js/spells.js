@@ -47,7 +47,7 @@ var Spells = {
   update: function (p, dt) {
     if (!p.alive) return;
     this.track(p, dt);
-    var mute = p.muteT > 0, k = p.st.dmg * p.st.tech, L, cdt = Player.cdt(p, dt);
+    var mute = p.muteT > 0, k = p.st.dmg * p.st.tech, L, cdt = Player.gcdt(p, dt);
     if ((L = this.lv(p, 'disc'))) {
       if (p.evo.disc) this.circ(p, L, mute);
       else if (!mute && (p.discCd -= cdt) <= 0) p.discCd = this.throwSaws(p, L) ? this.N.disc.cd(L) : 0.5;
@@ -111,8 +111,9 @@ var Spells = {
     var hh = Math.min(Game.viewRadius(), Game.h / 2 / Game.scale) * 0.9;
     for (var i = this.saws.length - 1; i >= 0; i--) {
       var s = this.saws[i];
+      s.off = s.circ && mute;
+      if (s.off) continue;
       s.spin += dt * 22;
-      if (s.circ && mute) continue;
       if ((s.life -= dt) <= 0) { this.saws.splice(i, 1); continue; }
       var nx = s.x + s.vx * dt, ny = s.y + s.vy * dt;
       if (World.blocked(nx, ny) && !(s.circ && World.blocked(s.x, s.y))) {
@@ -383,6 +384,8 @@ var Spells = {
   droneN: function (p) {
     return Math.min(this.N.drone.max, p.st.turret + (p.st.turretLife > 0 ? 1 : 0)) * (p.evo.turret ? 2 : 1);
   },
+
+  droneL: function (p) { return (p.skills.turret || 0) + (p.char.turret ? 1 : 0); },
 
   droneKeep: function (p, cdt) {
     if ((p.turretCd -= cdt) > 0) return;
@@ -693,7 +696,7 @@ var Spells = {
     if (!e) { g.ang = U.turn(g.ang, g.hd, 6 * dt); return; }
     g.ang = U.turn(g.ang, U.angleTo(g.x, g.y, e.x, e.y), 12 * dt);
     if ((g.cd -= dt) > 0) return;
-    g.cd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 0.7 : 1);
+    g.cd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1);
     var count = p.gun.count + p.st.count, fan = (p.gun.spread + p.st.spread) * Math.min(1, (count - 1) / 3);
     var K = N.dmgK(Math.max(1, p.st.burn));
     for (var i = 0; i < count; i++) {
@@ -812,7 +815,7 @@ var Spells = {
       return;
     }
     if (mute) return;
-    if ((p.domeCd -= Player.cdt(p, dt)) > 0) return;
+    if ((p.domeCd -= Player.gcdt(p, dt)) > 0) return;
     p.domeCd = N.cd(L);
     p.domeT = N.dur(L);
     p.domeR = N.r(L) * p.st.radius;
@@ -906,7 +909,7 @@ var Spells = {
       var s = this.saws[i], sr = s.circ ? 17 : 13;
       ctx.save();
       ctx.translate(s.x, s.y); ctx.rotate(s.spin);
-      ctx.fillStyle = s.circ ? '#f2c46a' : '#c4beb4';
+      ctx.fillStyle = s.off ? '#8a6fae' : (s.circ ? '#f2c46a' : '#c4beb4');
       ctx.beginPath();
       for (var t = 0; t < 16; t++) { var ra = t % 2 ? sr * 0.72 : sr, aa = t / 16 * Math.PI * 2; ctx.lineTo(Math.cos(aa) * ra, Math.sin(aa) * ra); }
       ctx.fill();

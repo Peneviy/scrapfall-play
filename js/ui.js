@@ -214,7 +214,7 @@ var UI = {
     for (id in D) (D[id] > 1 ? fast : slow).push(I18N.t('debuff_' + id));
     if (fast.length) up.push(I18N.t('pkFast', { n: fast.join(', ') }));
     if (slow.length) dn.push(I18N.t('pkSlow', { n: slow.join(', ') }));
-    return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(' · ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(' · ') + '</s>' : '') + '</div>';
+    return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(', ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(', ') + '</s>' : '') + '</div>';
   },
 
   toast: function (text) {
@@ -255,8 +255,8 @@ var UI = {
     this.el('menuMapName').textContent = Maps.name(mid);
     this.el('menuMap').className = 'map-card th-' + Maps.byId(mid).theme;
     if (View3D.setTheme) View3D.setTheme(Maps.theme());
-    var nr = Nakal.rank(), ns = Nakal.sel();
-    this.el('menuPrestige').textContent = ns < nr ? ns + '/' + nr : ns;
+    var ns = Nakal.sel();
+    this.el('menuPrestige').innerHTML = ns > 0 ? Nakal.icon(ns) + ' ' + Nakal.nm(ns) : '0';
     this.el('menuCoins').textContent = U.num(d.coins);
     this.el('menuBosses').textContent = Bosses.defeated() + ' / ' + Bosses.list.length;
     this.renderQuickUp();
@@ -498,7 +498,7 @@ var UI = {
       this.el('pauseSlots').innerHTML = this.slotsHtml();
       this.el('pauseLvl').textContent = I18N.t('lvlUp') + ' ' + Game.player.level;
       var nk = Nakal.pauseText(), pn = this.el('pauseNakal');
-      pn.textContent = nk; pn.classList.toggle('hidden', !nk);
+      pn.innerHTML = nk; pn.classList.toggle('hidden', !nk);
       this.el('pauseSfx').checked = !!Save.data.set.sfx;
       this.el('pauseMusic').checked = !!Save.data.set.music;
       this.el('pauseShake').checked = !!Save.data.set.shake;
@@ -672,7 +672,7 @@ var UI = {
       if (!ci) return '';
       var cc = Cos.rarCol(ci.rar);
       return '<h3 style="color:' + cc + '">' + I18N.name(ci) + '</h3>' +
-        '<div class="stack" style="color:' + cc + '">' + I18N.t('cosK_' + k[1]) + ' · ' + Cos.rarName(ci.rar) + '</div>' +
+        '<div class="stack" style="color:' + cc + '">' + I18N.t('cosK_' + k[1]) + ', ' + Cos.rarName(ci.rar) + '</div>' +
         (k[3] === 'lb' ? '' : '<p style="margin-top:4px">' + I18N.desc(ci) + '</p>') +
         (k[1] === 'auras' && ci.col ? '<p style="margin-top:4px;color:' + ci.col + '">' + I18N.t('cosNick') + '</p>' : '');
     }
@@ -683,7 +683,7 @@ var UI = {
       var lvl = p.skills[s.id] || 0, ev = p.evo[s.id] && Evo.of(s.id);
       html = '<h3>' + Glyph.html(s.ic, s.col || '#ffd27d') + ' ' + I18N.name(s) + '</h3>' +
         '<p' + (ev && ev.swap ? ' class="was"' : '') + '>' + I18N.desc(s) + '</p>' +
-        '<div class="stack">' + I18N.t('stack', { n: lvl, m: s.max }) + ' · ' + I18N.t(Skills.kindOf(s) === 'spell' ? 'kindSpell' : 'kindPart') + '</div>' +
+        '<div class="stack">' + I18N.t('stack', { n: lvl, m: s.max }) + ', ' + I18N.t(Skills.kindOf(s) === 'spell' ? 'kindSpell' : 'kindPart') + '</div>' +
         (s.at && lvl ? '<div class="next">' + s.at(lvl - 1) + '</div>' : '');
       if (ev) html += '<div class="tip-evo"><h3>★ ' + I18N.name(ev) + '</h3><p>' + I18N.desc(ev) + '</p></div>';
       return html;
@@ -725,6 +725,11 @@ var UI = {
     this.tipFor = null;
     var tip = this.el('tip');
     if (tip && !tip.classList.contains('hidden')) tip.classList.add('hidden');
+  },
+
+  lairText: function (k, b, short) {
+    var p = Bosses.power(b) - 100, n = I18N.name(b.bd);
+    return p > 0 ? I18N.t(k + (short ? 'Short' : 'Wait'), { n: n, p: p }) : I18N.t(k + 'In', { n: n });
   },
 
   updateHud: function () {
@@ -823,10 +828,15 @@ var UI = {
       var soon = left <= 10;
       var w0 = waiting[0];
       var ab = World.arenas.length && Bosses.arenaWait();
-      var goal = Finale.goal() || (ab && ab.state === 'sleep' ? I18N.t('arenaWait', { n: I18N.name(ab.bd), p: Bosses.power(ab) })
-        : (w0 ? I18N.t('lairWait', { n: I18N.name(w0.bd), p: Bosses.power(w0) }) + (waiting.length > 1 ? ' +' + (waiting.length - 1) : '')
-        : I18N.t('stageGoal', { t: U.time(Math.max(0, Math.ceil(left))) })));
-      if (goal !== this.goalText) { this.goalText = goal; this.el('stageGoal').textContent = goal; }
+      var fg = Finale.goal(), lw = fg ? null : (ab && ab.state === 'sleep' ? ['arena', ab, '']
+        : (w0 ? ['lair', w0, waiting.length > 1 ? ' +' + (waiting.length - 1) : ''] : null));
+      var goal = fg || (lw ? this.lairText(lw[0], lw[1]) + lw[2] : I18N.t('stageGoal', { t: U.time(Math.max(0, Math.ceil(left))) }));
+      if (goal !== this.goalText) {
+        this.goalText = goal;
+        var ge = this.el('stageGoal');
+        ge.textContent = goal;
+        if (lw && ge.scrollWidth > ge.clientWidth + 1) ge.textContent = this.lairText(lw[0], lw[1], true) + lw[2];
+      }
       sb.classList.toggle('soon', soon);
       sb.classList.toggle('intro', Game.stageN === 1 && Game.time < 5);
     }
@@ -941,7 +951,7 @@ var UI = {
           '<div class="ic" style="color:' + (s.col || '#ffd27d') + '">' + Glyph.html(s.ic) + '</div>' +
           '<h3>' + I18N.name(s) + (ev ? ' <s>' + I18N.name(ev) + '</s>' : '') + '</h3>' +
           '<p>' + (ev ? (ev.swap ? '<s class="was">' + I18N.desc(s) + '</s>' : I18N.desc(s)) + '<em>' + I18N.desc(ev) + '</em>' : I18N.desc(s)) + '</p>' +
-          '<div class="stack">' + (lvl ? I18N.t('stackUp', { a: lvl, n: lvl + 1, m: s.max }) : I18N.t('newSkill') + ' · ' + I18N.t(Skills.kindOf(s) === 'spell' ? 'kindSpell' : 'kindPart')) + '</div>' +
+          '<div class="stack">' + (lvl ? I18N.t('stackUp', { a: lvl, n: lvl + 1, m: s.max }) : I18N.t('newSkill') + ', ' + I18N.t(Skills.kindOf(s) === 'spell' ? 'kindSpell' : 'kindPart')) + '</div>' +
           (s.at && lvl ? '<div class="next">' + I18N.t('willBe', { v: s.at(lvl) }) + '</div>' : '');
         div.onclick = function () { self.pickCard(s); };
         row.appendChild(div);
@@ -1116,10 +1126,10 @@ var UI = {
     title.textContent = I18N.t(title.getAttribute('data-i18n'));
     this.el('ovWinSub').classList.toggle('hidden', !win);
     var mapN = Maps.name(res.map);
-    this.el('ovWinSub').innerHTML = I18N.t('winSub') + ' · ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
-      '<span class="nk-win map-done">' + (res.nakal > 0 ? I18N.t('mapDoneNk', { m: mapN, n: res.nakal }) : I18N.t('mapDone', { m: mapN })) + '</span>' +
+    this.el('ovWinSub').innerHTML = I18N.t('winSub') + '. ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
+      '<span class="nk-win map-done">' + (res.nakal > 0 ? Nakal.icon(res.nakal) + ' ' + I18N.t('mapDoneNk', { m: mapN, n: Nakal.nm(res.nakal) }) : I18N.t('mapDone', { m: mapN })) + '</span>' +
       (Game.mapUp ? '<span class="nk-win map-win">' + I18N.t('mapOpened', { m: Maps.name(Game.mapUp) }) + '</span>' : '') +
-      (Game.nakalUp ? '<span class="nk-win nk-up">' + I18N.t('nkOpened', { m: Game.nakalUp }) + '</span>' : '');
+      (Game.nakalUp ? '<span class="nk-win nk-up">' + Nakal.icon(Game.nakalUp) + ' ' + I18N.t('nkOpened', { m: Nakal.nm(Game.nakalUp) }) + '</span>' : '');
     ['btnRevive', 'btnDouble', 'btnAgain', 'btnToMenu'].forEach(function (id) { this.el(id).classList.toggle('hidden', win); }, this);
     this.el('winGoWrap').classList.toggle('hidden', !win);
     this.el('btnWinTake').classList.toggle('hidden', !win);
@@ -1134,9 +1144,9 @@ var UI = {
       '<div><span>' + I18N.t('breakKills') + '</span><b>' + U.num(sp.kills) + '</b></div>' +
       '<div><span>' + I18N.t('breakLevels') + '</span><b>' + U.num(sp.levels) + '</b></div>' +
       (sp.bosses ? '<div><span>' + I18N.t('breakBosses') + '</span><b>' + U.num(sp.bosses) + '</b></div>' : '') +
-      (sp.win ? '<div class="bw"><span>' + I18N.t('breakWin') + ' · ' + I18N.t('winLootX') + '</span><b>' + U.num(sp.win) + '</b></div>' : '') +
+      (sp.win ? '<div class="bw"><span>' + I18N.t('breakWin') + ', ' + I18N.t('winLootX') + '</span><b>' + U.num(sp.win) + '</b></div>' : '') +
       '<div><span>' + I18N.t('breakTime') + '</span><b>' + U.num(sp.time) + '</b></div>' +
-      (res.nakal > 0 ? '<div class="nk-x"><span>' + I18N.t('nakal') + ' ' + res.nakal + '</span><b>x' + Nakal.scoreK(res.nakal) + '</b></div>' : '');
+      (res.nakal > 0 ? '<div class="nk-x"><span>' + Nakal.icon(res.nakal) + ' ' + Nakal.nm(res.nakal) + '</span><b>x' + Nakal.scoreK(res.nakal) + '</b></div>' : '');
     this.el('ovNewBest').classList.toggle('hidden', res.score <= Maps.rec(res.map).best.score);
     LB.over(res);
   },
@@ -1297,7 +1307,7 @@ var UI = {
 
         var extra = '';
         if (kind === 'guns') {
-          extra = '<div class="stats">' + I18N.t('dps', self.gunOn(it, curCh, true)) + (it.tag ? ' · ' + I18N.t(it.tag) : '') + '</div>';
+          extra = '<div class="stats">' + I18N.t('dps', self.gunOn(it, curCh, true)) + (it.tag ? ', ' + I18N.t(it.tag) : '') + '</div>';
         }
         div.innerHTML =
           (active ? '<div class="tag">' + I18N.t('equipped') + '</div>' : '') +

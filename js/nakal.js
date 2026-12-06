@@ -45,6 +45,8 @@ var Nakal = {
     return r + 1;
   },
 
+  nm: function (n) { return I18N.t('nkM' + Math.max(1, Math.min(3, n | 0))); },
+  icon: function (n, off) { return n > 0 ? '<i class="medal m' + Math.min(3, n) + (off ? ' off' : '') + '"></i>' : ''; },
   add: function (n) { return n > 0 ? I18N.t('nkAdd' + n) : I18N.t('nkAdd0'); },
   bonus: function (n) {
     var N = CFG.nakal;
@@ -52,21 +54,22 @@ var Nakal = {
   },
   pauseText: function () {
     var t = this.tier();
-    return (this.rank() > 0 || t > 0) ? I18N.t('nkPause', { n: t, s: this.scoreK(t) }) : '';
+    return t > 0 ? this.icon(t) + ' ' + I18N.t('nkPause', { n: this.nm(t), s: this.scoreK(t) }) : '';
   },
 
   cardHtml: function (id, on) {
-    var r = this.rank(id), s = this.sel(id), html, i;
+    var r = this.rank(id), s = this.sel(id), w = this.won(id), html, i;
     if (r <= 0) return '';
     html = '<span class="map-nk"><span class="nk-head"><b>' + I18N.t('nakal') + '</b>' +
       '<button type="button" class="nk-q" data-tip="nk">?</button><span class="nk-steps">';
     for (i = 0; i <= r; i++) {
-      html += '<button type="button" class="nk-st' + (i === s ? ' on' : '') + '" data-n="' + i + '">' + i + '</button>';
+      html += '<button type="button" class="nk-st' + (i > 0 ? ' md' : '') + (i === s ? ' on' : '') + '" data-n="' + i + '"' +
+        (i > 0 ? ' title="' + this.nm(i) + '">' + this.icon(i, i > w) : '>0') + '</button>';
     }
     html += '</span></span>';
     if (on) {
-      html += '<span class="nk-add">' + (s > 0 ? '+ ' : '') + this.add(s) +
-        (s === r && r < this.max() ? ' · ' + I18N.t('nkNext', { m: r + 1 }) : '') + '</span>' +
+      html += '<span class="nk-add">' + (s > 0 ? '<b>' + this.nm(s) + ':</b> + ' : '') + this.add(s) +
+        (s === r && r < this.max() ? ', ' + I18N.t('nkNext', { m: this.nm(r + 1) }) : '') + '</span>' +
         '<span class="nk-bon">' + this.bonus(s) + '</span>';
     }
     return html + '</span>';

@@ -4,7 +4,7 @@ var Game = {
   running: false, paused: false, over: false,
   fit: null,
   time: 0, spawnT: 0, nextBoss: 0,
-  kills: 0, score: 0, runCoins: 0, pendingLevels: 0, pendingEvo: 0, bossKills: 0,
+  kills: 0, score: 0, runCoins: 0, pendingLevels: 0, pendingEvo: 0, bossKills: 0, nb: false, nbAt: -1,
   scoreParts: { kills: 0, levels: 0, bosses: 0, time: 0 },
   rerollsLeft: 0, reviveLeft: 0, adLevelCounter: 0,
   enemies: [], bullets: [], ebullets: [], gems: [], heals: [], turrets: [], clouds: [], drops: [],
@@ -100,6 +100,10 @@ var Game = {
     Nakal.begin();
     this.mapUp = '';
     this.nakalUp = 0;
+    var B = Save.data.bosses || {}, nB = 0;
+    for (var bid in B) if (B[bid]) nB++;
+    if (!Save.data.nb3 && (nB >= 3 || Save.data.wins > 0)) Save.data.nb3 = 1;
+    this.nb = !Save.data.nb3; this.nbAt = -1;
     this.time = 0; this.spawnT = 0.5; this.nextBoss = CFG.boss.first;
     this.kills = 0; this.score = 0; this.runCoins = 0; this.pendingLevels = 0; this.pendingEvo = 0; this.bossKills = 0;
     this.scoreParts = { kills: 0, levels: 0, bosses: 0, time: 0 };
@@ -178,6 +182,15 @@ var Game = {
     this.pause(false);
   },
 
+  easeK: function () {
+    var E = CFG.scale.easy, nb = 0;
+    if (this.nb) nb = this.nbAt < 0 ? 1 : Math.max(0, 1 - (this.time - this.nbAt) / E.fade);
+    return E.all - E.newbie * nb;
+  },
+  bossThree: function () {
+    if (this.nb && this.nbAt < 0) this.nbAt = this.time;
+    if (!Save.data.nb3) { Save.data.nb3 = 1; Save.flush(false); }
+  },
   finalScore: function () {
     return Math.floor((this.score + this.time * CFG.score.perSec) * Nakal.scoreK() * Maps.k('score'));
   },

@@ -43,7 +43,10 @@ var Icons = {
     st_armor: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M12 3v18M4.5 11.5h15"/>',
     st_pickup: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M12 7.5l3.2 4.5-3.2 4.5-3.2-4.5z"/>',
     st_range: '<circle cx="8" cy="16" r="4.5"/><path d="M8 16L20 4M15 4h5v5"/>',
-    st_blade: '<path d="M5 19L18.5 5.5l1-2-2 1L4 18"/><path d="M3.5 15.5l5 5M5 19l-2 2"/>'
+    st_blade: '<path d="M5 19L18.5 5.5l1-2-2 1L4 18"/><path d="M3.5 15.5l5 5M5 19l-2 2"/>',
+    lb_scrap: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3"/>',
+    lb_sea: '<path d="M2.5 9c2.4-2.4 4.8 2.4 7.2 0s4.8 2.4 7.2 0 4.8 2.4 4.6 0"/><path d="M2.5 15c2.4-2.4 4.8 2.4 7.2 0s4.8 2.4 7.2 0 4.8 2.4 4.6 0"/>',
+    lb_world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'
   },
 
   buffD: {

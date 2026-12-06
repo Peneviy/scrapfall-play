@@ -1549,7 +1549,7 @@ var View3D = {
         this.strips.strip(wk, this.foamCol || (this.foamCol = Models.color('#e8fbff')), wl, -wl * 0.8, 1, 0.5);
       }
       if (e.elite) {
-        this.saber(e, r, t);
+        if (!afloat && Enemies.saberOn(e)) this.saber(e, r, t);
         var g = this.glows.put(e.x, 1, e.y, 0, r * 2.2, 1, r * 2.2);
         if (e.esp === 1 || e.esp === 3) this.glows.disc(g, this.espCol(e.esp), 0, 1.6, 1, e.esp === 3 ? 0.5 + 0.35 * Math.sin(t * 9) : 0.6);
         else this.glows.disc(g, purple, 0, 1.6, 1, 0.55);
@@ -2169,16 +2169,33 @@ var View3D = {
 
   saber: function (e, r, t) {
     var col = e.esp === 1 || e.esp === 3 ? this.espCol(e.esp) : this.markCol('#d08cff');
-    var pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < 140 * 140;
-    var sw = near ? Math.sin(t * 9 + e.phase) * 1.1 : Math.sin(t * 3 + e.phase) * 0.25;
-    var ha = e.ang + Math.PI / 2, hx = e.x + Math.cos(ha) * r * 0.75, hy = e.y + Math.sin(ha) * r * 0.75;
-    var ba = e.ang + (near ? 0.2 : 0.55) + sw, L = r * 2.4, h = r * 1.3;
-    var tx = hx + Math.cos(ba) * L, ty = hy + Math.sin(ba) * L;
-    var gl = this.strips.line(hx, hy, tx, ty, r * 0.85, h);
-    this.strips.strip(gl, col, L, 0, 1, 1);
-    var cr = this.strips.line(hx, hy, tx, ty, r * 0.26, h + 0.2);
-    this.strips.strip(cr, this.markCol('#ffffff'), L, 0, 1, 1);
-    this.halo((hx + tx) / 2, h, (hy + ty) / 2, L * 0.7, col, 0.5);
+    var L = r * 2.4, h = r * 1.3, P = Enemies.saberPose(e, r, t, L), i, k;
+    var fl = 1 + 0.07 * Math.sin(t * 47 + e.phase * 3) + 0.04 * Math.sin(t * 83);
+    if (P.near && !Save.data.set.low) {
+      for (i = 1; i <= 3; i++) {
+        var G = Enemies.saberPose(e, r, t - i * 0.035, L);
+        k = this.strips.line(G.hx, G.hy, G.tx, G.ty, r * 0.6, h - 0.1 * i);
+        this.strips.strip(k, col, L, -L * 0.5, 1, 0.3 / i);
+      }
+    }
+    k = this.strips.line(P.hx, P.hy, P.tx, P.ty, r * 0.95 * fl, h);
+    this.strips.strip(k, col, L, -L * 0.4, 1, 0.9);
+    k = this.strips.line(P.hx, P.hy, P.tx, P.ty, r * 0.42 * fl, h + 0.1);
+    this.strips.strip(k, col, L, -L * 0.25, 1, 1);
+    k = this.strips.line(P.hx, P.hy, P.hx + P.ca * L * 0.94, P.hy + P.sa * L * 0.94, r * 0.2, h + 0.2);
+    this.strips.strip(k, this.markCol('#ffffff'), L * 0.94, -L * 0.3, 1, 1);
+    var o = Math.sin(t * 21 + e.phase * 2) * r * 0.13, mx = P.hx + P.ca * L * 0.45 + P.sa * o, my = P.hy + P.sa * L * 0.45 - P.ca * o;
+    k = this.strips.line(P.hx - P.sa * o * 0.5, P.hy + P.ca * o * 0.5, mx, my, r * 0.1, h + 0.25);
+    this.strips.strip(k, this.markCol('#ffffff'), L * 0.45, 0, 1, 0.55);
+    k = this.strips.line(mx, my, P.hx + P.ca * L * 0.85, P.hy + P.sa * L * 0.85, r * 0.1, h + 0.25);
+    this.strips.strip(k, this.markCol('#ffffff'), L * 0.4, -L * 0.25, 1, 0.55);
+    var hl = r * 0.55, gw = r * 0.34;
+    k = this.lines.line(P.hx - P.ca * hl, P.hy - P.sa * hl, P.hx, P.hy, r * 0.24, h - 0.05);
+    this.lines.strip(k, this.markCol('#26222c'), hl, 0, 0, 1);
+    k = this.lines.line(P.hx - P.sa * gw, P.hy + P.ca * gw, P.hx + P.sa * gw, P.hy - P.ca * gw, r * 0.14, h);
+    this.lines.strip(k, this.markCol('#a8a6b4'), gw * 2, 0, 0, 1);
+    this.halo(P.hx + P.ca * L * 0.45, h, P.hy + P.sa * L * 0.45, L * 0.6, col, 0.45 * fl);
+    this.halo(P.hx, h, P.hy, r * 0.55, col, 0.7);
   },
 
   markCol: function (c) {

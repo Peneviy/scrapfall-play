@@ -31,6 +31,7 @@ var Save = {
       nkWon: null,
       map: 'scrap', m: {},
       wins: 0, winBest: 0,
+      nb3: 0,
       noAds: 0, paid: [],
       set: { sfx: 1, music: 1, shake: 1, low: 0, lang: null, aim: 'auto', zoom: 1, vol: 0.5 }
     };

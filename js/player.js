@@ -132,6 +132,7 @@ var Player = {
 
   hurt: function (p, dmg, dot) {
     if (Game.fit) return;
+    dmg *= Game.easeK();
     if (dot) {
       if (!p.alive || p.dashT > 0) return;
       p.hp -= dmg * (1 - p.st.armor);

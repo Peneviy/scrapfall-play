@@ -137,13 +137,13 @@ var Snd = {
     try { framed = window.top !== window ? 1 : 0; } catch (e) { framed = 1; }
     var el = this._iosEl;
     return [
-      'v' + CFG.version + ' · ' + CFG.platform + ' · iOS ' + (this.isIos() ? 1 : 0) + ' · во встройке ' + framed,
-      'контекст: ' + (c ? c.state + ' · ' + c.sampleRate + ' Гц · t ' + c.currentTime.toFixed(1) : 'нет'),
-      'сессия: ' + ses + (this.sesErr ? ' · ' + this.sesErr : ''),
-      'дорожка: ' + (el ? (this._iosOk ? 'играет' : (this._iosBusy ? 'ждет' : 'нет')) + (el.paused ? ' · на паузе' : '') + (this.elErr ? ' · ' + this.elErr : '') : 'не нужна или не создана'),
-      'глушилки: реклама ' + (this.adMuted ? 1 : 0) + ' · площадка ' + (this.pfMuted ? 1 : 0) + ' · фон ' + (this.bgMuted ? 1 : 0),
-      'громкость ' + (+this.vol).toFixed(2) + ' · звуки ' + (this.on ? 1 : 0) + ' · музыка ' + (this.musicOn ? 1 : 0) + ' · выход ' + (this.master ? this.master.gain.value.toFixed(2) : '-'),
-      'ошибки: запуск ' + (this.initErr || '-') + ' · resume ' + (this.resErr || '-')
+      'v' + CFG.version + ', ' + CFG.platform + ', iOS ' + (this.isIos() ? 1 : 0) + ', во встройке ' + framed,
+      'контекст: ' + (c ? c.state + ', ' + c.sampleRate + ' Гц, t ' + c.currentTime.toFixed(1) : 'нет'),
+      'сессия: ' + ses + (this.sesErr ? ', ' + this.sesErr : ''),
+      'дорожка: ' + (el ? (this._iosOk ? 'играет' : (this._iosBusy ? 'ждет' : 'нет')) + (el.paused ? ', на паузе' : '') + (this.elErr ? ', ' + this.elErr : '') : 'не нужна или не создана'),
+      'глушилки: реклама ' + (this.adMuted ? 1 : 0) + ', площадка ' + (this.pfMuted ? 1 : 0) + ', фон ' + (this.bgMuted ? 1 : 0),
+      'громкость ' + (+this.vol).toFixed(2) + ', звуки ' + (this.on ? 1 : 0) + ', музыка ' + (this.musicOn ? 1 : 0) + ', выход ' + (this.master ? this.master.gain.value.toFixed(2) : '-'),
+      'ошибки: запуск ' + (this.initErr || '-') + ', resume ' + (this.resErr || '-')
     ];
   },
 

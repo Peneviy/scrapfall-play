@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.28c',
+  version: '3.28e',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -31,6 +31,7 @@ var CFG = {
     hpLate: 0.3, lateFrom: 4,
     dmgPerMin: 0.16,
     ease: 0.85,
+    easy: { all: 0.85, newbie: 0.1, fade: 300 },
     speedPerMin: 0.045,
     spawnPerMin: 0.62,
     capBase: 90,
@@ -62,7 +63,7 @@ var CFG = {
     chaos: { ring: 30, elites: 3, every: 12, hp: 0.2, dmg: 0.08 } },
 
   nakal: {
-    max: 7, coin: 0.2, startLevel: 1, hp: 0.12,
+    max: 3, coin: 0.2, startLevel: 1, hp: 0.12,
     score: [1, 1.2, 1.4, 1.6, 1.8, 2, 2.3, 2.6],
     phase2: 0.66, lairK: 2, sleepMax: 1, heal: 0.5,
     eliteK: 2, frenzy: 210, repeats: 2, repAt: [30, 110], repGap: 15, repHp: 0.7, repCoin: 0.5,

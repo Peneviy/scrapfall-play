@@ -299,30 +299,30 @@ var Finale = {
 
   words: function () {
     var W = {
-      ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА · держись {t}',
+      ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА, держись {t}',
         queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winNext: 'Дальше', winTake: 'Забрать добычу',
         winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен',
-        chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n} · злее через {t}' },
-      en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER · hold on {t}',
+        chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n}, злее через {t}' },
+      en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER, hold on {t}',
         queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winNext: 'Keep going', winTake: 'Take the loot',
         winsN: 'Wins: {n}', breakWin: 'Victory', winLootX: 'scrap x2', overWon: 'Raid over',
-        chaosKind: 'After victory', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: enemies tougher, health {k}%', chaosGoal: 'CHAOS {n} · angrier in {t}' },
-      tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU · dayan {t}',
+        chaosKind: 'After victory', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: enemies tougher, health {k}%', chaosGoal: 'CHAOS {n}, angrier in {t}' },
+      tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU, dayan {t}',
         queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winNext: 'Devam et', winTake: 'Ganimeti al',
         winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti',
-        chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can {k}%', chaosGoal: 'KAOS {n} · {t} sonra daha sert' },
-      de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE · halte durch {t}',
+        chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can {k}%', chaosGoal: 'KAOS {n}, {t} sonra daha sert' },
+      de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE, halte durch {t}',
         queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winNext: 'Weiter', winTake: 'Beute nehmen',
         winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei',
-        chaosKind: 'Nach dem Sieg', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: Gegner zäher, Leben {k}%', chaosGoal: 'CHAOS {n} · härter in {t}' },
-      es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO · aguanta {t}',
+        chaosKind: 'Nach dem Sieg', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: Gegner zäher, Leben {k}%', chaosGoal: 'CHAOS {n}, härter in {t}' },
+      es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO, aguanta {t}',
         queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winNext: 'Seguir', winTake: 'Llevar el botín',
         winsN: 'Victorias: {n}', breakWin: 'Victoria', winLootX: 'chatarra x2', overWon: 'Incursión terminada',
-        chaosKind: 'Tras la victoria', chaosName: 'CAOS', chaosUp: 'CAOS {n}: enemigos más duros, vida {k}%', chaosGoal: 'CAOS {n} · más duro en {t}' },
-      pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA · aguente {t}',
+        chaosKind: 'Tras la victoria', chaosName: 'CAOS', chaosUp: 'CAOS {n}: enemigos más duros, vida {k}%', chaosGoal: 'CAOS {n}, más duro en {t}' },
+      pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA, aguente {t}',
         queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winNext: 'Continuar', winTake: 'Pegar o saque',
         winsN: 'Vitórias: {n}', breakWin: 'Vitória', winLootX: 'sucata x2', overWon: 'Incursão encerrada',
-        chaosKind: 'Após a vitória', chaosName: 'CAOS', chaosUp: 'CAOS {n}: inimigos mais duros, vida {k}%', chaosGoal: 'CAOS {n} · mais duro em {t}' }
+        chaosKind: 'Após a vitória', chaosName: 'CAOS', chaosUp: 'CAOS {n}: inimigos mais duros, vida {k}%', chaosGoal: 'CAOS {n}, mais duro em {t}' }
     };
     for (var l in W) {
       if (!I18N[l]) continue;

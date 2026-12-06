@@ -69,6 +69,7 @@ var Enemies = {
     hooker: { every: 13, max: 2, cd: 7, first: [2, 4], near: 520, len: 560, tell: 0.6, lead: 0.35, sp: 1500, w: 30, pull: 950, pullT: 0.8, catchK: 0.6, c: '#ffd84a' },
     muter: { every: 16, max: 2, cd: 10, first: [2, 4], near: 640, r: 125, tell: 1.2, mute: 3, c: '#c58bff' },
     esp: { xp: 0.6, fast: 1.6, fastMax: 180, shield: 0.6, r: 120, t: 1.0, k: 1.4, c: ['', '#ffe066', '#5fd4ff', '#ff3b3b'] },
+    saber: { grunt: 1, runner: 1 },
     sea: {
       jet: { zz: 0.85, zzF: 2.6, pass: 150, passT: 0.8, passK: 1.25, waveR: 46, push: 420, shoveT: 0.35, waveCd: 1.6, c: '#e8fbff' },
       tug: { hold: 10, seek: 340, turn: 0.9, n: 3, off: 1.4, side: 1.3 },
@@ -182,7 +183,7 @@ var Enemies = {
   cycleMult: function () { return 1 + 0.4 * Math.floor(Game.bossIndex / Bosses.list.length); },
   hpMult: function () {
     var m = Finale.growT() / 60, s = CFG.scale;
-    return (1 + s.hpPerMin * m + s.hpLate * Math.max(0, m - s.lateFrom)) * Save.mult().enemyHp * this.cycleMult();
+    return (1 + s.hpPerMin * m + s.hpLate * Math.max(0, m - s.lateFrom)) * Save.mult().enemyHp * this.cycleMult() * Game.easeK();
   },
   dmgMult: function () { return (1 + CFG.scale.dmgPerMin * (Finale.growT() / 60)) * CFG.scale.ease * this.cycleMult() * Maps.k('dmg'); },
   speedMult: function () { return Math.min(1.6, 1 + CFG.scale.speedPerMin * (Finale.growT() / 60)); },
@@ -2303,7 +2304,7 @@ var Enemies = {
     Game.kills++;
     Game.score += CFG.score.perKill + (e.boss ? CFG.score.bossBonus : 0) + (e.elite ? 40 : 0);
     Game.scoreParts.kills += CFG.score.perKill + (e.elite ? 40 : 0);
-    if (e.boss) { Game.scoreParts.bosses += CFG.score.bossBonus; if (!e.rep) Game.bossKills++; }
+    if (e.boss) { Game.scoreParts.bosses += CFG.score.bossBonus; if (!e.rep && ++Game.bossKills === 3) Game.bossThree(); }
 
     var pl = Game.player;
     pl.killCount++;
@@ -2358,19 +2359,47 @@ var Enemies = {
     }
   },
 
-  drawSaber: function (ctx, e) {
-    var t = Game.time, r = e.r, pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < 140 * 140;
+  saberOn: function (e) { return !!this.K.saber[e.type] && !e.wet && !e.def.sea; },
+  saberPose: function (e, r, t, L) {
+    var pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < 140 * 140;
     var sw = near ? Math.sin(t * 9 + e.phase) * 1.1 : Math.sin(t * 3 + e.phase) * 0.25;
-    var ha = e.ang + Math.PI / 2, hx = e.x + Math.cos(ha) * r * 0.75, hy = e.y + Math.sin(ha) * r * 0.75;
-    var ba = e.ang + (near ? 0.2 : 0.55) + sw, L = r * 2.3;
-    var tx = hx + Math.cos(ba) * L, ty = hy + Math.sin(ba) * L;
+    var ha = e.ang + Math.PI / 2, ba = e.ang + (near ? 0.2 : 0.55) + sw;
+    var ca = Math.cos(ba), sa = Math.sin(ba);
+    var hx = e.x + Math.cos(ha) * r * 0.95, hy = e.y + Math.sin(ha) * r * 0.95;
+    return { near: near, ca: ca, sa: sa, hx: hx, hy: hy, tx: hx + ca * L, ty: hy + sa * L };
+  },
+
+  drawSaber: function (ctx, e) {
+    var t = Game.time, r = e.r, L = r * 2.3, i;
+    var col = e.esp === 1 ? this.K.esp.c[1] : (e.esp === 3 ? this.K.esp.c[3] : '#d08cff');
+    var P = this.saberPose(e, r, t, L), fl = 1 + 0.08 * Math.sin(t * 47 + e.phase * 3);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = e.esp === 1 ? this.K.esp.c[1] : (e.esp === 3 ? this.K.esp.c[3] : '#d08cff');
-    ctx.globalAlpha = 0.5; ctx.lineWidth = r * 0.5;
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.lineWidth = r * 0.16;
-    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+    if (P.near) {
+      ctx.strokeStyle = col; ctx.lineWidth = r * 0.3;
+      for (i = 1; i <= 3; i++) {
+        var G = this.saberPose(e, r, t - i * 0.035, L);
+        ctx.globalAlpha = 0.22 / i;
+        ctx.beginPath(); ctx.moveTo(G.hx, G.hy); ctx.lineTo(G.tx, G.ty); ctx.stroke();
+      }
+    }
+    var gr = ctx.createLinearGradient(P.hx, P.hy, P.tx, P.ty);
+    gr.addColorStop(0, col); gr.addColorStop(0.6, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.strokeStyle = gr; ctx.globalAlpha = 0.55; ctx.lineWidth = r * 0.55 * fl;
+    ctx.beginPath(); ctx.moveTo(P.hx, P.hy); ctx.lineTo(P.tx, P.ty); ctx.stroke();
+    var gc = ctx.createLinearGradient(P.hx, P.hy, P.tx, P.ty);
+    gc.addColorStop(0, '#ffffff'); gc.addColorStop(0.75, '#ffffff'); gc.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = gc; ctx.globalAlpha = 0.95; ctx.lineWidth = r * 0.16;
+    ctx.beginPath(); ctx.moveTo(P.hx, P.hy); ctx.lineTo(P.tx, P.ty); ctx.stroke();
+    var o = Math.sin(t * 21 + e.phase * 2) * r * 0.13;
+    ctx.globalAlpha = 0.6; ctx.lineWidth = r * 0.07;
+    ctx.beginPath(); ctx.moveTo(P.hx - P.sa * o, P.hy + P.ca * o);
+    ctx.quadraticCurveTo((P.hx + P.tx) / 2 + P.sa * o, (P.hy + P.ty) / 2 - P.ca * o, P.hx + P.ca * L * 0.85, P.hy + P.sa * L * 0.85); ctx.stroke();
+    var hl = r * 0.5;
     ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#26222c'; ctx.lineWidth = r * 0.2;
+    ctx.beginPath(); ctx.moveTo(P.hx - P.ca * hl, P.hy - P.sa * hl); ctx.lineTo(P.hx, P.hy); ctx.stroke();
+    ctx.strokeStyle = '#a8a6b4'; ctx.lineWidth = r * 0.12;
+    ctx.beginPath(); ctx.moveTo(P.hx - P.sa * r * 0.3, P.hy + P.ca * r * 0.3); ctx.lineTo(P.hx + P.sa * r * 0.3, P.hy - P.ca * r * 0.3); ctx.stroke();
   },
 
   drawDummy: function (ctx, e) {
@@ -2512,7 +2541,7 @@ var Enemies = {
       else if (e.type === 'pump' && e.castL) this.drawVortex(ctx, e);
 
       if (e.elite) GlowCache.draw(ctx, e.esp === 1 ? 'rgba(255,224,102,.4)' : (e.esp === 3 ? 'rgba(255,59,59,.45)' : 'rgba(162,75,214,.35)'), e.x, e.y, e.r * 2.1, 1);
-      if (e.elite) this.drawSaber(ctx, e);
+      if (e.elite && this.saberOn(e)) this.drawSaber(ctx, e);
       if (e.esp === 1 && (e.vx || e.vy)) {
         var tv = Math.sqrt(e.vx * e.vx + e.vy * e.vy) || 1, ux = e.vx / tv, uy = e.vy / tv;
         var tl = U.clamp(tv * 0.45, e.r * 0.9, e.r * 3), sx0 = e.x - ux * e.r * 0.85, sy0 = e.y - uy * e.r * 0.85;

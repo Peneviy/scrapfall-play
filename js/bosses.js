@@ -695,7 +695,7 @@ var Bosses = {
     FX.ring(e.x, e.y, 10, CFG.boss.lair.r, e.bd.trim, 0.9, 4, true);
     Snd.play('boss');
     if (Game.endless) UI.bossBanner(I18N.name(e.bd), true);
-    else UI.banner(I18N.t('bossIn') + ' · ' + (index + 1) + '/' + this.list.length, I18N.name(e.bd));
+    else UI.banner(I18N.t('bossIn') + ' ' + (index + 1) + '/' + this.list.length, I18N.name(e.bd));
     if (e.arena) setTimeout(function () { if (!e.dead && e.zz) UI.toast(I18N.t('arenaNew')); }, 2400);
     this.emit('lair', e);
     return e;

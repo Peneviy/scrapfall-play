@@ -137,7 +137,7 @@ var LB = {
       var up = j > 0 ? this.rows[j - 1] : null;
       var mine = this.me && this.me.s > x && (!up || this.me.s <= up[1]) ? this.me.s : 0;
       L.self = mine > 0;
-      L.next = mine ? I18N.t('lbYou') + ' · ' + this.myName() : (up ? this.nm(up[2], up[3]) : '');
+      L.next = mine ? I18N.t('lbYou') + ', ' + this.myName() : (up ? this.nm(up[2], up[3]) : '');
       L.gap = mine ? '+' + U.num(mine - x + 1) : (up ? '+' + U.num(up[1] - x + 1) : '');
       var dn = j < this.rows.length ? this.rows[j] : null;
       L.prev = dn ? this.nm(dn[2], dn[3]) : '';
@@ -280,7 +280,7 @@ var LB = {
     var self = this, cur = CFG.lb.season | 0;
     view = view === undefined ? cur : view;
     var memMap = Save.data && Save.data.set.lbMap;
-    if (!map) map = this.mapView || (Maps.byId(memMap) || memMap === 'world' ? memMap : Maps.sel());
+    if (!map) map = this.mapView || (Maps.byId(memMap) || memMap === 'world' ? memMap : 'world');
     if (view === 0 || (!Maps.byId(map) && map !== 'world')) map = CFG.maps.list[0].id;
     this.mapView = map;
     var mem = Save.data && Save.data.set.lbTier;
@@ -338,7 +338,8 @@ var LB = {
       for (i = 0; i < this.mapBtns.length; i++) {
         var mb = this.mapBtns[i], mid = mb.getAttribute('data-id');
         mb.classList.toggle('active', mid === this.mapView);
-        mb.textContent = I18N.t(mid === 'world' ? 'lbMapAll' : 'map_' + mid);
+        mb.innerHTML = Icons.svg('lb_' + (mid === 'world' ? 'world' : (Maps.byId(mid) || {}).theme === 'sea' ? 'sea' : 'scrap'), 14) +
+          '<span>' + I18N.t(mid === 'world' ? 'lbMapAll' : 'map_' + mid) + '</span>';
       }
     }
     this.fitHead();
@@ -383,9 +384,9 @@ var LB = {
     var a = document.createElement('span'); a.className = 'rank'; a.textContent = e.r;
     var b = document.createElement('span'); b.className = 'nm';
     b.textContent = e.me ? this.myName() : this.nm(e.n, e.g);
-    var c = document.createElement('span'); c.className = 'lb-meta'; c.textContent = U.time(e.t) + ' · ' + I18N.t('lbLvl', { n: e.l });
+    var c = document.createElement('span'); c.className = 'lb-meta'; c.textContent = U.time(e.t) + ', ' + I18N.t('lbLvl', { n: e.l });
     var w = null;
-    if (e.k !== undefined && this.mapView === 'world') { w = document.createElement('span'); w.className = 'lb-where'; w.textContent = this.where(e.k); }
+    if (e.k !== undefined && this.mapView === 'world') { w = document.createElement('span'); w.className = 'lb-where'; w.innerHTML = this.where(e.k); }
     var d = document.createElement('span'); d.className = 'sc'; d.textContent = U.num(e.s);
     row.appendChild(a); row.appendChild(b); if (w) row.appendChild(w); row.appendChild(c); row.appendChild(d);
     this.auraMark(b, e.me ? this.aura() : e.a);
@@ -394,7 +395,7 @@ var LB = {
 
   where: function (k) {
     var m = CFG.maps.list[k >> 3];
-    return Maps.name(m ? m.id : 'scrap') + (k % 8 ? ' · ' + I18N.t('lbWhereNk', { n: k % 8 }) : '');
+    return Maps.name(m ? m.id : 'scrap') + (k % 8 ? ' ' + Nakal.icon(k % 8) : '');
   },
 
   runBuild: function () {
@@ -416,10 +417,11 @@ var LB = {
       document.body.appendChild(el);
     }
     var bd = this.parseBuild(e.d), tier = this.view === 0 ? 0 : this.tierView;
-    var where = Maps.name(this.mapView || Maps.sel()) + (tier ? ' · ' + I18N.t('lbCardNk', { n: tier }) : '');
+    var nk = function (n) { return n ? ', ' + Nakal.icon(n) + ' ' + Nakal.nm(n) : ''; };
+    var where = Maps.name(this.mapView || Maps.sel()) + nk(tier);
     if (this.mapView === 'world' && e.k !== undefined) {
       var wm = CFG.maps.list[e.k >> 3];
-      where = Maps.name(wm ? wm.id : 'scrap') + (e.k % 8 ? ' · ' + I18N.t('lbCardNk', { n: e.k % 8 }) : '');
+      where = Maps.name(wm ? wm.id : 'scrap') + nk(e.k % 8);
     }
     var cell = function (k, v) { return '<div><s>' + I18N.t(k) + '</s><b>' + v + '</b></div>'; };
     var h = '<div class="lbc-box"><div class="lbc-head"><span class="rank">#' + e.r + '</span><span class="nm"></span></div>' +
@@ -435,6 +437,11 @@ var LB = {
       (bd.t || []).forEach(function (b) { var T = Trophy.byBoss(b), B = Bosses.byId(b); if (T && B) tr += '<i class="troph">' + Glyph.html(T.ic, B.trim) + '</i>'; });
       h += '<div class="lbc-sk">' + sk + tr + '</div>';
     } else h += '<p class="lbc-no">' + I18N.t('lbCardNo') + '</p>';
+    if (e.v || e.w) {
+      var dt = '';
+      if (e.w) { try { dt = new Date(e.w + 'T12:00:00Z').toLocaleDateString(I18N.lang, { timeZone: 'UTC' }); } catch (er) { dt = e.w; } }
+      h += '<p class="lbc-ver">' + (e.v ? I18N.t('lbCardV', { v: String(e.v).replace(/[<>&"]/g, ''), d: dt }) : dt) + '</p>';
+    }
     el.innerHTML = h + '</div>';
     var nm = el.querySelector('.nm');
     nm.textContent = e.me ? this.myName() : this.nm(e.n, e.g);
@@ -553,7 +560,8 @@ var LB = {
     this.tierBtns = [];
     for (var ti = 0; ti <= CFG.nakal.max; ti++) {
       var tb = document.createElement('button');
-      tb.type = 'button'; tb.className = 'nk-st'; tb.textContent = ti; tb.setAttribute('data-n', ti);
+      tb.type = 'button'; tb.className = 'nk-st' + (ti > 0 ? ' md' : ''); tb.setAttribute('data-n', ti);
+      if (ti > 0) { tb.innerHTML = Nakal.icon(ti); tb.title = Nakal.nm(ti); } else tb.textContent = ti;
       tb.onclick = function () {
         var n = +this.getAttribute('data-n');
         if (Save.data) { Save.data.set.lbTier = n; Save.flush(false); }
@@ -565,7 +573,7 @@ var LB = {
     maps.id = 'lbMaps';
     maps.className = 'lb-tabs lb-maps hidden';
     this.mapBtns = [];
-    var mapIds = CFG.maps.list.map(function (m) { return m.id; }).concat('world');
+    var mapIds = ['world'].concat(CFG.maps.list.map(function (m) { return m.id; }));
     for (var mi = 0; mi < mapIds.length; mi++) {
       var mb = document.createElement('button');
       mb.type = 'button'; mb.className = 'btn lbt'; mb.setAttribute('data-id', mapIds[mi]);
@@ -591,32 +599,32 @@ var LB = {
 
   words: function () {
     var W = {
-      ru: { lbMapAll: 'МИР', lbWhereNk: 'Н{n}', lbAllHint: 'Лучший результат каждого игрока со всех карт и ступеней НАКАЛА', lbCardNk: 'НАКАЛ {n}', lbCardS: 'очки', lbCardT: 'время', lbCardL: 'уровень', lbCardB: 'боссов', lbCardNo: 'Сборка не записана: рекорд поставлен до 3.26', lbWorld: 'мир', lbAnon: 'Игрок #{n}', lbPassed: 'обогнал {n}', lbYou: 'вы', lbTop10: 'ТОП-10 мира!', lbFirst: '№1 в мире!',
+      ru: { lbMapAll: 'МИР', lbCardV: 'патч {v}, {d}', lbWhereNk: 'Н{n}', lbAllHint: 'Лучший результат каждого игрока со всех карт и ступеней НАКАЛА', lbCardNk: 'НАКАЛ {n}', lbCardS: 'очки', lbCardT: 'время', lbCardL: 'уровень', lbCardB: 'боссов', lbCardNo: 'Сборка не записана: рекорд поставлен до 3.26', lbWorld: 'мир', lbAnon: 'Игрок #{n}', lbPassed: 'обогнал {n}', lbYou: 'вы', lbTop10: 'ТОП-10 мира!', lbFirst: '№1 в мире!',
         lbYour: 'Твоё место в мире: #{r} из {t}', lbNoRec: 'Сыграй рейд, чтобы попасть в мировой рейтинг', lbLoading: 'Загружаю рейтинг...',
         lbFail: 'Рейтинг не загрузился. Твой рекорд: {n}', lbNick: 'Ник в рейтинге', lbNickBtn: 'Сменить ник', lbNickOk: 'Ник сохранён',
         lbNickBad: 'Такой ник не подойдёт, в рейтинге будет {n}', lbOver: '#{r} в мире', lbUp: 'было #{r}', lbLvl: 'ур. {n}',
         lbSeason: 'Сезон {n}', lbArchive: 'Архив', lbArchiveHint: 'Рекорды до финала (до версии 0.20.44)', lbArchNo: 'В архиве твоих очков нет', lbWait: 'место уточняется', lbNkLock: 'рейтинг НАКАЛА {n} - после победы на НАКАЛЕ {p}', lbMapWait: 'Таблица этой карты появится чуть позже. Результаты не пропадут' },
-      en: { lbMapAll: 'WORLD', lbWhereNk: 'H{n}', lbAllHint: 'Best result of every player across all maps and HEAT tiers', lbCardNk: 'HEAT {n}', lbCardS: 'score', lbCardT: 'time', lbCardL: 'level', lbCardB: 'bosses', lbCardNo: 'No build saved: record set before 3.26', lbWorld: 'world', lbAnon: 'Player #{n}', lbPassed: 'passed {n}', lbYou: 'you', lbTop10: 'World top 10!', lbFirst: '#1 in the world!',
+      en: { lbMapAll: 'WORLD', lbCardV: 'patch {v}, {d}', lbWhereNk: 'H{n}', lbAllHint: 'Best result of every player across all maps and HEAT tiers', lbCardNk: 'HEAT {n}', lbCardS: 'score', lbCardT: 'time', lbCardL: 'level', lbCardB: 'bosses', lbCardNo: 'No build saved: record set before 3.26', lbWorld: 'world', lbAnon: 'Player #{n}', lbPassed: 'passed {n}', lbYou: 'you', lbTop10: 'World top 10!', lbFirst: '#1 in the world!',
         lbYour: 'Your world place: #{r} of {t}', lbNoRec: 'Play a raid to join the world ranking', lbLoading: 'Loading ranking...',
         lbFail: 'Ranking did not load. Your best: {n}', lbNick: 'Name in ranking', lbNickBtn: 'Change name', lbNickOk: 'Name saved',
         lbNickBad: 'That name will not do, the ranking shows {n}', lbOver: '#{r} world', lbUp: 'was #{r}', lbLvl: 'lv {n}',
         lbSeason: 'Season {n}', lbArchive: 'Archive', lbArchiveHint: 'Records from before the finale (before 0.20.44)', lbArchNo: 'No score of yours in the archive', lbWait: 'rank pending', lbNkLock: 'HEAT {n} ranking opens after a win on HEAT {p}', lbMapWait: 'This map gets its ranking a bit later. Results are kept' },
-      tr: { lbMapAll: 'DÜNYA', lbWhereNk: 'K{n}', lbAllHint: 'Her oyuncunun tüm haritalar ve KIZIŞMA kademelerindeki en iyi sonucu', lbCardNk: 'KIZIŞMA {n}', lbCardS: 'puan', lbCardT: 'süre', lbCardL: 'seviye', lbCardB: 'boss', lbCardNo: 'Yapı kaydı yok: rekor 3.26 öncesi', lbWorld: 'dünya', lbAnon: 'Oyuncu #{n}', lbPassed: '{n} geçildi', lbYou: 'sen', lbTop10: 'Dünya ilk 10!', lbFirst: 'Dünyada 1 numara!',
+      tr: { lbMapAll: 'DÜNYA', lbCardV: 'yama {v}, {d}', lbWhereNk: 'K{n}', lbAllHint: 'Her oyuncunun tüm haritalar ve KIZIŞMA kademelerindeki en iyi sonucu', lbCardNk: 'KIZIŞMA {n}', lbCardS: 'puan', lbCardT: 'süre', lbCardL: 'seviye', lbCardB: 'boss', lbCardNo: 'Yapı kaydı yok: rekor 3.26 öncesi', lbWorld: 'dünya', lbAnon: 'Oyuncu #{n}', lbPassed: '{n} geçildi', lbYou: 'sen', lbTop10: 'Dünya ilk 10!', lbFirst: 'Dünyada 1 numara!',
         lbYour: 'Dünya sıran: #{r} / {t}', lbNoRec: 'Dünya sıralamasına girmek için bir baskın oyna', lbLoading: 'Sıralama yükleniyor...',
         lbFail: 'Sıralama yüklenmedi. En iyin: {n}', lbNick: 'Sıralamadaki adın', lbNickBtn: 'Adını değiştir', lbNickOk: 'Ad kaydedildi',
         lbNickBad: 'Bu ad olmaz, sıralamada {n} görünecek', lbOver: 'dünyada #{r}', lbUp: 'önce #{r}', lbLvl: 'sv {n}',
         lbSeason: 'Sezon {n}', lbArchive: 'Arşiv', lbArchiveHint: 'Finalden önceki rekorlar (0.20.44 öncesi)', lbArchNo: 'Arşivde puanın yok', lbWait: 'sıra bekleniyor', lbNkLock: 'KIZIŞMA {n} sıralaması KIZIŞMA {p} zaferinden sonra açılır', lbMapWait: 'Bu haritanın sıralaması biraz sonra gelecek. Sonuçlar saklanıyor' },
-      de: { lbMapAll: 'WELT', lbWhereNk: 'H{n}', lbAllHint: 'Bestes Ergebnis jedes Spielers über alle Karten und HITZE-Stufen', lbCardNk: 'HITZE {n}', lbCardS: 'Punkte', lbCardT: 'Zeit', lbCardL: 'Stufe', lbCardB: 'Bosse', lbCardNo: 'Kein Build gespeichert: Rekord vor 3.26', lbWorld: 'welt', lbAnon: 'Spieler #{n}', lbPassed: '{n} überholt', lbYou: 'du', lbTop10: 'Welt-Top 10!', lbFirst: 'Platz 1 weltweit!',
+      de: { lbMapAll: 'WELT', lbCardV: 'Patch {v}, {d}', lbWhereNk: 'H{n}', lbAllHint: 'Bestes Ergebnis jedes Spielers über alle Karten und HITZE-Stufen', lbCardNk: 'HITZE {n}', lbCardS: 'Punkte', lbCardT: 'Zeit', lbCardL: 'Stufe', lbCardB: 'Bosse', lbCardNo: 'Kein Build gespeichert: Rekord vor 3.26', lbWorld: 'welt', lbAnon: 'Spieler #{n}', lbPassed: '{n} überholt', lbYou: 'du', lbTop10: 'Welt-Top 10!', lbFirst: 'Platz 1 weltweit!',
         lbYour: 'Dein Weltplatz: #{r} von {t}', lbNoRec: 'Spiel einen Raid, um in die Weltrangliste zu kommen', lbLoading: 'Rangliste lädt...',
         lbFail: 'Rangliste nicht geladen. Dein Bestwert: {n}', lbNick: 'Name in der Rangliste', lbNickBtn: 'Namen ändern', lbNickOk: 'Name gespeichert',
         lbNickBad: 'Dieser Name geht nicht, angezeigt wird {n}', lbOver: 'Welt #{r}', lbUp: 'vorher #{r}', lbLvl: 'St. {n}',
         lbSeason: 'Saison {n}', lbArchive: 'Archiv', lbArchiveHint: 'Rekorde vor dem Finale (vor 0.20.44)', lbArchNo: 'Im Archiv hast du keine Punkte', lbWait: 'Platz wird geprüft', lbNkLock: 'Rangliste HITZE {n} erst nach einem Sieg auf HITZE {p}', lbMapWait: 'Die Rangliste dieser Karte kommt etwas später. Ergebnisse bleiben erhalten' },
-      es: { lbMapAll: 'MUNDO', lbWhereNk: 'C{n}', lbAllHint: 'El mejor resultado de cada jugador en todos los mapas y niveles de CALOR', lbCardNk: 'CALOR {n}', lbCardS: 'puntos', lbCardT: 'tiempo', lbCardL: 'nivel', lbCardB: 'jefes', lbCardNo: 'Sin build guardada: récord anterior a 3.26', lbWorld: 'mundo', lbAnon: 'Jugador #{n}', lbPassed: 'superaste a {n}', lbYou: 'tú', lbTop10: '¡Top 10 mundial!', lbFirst: '¡N.º 1 del mundo!',
+      es: { lbMapAll: 'MUNDO', lbCardV: 'parche {v}, {d}', lbWhereNk: 'C{n}', lbAllHint: 'El mejor resultado de cada jugador en todos los mapas y niveles de CALOR', lbCardNk: 'CALOR {n}', lbCardS: 'puntos', lbCardT: 'tiempo', lbCardL: 'nivel', lbCardB: 'jefes', lbCardNo: 'Sin build guardada: récord anterior a 3.26', lbWorld: 'mundo', lbAnon: 'Jugador #{n}', lbPassed: 'superaste a {n}', lbYou: 'tú', lbTop10: '¡Top 10 mundial!', lbFirst: '¡N.º 1 del mundo!',
         lbYour: 'Tu puesto mundial: #{r} de {t}', lbNoRec: 'Juega una incursión para entrar en el ranking mundial', lbLoading: 'Cargando ranking...',
         lbFail: 'El ranking no cargó. Tu mejor marca: {n}', lbNick: 'Nombre en el ranking', lbNickBtn: 'Cambiar nombre', lbNickOk: 'Nombre guardado',
         lbNickBad: 'Ese nombre no vale, se verá {n}', lbOver: 'mundo #{r}', lbUp: 'antes #{r}', lbLvl: 'nv {n}',
         lbSeason: 'Temporada {n}', lbArchive: 'Archivo', lbArchiveHint: 'Récords de antes del final (antes de 0.20.44)', lbArchNo: 'No tienes puntos en el archivo', lbWait: 'puesto pendiente', lbNkLock: 'el ranking de CALOR {n} se abre tras ganar en CALOR {p}', lbMapWait: 'El ranking de este mapa llegará un poco más tarde. Los resultados se guardan' },
-      pt: { lbMapAll: 'MUNDO', lbWhereNk: 'C{n}', lbAllHint: 'O melhor resultado de cada jogador em todos os mapas e níveis de CALOR', lbCardNk: 'CALOR {n}', lbCardS: 'pontos', lbCardT: 'tempo', lbCardL: 'nível', lbCardB: 'chefes', lbCardNo: 'Sem build salva: recorde anterior à 3.26', lbWorld: 'mundo', lbAnon: 'Jogador #{n}', lbPassed: 'passou {n}', lbYou: 'você', lbTop10: 'Top 10 mundial!', lbFirst: 'Nº 1 do mundo!',
+      pt: { lbMapAll: 'MUNDO', lbCardV: 'patch {v}, {d}', lbWhereNk: 'C{n}', lbAllHint: 'O melhor resultado de cada jogador em todos os mapas e níveis de CALOR', lbCardNk: 'CALOR {n}', lbCardS: 'pontos', lbCardT: 'tempo', lbCardL: 'nível', lbCardB: 'chefes', lbCardNo: 'Sem build salva: recorde anterior à 3.26', lbWorld: 'mundo', lbAnon: 'Jogador #{n}', lbPassed: 'passou {n}', lbYou: 'você', lbTop10: 'Top 10 mundial!', lbFirst: 'Nº 1 do mundo!',
         lbYour: 'Sua posição mundial: #{r} de {t}', lbNoRec: 'Jogue uma incursão para entrar no ranking mundial', lbLoading: 'Carregando ranking...',
         lbFail: 'O ranking não carregou. Seu melhor: {n}', lbNick: 'Nome no ranking', lbNickBtn: 'Mudar nome', lbNickOk: 'Nome salvo',
         lbNickBad: 'Esse nome não serve, aparecerá {n}', lbOver: 'mundo #{r}', lbUp: 'antes #{r}', lbLvl: 'nv {n}',

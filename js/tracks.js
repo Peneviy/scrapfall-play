@@ -178,7 +178,7 @@ var Tracks = {
   copy: function () {
     var r = this.cur(), tm = this.time();
     if (!r) { UI.toast(I18N.t('mpWait')); return; }
-    var text = this.name(r) + ' · ' + U.time(tm ? tm.t : 0) + ' · ' + this.code(r);
+    var text = this.name(r) + ', ' + U.time(tm ? tm.t : 0) + ', ' + this.code(r);
     var done = function () { UI.toast(I18N.t('mpCopied')); };
     try { navigator.clipboard.writeText(text).then(done, function () { UI.toast(text); }); } catch (e) { UI.toast(text); }
   },

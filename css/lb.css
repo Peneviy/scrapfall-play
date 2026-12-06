@@ -76,6 +76,9 @@
 #lbHead{position:absolute;top:62px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 12px 0}
 #lbHead .lb-tabs,#lbHead .lb-tiers{position:static;padding:0}
 .lb-maps .lbt{min-width:0;padding:6px 14px;font-size:13px;letter-spacing:.06em}
+.lb-maps .lbt{display:inline-flex;align-items:center;gap:6px}
+.lb-maps .lbt .ico{flex:none}
+.lbc-ver{margin:8px 0 0;font-size:12px;color:var(--bone2);opacity:.75;text-align:center}
 
 .lb-au{flex:0 0 auto;display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:50%;vertical-align:middle;
   background:radial-gradient(circle closest-side,transparent 50%,var(--au) 57% 84%,transparent 95%);

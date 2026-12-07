@@ -21,7 +21,7 @@ var Nakal = {
   won: function (id) {
     var d = Save.data && Maps.rec(id);
     if (!d) return -1;
-    if (typeof d.nkWon === 'number') return d.nkWon;
+    if (typeof d.nkWon === 'number') return Math.min(this.max(), d.nkWon);
     return Math.min(this.rank(id), d.wins | 0) - 1;
   },
   ranked: function (t, id) { return !(t > 0) || t <= this.won(id) + 1; },
@@ -45,8 +45,8 @@ var Nakal = {
     return r + 1;
   },
 
-  nm: function (n) { return I18N.t('nkM' + Math.max(1, Math.min(3, n | 0))); },
-  icon: function (n, off) { return n > 0 ? '<i class="medal m' + Math.min(3, n) + (off ? ' off' : '') + '"></i>' : ''; },
+  nm: function (n) { return I18N.t('nkM' + Math.max(1, Math.min(3, (n | 0) + 1))); },
+  icon: function (n, off) { return '<i class="medal m' + Math.max(1, Math.min(3, (n | 0) + 1)) + (off ? ' off' : '') + '"></i>'; },
   add: function (n) { return n > 0 ? I18N.t('nkAdd' + n) : I18N.t('nkAdd0'); },
   bonus: function (n) {
     var N = CFG.nakal;
@@ -63,12 +63,12 @@ var Nakal = {
     html = '<span class="map-nk"><span class="nk-head"><b>' + I18N.t('nakal') + '</b>' +
       '<button type="button" class="nk-q" data-tip="nk">?</button><span class="nk-steps">';
     for (i = 0; i <= r; i++) {
-      html += '<button type="button" class="nk-st' + (i > 0 ? ' md' : '') + (i === s ? ' on' : '') + '" data-n="' + i + '"' +
-        (i > 0 ? ' title="' + this.nm(i) + '">' + this.icon(i, i > w) : '>0') + '</button>';
+      html += '<button type="button" class="nk-st md m' + (i + 1) + (i === s ? ' on' : '') + '" data-n="' + i + '"' +
+        ' title="' + this.nm(i) + '">' + this.icon(i, i > w) + '</button>';
     }
     html += '</span></span>';
     if (on) {
-      html += '<span class="nk-add">' + (s > 0 ? '<b>' + this.nm(s) + ':</b> + ' : '') + this.add(s) +
+      html += '<span class="nk-add"><b>' + this.nm(s) + ':</b> ' + (s > 0 ? '+ ' : '') + this.add(s) +
         (s === r && r < this.max() ? ', ' + I18N.t('nkNext', { m: this.nm(r + 1) }) : '') + '</span>' +
         '<span class="nk-bon">' + this.bonus(s) + '</span>';
     }

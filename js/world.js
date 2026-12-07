@@ -19,7 +19,7 @@ var World = {
   seen: {},
   K: {
     post: { fish: 0.25, town1: 0.5, town: 0.3, base: 0.6, hulk: 0.2, yard: 138, yardT: 16 },
-    out: { cell: 3, chance: 0.4, min: 1700, time: 60 },
+    out: { cell: 3, chance: 0.4, min: 1700 },
     isle: { chance: 0.2, camp: 0.6, depth: 2400, tiers: 4, grow: 0.22 },
     camp: { spawn: 1100, wake: 240, drop: 2000, guards: 3, guardEvery: 3, guardsMax: 4, bossHp: 1.5,
             chest: 6, chestPerMin: 0.5, chestMax: 14,
@@ -593,7 +593,6 @@ var World = {
     for (i = 0; i < this.camps.length; i++) {
       var c = this.camps[i], d2 = U.dist2(p.x, p.y, c.x, c.y);
       if (c.st === 0) {
-        if (c.out && Game.time < this.K.out.time) continue;
         if (d2 < K.spawn * K.spawn && d2 > 420 * 420) this.campSpawn(c);
       } else if (c.st === 1) {
         if (d2 > K.drop * K.drop) {

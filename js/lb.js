@@ -395,7 +395,7 @@ var LB = {
 
   where: function (k) {
     var m = CFG.maps.list[k >> 3];
-    return Maps.name(m ? m.id : 'scrap') + (k % 8 ? ' ' + Nakal.icon(k % 8) : '');
+    return Maps.name(m ? m.id : 'scrap') + ' ' + Nakal.icon(k % 8);
   },
 
   runBuild: function () {
@@ -416,8 +416,8 @@ var LB = {
       el.onclick = function () { el.classList.add('hidden'); };
       document.body.appendChild(el);
     }
-    var bd = this.parseBuild(e.d), tier = this.view === 0 ? 0 : this.tierView;
-    var nk = function (n) { return n ? ', ' + Nakal.icon(n) + ' ' + Nakal.nm(n) : ''; };
+    var bd = this.parseBuild(e.d), tier = this.view === 0 ? -1 : this.tierView;
+    var nk = function (n) { return n < 0 ? '' : ', ' + Nakal.icon(n) + ' ' + Nakal.nm(n); };
     var where = Maps.name(this.mapView || Maps.sel()) + nk(tier);
     if (this.mapView === 'world' && e.k !== undefined) {
       var wm = CFG.maps.list[e.k >> 3];
@@ -560,8 +560,8 @@ var LB = {
     this.tierBtns = [];
     for (var ti = 0; ti <= CFG.nakal.max; ti++) {
       var tb = document.createElement('button');
-      tb.type = 'button'; tb.className = 'nk-st' + (ti > 0 ? ' md' : ''); tb.setAttribute('data-n', ti);
-      if (ti > 0) { tb.innerHTML = Nakal.icon(ti); tb.title = Nakal.nm(ti); } else tb.textContent = ti;
+      tb.type = 'button'; tb.className = 'nk-st md m' + (ti + 1); tb.setAttribute('data-n', ti);
+      tb.innerHTML = Nakal.icon(ti); tb.title = Nakal.nm(ti);
       tb.onclick = function () {
         var n = +this.getAttribute('data-n');
         if (Save.data) { Save.data.set.lbTier = n; Save.flush(false); }

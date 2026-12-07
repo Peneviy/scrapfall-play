@@ -110,9 +110,13 @@ var Cos = {
   ],
 
   ach: {
-    queen3: { of: 4, n: function () {
-      var R = Cos.recs(), m = 0, i;
-      for (i = 0; i < R.length; i++) m = Math.max(m, R[i].prestige | 0);
+    queen3: { of: function () { return CFG.nakal.max + 1; }, n: function () {
+      var R = Cos.recs(), m = 0, i, r, w;
+      for (i = 0; i < R.length; i++) {
+        r = R[i];
+        w = typeof r.nkWon === 'number' ? r.nkWon : Math.min(r.prestige | 0, r.wins | 0) - 1;
+        m = Math.max(m, Math.min(CFG.nakal.max, w) + 1);
+      }
       return m;
     } },
     bosses10: { of: function () { return Bosses.list.length; }, vars: function () { return { m: Maps.name('scrap') }; },
@@ -132,7 +136,11 @@ var Cos = {
       return s;
     } },
     queen1: { of: 1, n: function () { return Cos.ach.queen5.n(); } },
-    nakal2: { of: 2, n: function () { return Cos.ach.queen3.n(); } },
+    nakal2: { of: 2, n: function () {
+      var R = Cos.recs(), m = 0, i;
+      for (i = 0; i < R.length; i++) m = Math.max(m, R[i].prestige | 0);
+      return m;
+    } },
     bosses5: { of: 5, vars: function () { return { m: Maps.name('scrap') }; }, n: function () { return Bosses.defeated(); } }
   },
 

@@ -256,7 +256,7 @@ var UI = {
     this.el('menuMap').className = 'map-card th-' + Maps.byId(mid).theme;
     if (View3D.setTheme) View3D.setTheme(Maps.theme());
     var ns = Nakal.sel();
-    this.el('menuPrestige').innerHTML = ns > 0 ? Nakal.icon(ns) + ' ' + Nakal.nm(ns) : '0';
+    this.el('menuPrestige').innerHTML = Nakal.icon(ns, ns > Nakal.won()) + ' ' + Nakal.nm(ns);
     this.el('menuCoins').textContent = U.num(d.coins);
     this.el('menuBosses').textContent = Bosses.defeated() + ' / ' + Bosses.list.length;
     this.renderQuickUp();
@@ -1144,7 +1144,7 @@ var UI = {
     this.el('ovWinSub').classList.toggle('hidden', !win);
     var mapN = Maps.name(res.map);
     this.el('ovWinSub').innerHTML = I18N.t('winSub') + '. ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
-      '<span class="nk-win map-done">' + (res.nakal > 0 ? Nakal.icon(res.nakal) + ' ' + I18N.t('mapDoneNk', { m: mapN, n: Nakal.nm(res.nakal) }) : I18N.t('mapDone', { m: mapN })) + '</span>' +
+      '<span class="nk-win map-done">' + Nakal.icon(res.nakal) + ' ' + I18N.t('mapDoneNk', { m: mapN, n: Nakal.nm(res.nakal) }) + '</span>' +
       (Game.mapUp ? '<span class="nk-win map-win">' + I18N.t('mapOpened', { m: Maps.name(Game.mapUp) }) + '</span>' : '') +
       (Game.nakalUp ? '<span class="nk-win nk-up">' + Nakal.icon(Game.nakalUp) + ' ' + I18N.t('nkOpened', { m: Nakal.nm(Game.nakalUp) }) + '</span>' : '');
     ['btnRevive', 'btnDouble', 'btnAgain', 'btnToMenu'].forEach(function (id) { this.el(id).classList.toggle('hidden', win); }, this);

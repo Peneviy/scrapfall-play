@@ -481,6 +481,7 @@ var Bosses = {
       phases: [0.6, 0.25],
       ai: function (e, dt, d) {
         var K = Bosses.K.phantom, ph = e.mech ? 0 : e.ph, p = Game.player;
+        if (e.m.echo) Bosses.echoStep(e, dt, K);
         if (!e.trail) e.trail = [];
         e.trailT = (e.trailT || 0) + dt;
         if (e.trailT > 0.06) {
@@ -1591,7 +1592,8 @@ var Bosses = {
       spitCd: [3.2, 4.4], spitT: 0.9, acidR: 80, acidT: 4, snap: 1.5, snapK: 1.5,
       larvae: 9, larvaCd: [5.5, 7], fuseD: 75, fuse: 0.55, popR: 85, popK: 0.7, spent: 2, spentK: 1.5 },
     phantom: { cd: [2.6, 3.6], tell: 0.45, every: 3, solid: 1.6, solidK: 1.5, breakHp: 0.08, snap: 1.6, snapK: 1.5, resplit: 3,
-      rushCd: [1.0, 1.5], rushTell: 0.5, rushSp: 950, over: 260, cutW: 30, cutT: 1.4, rushes: 3, tired: 2, tiredK: 1.6 },
+      rushCd: [1.0, 1.5], rushTell: 0.5, rushSp: 950, over: 260, cutW: 30, cutT: 1.4, rushes: 3, tired: 2, tiredK: 1.6,
+      echoT: 0.6, echoK: 0.25, echoTell: 0.45, echoSp: 1100, echoHit: 0.5 },
     queen: { first: 5, cd: [8, 10], again: 2.5, rainT: 1.1, n: [5, 6, 8, 7], r: 70, lie: 0.9, back: 760, dmg: 0.8, over: 2.6, overK: 1.8,
       cd4: [2.6, 3.4], wallT: 8, walls: 8, wallR: 46, over4: 1.8, wallC: '#ff8a3a' },
     crane: { turn: 0.9, jib: 300, near: 110, slamTell: 0.95, slamTell2: 0.75, slamR: 72, slamK: 1, knock: 420, slams: 2, slams2: 3, gap: 0.35,
@@ -1818,6 +1820,7 @@ var Bosses = {
 
   blink: function (e, x, y, owner) {
     var o = owner || e, p = Game.player;
+    if (!owner && e.bd && e.bd.id === 'phantom' && e.ph < 2) e.m.echo = { x: e.x, y: e.y, ang: e.ang, st: 0, t: this.K.phantom.echoT, hit: false };
     FX.ring(e.x, e.y, e.r, 10, o.bd.trim, 0.3, 3);
     FX.burst(e.x, e.y, 14, o.bd.trim, 200, 0.4, 3);
     e.x = x; e.y = y;
@@ -1840,6 +1843,30 @@ var Bosses = {
     FX.ring(tw.x, tw.y, 10, tw.r + 60, e.bd.trim, 0.4, 4);
     FX.ring(e.x, e.y, 10, e.r + 60, e.bd.trim, 0.4, 4);
     Snd.play('decoy');
+  },
+  echoStep: function (e, dt, K) {
+    var c = e.m.echo, p = Game.player;
+    if (c.st === 0) {
+      if ((c.t -= dt) > 0) return;
+      c.ang = U.angleTo(c.x, c.y, p.x, p.y);
+      for (var i = -1; i <= 1; i++) Game.spawnEnemyBullet(c.x, c.y, c.ang + i * 0.2, 300, e.dmg * K.echoK, CFG.col.enemyShot);
+      FX.ring(c.x, c.y, 10, e.r + 30, e.bd.trim, 0.3, 3);
+      c.tx = e.x; c.ty = e.y; c.st = 1; c.t = K.echoTell;
+      var a = U.angleTo(c.x, c.y, c.tx, c.ty), len = U.dist(c.x, c.y, c.tx, c.ty);
+      if (len > 20) this.mark({ k: 'line', x: c.x, y: c.y, a: a, len: len, w: e.r * 1.1, t: K.echoTell, c: e.bd.trim, o: e });
+      Snd.play('blinkTell');
+      return;
+    }
+    if (c.st === 1) {
+      if ((c.t -= dt) > 0) return;
+      c.st = 2;
+      Snd.play('blink');
+    }
+    var dx = c.tx - c.x, dy = c.ty - c.y, dl = Math.sqrt(dx * dx + dy * dy), step = K.echoSp * dt;
+    c.ang = Math.atan2(dy, dx);
+    if (dl <= step) { FX.burst(c.tx, c.ty, 12, e.bd.trim, 200, 0.4, 3); e.m.echo = null; return; }
+    c.x += dx / dl * step; c.y += dy / dl * step;
+    if (!c.hit && p.alive && p.dashT <= 0 && U.dist2(c.x, c.y, p.x, p.y) < (e.r + p.r) * (e.r + p.r)) { c.hit = true; p.hurt(e.dmg * K.echoHit); }
   },
   rush: function (e, dt, d, K) {
     var p = Game.player;
@@ -2321,6 +2348,10 @@ var Bosses = {
       ctx.fillText('z z', e.x, e.y - e.r - 12);
       ctx.globalAlpha = 1;
       return;
+    }
+    if (e.m && e.m.echo) {
+      GlowCache.draw(ctx, 'rgba(143,240,224,.4)', e.m.echo.x, e.m.echo.y, e.r * 2.2, 1);
+      this.body(ctx, e, bd, e.m.echo.x, e.m.echo.y, e.m.echo.ang, 0.4, true);
     }
     GlowCache.draw(ctx, 'rgba(240,162,74,.22)', e.x, e.y, e.r * 2.4, 1);
     ctx.save();

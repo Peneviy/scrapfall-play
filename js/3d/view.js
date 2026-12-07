@@ -796,7 +796,12 @@ var View3D = {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, Game.canvas.width, Game.canvas.height);
       if (this.pl) this.pl.group.visible = false;
-      for (var id in this.bossMeshes) { this.bossMeshes[id].group.visible = false; if (this.bossMeshes[id].twin) this.bossMeshes[id].twin.visible = false; }
+      for (var id in this.bossMeshes) {
+        var bm0 = this.bossMeshes[id];
+        bm0.group.visible = false;
+        if (bm0.twin) bm0.twin.visible = false;
+        if (bm0.echo) bm0.echo.visible = false;
+      }
       for (var i = 0; i < this.turretPool.length; i++) this.turretPool[i].group.visible = false;
     }
     var cx = 900 + now * 16, cy = -300 - now * 6;
@@ -1870,6 +1875,13 @@ var View3D = {
       tw.visible = false;
       this.scene.add(tw);
       c.twin = tw;
+      var em = mat.clone();
+      em.vertexColors = false; em.color = Models.color(bd.trim).clone();
+      em.emissive = Models.color(bd.trim).clone().multiplyScalar(0.35);
+      em.transparent = true; em.depthWrite = false; em.opacity = 0.45;
+      c.echo = new THREE.Mesh(mdl.main.geo, em);
+      c.echo.visible = false;
+      this.scene.add(c.echo);
     }
     this.bossMeshes[bd.id] = c;
     return c;
@@ -1942,6 +1954,17 @@ var View3D = {
           c.twin.scale.set(ms, ms, ms);
           var tg0 = this.glows.put(tw.x, 1, tw.y, 0, r * 2.6, 1, r * 2.6);
           this.glows.disc(tg0, Models.color(bd.trim), 0, 2.2, 1, 0.35);
+        }
+      }
+      if (c.echo) {
+        var ec = e.m && e.m.echo;
+        c.echo.visible = !!ec;
+        if (ec) {
+          c.echo.position.set(ec.x, hover, ec.y);
+          c.echo.rotation.set(0, -ec.ang, 0);
+          c.echo.scale.set(ms, ms, ms);
+          var eg = this.glows.put(ec.x, 1, ec.y, 0, r * 2.4, 1, r * 2.4);
+          this.glows.disc(eg, Models.color(bd.trim), 0, 2.2, 1, ec.st === 2 ? 0.6 : 0.4);
         }
       }
 
@@ -2080,6 +2103,7 @@ var View3D = {
       var bm = this.bossMeshes[id];
       bm.group.visible = false;
       if (bm.twin) bm.twin.visible = false;
+      if (bm.echo) bm.echo.visible = false;
       for (var q = 0; q < bm.ghosts.length; q++) bm.ghosts[q].visible = false;
     }
   },

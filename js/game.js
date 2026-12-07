@@ -599,7 +599,8 @@ var Game = {
   render: function () {
     var ctx = this.ctx;
     if (View3D.on) {
-      View3D.render();
+      if (this.perfHud) { var p3 = performance.now(); View3D.render(); this.perfHud.r3 += performance.now() - p3; }
+      else View3D.render();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.w, this.h);
       View3D.drawOverlay(ctx);
@@ -1172,6 +1173,7 @@ var Game = {
     var live = this.running && !this.paused && !this.hold;
     if (live && View3D.on && !this.fit) this.watchPerf(dt);
 
+    var ph = this.perfHud === undefined ? this.perfInit() : this.perfHud, pt0 = ph ? performance.now() : 0;
     var steps = 0;
     if (live) {
       this.acc += dt;
@@ -1183,15 +1185,39 @@ var Game = {
       if (steps === 5) this.acc = 0;
       if (!this.fit) UI.updateHud();
     }
+    var pt1 = ph ? performance.now() : 0;
     if (this.running) {
       if (!live || steps > 0 || this.redraw) this.render();
       this.redraw = false;
     } else if (View3D.on) View3D.idle();
     else this.idleFlat();
+    if (ph) this.perfTick(ph, dt, pt1 - pt0, performance.now() - pt1);
     Snd.music();
   },
 
   perf: { t: 0, n: 0, bad: 0 },
+  perfInit: function () {
+    if (!/[?&]fps=1/.test(location.search)) return (this.perfHud = null);
+    var el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top, 0px) + 130px);z-index:9999;' +
+      'pointer-events:none;font:11px/1.35 monospace;color:#9fff9f;background:rgba(0,0,0,.62);padding:3px 5px;white-space:pre';
+    document.body.appendChild(el);
+    return (this.perfHud = { el: el, t: 0, n: 0, lg: 0, r3: 0, rd: 0, low: 0 });
+  },
+  perfTick: function (h, dt, lg, rd) {
+    h.t += dt; h.n++; h.lg += lg; h.rd += rd;
+    if (dt * 1000 > 40) h.low++;
+    if (h.t < 1) return;
+    var n = h.n, r3 = h.r3 / n, px = View3D.renderer ? View3D.renderer.getPixelRatio() : 0;
+    h.el.textContent = [
+      Math.round(n / h.t) + ' fps, кадр ' + (h.t / n * 1000).toFixed(1) + ' мс, долгих ' + h.low,
+      'логика ' + (h.lg / n).toFixed(1) + ', 3D ' + r3.toFixed(1) + ', слой ' + Math.max(0, h.rd / n - r3).toFixed(1) + ' мс',
+      'качество ' + Quality.level() + ' (' + ((Save.data && Save.data.set.q) || '?') + '), 3D x' + px + ', слой x' + this.dpr + ', экран x' + (window.devicePixelRatio || 1),
+      this.w + 'x' + this.h + ', врагов ' + this.enemies.length + ', ' + (View3D.on ? '3D' : '2D')
+    ].join('\n');
+    h.t = 0; h.n = 0; h.lg = 0; h.r3 = 0; h.rd = 0; h.low = 0;
+  },
+
   watchPerf: function (dt) {
     var p = this.perf;
     p.t += dt; p.n++;

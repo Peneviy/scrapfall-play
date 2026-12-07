@@ -51,7 +51,9 @@ var Game = {
   rescale: function () {
     var V = CFG.view, zoom = (Save.data && Save.data.set.zoom) || 1;
     var touch = window.Input && Input.isTouch && Input.isTouch();
-    var base = Math.min(this.h / V.targetH, this.w / V.targetW) * (touch ? V.touchK : 1);
+    var sw = this.w, sh = this.h;
+    if (touch && sw > sh) { sw = this.h; sh = this.w; }
+    var base = Math.min(sh / V.targetH, sw / V.targetW) * (touch ? V.touchK : 1);
     this.scale = U.clamp(base, V.minScale, V.maxScale) * zoom;
   },
 
@@ -599,10 +601,16 @@ var Game = {
   render: function () {
     var ctx = this.ctx;
     if (View3D.on) {
-      if (this.perfHud) { var p3 = performance.now(); View3D.render(); this.perfHud.r3 += performance.now() - p3; }
-      else View3D.render();
+      var ph = this.perfHud;
+      if (ph) {
+        var p3 = performance.now();
+        View3D.render(ph.off.g3);
+        ph.r3 += performance.now() - p3;
+        if (!ph.off.g3 && ph.n % 4 === 0) this.perfGpu(ph);
+      } else View3D.render();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.w, this.h);
+      if (ph && ph.off.lay) return;
       View3D.drawOverlay(ctx);
       this.drawVignette(ctx);
       if (!this.fit) { this.drawMinimap(ctx); this.drawBossMarker(ctx); }
@@ -1192,30 +1200,77 @@ var Game = {
     } else if (View3D.on) View3D.idle();
     else this.idleFlat();
     if (ph) this.perfTick(ph, dt, pt1 - pt0, performance.now() - pt1);
-    Snd.music();
+    if (ph) { var pm = performance.now(); Snd.music(); ph.mus += performance.now() - pm; }
+    else Snd.music();
   },
 
   perf: { t: 0, n: 0, bad: 0 },
   perfInit: function () {
-    if (!/[?&]fps=1/.test(location.search)) return (this.perfHud = null);
+    var on = /[?&]fps=1/.test(location.search) || (Save.data && Save.data.set && Save.data.set.fps);
+    var top = document.querySelector('#hud .hud-top');
+    if (!on || !top) return (this.perfHud = null);
     var el = document.createElement('div');
-    el.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top, 0px) + 130px);z-index:9999;' +
-      'pointer-events:none;font:11px/1.35 monospace;color:#9fff9f;background:rgba(0,0,0,.62);padding:3px 5px;white-space:pre';
-    document.body.appendChild(el);
-    return (this.perfHud = { el: el, t: 0, n: 0, lg: 0, r3: 0, rd: 0, low: 0 });
+    el.className = 'perf-hud';
+    el.innerHTML = '<pre></pre><div><button data-k="g3">3D</button><button data-k="lay">слой</button><button data-k="snd">звук</button></div>';
+    top.appendChild(el);
+    var h = { el: el, txt: el.firstChild, t: 0, n: 0, lg: 0, r3: 0, rd: 0, snd: 0, mus: 0, gpu: 0, gn: 0, low: 0, off: {}, px: new Uint8Array(4) };
+    var play = h.play = Snd.play;
+    Snd.play = function () {
+      var t = performance.now(), r = play.apply(Snd, arguments);
+      h.snd += performance.now() - t;
+      return r;
+    };
+    var self = this;
+    el.addEventListener('click', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-k');
+      if (!k) return;
+      h.off[k] = !h.off[k];
+      e.target.classList.toggle('off', h.off[k]);
+      if (k === 'snd') self.perfMute(h, h.off.snd);
+      self.redraw = true;
+    });
+    return (this.perfHud = h);
+  },
+  perfMute: function (h, off) {
+    if (off) {
+      h.sndWas = Snd.on;
+      Snd.on = false;
+      if (Snd.ctx && Snd.ctx.state === 'running') Snd.ctx.suspend();
+    } else {
+      Snd.on = h.sndWas;
+      if (Snd.ctx && Snd.ctx.state !== 'running') Snd.ctx.resume();
+    }
+  },
+  perfGpu: function (h) {
+    var gl = View3D.renderer.getContext(), t = performance.now();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, h.px);
+    h.gpu += performance.now() - t;
+    h.gn++;
+  },
+  perfSet: function (on) {
+    Save.data.set.fps = on ? 1 : 0;
+    Save.flush(true);
+    var h = this.perfHud;
+    if (h) {
+      h.el.parentNode.removeChild(h.el);
+      Snd.play = h.play;
+      if (h.off.snd) this.perfMute(h, false);
+    }
+    this.perfHud = undefined;
   },
   perfTick: function (h, dt, lg, rd) {
     h.t += dt; h.n++; h.lg += lg; h.rd += rd;
     if (dt * 1000 > 40) h.low++;
     if (h.t < 1) return;
-    var n = h.n, r3 = h.r3 / n, px = View3D.renderer ? View3D.renderer.getPixelRatio() : 0;
-    h.el.textContent = [
-      Math.round(n / h.t) + ' fps, кадр ' + (h.t / n * 1000).toFixed(1) + ' мс, долгих ' + h.low,
-      'логика ' + (h.lg / n).toFixed(1) + ', 3D ' + r3.toFixed(1) + ', слой ' + Math.max(0, h.rd / n - r3).toFixed(1) + ' мс',
-      'качество ' + Quality.level() + ' (' + ((Save.data && Save.data.set.q) || '?') + '), 3D x' + px + ', слой x' + this.dpr + ', экран x' + (window.devicePixelRatio || 1),
-      this.w + 'x' + this.h + ', врагов ' + this.enemies.length + ', ' + (View3D.on ? '3D' : '2D')
+    var n = h.n, f = h.t / n * 1000, px = View3D.renderer ? View3D.renderer.getPixelRatio() : 0;
+    var lay = Math.max(0, h.rd - h.r3 - h.gpu) / n, rest = Math.max(0, f - (h.lg + h.rd + h.mus) / n);
+    h.txt.textContent = [
+      Math.round(n / h.t) + ' fps, кадр ' + f.toFixed(1) + ' мс, долгих ' + h.low,
+      'логика ' + ((h.lg - h.snd) / n).toFixed(1) + ' 3D ' + (h.r3 / n).toFixed(1) + ' слой ' + lay.toFixed(1) + ' звук ' + ((h.snd + h.mus) / n).toFixed(1),
+      'видеокарта ' + (h.gn ? h.gpu / h.gn : 0).toFixed(1) + ', браузер ' + rest.toFixed(1),
+      'q' + Quality.level() + ' ' + ((Save.data && Save.data.set.q) || '?') + ', 3D x' + px + ', слой x' + this.dpr + ', экран x' + (window.devicePixelRatio || 1) + ', врагов ' + this.enemies.length
     ].join('\n');
-    h.t = 0; h.n = 0; h.lg = 0; h.r3 = 0; h.rd = 0; h.low = 0;
+    h.t = 0; h.n = 0; h.lg = 0; h.r3 = 0; h.rd = 0; h.snd = 0; h.mus = 0; h.gpu = 0; h.gn = 0; h.low = 0;
   },
 
   watchPerf: function (dt) {

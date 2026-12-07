@@ -16,9 +16,10 @@ var View3D = {
     }
     var r;
     try {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       r = new THREE.WebGLRenderer({
         canvas: canvas,
-        antialias: (window.devicePixelRatio || 1) < 2,
+        antialias: (window.devicePixelRatio || 1) < 2 || ios,
         powerPreference: 'high-performance'
       });
     } catch (e) { this.flatBy = 'nogl'; return false; }
@@ -268,8 +269,8 @@ var View3D = {
       { t: 0.00, sky: '#d6e6f5', bounce: '#b08458', hemi: 1.45, sun: '#fff0d8', sunI: 2.5, fog: '#dcb98f', ground: '#ffffff', sunDir: [-0.6, 1.25, 0.45], dark: 0 },
       { t: 0.32, sky: '#d6e6f5', bounce: '#b08458', hemi: 1.45, sun: '#fff0d8', sunI: 2.5, fog: '#dcb98f', ground: '#ffffff', sunDir: [-0.6, 1.25, 0.45], dark: 0 },
       { t: 0.46, sky: '#9a7a8e', bounce: '#6e3a22', hemi: 1.15, sun: '#ffa868', sunI: 2.6, fog: '#7a4430', ground: '#cf9479', sunDir: [-1, 0.55, 0.25], dark: 0.3 },
-      { t: 0.60, sky: '#46598a', bounce: '#1c1622', hemi: 0.8, sun: '#86a2dc', sunI: 0.75, fog: '#141a2a', ground: '#7d88aa', sunDir: [0.5, 1, 0.6], dark: 1 },
-      { t: 0.80, sky: '#46598a', bounce: '#1c1622', hemi: 0.8, sun: '#86a2dc', sunI: 0.75, fog: '#141a2a', ground: '#7d88aa', sunDir: [0.5, 1, 0.6], dark: 1 },
+      { t: 0.60, sky: '#46598a', bounce: '#1c1622', hemi: 1.0, sun: '#86a2dc', sunI: 0.95, fog: '#141a2a', ground: '#8e99bb', sunDir: [0.5, 1, 0.6], dark: 1 },
+      { t: 0.80, sky: '#46598a', bounce: '#1c1622', hemi: 1.0, sun: '#86a2dc', sunI: 0.95, fog: '#141a2a', ground: '#8e99bb', sunDir: [0.5, 1, 0.6], dark: 1 },
       { t: 0.91, sky: '#e2b0a6', bounce: '#8a5a48', hemi: 1.2, sun: '#ffc2a2', sunI: 2.1, fog: '#c99c88', ground: '#f0d2c2', sunDir: [0.9, 0.6, 0.35], dark: 0.2 },
       { t: 1.00, sky: '#d6e6f5', bounce: '#b08458', hemi: 1.45, sun: '#fff0d8', sunI: 2.5, fog: '#dcb98f', ground: '#ffffff', sunDir: [-0.6, 1.25, 0.45], dark: 0 }
     ],
@@ -277,8 +278,8 @@ var View3D = {
       { t: 0.00, sky: '#dcf4ff', bounce: '#5cc0d4', hemi: 1.4, sun: '#fff6e4', sunI: 2.4, fog: '#a4e6f2', ground: [0.6, 1.55, 1.68], sunDir: [-0.6, 1.25, 0.45], dark: 0 },
       { t: 0.32, sky: '#dcf4ff', bounce: '#5cc0d4', hemi: 1.4, sun: '#fff6e4', sunI: 2.4, fog: '#a4e6f2', ground: [0.6, 1.55, 1.68], sunDir: [-0.6, 1.25, 0.45], dark: 0 },
       { t: 0.46, sky: '#a07c94', bounce: '#3a4a66', hemi: 1.15, sun: '#ffa868', sunI: 2.5, fog: '#6a4a5e', ground: '#d69a8c', sunDir: [-1, 0.55, 0.25], dark: 0.3 },
-      { t: 0.60, sky: '#46598a', bounce: '#10182a', hemi: 0.8, sun: '#86a2dc', sunI: 0.75, fog: '#0c1626', ground: '#7088b4', sunDir: [0.5, 1, 0.6], dark: 1 },
-      { t: 0.80, sky: '#46598a', bounce: '#10182a', hemi: 0.8, sun: '#86a2dc', sunI: 0.75, fog: '#0c1626', ground: '#7088b4', sunDir: [0.5, 1, 0.6], dark: 1 },
+      { t: 0.60, sky: '#46598a', bounce: '#10182a', hemi: 1.0, sun: '#86a2dc', sunI: 0.95, fog: '#0c1626', ground: '#8099c2', sunDir: [0.5, 1, 0.6], dark: 1 },
+      { t: 0.80, sky: '#46598a', bounce: '#10182a', hemi: 1.0, sun: '#86a2dc', sunI: 0.95, fog: '#0c1626', ground: '#8099c2', sunDir: [0.5, 1, 0.6], dark: 1 },
       { t: 0.91, sky: '#e2b0a6', bounce: '#5a7a8a', hemi: 1.2, sun: '#ffc2a2', sunI: 2.1, fog: '#b4a8b4', ground: '#ecd0c8', sunDir: [0.9, 0.6, 0.35], dark: 0.2 },
       { t: 1.00, sky: '#dcf4ff', bounce: '#5cc0d4', hemi: 1.4, sun: '#fff6e4', sunI: 2.4, fog: '#a4e6f2', ground: [0.6, 1.55, 1.68], sunDir: [-0.6, 1.25, 0.45], dark: 0 }
     ] };
@@ -341,7 +342,7 @@ var View3D = {
     if (this.glows.mesh.material.blending !== glowMode) this.glows.mesh.material.blending = glowMode;
     this.lamp.intensity = dark * 300;
     this.head.intensity = dark * 1700;
-    this.vig.k = 0.22 + dark * 0.4;
+    this.vig.k = 0.22 + dark * 0.3;
     this.vig.rgb = dark > 0.5 ? '4,6,16' : (sea ? '14,44,66' : '70,40,18');
     if (sea && this.gtex.sea) {
       var ft = performance.now() / 1000;
@@ -622,7 +623,7 @@ var View3D = {
     return { x: hit.x, y: hit.z };
   },
 
-  render: function () {
+  render: function (bare) {
     var now = performance.now() / 1000;
     var dt = Math.min(0.05, now - (this.last || now));
     this.last = now;
@@ -666,7 +667,7 @@ var View3D = {
     this.syncFx();
 
     for (i = 0; i < this.batches.length; i++) this.batches[i].end();
-    this.renderer.render(this.scene, this.camera);
+    if (!bare) this.renderer.render(this.scene, this.camera);
   },
 
   thumbInit: function () {

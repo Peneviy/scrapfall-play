@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.28h',
+  version: '3.28j',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },

@@ -385,8 +385,10 @@ var UI = {
     if (box) { clearInterval(this.sndDbgT); box.parentNode.removeChild(box); return; }
     box = document.createElement('div');
     box.id = 'sndDbg';
+    var fpsL = function () { return 'FPS: ' + (Save.data.set.fps ? 'ВКЛ' : 'ВЫКЛ'); };
     box.innerHTML = '<pre></pre><div><button type="button" class="btn" data-a="beep">ПИСК</button>' +
-      '<button type="button" class="btn" data-a="play">ЗВУК ИГРЫ</button><button type="button" class="btn" data-a="x">ЗАКРЫТЬ</button></div>';
+      '<button type="button" class="btn" data-a="play">ЗВУК ИГРЫ</button><button type="button" class="btn" data-a="fps">' + fpsL() + '</button>' +
+      '<button type="button" class="btn" data-a="x">ЗАКРЫТЬ</button></div>';
     document.body.appendChild(box);
     var pre = box.firstChild, self = this;
     var fill = function () { try { pre.textContent = Snd.diag().join('\n'); } catch (e) { pre.textContent = String(e); } };
@@ -394,6 +396,7 @@ var UI = {
       var a = e.target && e.target.getAttribute && e.target.getAttribute('data-a');
       if (a === 'beep') Snd.beep();
       if (a === 'play') { Snd.unlock(); Snd.play('level'); }
+      if (a === 'fps') { Game.perfSet(!Save.data.set.fps); e.target.textContent = fpsL(); }
       if (a === 'x') self.sndDbg();
       fill();
     });
@@ -732,24 +735,38 @@ var UI = {
     return p > 0 ? I18N.t(k + (short ? 'Short' : 'Wait'), { n: n, p: p }) : I18N.t(k + 'In', { n: n });
   },
 
+  hudSeen: {},
+  hudT: function (id, v) {
+    v = String(v);
+    if (this.hudSeen[id] === v) return;
+    this.hudSeen[id] = v;
+    this.el(id).textContent = v;
+  },
+  hudW: function (id, k) {
+    var v = Math.round(U.clamp(k, 0, 1) * 1000) / 10 + '%';
+    if (this.hudSeen[id] === v) return;
+    this.hudSeen[id] = v;
+    this.el(id).style.width = v;
+  },
+
   updateHud: function () {
     var p = Game.player;
     if (!p) return;
-    this.el('xpFill').style.width = U.clamp(p.xp / p.xpNeed * 100, 0, 100) + '%';
-    this.el('lvlText').textContent = p.level;
-    this.el('timeText').textContent = U.time(Game.time);
-    this.el('coinText').textContent = U.num(Game.runCoins);
-    this.el('killText').textContent = Game.kills;
-    this.el('scoreText').textContent = U.num(Game.finalScore()) + ' ' + I18N.t('scoreShort');
+    this.hudW('xpFill', p.xp / p.xpNeed);
+    this.hudT('lvlText', p.level);
+    this.hudT('timeText', U.time(Game.time));
+    this.hudT('coinText', U.num(Game.runCoins));
+    this.hudT('killText', Game.kills);
+    this.hudT('scoreText', U.num(Game.finalScore()) + ' ' + I18N.t('scoreShort'));
     LB.tick();
-    this.el('hpFill').style.width = U.clamp(p.hp / p.st.maxHp * 100, 0, 100) + '%';
+    this.hudW('hpFill', p.hp / p.st.maxHp);
     var shc = Player.shCap(p), shb = this.el('shBar');
     shb.classList.toggle('hidden', !(shc > 0));
     if (shc > 0) {
-      this.el('shFill').style.width = U.clamp(p.sh / shc * 100, 0, 100) + '%';
+      this.hudW('shFill', p.sh / shc);
       shb.classList.toggle('hit', p.shHit > 0);
     }
-    this.el('hpText').textContent = Math.ceil(p.hp) + ' / ' + Math.round(p.st.maxHp) + (p.sh >= 1 ? ' +' + Math.floor(p.sh) : '');
+    this.hudT('hpText', Math.ceil(p.hp) + ' / ' + Math.round(p.st.maxHp) + (p.sh >= 1 ? ' +' + Math.floor(p.sh) : ''));
 
     var dash = this.el('dashBtn');
     dash.classList.toggle('cd', (p.dashCdT > 0 && !p.dashQ) || p.muteT > 0);
@@ -774,9 +791,9 @@ var UI = {
       }
       this.dashSig = dsig;
       dash.style.setProperty('--dq', (dk * 5) + '%');
-      if (dmax > 1) this.el('abDashCd').style.width = dn < dmax ? (dk * 5) + '%' : '0';
+      if (dmax > 1) this.hudW('abDashCd', dn < dmax ? dk / 20 : 0);
     }
-    if (dmax <= 1) this.el('abDashCd').style.width = onCd ? (100 - p.dashCdT / p.st.dashCd * 100) + '%' : '0';
+    if (dmax <= 1) this.hudW('abDashCd', onCd ? 1 - p.dashCdT / p.st.dashCd : 0);
 
     var dbf = Player.debuffs(p);
     var bsig = Math.ceil(p.buffs.rage) + ':' + Math.ceil(p.buffs.haste) + ':' + p.buffs.shield;
@@ -802,8 +819,8 @@ var UI = {
         this.barBoss = boss;
         this.el('bossName').textContent = boss.bd ? I18N.name(boss.bd) : Enemies.foeName(boss.type);
       }
-      this.el('bossFill').style.width = U.clamp(boss.hp / boss.maxHp * 100, 0, 100) + '%';
-      this.el('bossHpText').textContent = Math.ceil(boss.hp / boss.maxHp * 100) + '%';
+      this.hudW('bossFill', boss.hp / boss.maxHp);
+      this.hudT('bossHpText', Math.ceil(boss.hp / boss.maxHp * 100) + '%');
     } else {
       bar.classList.add('hidden');
       this.barBoss = null;
@@ -815,7 +832,7 @@ var UI = {
       sb.classList.remove('hidden');
       var waiting = Bosses.waiting(this.lairList || (this.lairList = []));
       var t0 = Game.stageT0, t1 = Math.max(Game.nextBoss, t0 + 1), left = t1 - Game.time;
-      this.el('stageFill').style.width = U.clamp((Game.time - t0) / (t1 - t0) * 100, 0, 100) + '%';
+      this.hudW('stageFill', (Game.time - t0) / (t1 - t0));
       var fsig = Game.stageN + ':' + Math.round(t1) + ':' + Game.flags.map(function (f) { return f.done ? 1 : 0; }).join('');
       if (fsig !== this.flagSig) {
         this.flagSig = fsig;

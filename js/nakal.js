@@ -30,7 +30,8 @@ var Nakal = {
   has: function (n) { return this.tier() >= n; },
 
   scoreK: function (t) { var S = CFG.nakal.score; t = t === undefined ? this.tier() : t; return S[Math.max(0, Math.min(S.length - 1, t))]; },
-  phase: function (thr) { return this.has(2) ? Math.max(thr, CFG.nakal.phase2) : thr; },
+  phase: function (thr) { return this.has(CFG.nakal.at.phase) ? Math.max(thr, CFG.nakal.phase2) : thr; },
+  elite: function () { return this.has(CFG.nakal.at.elite); },
   lairK: function () { return this.has(4) ? CFG.nakal.lairK : 1; },
   sleepMax: function () { return this.has(4) ? CFG.nakal.sleepMax : CFG.boss.lair.sleepMax; },
   healK: function () { return this.has(5) ? CFG.nakal.heal : 1; },

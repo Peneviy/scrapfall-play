@@ -122,6 +122,7 @@ var Game = {
     Trophy.reset();
     Spells.reset();
     Bosses.clear();
+    Bosses.pace = 0;
     Enemies.clear();
     World.reset();
     FX.reset();
@@ -185,9 +186,9 @@ var Game = {
   },
 
   easeK: function () {
-    var E = CFG.scale.easy, nb = 0;
-    if (this.nb) nb = this.nbAt < 0 ? 1 : Math.max(0, 1 - (this.time - this.nbAt) / E.fade);
-    return E.all - E.newbie * nb;
+    var E = CFG.scale.easy, nb = 0, A = E.all;
+    if (this.nb) nb = this.nbAt < 0 ? 1 : U.clamp(1 - (this.time - this.nbAt) / E.fade, 0, 1);
+    return A[Math.min(Maps.idx(), A.length - 1)] - E.newbie * nb;
   },
   bossThree: function () {
     if (this.nb && this.nbAt < 0) this.nbAt = this.time;

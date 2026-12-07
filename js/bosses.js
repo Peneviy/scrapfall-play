@@ -618,6 +618,21 @@ var Bosses = {
   },
   cycle: function (i) { return Math.floor(i / this.list.length); },
 
+  pace: 0,
+  nom: function (bd) { var F = CFG.boss.floor; return bd === this.queen ? F.queen : (F.nom[bd.id] || 60); },
+  learn: function (e) {
+    var ft = Game.time - e.f0;
+    if (!e.bd || e.f0 < 0 || ft < 1) return;
+    var s = this.nom(e.bd) * e.flK / ft;
+    this.pace = this.pace > 0 ? (this.pace + s) / 2 : s;
+  },
+  fit: function (e) {
+    var F = CFG.boss.floor, k = F.f * this.pace;
+    if (!e.bd || e.hp < e.maxHp || e.flK >= F.max || k <= 1) return;
+    k = Math.min(F.max / e.flK, k);
+    e.hp *= k; e.maxHp *= k; if (e.baseHp) e.baseHp *= k; e.flK *= k;
+  },
+
   auto: function (bd) {
     var A = CFG.boss.auto, T = CFG.finale.tiers, top = A.queen;
     for (var t = 0; t < T.length; t++) if (T[t].indexOf(bd.id) >= 0) top = A.tiers[Math.min(t, A.tiers.length - 1)];
@@ -737,6 +752,7 @@ var Bosses = {
     e.zz = false;
     e.state = 'rise';
     e.riseT = L.rise;
+    this.fit(e);
     e.t1 = U.rand(1.5, 2.5); e.t2 = U.rand(4, 6);
     e.aim = 0; e.charge = 0;
     this.reset(e);
@@ -810,7 +826,7 @@ var Bosses = {
         } else {
           e.vx = e.vy = 0;
           e.hp = Math.min(e.maxHp, e.hp + e.maxHp * CFG.boss.regen * dt);
-          if (e.hp >= e.maxHp) { e.state = 'sleep'; e.zz = true; e.sleepAng = e.ang; }
+          if (e.hp >= e.maxHp) { e.state = 'sleep'; e.zz = true; e.sleepAng = e.ang; e.f0 = -1; }
         }
         e.aim = 0; e.charge = 0;
         return;

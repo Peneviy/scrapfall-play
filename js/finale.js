@@ -82,7 +82,7 @@ var Finale = {
     }
     if (this.stage === 'frenzy') {
       this.eliteT -= dt;
-      if (this.eliteT <= 0) { this.eliteT = CFG.finale.eliteEvery / (Nakal.has(3) ? CFG.nakal.eliteK : 1); this.elite(null); }
+      if (this.eliteT <= 0) { this.eliteT = CFG.finale.eliteEvery / (Nakal.elite() ? CFG.nakal.eliteK : 1); this.elite(null); }
       var alive = this.repAlive();
       if (alive) this.repWait = Game.time + CFG.nakal.repGap;
       else if (this.repN < this.reps.length && Game.time >= Math.max(this.t0 + CFG.nakal.repAt[this.repN], this.repWait)) { this.spawnRep(this.reps[this.repN++]); alive = true; }
@@ -201,6 +201,7 @@ var Finale = {
     e.coins = Math.floor(e.coins * 3);
     e.anchorX = pos.x; e.anchorY = pos.y;
     e.zz = false; e.state = 'rise'; e.riseT = 2.2; e.hunt = true;
+    Bosses.fit(e);
     e.lairT = Game.time; e.sleepT = 0; e.farT = 0; e.hk = 1;
     e.baseHp = e.maxHp; e.baseDmg = e.dmg;
     e.ang = e.sleepAng = U.angleTo(pos.x, pos.y, p.x, p.y);

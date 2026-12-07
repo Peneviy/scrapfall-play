@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.28l',
+  version: '3.28n',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -31,7 +31,7 @@ var CFG = {
     hpLate: 0.3, lateFrom: 4,
     dmgPerMin: 0.16,
     ease: 0.85,
-    easy: { all: 0.925, newbie: 0.075, fade: 300 },
+    easy: { all: [0.925, 0.95, 0.975], newbie: 0.125, fade: 300 },
     speedPerMin: 0.045,
     spawnPerMin: 0.62,
     capBase: 90,
@@ -45,7 +45,10 @@ var CFG = {
   walls: { patience: 1.2, slide: 0.45 },
   boss: { first: 150, every: 130, grace: 60, graceMax: 90, leash: 1500, engage: 900, regen: 0.05, hint: 340,
     auto: { tiers: [0.15, 0.15, 0.10, 0.10, 0.05], queen: 0.05, full: 40 },
-    took: { scrap: { crusher: 0.8, driller: 0.85, sapper: 0.7, weaver: 1.05, frostmaw: 1, lancer: 0.95, hive: 1.3, warden: 0.92, phantom: 0.83 },
+    floor: { f: 0.45, max: 8, queen: 90,
+      nom: { crusher: 45, driller: 45, sapper: 38, weaver: 60, frostmaw: 60, lancer: 60, warden: 64, hive: 83, titan: 138, phantom: 114,
+             flagship: 50, crane: 45, leviathan: 45, beacon: 60, murena: 75 } },
+    took: { scrap: { crusher: 0.89, driller: 0.85, sapper: 0.7, weaver: 1.05, frostmaw: 1, lancer: 0.85, hive: 1.3, warden: 0.92, phantom: 0.83 },
             sea: { flagship: 0.83, hive: 1.6, warden: 1.3 } },
     hit: { scrap: { crusher: 1.4, driller: 1.4, sapper: 1.4, weaver: 1.5, frostmaw: 1.25, lancer: 1.2, hive: 1.5, warden: 0.6 },
            sea: { flagship: 2, leviathan: 1.5, hive: 1.3, warden: 1.3 } },
@@ -67,9 +70,9 @@ var CFG = {
     chaos: { ring: 30, elites: 3, every: 12, hp: 0.2, dmg: 0.08 } },
 
   nakal: {
-    max: 2, coin: 0.2, startLevel: 1, hp: 0.12,
+    max: 2, coin: 0.2, startLevel: 1, hp: 0.12, at: { phase: 1, elite: 2 },
     score: [1, 1.2, 1.4, 1.6, 1.8, 2, 2.3, 2.6],
-    phase2: 0.66, lairK: 2, sleepMax: 1, heal: 0.5,
+    phase2: 0.67, lairK: 2, sleepMax: 1, heal: 0.5,
     eliteK: 2, frenzy: 210, repeats: 2, repAt: [30, 110], repGap: 15, repHp: 0.7, repCoin: 0.5,
     queen4: 0.2
   },

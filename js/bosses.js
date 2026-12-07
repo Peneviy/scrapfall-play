@@ -1602,7 +1602,7 @@ var Bosses = {
       gap: [0.13, 0.24], gap2: [0.09, 0.17], pause: [1.6, 2.2], pause2: [1.1, 1.5], tell: 0.32, tail: 80,
       sp: 430, k: 0.45, r: 10, len: 700, lead: [0.75, 1.1], fork: 80, cone: 0.75, heatN: 3, heatT: 2.6, heatK: 1.6,
       mines: 2, mineCd: [6, 8], c: '#ff6a3a' },
-    leviathan: { subK: 0.4, orbit: 300, cruiseK: 1.3, cruise: [1.3, 1.9], cruise2: [0.9, 1.4], reach: 600,
+    leviathan: { subK: 0.4, orbit: 300, cruiseK: 1.3, cruise: [1.0, 1.5], cruise2: [0.7, 1.1], reach: 600,
       n: 3, n2: 4, spread: 0.42, w: 40, len: 640, tell: 0.75, k: 0.75, homeSp: 300, homeTurn: 1.1, homeT: 4.5,
       strikeR: 110, strikeT: 1.0, strikeT2: 0.85, dash: 700, strikeK: 1.3, knock: 460, foeK: 2, shore: 420,
       stay: 3, stay2: 2.2, surfK: 1.2, dive: 0.6, c: '#5ad8ff' },

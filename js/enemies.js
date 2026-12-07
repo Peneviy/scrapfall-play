@@ -2220,8 +2220,8 @@ var Enemies = {
     e.r = bd.r * 1.2;
     e.speed = bd.speed * (1 + cycle * 0.12);
     var auto = Bosses.auto(bd);
-    e.dmg *= bd.dmgMul * auto;
-    var took = (CFG.boss.took[Maps.cur()] || {})[bd.id] || 1;
+    var mk = Maps.cur(), took = (CFG.boss.took[mk] || {})[bd.id] || 1;
+    e.dmg *= bd.dmgMul * auto * ((CFG.boss.hit[mk] || {})[bd.id] || 1);
     e.hp = e.maxHp = e.maxHp * bd.hpMul * (1 + cycle * 0.8) * auto / took;
     e.coins = Math.floor(e.coins * (1 + cycle * 0.5));
     e.anchorX = pos.x; e.anchorY = pos.y;

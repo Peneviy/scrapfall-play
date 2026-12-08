@@ -124,6 +124,7 @@ var UI = {
       langs[m].onclick = function () {
         var l = this.getAttribute('data-lang');
         Save.data.set.lang = l;
+        if (!PF.noSave) try { localStorage.setItem('scrapfall_lang', l); } catch (e) {}
         Save.flush(true);
         I18N.set(l);
         self.markLang();

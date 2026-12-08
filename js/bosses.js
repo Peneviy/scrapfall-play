@@ -619,18 +619,18 @@ var Bosses = {
   cycle: function (i) { return Math.floor(i / this.list.length); },
 
   pace: 0,
+  start: function () { this.pace = 0; },
   nom: function (bd) { var F = CFG.boss.floor; return bd === this.queen ? F.queen : (F.nom[bd.id] || 60); },
   learn: function (e) {
-    var ft = Game.time - e.f0;
-    if (!e.bd || e.f0 < 0 || ft < 1) return;
-    var s = this.nom(e.bd) * e.flK / ft;
+    if (!e.bd || e.f0 < 0) return;
+    var F = CFG.boss.floor, s = this.nom(e.bd) * e.flK / Math.max(F.ft, Game.time - e.f0);
     this.pace = this.pace > 0 ? (this.pace + s) / 2 : s;
   },
   fit: function (e) {
-    var F = CFG.boss.floor, k = F.f * this.pace;
-    if (!e.bd || e.hp < e.maxHp || e.flK >= F.max || k <= 1) return;
-    k = Math.min(F.max / e.flK, k);
-    e.hp *= k; e.maxHp *= k; if (e.baseHp) e.baseHp *= k; e.flK *= k;
+    var F = CFG.boss.floor, want = Math.min(F.max, F.f * this.pace);
+    if (!e.bd || want <= e.flK) return;
+    var k = want / e.flK;
+    e.hp *= k; e.maxHp *= k; if (e.baseHp) e.baseHp *= k; e.flK = want;
   },
 
   auto: function (bd) {

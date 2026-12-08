@@ -23,7 +23,7 @@ var World = {
     isle: { chance: 0.2, camp: 0.6, depth: 2400, tiers: 4, grow: 0.22 },
     camp: { spawn: 1100, wake: 240, drop: 2000, guards: 3, guardEvery: 3, guardsMax: 4, bossHp: 1.5,
             chest: 6, chestPerMin: 0.5, chestMax: 14,
-            tierHp: 0.3, tierGuard: 1, tierGuardHp: 0.2, tierChest: 0.5, tierMax: 3, buff: 1, card: 3 },
+            tierHp: 0.3, tierGuard: 1, tierGuardHp: 0.2, tierChest: 0.5, tierMax: 3, buff: 1, card: 3, cardSea: 0.5 },
     mine: { touch: 2 },
     arena: { R: 640, ring: 470, step: 96, blk: [124, 168], gate: 3, dMin: 1700, dMax: 2400,
              pass: 6, passW: 3, fall: 1.4, rise: 0.7, far: 5200, box: 120, boxW: 52, boxes: 5 }
@@ -678,7 +678,7 @@ var World = {
         Game.drops.push({ x: c.x + (i ? 24 : -24), y: c.y - 84, r: 13, t: this.freshBuff(bf[(b0 + i) % 3]), life: 45, bob: i * 2, crate: true });
       }
     }
-    if (T >= K.card && Game.player && Game.player.alive) {
+    if (T >= K.card && Game.player && Game.player.alive && (c.sea || !this.sea || Math.random() < K.cardSea)) {
       Player.grantLevel(Game.player);
       FX.text(c.x, c.y - 62, I18N.t('campCard'), CFG.col.tech, 18);
     }
@@ -984,6 +984,7 @@ var World = {
   },
 
   hitCrate: function (c, dmg) {
+    if (c.dead) return;
     c.hp -= dmg;
     c.hit = 0.1;
     if (c.hp > 0) { Snd.play('crate'); return; }

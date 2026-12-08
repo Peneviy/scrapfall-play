@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.28n',
+  version: '3.28o',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -45,7 +45,7 @@ var CFG = {
   walls: { patience: 1.2, slide: 0.45 },
   boss: { first: 150, every: 130, grace: 60, graceMax: 90, leash: 1500, engage: 900, regen: 0.05, hint: 340,
     auto: { tiers: [0.15, 0.15, 0.10, 0.10, 0.05], queen: 0.05, full: 40 },
-    floor: { f: 0.45, max: 8, queen: 90,
+    floor: { f: 0.45, max: 8, queen: 90, ft: 0.5,
       nom: { crusher: 45, driller: 45, sapper: 38, weaver: 60, frostmaw: 60, lancer: 60, warden: 64, hive: 83, titan: 138, phantom: 114,
              flagship: 50, crane: 45, leviathan: 45, beacon: 60, murena: 75 } },
     took: { scrap: { crusher: 0.89, driller: 0.85, sapper: 0.7, weaver: 1.05, frostmaw: 1, lancer: 0.85, hive: 1.3, warden: 0.92, phantom: 0.83 },

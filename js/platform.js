@@ -701,8 +701,16 @@ var PF = {
     }, (gap - (t - this._gpLastSync)) * 1000);
   },
 
+  pickSave: function (cloud, local) {
+    if (!cloud || typeof cloud !== 'object') return local;
+    if (!local || typeof local !== 'object') return cloud;
+    var rc = cloud.runs || 0, rl = local.runs || 0;
+    if (rc !== rl) return rc > rl ? cloud : local;
+    return (local.at || 0) > (cloud.at || 0) ? local : cloud;
+  },
+
   load: function (cb) {
-    var local = null;
+    var self = this, local = null;
     try {
       var raw = localStorage.getItem('scrapfall_save');
       if (!raw && this.cg && this.cg.data) raw = this.cg.data.getItem('scrapfall_save');
@@ -713,8 +721,7 @@ var PF = {
     if (this.pkb && this.pkb.storage) {
       var pcloud = null;
       try { pcloud = this.pkb.storage.get('sf') || null; if (typeof pcloud === 'string') pcloud = JSON.parse(pcloud); } catch (e) { pcloud = null; }
-      if (pcloud && typeof pcloud === 'object' && (!local || (pcloud.runs || 0) >= (local.runs || 0))) cb(pcloud);
-      else cb(local);
+      cb(this.pickSave(pcloud, local));
       return;
     }
     if (this.gpush && this.gpush.player && this.gpush.player.ready) {
@@ -724,16 +731,14 @@ var PF = {
         if (!gpPass()) return;
         var cloud = null;
         try { var cs = gpp.get('sf'); if (cs) cloud = typeof cs === 'string' ? JSON.parse(cs) : cs; } catch (e) {}
-        if (cloud && (!local || (cloud.runs || 0) >= (local.runs || 0))) cb(cloud);
-        else cb(local);
+        cb(self.pickSave(cloud, local));
       }).catch(function () { if (gpPass()) cb(local); });
       return;
     }
     if (this.player && this.player.getData) {
       this.player.getData(['sf']).then(function (res) {
         var cloud = res && res.sf ? res.sf : null;
-        if (cloud && (!local || (cloud.runs || 0) >= (local.runs || 0))) cb(cloud);
-        else cb(local);
+        cb(self.pickSave(cloud, local));
       }).catch(function () { cb(local); });
       return;
     }

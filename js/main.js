@@ -13,6 +13,9 @@
     Save.load(function () {
       progress(0.7);
 
+      var devLang = null;
+      try { devLang = localStorage.getItem('scrapfall_lang'); } catch (e) {}
+      if (devLang && I18N.langs.indexOf(devLang) >= 0) Save.data.set.lang = devLang;
       I18N.set(Save.data.set.lang || PF.lang);
 
       var canvas = document.getElementById('game');

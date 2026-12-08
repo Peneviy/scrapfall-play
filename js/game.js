@@ -122,7 +122,7 @@ var Game = {
     Trophy.reset();
     Spells.reset();
     Bosses.clear();
-    Bosses.pace = 0;
+    Bosses.start();
     Enemies.clear();
     World.reset();
     FX.reset();

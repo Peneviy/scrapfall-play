@@ -32,6 +32,7 @@ var Save = {
       map: 'scrap', m: {},
       wins: 0, winBest: 0,
       nb3: 0,
+      at: 0,
       noAds: 0, paid: [],
       set: { sfx: 1, music: 1, shake: 1, low: 0, lang: null, aim: 'auto', zoom: 1, vol: 0.5 }
     };
@@ -95,6 +96,7 @@ var Save = {
     if (!force && t - this.lastWrite < 2) { this.dirty = true; return; }
     this.lastWrite = t;
     this.dirty = false;
+    this.data.at = Date.now();
     PF.save(this.data);
   },
 

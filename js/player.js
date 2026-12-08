@@ -532,6 +532,7 @@ var Player = {
       }
       var cr = World.crates, hitCrate = false;
       for (var q = 0; q < cr.length; q++) {
+        if (cr[q].dead) continue;
         var rc = cr[q].r + b.r;
         if (U.dist2(b.x, b.y, cr[q].x, cr[q].y) < rc * rc) {
           World.hitCrate(cr[q], b.dmg);

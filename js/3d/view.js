@@ -241,6 +241,11 @@ var View3D = {
     this.rebuildHalos();
   },
 
+  prewarm: function () {
+    if (!this.on || !this.renderer) return;
+    try { this.renderer.compile(this.scene, this.camera); } catch (e) {}
+  },
+
   setTheme: function (theme) {
     theme = theme === 'sea' ? 'sea' : 'scrap';
     if (this.theme === theme) return;

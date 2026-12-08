@@ -135,6 +135,7 @@ var Game = {
     Enemies.opening();
     this.stageN = 0;
     Enemies.newStage();
+    View3D.prewarm();
 
     this.over = false;
     this.paused = false;
@@ -1214,7 +1215,7 @@ var Game = {
     el.className = 'perf-hud';
     el.innerHTML = '<pre></pre><div><button data-k="g3">3D</button><button data-k="lay">слой</button><button data-k="snd">звук</button></div>';
     top.appendChild(el);
-    var h = { el: el, txt: el.firstChild, t: 0, n: 0, lg: 0, r3: 0, rd: 0, snd: 0, mus: 0, gpu: 0, gn: 0, low: 0, off: {}, px: new Uint8Array(4) };
+    var h = { el: el, txt: el.firstChild, t: 0, n: 0, lg: 0, r3: 0, rd: 0, snd: 0, mus: 0, gpu: 0, gn: 0, low: 0, cpu: 0, off: {}, px: new Uint8Array(4) };
     var play = h.play = Snd.play;
     Snd.play = function () {
       var t = performance.now(), r = play.apply(Snd, arguments);
@@ -1259,19 +1260,28 @@ var Game = {
     }
     this.perfHud = undefined;
   },
+  perfCpu: function (h) {
+    var t = performance.now(), x = h.sink || 1;
+    for (var i = 1; i < 8000; i++) x = (x * 1.0000001 + i) % 1e7;
+    h.sink = x;
+    h.cpu += performance.now() - t;
+  },
   perfTick: function (h, dt, lg, rd) {
     h.t += dt; h.n++; h.lg += lg; h.rd += rd;
     if (dt * 1000 > 40) h.low++;
+    this.perfCpu(h);
     if (h.t < 1) return;
     var n = h.n, f = h.t / n * 1000, px = View3D.renderer ? View3D.renderer.getPixelRatio() : 0;
-    var lay = Math.max(0, h.rd - h.r3 - h.gpu) / n, rest = Math.max(0, f - (h.lg + h.rd + h.mus) / n);
+    var cpu = h.cpu / n;
+    if (cpu > 0) h.cpu0 = h.cpu0 ? Math.min(h.cpu0, cpu) : cpu;
+    var lay = Math.max(0, h.rd - h.r3 - h.gpu) / n, rest = Math.max(0, f - (h.lg + h.rd + h.mus + h.cpu) / n);
     h.txt.textContent = [
       Math.round(n / h.t) + ' fps, кадр ' + f.toFixed(1) + ' мс, долгих ' + h.low,
       'логика ' + ((h.lg - h.snd) / n).toFixed(1) + ' 3D ' + (h.r3 / n).toFixed(1) + ' слой ' + lay.toFixed(1) + ' звук ' + ((h.snd + h.mus) / n).toFixed(1),
-      'видеокарта ' + (h.gn ? h.gpu / h.gn : 0).toFixed(1) + ', браузер ' + rest.toFixed(1),
+      'видеокарта ' + (h.gn ? h.gpu / h.gn : 0).toFixed(1) + ', браузер ' + rest.toFixed(1) + ', проц x' + (h.cpu0 ? cpu / h.cpu0 : 1).toFixed(1),
       'q' + Quality.level() + ' ' + ((Save.data && Save.data.set.q) || '?') + ', 3D x' + px + ', слой x' + this.dpr + ', экран x' + (window.devicePixelRatio || 1) + ', врагов ' + this.enemies.length
     ].join('\n');
-    h.t = 0; h.n = 0; h.lg = 0; h.r3 = 0; h.rd = 0; h.snd = 0; h.mus = 0; h.gpu = 0; h.gn = 0; h.low = 0;
+    h.t = 0; h.n = 0; h.lg = 0; h.r3 = 0; h.rd = 0; h.snd = 0; h.mus = 0; h.gpu = 0; h.gn = 0; h.low = 0; h.cpu = 0;
   },
 
   watchPerf: function (dt) {

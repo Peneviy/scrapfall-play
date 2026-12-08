@@ -484,6 +484,98 @@ var Snd = {
     this.recent.push(now);
 
     var r = 1 + (Math.random() - 0.5) * 0.14;
+    var pst = 0;
+    if (name === 'pick') {
+      if (now - this.pickT > 0.45) this.pickN = 0;
+      this.pickT = now;
+      pst = Math.min(this.pickN++, this.pickSteps.length - 1);
+    }
+    var key = this.fxKey(name, mine, pst);
+    if (key && this.fxHit(key, name, mine, pst, r)) return;
+    this.synth(name, mine, r, now, pst);
+  },
+
+  fxOff: false,
+  fxVar: 2,
+  fxMax: 2.5,
+  fxLive: { boss: 1, level: 1, over: 1, win: 1, queen: 1, frenzy: 1 },
+  fx: {},
+  fxQ: [],
+  fxKey: function (name, mine, pst) {
+    if (this.fxOff || this.fxLive[name]) return '';
+    if (name === 'shot' || name === 'shotBig') return name + ':' + (mine && window.Cos ? Cos.cur('bangs').id : 'stock');
+    if (name === 'pick') return 'pick:' + pst;
+    return name;
+  },
+  fxHit: function (key, name, mine, pst, r) {
+    var e = this.fx[key];
+    if (!e) {
+      var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!OAC) { this.fxOff = true; return false; }
+      this.fx[key] = { st: 0, name: name, mine: mine, pst: pst, v: [] };
+      this.fxQ.push(key);
+      if (this.fxQ.length === 1) this.fxNext();
+      return false;
+    }
+    if (e.st !== 1) return false;
+    var c = this.ctx, v = e.v[e.v.length > 1 ? Math.floor(Math.random() * e.v.length) : 0];
+    var s = c.createBufferSource();
+    s.buffer = v.d;
+    s.playbackRate.value = r;
+    s.connect(this.sfxGain);
+    s.start();
+    if (v.w) {
+      var w = c.createBufferSource();
+      w.buffer = v.w;
+      w.playbackRate.value = r;
+      w.connect(this.verbSend);
+      w.start();
+    }
+    return true;
+  },
+  fxNext: function () {
+    var self = this, key = this.fxQ[0];
+    if (!key) return;
+    var e = this.fx[key], n = 0, done = function (ok) {
+      if (!ok) { e.st = 2; e.v.length = 0; }
+      else if (++n < self.fxVar) { self.fxRec(e, done); return; }
+      else e.st = 1;
+      self.fxQ.shift();
+      self.fxNext();
+    };
+    this.fxRec(e, done);
+  },
+  fxRec: function (e, cb) {
+    var live = this.ctx, sr = live.sampleRate, len = Math.ceil(sr * this.fxMax), off, self = this;
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    try { off = new OAC(2, len, sr); } catch (er) { cb(false); return; }
+    var dry = off.createGain(), wet = off.createGain(), mg = off.createChannelMerger(2);
+    dry.connect(mg, 0, 0); wet.connect(mg, 0, 1); mg.connect(off.destination);
+    var keep = { ctx: this.ctx, sfx: this.sfxGain, vs: this.verbSend };
+    this.ctx = off; this.sfxGain = dry; this.verbSend = wet;
+    try { this.synth(e.name, e.mine, 1, 0, e.pst); } catch (er) { e.err = String(er); }
+    this.ctx = keep.ctx; this.sfxGain = keep.sfx; this.verbSend = keep.vs;
+    if (e.err) { cb(false); return; }
+    var fin = function (buf) {
+      var a = buf.getChannelData(0), b = buf.getChannelData(1), last = -1, i, wl = -1;
+      for (i = a.length - 1; i >= 0; i--) if (Math.abs(a[i]) > 2e-4) { last = i; break; }
+      for (i = b.length - 1; i >= 0; i--) if (Math.abs(b[i]) > 2e-4) { wl = i; break; }
+      var end = Math.max(last, wl);
+      if (end < 0 || end > a.length - sr * 0.02) { cb(false); return; }
+      var n = end + Math.ceil(sr * 0.01), v = { d: live.createBuffer(1, n, sr), w: null };
+      v.d.getChannelData(0).set(a.subarray(0, n));
+      if (wl >= 0) { v.w = live.createBuffer(1, n, sr); v.w.getChannelData(0).set(b.subarray(0, n)); }
+      e.v.push(v);
+      cb(true);
+    };
+    try {
+      var pr = off.startRendering();
+      if (pr && pr.then) pr.then(fin, function () { cb(false); });
+      else off.oncomplete = function (ev) { fin(ev.renderedBuffer); };
+    } catch (er) { cb(false); }
+  },
+
+  synth: function (name, mine, r, now, pst) {
     var k, self = this;
     switch (name) {
       case 'shot':
@@ -536,9 +628,7 @@ var Snd = {
         this.osc({ type: 'triangle', f0: 330, dur: 0.22, vol: 0.06 });
         break;
       case 'pick':
-        if (now - this.pickT > 0.45) this.pickN = 0;
-        this.pickT = now;
-        var st = this.pickSteps[Math.min(this.pickN++, this.pickSteps.length - 1)];
+        var st = this.pickSteps[pst];
         var pf = 640 * Math.pow(2, st / 12);
         this.osc({ type: 'sine', f0: pf, dur: 0.09, vol: 0.08 });
         this.osc({ type: 'triangle', f0: pf * 2, dur: 0.05, vol: 0.025 });

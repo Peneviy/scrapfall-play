@@ -298,7 +298,8 @@ var Player = {
     if (p.char.blade) this.blades(p);
 
     var manual = Save.data.set.aim === 'mouse' && !Input.touch && !Game.fit;
-    var target = Game.nearestEnemy(p.x, p.y, p.gun.range * p.st.range + 120);
+    var rg = p.gun.range * p.st.range + 120, target = Game.nearestEnemy(p.x, p.y, rg);
+    if (target && !target.boss && !manual) target = Game.focusBoss(rg) || target;
     p.target = target;
     if (manual) {
       var m = Input.worldMouse();

@@ -235,7 +235,7 @@ var Enemies = {
       stuckT: 0, aggro: false, wave: false, flagLoot: false, orbCd: 0, areaCd: 0,
       zz: false,
       chase: false, tpT: 0, tpW: 0, tpX: 0, tpY: 0,
-      f0: -1, flK: 1,
+      f0: -1, flK: 1, flFit: false,
       openT: 0, openK: 1, inv: false, owner: null, lift: 0, pylon: type === 'pylon' || type === 'comb',
       fuse: 0, chain: null, roll: 0, rollT: 0, rollA: 0, rollL: 0, rm: null, spin: 0,
       cast: 0, castT: 0, castA: 0, castL: 0, castM: 0, castX: 0, castY: 0, tgt: null, ward: 0, wardBy: null,
@@ -2282,7 +2282,7 @@ var Enemies = {
       Snd.play('hit');
       return;
     }
-    if (e.boss && e.f0 < 0) e.f0 = Game.time;
+    if ((e.boss || e.elite) && e.f0 < 0) e.f0 = Game.time;
     e.hp -= amount;
     e.flash = 0.08;
     if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !(e.def.ranged && e.aim > 0) && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
@@ -2308,6 +2308,7 @@ var Enemies = {
     Game.score += CFG.score.perKill + (e.boss ? CFG.score.bossBonus : 0) + (e.elite ? 40 : 0);
     Game.scoreParts.kills += CFG.score.perKill + (e.elite ? 40 : 0);
     if (e.boss) { Game.scoreParts.bosses += CFG.score.bossBonus; if (!e.rep && ++Game.bossKills === 3) Game.bossThree(); Bosses.learn(e); }
+    else if (e.elite) Bosses.eliteDone(e);
 
     var pl = Game.player;
     pl.killCount++;

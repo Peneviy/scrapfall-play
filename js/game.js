@@ -243,6 +243,14 @@ var Game = {
     PF.banner(true);
   },
 
+  focusBoss: function (rg) {
+    var A = CFG.boss.aim, p = this.player;
+    if (!A || this.time % A.cyc >= A.cyc * A.share) return null;
+    var b = this.activeBoss();
+    if (!b || b.state !== 'fight' || b.zz || b.inv) return null;
+    return U.dist2(p.x, p.y, b.x, b.y) < rg * rg ? b : null;
+  },
+
   activeBoss: function () {
     var best = null, bd = 1e9;
     for (var i = 0; i < this.enemies.length; i++) {

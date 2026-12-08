@@ -327,12 +327,12 @@ var Bosses = {
         e.t1 -= dt;
         if (e.t1 <= 0) {
           e.t1 = U.rand(1.6, 2.4);
-          var p = Game.player;
-          Game.spawnMine(p.x + U.rand(-70, 70), p.y + U.rand(-70, 70), e.dmg * 0.8, 2.2);
-          Game.spawnMine(e.x, e.y, e.dmg * 0.8, 2.6);
+          var p = Game.player, fk = Bosses.K.sapper.fuseK;
+          Game.spawnMine(p.x + U.rand(-70, 70), p.y + U.rand(-70, 70), e.dmg * 0.8, 2.2 * fk);
+          Game.spawnMine(e.x, e.y, e.dmg * 0.8, 2.6 * fk);
           if (++e.n1 >= 3) {
             e.n1 = 0;
-            for (var k = 1; k <= 2; k++) Game.spawnMine(e.x + (p.x - e.x) * k / 3, e.y + (p.y - e.y) * k / 3, e.dmg * 0.8, 3.2);
+            for (var k = 1; k <= 2; k++) Game.spawnMine(e.x + (p.x - e.x) * k / 3, e.y + (p.y - e.y) * k / 3, e.dmg * 0.8, 3.2 * fk);
           }
         }
       }
@@ -619,16 +619,61 @@ var Bosses = {
   cycle: function (i) { return Math.floor(i / this.list.length); },
 
   pace: 0,
-  start: function () { this.pace = 0; },
+  eL: null,
+  eAtB: 0,
+  trace: null,
+  start: function () {
+    this.pace = 0; this.eL = null; this.eAtB = 0;
+    this.trace = this.traceOn ? [] : null;
+  },
+  startK: function () {
+    var p = Game.player, g = p && p.gun, F = CFG.boss.floor;
+    if (!g || !g.cd) return 1;
+    var nc = Content.char('scav'), ng = Content.gun('pistol');
+    var me = p.st.dmg * g.dmg * (g.count || 1) / (g.cd * p.st.rate);
+    var nm = nc.dmg * (1 + 0.05 * F.up) * ng.dmg / (ng.cd * (1 / nc.rate) * (1 - 0.03 * F.up));
+    return U.clamp(me / nm, 0.5, 2);
+  },
+  eLog: function () {
+    if (this.eL === null) this.eL = 0.5 * Math.log(this.startK());
+    return this.eL;
+  },
+  eNom: function (t) {
+    var T = CFG.boss.floor.el[Maps.cur()] || CFG.boss.floor.el.scrap, i = 1;
+    if (t <= T[0][0]) return T[0][1];
+    while (i < T.length - 1 && T[i][0] < t) i++;
+    var a = T[i - 1], b = T[i], k = U.clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+    return a[1] + (b[1] - a[1]) * k;
+  },
+  eliteDone: function (e) {
+    if (e.f0 < 0 || this.fighting) return;
+    var F = CFG.boss.floor, l = this.eLog();
+    var dps = e.maxHp / Math.max(F.ft, Game.time - e.f0), r = U.clamp(dps / this.eNom(Game.time), F.rMin, F.rMax);
+    this.eL = l + F.ea * (Math.log(r) - l);
+    if (this.trace) this.trace.push(['e', Math.round(Game.time), +r.toFixed(2), +Math.exp(this.eL).toFixed(2), Math.round(dps)]);
+  },
+  might: function () {
+    var F = CFG.boss.floor, l = this.eLog();
+    if (!(this.pace > 0)) return Math.exp(l);
+    return this.pace * U.clamp(Math.exp(l - this.eAtB), 1 / F.drift, F.drift);
+  },
   nom: function (bd) { var F = CFG.boss.floor; return bd === this.queen ? F.queen : (F.nom[bd.id] || 60); },
   learn: function (e) {
     if (!e.bd || e.f0 < 0) return;
     var F = CFG.boss.floor, s = this.nom(e.bd) * e.flK / Math.max(F.ft, Game.time - e.f0);
     this.pace = this.pace > 0 ? (this.pace + s) / 2 : s;
+    this.eAtB = this.eLog();
+    if (this.trace) this.trace.push(['b', Math.round(Game.time), e.bd.id, +s.toFixed(2), Math.round(Game.time - e.f0), +e.flK.toFixed(2)]);
   },
   fit: function (e) {
-    var F = CFG.boss.floor, want = Math.min(F.max, F.f * this.pace);
-    if (!e.bd || want <= e.flK) return;
+    if (!e.bd) return;
+    var F = CFG.boss.floor, s = this.might(), se = Math.exp(this.eLog()), want = 1;
+    if (F.f * s > 1) want = Math.min(F.max, F.f * s);
+    else if (se < F.lo) want = Math.max(F.min, se / F.lo);
+    var again = e.flFit;
+    e.flFit = true;
+    if (this.trace) this.trace.push(['w', Math.round(Game.time), e.bd.id, +s.toFixed(2), +want.toFixed(2)]);
+    if (want === e.flK || (again && want < e.flK)) return;
     var k = want / e.flK;
     e.hp *= k; e.maxHp *= k; if (e.baseHp) e.baseHp *= k; e.flK = want;
   },
@@ -1595,7 +1640,7 @@ var Bosses = {
     chase: { from: 650, k: 0.9, max: 720, on: 950, off: 700, tp: 1600, tpT: 3, tpTell: 1.1, tpMin: 560, tpMax: 720 },
     crusher: { n: 20, gap: 1.05, sp: 200, tell: 0.8, cd: [2.2, 2.8], off: [0.65, 1.15], back: 0.25, salvos: 3, heat: 3, heatK: 2 },
     driller: { sp: 900, time: 1.0, stuck: 3, stuckK: 2, dig: 1.0, digK: 1.3 },
-    sapper: { stun: 2, stunK: 1.5, self: 0.02, chain: 0.12 },
+    sapper: { stun: 2, stunK: 1.5, self: 0.02, chain: 0.12, fuseK: 1.1 },
     frostmaw: { tell: 0.75, cd: [4, 5], sp: 150, max: 560, band: 34, frz: 1, tired: 2, tiredK: 1.5 },
     weaver: { pylons: 3, pylonR: 200, stay: 110, lost: 600, maxPyl: 9, pylonHp: 0.03, bare: 10, pull: 120, tieT: 4, tieTell: 0.6, tieCd: [4, 6], snap: 2, snapK: 1.5 },
     lancer: { tell: 0.8, cd: [1.6, 2.2], len: 620, w: 34, fly: 1500, stand: 6, wall: 150, max: 4, unarmed: 2.5, unarmedK: 1.5,

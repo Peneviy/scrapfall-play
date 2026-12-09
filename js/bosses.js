@@ -594,6 +594,17 @@ var Bosses = {
     }
   ],
 
+  finals: { scrap: 'queen' },
+  wins: function (id) {
+    var n = (Save.data.bosses && Save.data.bosses[id]) || 0;
+    if (id === 'queen') {
+      var w = Save.data.wins | 0, m = Save.data.m || {}, k;
+      for (k in m) w += (m[k] && m[k].wins) | 0;
+      n = Math.max(n, w);
+    }
+    return n;
+  },
+
   byId: function (id) {
     for (var i = 0; i < this.list.length; i++) if (this.list[i].id === id) return this.list[i];
     for (i = 0; i < this.sea.length; i++) if (this.sea[i].id === id) return this.sea[i];

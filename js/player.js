@@ -374,7 +374,7 @@ var Player = {
     }
 
     if (!mute && p.st.spore > 0 && (p.sporeCd -= cdt) <= 0) {
-      p.sporeCd = p.evo.spore ? 10 : 5;
+      p.sporeCd = p.evo.spore ? 7.5 : 5;
       this.spores(p);
     }
 

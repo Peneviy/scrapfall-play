@@ -46,7 +46,7 @@ var UI = {
 
     this.el('btnPause').onclick = function () { self.togglePause(); };
     this.el('btnResume').onclick = function () { self.togglePause(); };
-    this.el('btnQuit').onclick = function () { self.quitRun(); };
+    this.el('btnQuit').onclick = function () { self.quitAsk(); };
     this.el('gfxLostGo').onclick = function () { self.gfxLostEnd(false); };
     this.el('gfxLostQuit').onclick = function () { self.gfxLostEnd(true); };
     this.el('btnAimMode').onclick = function () { self.toggleAim(); this.blur(); };
@@ -366,6 +366,23 @@ var UI = {
     if (Game.running && Game.paused && !this.el('scrPause').classList.contains('hidden')) this.togglePause();
   },
 
+  quitAsk: function () {
+    var b = this.el('btnQuit'), self = this;
+    clearTimeout(this.quitT);
+    if (b.classList.contains('sure')) { this.quitReset(); this.quitRun(); return; }
+    b.classList.add('sure');
+    b.textContent = I18N.t('quitSure');
+    try { Snd.play('pick'); } catch (e) {}
+    this.quitT = setTimeout(function () { self.quitReset(); }, 3000);
+  },
+  quitReset: function () {
+    var b = this.el('btnQuit');
+    clearTimeout(this.quitT);
+    if (!b.classList.contains('sure')) return;
+    b.classList.remove('sure');
+    b.textContent = I18N.t('quit');
+  },
+
   quitRun: function () {
     Game.settle();
     Game.commit();
@@ -489,6 +506,7 @@ var UI = {
 
   togglePause: function () {
     if (!Game.running || Game.over || Game.fit) return;
+    this.quitReset();
     if (!this.el('scrLevel').classList.contains('hidden')) return;
     if (!this.el('scrOver').classList.contains('hidden')) return;
     Input.reset();
@@ -618,7 +636,7 @@ var UI = {
       clearTimeout(self.tipHudT);
       var t = find(e.target);
       var hudTip = !t && (t = self.hudTipAt(e.clientX, e.clientY));
-      var bb = t && e.target.closest && e.target.closest('.buy-btn,.qu-buy');
+      var bb = t && e.target.closest && e.target.closest('.buy-btn,.qu-buy,.qu-tap');
       if (bb) {
         self.tipHide();
         self.tipHoldXY = [e.clientX, e.clientY];
@@ -773,6 +791,8 @@ var UI = {
     if (!p) return;
     this.hudW('xpFill', p.xp / p.xpNeed);
     this.hudT('lvlText', p.level);
+    var xn = Math.min(24, 3 + Math.floor((p.level - 1) / 2));
+    if (this.hudSeen.xn !== xn) { this.hudSeen.xn = xn; this.el('xpFill').parentNode.style.setProperty('--xs', (100 / xn) + '%'); }
     this.hudT('timeText', U.time(Game.time));
     this.hudT('coinText', U.num(Game.runCoins));
     this.hudT('killText', Game.kills);
@@ -1495,7 +1515,7 @@ var UI = {
     return true;
   },
   nudge: function (div) {
-    var b = div.querySelector('.buy-btn,.qu-buy');
+    var b = div.querySelector('.buy-btn,.qu-buy,.qu-cost');
     if (!b) return;
     b.classList.remove('nudge');
     void b.offsetWidth;
@@ -1695,23 +1715,22 @@ var UI = {
         var dots = '';
         for (var k = 0; k < Save.upMax; k++) dots += '<i class="' + (k < lvl ? 'on' : '') + '"></i>';
         var b = document.createElement('div');
-        b.className = 'qu ' + (max ? 'max' : (need <= 0 ? 'can' : 'poor'));
+        b.className = 'qu ' + (max ? 'max' : 'qu-tap ' + (need <= 0 ? 'can' : 'poor'));
         b.setAttribute('data-tip', 'u:' + u.id);
         b.innerHTML = '<span class="qu-ic">' + Icons.svg(u.id, 22) + '</span>' +
           '<b>' + I18N.name(u) + '</b>' +
           '<span class="lvl-dots">' + dots + '</span>' +
           (max ? '<em>' + I18N.t('lvlMax') + '</em>'
-            : '<button type="button" class="qu-buy"><em class="coin">' + U.num(cost) + '</em></button>' +
+            : '<em class="coin qu-cost">' + U.num(cost) + '</em>' +
               (need > 0 ? '<s data-short="-' + U.num(need) + '">' + I18N.t('upNeed', { n: U.num(need) }) + '</s>' : ''));
-        if (!max) self.buyBind(b, function () {
-          if (!self.buyUpgrade(u.id)) return;
+        if (!max) b.onclick = function () {
+          if (!self.buyUpgrade(u.id)) { self.nudge(b); return; }
           var tipOn = self.tipFor === b;
           self.refreshMenu();
           var nb = self.el('quickUp').children[self.quickUp.indexOf(u.id)];
           if (nb) nb.classList.add('bought');
           if (tipOn && nb) { self.tipFor = null; self.tipShow(nb); }
-        });
-        b.onclick = function () { if (!max) self.nudge(b); };
+        };
         box.appendChild(b);
       })(Content.upgrades.filter(function (x) { return x.id === self.quickUp[i]; })[0]);
     }
@@ -1809,10 +1828,10 @@ var UI = {
   },
 
   renderTrophies: function (list) {
-    var self = this, all = Bosses.list.concat(Bosses.sea);
+    var self = this, all = Bosses.list.concat(Bosses.finals.scrap ? [Bosses.byId(Bosses.finals.scrap)] : []).concat(Bosses.sea);
     for (var i = 0; i < all.length; i++) {
       (function (b) {
-        var wins = Save.data.bosses[b.id] || 0;
+        var wins = Bosses.wins(b.id);
         var div = document.createElement('div');
         div.className = 'item trophy' + (wins ? ' done' : '');
 
@@ -1841,7 +1860,7 @@ var UI = {
   bossView: function (id, ang) {
     var b = Bosses.byId(id), box = this.el('bossView'), self = this;
     if (!b) return;
-    var wins = Save.data.bosses[b.id] || 0;
+    var wins = Bosses.wins(b.id);
     var W = window.innerWidth, H = window.innerHeight;
     var side = W > H * 1.2 && H < 560;
     var s = Math.floor(side ? Math.min(H - 60, W * 0.52) : Math.min(W - 44, H - 210, 620));

@@ -9,6 +9,7 @@ var Save = {
       coins: 0,
       runs: 0,
       mid: '',
+      pa: 0,
       hintSeen: false,
       kills: 0,
       best: { score: 0, time: 0, level: 1 },
@@ -45,6 +46,7 @@ var Save = {
       if (PF.profile) raw = self.profile(PF.profile, raw);
       var d = self.merge(raw);
       self.data = d;
+      if (PF.joined) self.flush(true);
       cb(d);
     });
   },
@@ -116,6 +118,63 @@ var Save = {
       d.m = mm;
       if (typeof d.map !== 'string') d.map = ML[0].id;
       return d;
+  },
+
+  join: function (cloud, local, force) {
+    if (!cloud || typeof cloud !== 'object') return local;
+    if (!local || typeof local !== 'object') return cloud;
+    var ok = function (m) { return typeof m === 'string' && /^[a-z0-9]{8,32}$/.test(m); };
+    var cm = ok(cloud.mid) ? cloud.mid : '', lm = ok(local.mid) ? local.mid : '';
+    var same = !force && cm && lm && cm === lm;
+    if (!force && !same && cm && lm && local.pa) return cloud;
+    var known = force || !!(cm && lm && !same);
+    var ca = Number(cloud.at) || 0, la = Number(local.at) || 0;
+    var pr = known ? cloud : same && ca && la && ca !== la ? (ca > la ? cloud : local) : PF.pickSave(cloud, local);
+    var or = pr === cloud ? local : cloud;
+    var a = this.merge(pr), a0 = same ? JSON.stringify(a) : '', b = this.merge(or), i, k, id;
+    var max = function (x, y) { return Math.max(Number(x) || 0, Number(y) || 0); };
+    var fast = function (x, y) { x = Number(x) || 0; y = Number(y) || 0; return !x ? y : !y ? x : Math.min(x, y); };
+    var won = function (r) { return typeof r.nkWon === 'number' ? r.nkWon : Math.min(r.prestige | 0, r.wins | 0) - 1; };
+    var nk = function (x, y) {
+      if (x.nkWon == null && y.nkWon == null && (x.prestige | 0) === (y.prestige | 0) && (x.wins | 0) === (y.wins | 0)) return null;
+      return Math.max(won(x), won(y));
+    };
+    var best = function (x, y) { return (Number(y.score) || 0) > (Number(x.score) || 0) ? { score: y.score, time: y.time, level: y.level } : x; };
+    var own = ['chars', 'guns', 'skins', 'auras', 'shapes', 'tints', 'tails', 'bangs'];
+    for (i = 0; i < own.length; i++) for (id in b[own[i]]) if (b[own[i]][id] && !a[own[i]][id]) a[own[i]][id] = b[own[i]][id];
+    for (k in a.up) a.up[k] = Math.min(this.upMax, max(a.up[k], b.up[k]));
+    for (id in b.bosses) a.bosses[id] = max(a.bosses[id], b.bosses[id]);
+    for (id in b.kit) if (!a.kit[id]) a.kit[id] = b.kit[id];
+    a.runs = max(a.runs, b.runs); a.kills = max(a.kills, b.kills);
+    a.nkWon = nk(a, b);
+    a.wins = max(a.wins, b.wins); a.winBest = fast(a.winBest, b.winBest);
+    a.best = best(a.best, b.best);
+    a.prestige = max(a.prestige, b.prestige); a.prestigeOld = max(a.prestigeOld, b.prestigeOld);
+    a.nb3 = max(a.nb3, b.nb3); a.noAds = max(a.noAds, b.noAds); a.hintSeen = !!(a.hintSeen || b.hintSeen);
+    a.paid = (a.paid || []).slice();
+    for (i = 0; i < (b.paid || []).length; i++) if (a.paid.indexOf(b.paid[i]) < 0) a.paid.push(b.paid[i]);
+    if (known) a.coins = max(a.coins, b.coins);
+    for (id in b.m) {
+      var x = a.m[id], y = b.m[id];
+      if (!x) { a.m[id] = y; continue; }
+      x.nkWon = nk(x, y);
+      x.prestige = max(x.prestige, y.prestige); x.wins = max(x.wins, y.wins);
+      x.winBest = fast(x.winBest, y.winBest); x.best = best(x.best, y.best);
+    }
+    a.set = JSON.parse(JSON.stringify(a.set || {}));
+    if (!a.set.nick && b.set && b.set.nick) a.set.nick = b.set.nick;
+    var fa = Array.isArray(a.set.mfav) ? a.set.mfav : [], fb = b.set && Array.isArray(b.set.mfav) ? b.set.mfav : [];
+    var seen = {}, fav = [], key = function (r) { return r && (r.s + ':' + (r.n ? 1 : 0) + (r.w ? 'w' : '')); };
+    for (i = 0; i < fa.length + fb.length; i++) {
+      var r = i < fa.length ? fa[i] : fb[i - fa.length], rk = key(r);
+      if (rk && !seen[rk]) { seen[rk] = 1; fav.push(r); }
+    }
+    if (fav.length) a.set.mfav = fav.slice(-30);
+    a.mid = known ? (cm || a.mid || b.mid) : (a.mid || b.mid);
+    if (same && JSON.stringify(a) === a0) return a;
+    a.at = Date.now();
+    PF.joined = 1;
+    return a;
   },
 
   flush: function (force) {

@@ -127,7 +127,7 @@ var Cos = {
       for (i = 0; i < Bosses.sea.length; i++) if (Save.data.bosses[Bosses.sea[i].id]) n++;
       return n;
     } },
-    lvl30: { of: 30, n: function () {
+    lvl30: { of: 50, n: function () {
       var R = Cos.recs(), m = 0, i;
       for (i = 0; i < R.length; i++) m = Math.max(m, (R[i].best && R[i].best.level) | 0);
       return m;

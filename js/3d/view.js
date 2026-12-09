@@ -3297,12 +3297,13 @@ var View3D = {
     if (p.tr.warden) {
       var ba = p.trs.beamA, bx = Math.cos(ba), by = Math.sin(ba), L = N.beam.len;
       var x0 = p.x + bx * 18, y0 = p.y + by * 18, x1 = p.x + bx * L, y1 = p.y + by * L;
+      var bf = -(L - 18) * 0.45;
       var bs = this.strips.line(x0, y0, x1, y1, N.beam.w * 2.6, 6);
-      this.strips.strip(bs, cc.beam, L - 18, 0, 1, 0.9);
+      this.strips.strip(bs, cc.beam, L - 18, bf, 1, 0.9);
       var bc = this.strips.line(x0, y0, x1, y1, N.beam.w * 0.6, 6.2);
-      this.strips.strip(bc, white, L - 18, 0, 0, 0.75);
-      var bg = this.glows.put(x1, 1.4, y1, 0, 26, 1, 26);
-      this.glows.disc(bg, cc.beam, 0, 1.4, 1, 0.6);
+      this.strips.strip(bc, white, L - 18, bf, 0, 0.75);
+      var bg = this.glows.put(x1, 1.4, y1, 0, 18, 1, 18);
+      this.glows.disc(bg, cc.beam, 0, 1.4, 1, 0.25);
     }
     for (i = 0; i < T.drones.length; i++) {
       var d = T.drones[i], dh = 20 + Math.sin(t * 9 + i) * 3;

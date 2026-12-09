@@ -38,7 +38,7 @@ var Content = {
     },
     {
       id: 'rigger', cost: 12000,
-      ru: { n: 'ТЕХНИК', d: 'Турели и дроны: стартует с турелью, турели служат дольше, а ветка Турели учит новое на уровень раньше. Сам стреляет слабее.' },
+      ru: { n: 'ТЕХНИК', d: 'Турели и дроны: стартует с турелью, турели служат дольше, а ветка Турелей учит новое на уровень раньше. Сам стреляет слабее.' },
       en: { n: 'RIGGER', d: 'Turrets and drones: starts with a turret, turrets last longer, and the Turret branch learns its tricks a level earlier. Own shots are weaker.' },
       hp: 1, speed: 1, dmg: 0.85, rate: 1.1, pickup: 1.2, loot: 1, armor: 0, turret: true,
       pk: { dbf: { zap: 2, jam: 2, mute: 0.6 } }
@@ -126,8 +126,8 @@ var Content = {
       ru: { n: 'Манёвр', d: 'На ЗАТОНЕ: +1.2% хода и -2% отката рывка за уровень' },
       en: { n: 'Helm', d: 'On the BACKWATER: +1.2% speed and -2% dash cooldown per level' } },
     { id: 'hold', tid: 'up_hold', need: 'sea',
-      ru: { n: 'Трюм', d: 'Каждый кусок лома из клада лагеря и морского сундука с шансом 3% за уровень выпадает вдвое' },
-      en: { n: 'Hold', d: 'Each piece of scrap from a camp stash or a sea chest has a 3% chance per level to drop twice' } }
+      ru: { n: 'Трюм', d: 'Каждый кусок лома из клада лагеря и морского сундука с шансом 3% за уровень удваивается' },
+      en: { n: 'Hold', d: 'Each piece of scrap from a camp stash or a sea chest has a 3% chance per level to be doubled' } }
   ],
 
   char: function (id) {

@@ -189,9 +189,62 @@ var PF = {
     this.lang = 'ru';
     this.fsGap = Math.max(CFG.ads.fullscreenGap, 125);
     this._pkbPlayer();
-    try { sdk.on('userAuthorized', function () { self._pkbPlayer(); }); } catch (e) {}
+    try { sdk.on('userAuthorized', function () { self._pkbPlayer(); self._pkbAuth(); }); } catch (e) {}
+    try { sdk.on('storageSaveError', function (reason) { self.saveErr(reason); }); } catch (e) {}
     this.ready = true;
     done();
+  },
+
+  _pkbAuth: function () {
+    var self = this, c = null, d = window.Save && Save.data;
+    try { c = this.pkb.storage.get('sf') || null; if (typeof c === 'string') c = JSON.parse(c); } catch (e) { c = null; }
+    if (!c || typeof c !== 'object' || !d || (c.mid && c.mid === d.mid)) return;
+    this.authCloud = c;
+    var go = function () {
+      if (window.Game && Game.running) { setTimeout(go, 1000); return; }
+      var j = Save.merge(Save.join(self.authCloud, Save.data, true)), k;
+      self.authCloud = null;
+      for (k in Save.data) delete Save.data[k];
+      for (k in j) Save.data[k] = j[k];
+      if (window.Metrics) Metrics.adopt();
+      Save.flush(true);
+      try { if (window.UI && UI.refreshMenu) UI.refreshMenu(); } catch (e) {}
+    };
+    go();
+  },
+
+  saveErr: function (reason) {
+    if (reason !== 'REVISION_CONFLICT') return;
+    var el = document.getElementById('saveErr'), self = this;
+    var t = function (k, d) { try { return I18N.t(k); } catch (e) { return d; } };
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'saveErr';
+      el.className = 'save-err';
+      el.innerHTML = '<b></b><span></span><button type="button" class="btn"></button>';
+      var btn = el.querySelector('button');
+      btn.onclick = function (e) { e.stopPropagation(); self.reloadSafe(); };
+      el.onclick = function () {
+        el.classList.add('hidden');
+        setTimeout(function () { el.classList.remove('hidden'); }, 15000);
+      };
+      document.body.appendChild(el);
+      setInterval(function () {
+        btn.classList.toggle('hidden', !!(window.Game && Game.running && !Game.over));
+      }, 500);
+    }
+    el.children[0].textContent = t('saveConflictT', 'Прогресс здесь не сохраняется');
+    el.children[1].textContent = t('saveConflict', 'Игра открыта ещё в одной вкладке или на другом устройстве. Закрой лишнюю и нажми Перезагрузить');
+    el.children[2].textContent = t('saveReload', 'Перезагрузить');
+    el.children[2].classList.toggle('hidden', !!(window.Game && Game.running && !Game.over));
+    el.classList.remove('hidden');
+  },
+  reloadSafe: function () {
+    try {
+      if (window.Game && Game.running && !Game.committed) { if (!Game.settled) Game.settle(); Game.commit(); }
+      Save.flush(true);
+    } catch (e) {}
+    setTimeout(function () { location.reload(); }, 300);
   },
 
   _pkbPlayer: function () {
@@ -656,6 +709,7 @@ var PF = {
 
   save: function (data) {
     if (this.noSave) return;
+    if (this.pkb) data.pa = this.authorized ? 1 : 0;
     try { localStorage.setItem('scrapfall_save', JSON.stringify(data)); } catch (e) {}
     if (this.player && this.player.setData) {
       try { this.player.setData({ sf: data }, false); } catch (e) {}
@@ -670,7 +724,7 @@ var PF = {
       try { this.gpush.player.set('sf', JSON.stringify(data)); } catch (e) {}
       this._gpSync();
     }
-    if (this.pkb && this.pkb.storage) {
+    if (this.pkb && this.pkb.storage && !this.authCloud) {
       try { this.pkb.storage.set('sf', data); } catch (e) {}
       this._pkbFlush();
     }
@@ -680,7 +734,9 @@ var PF = {
     var self = this, gap = 20, t = this.now();
     var go = function () {
       self._pkbLastFlush = self.now();
-      try { self.pkb.storage.flush().catch(function () {}); } catch (e) {}
+      try {
+        self.pkb.storage.flush().then(function (r) { if (r && r.success === false) self.saveErr(r.reason); }).catch(function () {});
+      } catch (e) {}
     };
     if (t - (this._pkbLastFlush || -gap) >= gap) { go(); return; }
     if (this._pkbFlushTimer) return;
@@ -722,7 +778,7 @@ var PF = {
     if (this.pkb && this.pkb.storage) {
       var pcloud = null;
       try { pcloud = this.pkb.storage.get('sf') || null; if (typeof pcloud === 'string') pcloud = JSON.parse(pcloud); } catch (e) { pcloud = null; }
-      cb(this.pickSave(pcloud, local));
+      cb(Save.join(pcloud, local));
       return;
     }
     if (this.gpush && this.gpush.player && this.gpush.player.ready) {

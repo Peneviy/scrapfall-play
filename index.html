@@ -7,8 +7,8 @@
 <script>window.onPkbLoad=function(ok){window.PKB_LOADED=ok!==false;if(window.PF&&PF.onPkbLoad)PF.onPkbLoad(window.PKB_LOADED);};</script><script async src="https://games.pikabu.ru/sdk/sdk.js" onload="onPkbLoad(true)" onerror="onPkbLoad(false)"></script>
 <title>SCRAPFALL</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a1216'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f0a24a'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%230a1216'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=3.28q">
-<link rel="stylesheet" href="css/lb.css?v=3.28q">
+<link rel="stylesheet" href="css/style.css?v=3.28r">
+<link rel="stylesheet" href="css/lb.css?v=3.28r">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
         <div id="scoreText" class="chip score">0</div>
       </div>
       <div id="bossBar" class="boss-bar hidden">
-        <div class="bb-name"><span id="bossName"></span><b id="bossHpText"></b></div>
+        <div class="bb-name"><span><span id="bossName"></span><em id="bossTag" class="hidden"></em></span><b id="bossHpText"></b></div>
         <div class="bb-track"><i id="bossFill"></i></div>
       </div>
       <div id="stageBar" class="stage-bar hidden">
@@ -206,10 +206,14 @@
   <div class="lvl-title evo-title"><span id="evoWord" data-i18n="evoTitle">Эволюция</span> <b id="evoNum">1/6</b></div>
   <div id="cardRow" class="card-row"></div>
   <div id="lvlSlots" class="slot-row"></div>
-  <button id="btnReroll" class="btn ad-btn"><i class="ad-tag">AD</i> <span data-i18n="reroll">Другие карты</span></button>
+  <div class="lvl-btns">
+    <button id="btnReroll" class="btn ad-btn"><i class="ad-tag">AD</i> <span data-i18n="reroll">Другие карты</span></button>
+    <button id="btnSkip" class="btn ad-btn" data-i18n-title="skipCardsTip"><i class="ad-tag">AD</i> <span data-i18n="skipCards">Пропустить</span> <b id="skipN"></b></button>
+  </div>
 </div>
 
 <div id="scrPause" class="screen overlay hidden">
+  <div class="ver-tag"></div>
   <div class="pause-head">
     <canvas id="pauseCar" class="pause-car" width="192" height="192"></canvas>
     <div class="pause-hd">
@@ -224,6 +228,7 @@
     <label class="sw"><span data-i18n="music">Музыка</span><input type="checkbox" id="pauseMusic" checked></label>
     <label class="sw"><span data-i18n="shakeS">Тряска</span><input type="checkbox" id="pauseShake" checked></label>
     <div class="sw mp-row"><div class="mp" id="mpPause"></div></div>
+    <div id="mpPauseList" class="mp-list hidden"></div>
     <label class="sw vol"><span data-i18n="volume">Громкость</span><input type="range" id="pauseVol" min="0" max="100" step="5" value="70"><b id="pauseVolText">70%</b></label>
     <label class="sw vol"><span data-i18n="camDist">Отдаление</span><input type="range" id="pauseZoom" min="0" max="100" step="5" value="50"><b id="pauseZoomText">50%</b></label>
     <div id="pauseQRow" class="sw q-sw"><span data-i18n="quality">Качество</span><span id="pauseQ" class="q-row"><button class="btn q" data-q="auto" data-i18n="qAuto">Авто</button><button class="btn q" data-q="high" data-i18n="qHigh">Высокое</button><button class="btn q" data-q="low" data-i18n="qLow">Низкое</button></span></div>
@@ -277,42 +282,42 @@
 </div>
 <div id="focusGate" class="focus-gate hidden"><span data-i18n="focusGate">Кликни по игре, чтобы продолжить</span></div>
 
-<script src="js/lib/three.min.js?v=3.28q"></script>
-<script src="js/config.js?v=3.28q"></script>
-<script src="js/util.js?v=3.28q"></script>
-<script src="js/i18n.js?v=3.28q"></script>
-<script src="js/lang/tr.js?v=3.28q"></script>
-<script src="js/lang/de.js?v=3.28q"></script>
-<script src="js/lang/es.js?v=3.28q"></script>
-<script src="js/lang/pt.js?v=3.28q"></script>
-<script src="js/icons.js?v=3.28q"></script>
-<script src="js/platform.js?v=3.28q"></script>
-<script src="js/metrics.js?v=3.28q"></script>
-<script src="js/save.js?v=3.28q"></script>
-<script src="js/maps.js?v=3.28q"></script>
-<script src="js/nakal.js?v=3.28q"></script>
-<script src="js/audio.js?v=3.28q"></script>
-<script src="js/input.js?v=3.28q"></script>
-<script src="js/fx.js?v=3.28q"></script>
-<script src="js/world.js?v=3.28q"></script>
-<script src="js/content.js?v=3.28q"></script>
-<script src="js/cos.js?v=3.28q"></script>
-<script src="js/bosses.js?v=3.28q"></script>
-<script src="js/skills.js?v=3.28q"></script>
-<script src="js/enemies.js?v=3.28q"></script>
-<script src="js/player.js?v=3.28q"></script>
-<script src="js/evo.js?v=3.28q"></script>
-<script src="js/trophy.js?v=3.28q"></script>
-<script src="js/spells.js?v=3.28q"></script>
-<script src="js/finale.js?v=3.28q"></script>
-<script src="js/3d/models.js?v=3.28q"></script>
-<script src="js/3d/view.js?v=3.28q"></script>
-<script src="js/game.js?v=3.28q"></script>
-<script src="js/ui.js?v=3.28q"></script>
-<script src="js/fit.js?v=3.28q"></script>
-<script src="js/lb.js?v=3.28q"></script>
-<script src="js/shop.js?v=3.28q"></script>
-<script src="js/tracks.js?v=3.28q"></script>
-<script src="js/main.js?v=3.28q"></script>
+<script src="js/lib/three.min.js?v=3.28r"></script>
+<script src="js/config.js?v=3.28r"></script>
+<script src="js/util.js?v=3.28r"></script>
+<script src="js/i18n.js?v=3.28r"></script>
+<script src="js/lang/tr.js?v=3.28r"></script>
+<script src="js/lang/de.js?v=3.28r"></script>
+<script src="js/lang/es.js?v=3.28r"></script>
+<script src="js/lang/pt.js?v=3.28r"></script>
+<script src="js/icons.js?v=3.28r"></script>
+<script src="js/platform.js?v=3.28r"></script>
+<script src="js/metrics.js?v=3.28r"></script>
+<script src="js/save.js?v=3.28r"></script>
+<script src="js/maps.js?v=3.28r"></script>
+<script src="js/nakal.js?v=3.28r"></script>
+<script src="js/audio.js?v=3.28r"></script>
+<script src="js/input.js?v=3.28r"></script>
+<script src="js/fx.js?v=3.28r"></script>
+<script src="js/world.js?v=3.28r"></script>
+<script src="js/content.js?v=3.28r"></script>
+<script src="js/cos.js?v=3.28r"></script>
+<script src="js/bosses.js?v=3.28r"></script>
+<script src="js/skills.js?v=3.28r"></script>
+<script src="js/enemies.js?v=3.28r"></script>
+<script src="js/player.js?v=3.28r"></script>
+<script src="js/evo.js?v=3.28r"></script>
+<script src="js/trophy.js?v=3.28r"></script>
+<script src="js/spells.js?v=3.28r"></script>
+<script src="js/finale.js?v=3.28r"></script>
+<script src="js/3d/models.js?v=3.28r"></script>
+<script src="js/3d/view.js?v=3.28r"></script>
+<script src="js/game.js?v=3.28r"></script>
+<script src="js/ui.js?v=3.28r"></script>
+<script src="js/fit.js?v=3.28r"></script>
+<script src="js/lb.js?v=3.28r"></script>
+<script src="js/shop.js?v=3.28r"></script>
+<script src="js/tracks.js?v=3.28r"></script>
+<script src="js/main.js?v=3.28r"></script>
 </body>
 </html>

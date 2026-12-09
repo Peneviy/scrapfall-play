@@ -9,7 +9,7 @@ var Trophy = {
       ru: { n: 'БУР', d: 'Бур на носу сверлит всех, в кого упираешься. По буру урон не проходит, по корпусу проходит' },
       en: { n: 'DRILL', d: 'A drill on your nose grinds down everyone you push into. Hits on the drill do nothing, hits on the hull still hurt' } },
     { id: 'tr_sapper', boss: 'sapper', ic: '⊛',
-      ru: { n: 'МИНЕР', d: 'Раз в 4 секунды за кормой остается мина. Рвется, когда враг рядом' },
+      ru: { n: 'МИНЁР', d: 'Раз в 4 секунды за кормой остаётся мина. Рвётся, когда враг рядом' },
       en: { n: 'MINER', d: 'Every 4 seconds a mine drops behind you and blows when an enemy comes close' } },
     { id: 'tr_weaver', boss: 'weaver', ic: '⋈',
       ru: { n: 'ОПОРЫ', d: 'Раз в 15 секунд по бокам появляются две опоры, нить между ними режет врагов' },
@@ -18,34 +18,34 @@ var Trophy = {
       ru: { n: 'СТУЖА', d: 'Раз в 7 секунд волна холода замораживает врагов вокруг на секунду, а крупных тормозит' },
       en: { n: 'CHILL', d: 'Every 7 seconds a cold wave freezes enemies around you for a second and slows the big ones' } },
     { id: 'tr_lancer', boss: 'lancer', ic: '↟',
-      ru: { n: 'КОПЬЕ', d: 'Раз в 6 секунд в самого толстого врага летит копье и втыкается стеной' },
+      ru: { n: 'КОПЬЁ', d: 'Раз в 6 секунд в самого толстого врага летит копьё и втыкается стеной' },
       en: { n: 'SPEAR', d: 'Every 6 seconds a spear at the toughest enemy, it sticks in as a wall' } },
     { id: 'tr_warden', boss: 'warden', ic: '⊹',
       ru: { n: 'ЛУЧ', d: 'Вокруг машины медленно крутится короткий луч' },
       en: { n: 'BEAM', d: 'A short beam slowly sweeps around you' } },
     { id: 'tr_hive', boss: 'hive', ic: '⁂',
-      ru: { n: 'РОЙ', d: '6 дронов-ос летают за тобой и жалят ближних врагов' },
+      ru: { n: 'РОЙ', d: '6 дронов-ос летают за тобой и жалят ближайших врагов' },
       en: { n: 'SWARM', d: '6 wasp drones follow you and sting nearby enemies' } },
     { id: 'tr_titan', boss: 'titan', ic: '◉',
       ru: { n: 'УДАР', d: 'Каждый 3-й рывок кончается ударной волной' },
       en: { n: 'SLAM', d: 'Every 3rd dash ends in a shockwave' } },
     { id: 'tr_phantom', boss: 'phantom', ic: '◐',
-      ru: { n: 'ТЕНЬ', d: 'Рывок становится длиннее, в конце выпускает веер пуль и дает миг неуязвимости' },
+      ru: { n: 'ТЕНЬ', d: 'Рывок становится длиннее, в конце выпускает веер пуль и даёт миг неуязвимости' },
       en: { n: 'SHADOW', d: 'Your dash goes farther, ends with a fan of bullets and grants a moment of invulnerability' } },
     { id: 'tr_crane', boss: 'crane', ic: '▣',
       ru: { n: 'ГРУЗ', d: 'Раз в 7 секунд на самого крепкого врага рядом падает контейнер' },
       en: { n: 'CARGO', d: 'Every 7 seconds a container drops on the toughest enemy nearby' } },
     { id: 'tr_beacon', boss: 'beacon', ic: '✦',
-      ru: { n: 'СТОРОЖ', d: 'Раз в 12 секунд рядом встает столб-прожектор и 8 секунд крутит цепи по врагам' },
+      ru: { n: 'СТОРОЖ', d: 'Раз в 12 секунд рядом встаёт столб-прожектор и 8 секунд крутит цепи по врагам' },
       en: { n: 'WATCHMAN', d: 'Every 12 seconds a searchlight post stands next to you and swings its chains at enemies for 8 seconds' } },
     { id: 'tr_flagship', boss: 'flagship', ic: '✷',
       ru: { n: 'КАНОНАДА', d: 'Раз в 7 секунд 6 ядер по одному летят в случайных врагов рядом и рвутся' },
       en: { n: 'CANNONADE', d: 'Every 7 seconds 6 cannonballs fly one by one at random enemies nearby and burst' } },
     { id: 'tr_leviathan', boss: 'leviathan', ic: '⇑',
-      ru: { n: 'ПУЧИНА', d: 'Раз в 8 секунд там, где врагов гуще всего, снизу бьет столб: урон и оглушение' },
+      ru: { n: 'ПУЧИНА', d: 'Раз в 8 секунд там, где врагов гуще всего, снизу бьёт столб: урон и оглушение' },
       en: { n: 'ABYSS', d: 'Every 8 seconds a column bursts up where enemies are thickest: damage and stun' } },
     { id: 'tr_murena', boss: 'murena', ic: '§',
-      ru: { n: 'УГОРЬ', d: 'Железный угорь плывет рядом, бросается на ближних врагов и кусает всех на пути туда и обратно' },
+      ru: { n: 'УГОРЬ', d: 'Железный угорь плывёт рядом, бросается на ближайших врагов и кусает всех на пути туда и обратно' },
       en: { n: 'EEL', d: 'An iron eel swims next to you, lunges at nearby enemies and bites everyone on its way there and back' } }
   ],
 
@@ -63,7 +63,7 @@ var Trophy = {
     cargo: { cd: 7, range: 560, tell: 0.7, r: 85, dmg: 120, knock: 40 },
     watch: { cd: 12, life: 8, off: 90, r: 120, spin: 5, tick: 0.25, dmg: 26, cap: 2 },
     cannon: { cd: 7, n: 6, gap: 0.14, range: 560, sp: 820, r: 50, dmg: 32 },
-    abyss: { cd: 8, range: 520, r: 110, tell: 0.6, dmg: 70, frz: 0.7 },
+    abyss: { cd: 8, range: 520, r: 110, tell: 0.6, dmg: 70, frz: 1.2, up: 0.7 },
     eel: { cd: 1.3, range: 340, over: 70, sp: 950, back: 560, swim: 420, w: 14, dmg: 55, orbit: 70, segs: 7, gap: 10 }
   },
 
@@ -453,7 +453,7 @@ var Trophy = {
       var o = this.pits[i];
       if (o.up > 0) { if ((o.up -= dt) <= 0) this.pits.splice(i, 1); continue; }
       if ((o.t -= dt) > 0) continue;
-      o.up = 0.45;
+      o.up = N.up;
       Game.grid.query(o.x, o.y, R + 40, near);
       for (var j = 0; j < near.length; j++) {
         var e = near[j], rr = R + e.r;
@@ -461,7 +461,7 @@ var Trophy = {
         Enemies.damage(e, N.dmg * k, true, o.x, o.y, 0);
         if (e.dead) continue;
         if (e.boss || e.elite || e.def.heavy || e.def.nest) e.slowT = Math.max(e.slowT, 1);
-        else e.frz = Math.max(e.frz, N.frz);
+        else { e.frz = Math.max(e.frz, N.frz); e.dazeT = Game.time + N.frz; }
       }
       World.damageArea(o.x, o.y, R, N.dmg * k);
       FX.ring(o.x, o.y, 10, R + 20, Bosses.byId('leviathan').trim, 0.4, 5);
@@ -720,7 +720,7 @@ var Trophy = {
     for (i = 0; i < this.pits.length; i++) {
       var pt = this.pits[i], pr = N.abyss.r * p.st.radius;
       if (pt.up > 0) {
-        ctx.fillStyle = '#e8fbff'; ctx.globalAlpha = pt.up / 0.45 * 0.6;
+        ctx.fillStyle = '#e8fbff'; ctx.globalAlpha = pt.up / N.abyss.up * 0.6;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pr, 0, Math.PI * 2); ctx.fill();
         continue;
       }

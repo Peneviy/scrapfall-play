@@ -651,7 +651,8 @@ var PF = {
     return null;
   },
 
-  noSave: (function () { try { return /[?&]nosave=1/.test(location.search); } catch (e) { return false; } })(),
+  profile: (function () { try { var m = /[?&]profile=(new|mid|pro)\b/.exec(location.search); return m ? m[1] : null; } catch (e) { return null; } })(),
+  noSave: (function () { try { return /[?&](nosave=1|profile=)/.test(location.search); } catch (e) { return false; } })(),
 
   save: function (data) {
     if (this.noSave) return;

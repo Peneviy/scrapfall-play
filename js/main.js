@@ -12,6 +12,7 @@
 
     Save.load(function () {
       progress(0.7);
+      Metrics.adopt();
 
       var devLang = null;
       try { devLang = localStorage.getItem('scrapfall_lang'); } catch (e) {}
@@ -22,6 +23,13 @@
       Game.init(canvas);
       Input.init(canvas);
       UI.init();
+      if (PF.profile) {
+        var pt = document.createElement('div');
+        pt.textContent = I18N.lang === 'ru' ? 'ТЕСТ: ' + { 'new': 'новичок', mid: 'средний', pro: 'опытный' }[PF.profile] : 'TEST: ' + PF.profile;
+        pt.style.cssText = 'position:fixed;left:6px;bottom:4px;z-index:9999;font:500 11px Oswald,sans-serif;letter-spacing:.5px;' +
+          'color:#ffd27d;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:3px;pointer-events:none';
+        document.body.appendChild(pt);
+      }
       Shop.init();
 
       Snd.setSfx(Save.data.set.sfx);

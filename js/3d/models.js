@@ -620,6 +620,10 @@ var Models = {
     aegis: { hw: 1.3, x0: -1.4, x1: 0.95, bow: 1.15 }
   },
 
+  xmas: function () {
+    var d = new Date(), m = d.getMonth();
+    return m === 11 || (m === 0 && d.getDate() <= 15);
+  },
   player: function (charId, sk, gunId, hull) {
     var M = this, B = M.B, C = M.C, K = M.K, S = M.S, T = M.T;
     var body = sk.body, trim = sk.trim, dark = M.DARK, metal = M.METAL, steel = M.STEEL;
@@ -807,6 +811,13 @@ var Models = {
       }
       var ty = { ranger: 1.24, hound: 1.0, aegis: 1.2 }[charId] || 1.5;
       add(B(0.1, 0.12, 0.36), trim, 0.24, ty, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      if (M.xmas()) {
+        var top = { brute: 1.84, ranger: 1.35, rigger: 1.62, hound: 1.07, blade: 1.63, aegis: 1.37 }[charId] || 1.63;
+        var hx = -0.14, tilt = 0.38, sn = Math.sin(tilt), cs = Math.cos(tilt);
+        add(C(0.25, 0.27, 0.09, 12), '#f4f1ea', hx, top + 0.045, 0);
+        add(K(0.21, 0.46, 10), '#d22f27', hx - sn * 0.23, top + 0.09 + cs * 0.23, 0, 0, 0, tilt);
+        add(S(0.075, 7, 5), '#f4f1ea', hx - sn * 0.46, top + 0.09 + cs * 0.46, 0);
+      }
     });
 
     var my = { brute: 1.62, ranger: 1.2, rigger: 1.42, hound: 0.98, blade: 1.42, aegis: 1.22 }[charId] || 1.38;

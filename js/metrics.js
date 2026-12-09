@@ -54,6 +54,20 @@ var Metrics = {
     return v.on ? '3d' : (v.flatBy === 'set' || !v.flatBy ? '2d' : v.flatBy);
   },
 
+  adopt: function () {
+    var d = window.Save && Save.data;
+    if (!d || !this.url) return;
+    if (typeof d.mid === 'string' && /^[a-z0-9]{8,32}$/.test(d.mid)) {
+      if (d.mid !== this.uid) {
+        this.uid = d.mid;
+        try { localStorage.setItem('sf_mid', d.mid); } catch (e) {}
+      }
+    } else if (this.uid) {
+      d.mid = this.uid;
+      Save.flush(false);
+    }
+  },
+
   session: function () {
     if (!this.url || this.sent) return;
     this.sent = true;

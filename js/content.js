@@ -24,14 +24,14 @@ var Content = {
     },
     {
       id: 'ranger', cost: 6000,
-      ru: { n: 'СТРЕЛОК', d: 'Дальний бой: бьет сильнее, и пули летят на 30% дальше. Здоровья мало, промахов не прощают.' },
+      ru: { n: 'СТРЕЛОК', d: 'Дальний бой: бьёт сильнее, и пули летят на 30% дальше. Здоровья мало, промахов не прощают.' },
       en: { n: 'RANGER', d: 'Long range: hits harder and bullets fly 30% farther. Paper thin, mistakes are expensive.' },
       hp: 0.75, speed: 1.05, dmg: 1.35, rate: 0.9, pickup: 1.15, loot: 1, armor: 0, range: 1.3,
       pk: { dbf: { jam: 2, acid: 2, mute: 0.6 } }
     },
     {
       id: 'blade', cost: 0, ach: 'queen1',
-      ru: { n: 'РУБАКА', d: 'Ближний бой: клинки на бортах режут каждого, кто коснется машины, а удары вплотную по ней на 30% слабее.' },
+      ru: { n: 'РУБАКА', d: 'Ближний бой: клинки на бортах режут каждого, кто коснётся машины, а удары вплотную по ней на 30% слабее.' },
       en: { n: 'SLASHER', d: 'Close combat: blades on the hull cut anyone who touches the machine, and contact hits on it are 30% weaker.' },
       hp: 1.1, speed: 1.05, dmg: 1, rate: 1, pickup: 1, loot: 1, armor: 0, blade: true, parry: 0.3,
       pk: { on: 'hit', dbf: { acid: 0.6 } }
@@ -74,7 +74,7 @@ var Content = {
     },
     {
       id: 'scatter', cost: 3500,
-      ru: { n: 'Веер', d: 'Пять дробин в конус. В упор рвет, издалека бесполезен.' },
+      ru: { n: 'Веер', d: 'Пять дробин в конус. В упор рвёт, издалека бесполезен.' },
       en: { n: 'Fan', d: 'Five pellets in a cone. Brutal up close, useless at range.' },
       dmg: 7, cd: 0.62, speed: 560, count: 5, spread: 0.42, pierce: 0, range: 330, size: 3.4, sfx: 'shotBig', tag: 'tag_scatter'
     },
@@ -96,11 +96,11 @@ var Content = {
     { id: 'rust', rar: 0, cost: 0, ru: { n: 'Ржавчина', d: 'Заводской окрас.' }, en: { n: 'Rust', d: 'Factory paint.' }, body: '#c9713a', trim: '#ffd27d', trail: '#f0a24a' },
     { id: 'reef', rar: 1, cost: 800, ru: { n: 'Риф', d: 'Бирюза и соль.' }, en: { n: 'Reef', d: 'Teal and salt.' }, body: '#3fa38f', trim: '#a9f2dd', trail: '#6fe3c3' },
     { id: 'void', rar: 1, cost: 2200, ru: { n: 'Пустота', d: 'Фиолетовый, как элитные машины.' }, en: { n: 'Void', d: 'Purple, like the elites.' }, body: '#8b4bd6', trim: '#e0b3ff', trail: '#a24bd6' },
-    { id: 'ash', rar: 2, cost: 4500, ru: { n: 'Пепел', d: 'Черный с золотой окантовкой.' }, en: { n: 'Ash', d: 'Black with gold trim.' }, body: '#2b3138', trim: '#ffd27d', trail: '#ffe6a8' },
+    { id: 'ash', rar: 2, cost: 4500, ru: { n: 'Пепел', d: 'Чёрный с золотой окантовкой.' }, en: { n: 'Ash', d: 'Black with gold trim.' }, body: '#2b3138', trim: '#ffd27d', trail: '#ffe6a8' },
     { id: 'chalk', rar: 2, cost: 10000, ru: { n: 'Мел', d: 'Белый, как кость пустыни.' }, en: { n: 'Chalk', d: 'White as desert bone.' }, body: '#e9e5dc', trim: '#7fa6c8', trail: '#ffffff' },
     { id: 'flamingo', rar: 3, cost: 25000, ru: { n: 'Фламинго', d: 'Розовый, чтобы видели издалека.' }, en: { n: 'Flamingo', d: 'Pink, so they see you from afar.' }, body: '#e2629f', trim: '#ffd3e8', trail: '#ff8ac4' },
     { id: 'ingot', rar: 4, cost: 50000, ru: { n: 'Слиток', d: 'Чистое золото. Отдано полсвалки.' }, en: { n: 'Ingot', d: 'Pure gold. Paid with half the scrapyard.' }, body: '#dca22a', trim: '#fff2b8', trail: '#ffd65a' },
-    { id: 'eclipse', rar: 5, cost: 100000, ru: { n: 'Затмение', d: 'Черный корпус, розовый борт светится, как корона.' }, en: { n: 'Eclipse', d: 'A black hull with a pink side that glows like a corona.' }, body: '#17141f', trim: '#ff5ad1', trail: '#ff8fe6', rim: '#ff5ad1', rimK: 0.85 }
+    { id: 'eclipse', rar: 5, cost: 100000, ru: { n: 'Затмение', d: 'Чёрный корпус, розовый борт светится, как корона.' }, en: { n: 'Eclipse', d: 'A black hull with a pink side that glows like a corona.' }, body: '#17141f', trim: '#ff5ad1', trail: '#ff8fe6', rim: '#ff5ad1', rimK: 0.85 }
   ],
 
   upgrades: [
@@ -117,13 +117,13 @@ var Content = {
       ru: { n: 'Сачок', d: 'Аптечка сама летит к машине, когда ты совсем рядом: +6 к дальности за уровень' },
       en: { n: 'Dip net', d: 'Medkits fly to you when you are close: +6 reach per level' } },
     { id: 'shield', tid: 'up_shield', need: 'sea',
-      ru: { n: 'Щит', d: '+4 щита за уровень: берет удары раньше здоровья и копится вне боя' },
+      ru: { n: 'Щит', d: '+4 щита за уровень: берёт удары раньше здоровья и копится вне боя' },
       en: { n: 'Shield', d: '+4 shield per level: takes hits before your health and refills out of combat' } },
     { id: 'charge', tid: 'up_charge', need: 'sea',
       ru: { n: 'Заряд', d: 'ЯРОСТЬ и РАЗГОН из ящиков горят на 4% дольше и бьют сильнее за уровень, ЩИТ держит +1 удар раз в 5 уровней' },
       en: { n: 'Charge', d: 'RAGE and HASTE from crates last 4% longer and hit harder per level, SHIELD blocks +1 hit every 5 levels' } },
     { id: 'helm', tid: 'up_helm', need: 'sea',
-      ru: { n: 'Маневр', d: 'На ЗАТОНЕ: +1.2% хода и -2% отката рывка за уровень' },
+      ru: { n: 'Манёвр', d: 'На ЗАТОНЕ: +1.2% хода и -2% отката рывка за уровень' },
       en: { n: 'Helm', d: 'On the BACKWATER: +1.2% speed and -2% dash cooldown per level' } },
     { id: 'hold', tid: 'up_hold', need: 'sea',
       ru: { n: 'Трюм', d: 'Каждый кусок лома из клада лагеря и морского сундука с шансом 3% за уровень выпадает вдвое' },

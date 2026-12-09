@@ -51,7 +51,7 @@ var Skills = {
     {
       id: 'heavy', max: 5, w: 12, rar: 'common', ic: '■', col: '#ffd27d',
       syn: ['crit', 'rapid'],
-      ru: { n: 'Тяжелые пули', d: 'Всё твоё оружие бьёт на 26% сильнее' },
+      ru: { n: 'Тяжёлые пули', d: 'Всё твоё оружие бьёт на 26% сильнее' },
       en: { n: 'Heavy slugs', d: 'All your weapons hit 26% harder' },
       apply: function (p) { p.st.dmg *= 1.26; },
       at: function (l) { return I18N.t('at_heavy', { n: Math.round((Math.pow(1.26, l + 1) - 1) * 100) }); },
@@ -67,7 +67,7 @@ var Skills = {
     {
       id: 'orbit', kind: 'spell', max: 5, w: 8, rar: 'epic', ic: '●', col: '#b07ef5',
       syn: ['turret', 'chain', 'burn'],
-      ru: { n: 'Спутник', d: 'Вокруг машины крутится сгусток энергии и жжет врагов, с каждым уровнем сгустков больше' },
+      ru: { n: 'Спутник', d: 'Вокруг машины крутится сгусток энергии и жжёт врагов, с каждым уровнем сгустков больше' },
       en: { n: 'Satellite', d: 'An energy orb circles your machine and burns enemies, each level adds one more' },
       apply: function (p) { p.st.orbit += 1; },
       at: function (l) { return I18N.t('at_orbit', { n: l + 1 }); },
@@ -78,8 +78,8 @@ var Skills = {
       ru: { n: 'Турель', d: 'Раз в 10 секунд ставит автотурель, она подбирает опыт рядом. С каждым уровнем турели умеют больше' },
       en: { n: 'Turret', d: 'Every 10 seconds drops an auto turret that picks up XP nearby. Each level teaches turrets a new trick' },
       sea: { tid: 'drone', ic: '⛴',
-        ru: { n: 'Дрон-катер', d: 'Катер с пушкой ходит за лодкой и подбирает опыт на воде. С уровнями катеров больше, и они умеют больше' },
-        en: { n: 'Drone boat', d: 'A gun boat follows your boat and picks up XP on the water. Levels add boats and new tricks' } },
+        ru: { n: 'Дрон-катер', d: 'Катер с пушкой ходит за лодкой и подбирает опыт на воде, на острове ставится турель. С уровнями катеров больше, и они умеют больше' },
+        en: { n: 'Drone boat', d: 'A gun boat follows your boat and picks up XP on the water; on an island you drop a turret. Levels add boats and new tricks' } },
       apply: function (p, l) { if (l <= 3) p.st.turret += 1; else p.st.turretLife += 18; },
       at: function (l) {
         var L = l + 1, D = Spells.N.drone, p = Game.player, t;
@@ -97,8 +97,8 @@ var Skills = {
       ru: { n: 'Разряд', d: 'Попавшая пуля бьёт молнией по врагам рядом' },
       en: { n: 'Arc', d: 'A bullet that hits zaps nearby enemies with lightning' },
       sea: { tid: 'chain_sea', ic: '⌁',
-        ru: { n: 'Разряд', d: 'Попавшая пуля бьёт молнией по врагам рядом. Со 2-го уровня на воде между ними остаётся сеть, она замедляет' },
-        en: { n: 'Arc', d: 'A bullet that hits zaps nearby enemies with lightning. From level 2 a net stays between them on water and slows them' } },
+        ru: { n: 'Разряд', d: 'Попавшая пуля бьёт молнией по врагам рядом. Со 2-го уровня на воде между ними остаётся сеть, она замедляет врагов' },
+        en: { n: 'Arc', d: 'A bullet that hits zaps nearby enemies with lightning. From level 2 a net stays between them on water and slows enemies down' } },
       apply: function (p) { p.st.chain += 1; },
       at: function (l) {
         if (World.sea && l >= 1) return I18N.t('at_chainNet', { n: l + 1, t: Spells.N.net.life(l + 1) });
@@ -109,6 +109,9 @@ var Skills = {
       id: 'boots', def: true, max: 4, w: 11, rar: 'common', ic: '▲', col: '#6fe3c3',
       ru: { n: 'Подошвы', d: 'Машина едет на 8% быстрее' },
       en: { n: 'Soles', d: 'Your machine drives 8% faster' },
+      sea: { tid: 'boots_sea', ic: '▲',
+        ru: { n: 'Винты', d: 'Судно идёт на 8% быстрее' },
+        en: { n: 'Propellers', d: 'Your boat runs 8% faster' } },
       apply: function (p) { p.st.speed *= 1.08; },
       at: function (l) { return I18N.t('at_boots', { n: Math.round((Math.pow(1.08, l + 1) - 1) * 100) }); },
     },
@@ -130,8 +133,8 @@ var Skills = {
     },
     {
       id: 'magnet', def: true, max: 3, w: 9, rar: 'common', ic: '⌘', col: '#6fe3c3',
-      ru: { n: 'Улов', d: 'Радиус подбора растёт на 40%, опыт на 12%, а лом и аптечки с земли сами летят к тебе' },
-      en: { n: 'Haul', d: 'Pickup radius grows 40%, XP 12%, and scrap and medkits on the ground fly to you' },
+      ru: { n: 'Улов', d: 'Радиус подбора растёт на 40%, опыт на 12%, а лом и усилители с земли сами летят к тебе' },
+      en: { n: 'Haul', d: 'Pickup radius grows 40%, XP 12%, and scrap and power-ups on the ground fly to you' },
       apply: function (p, l) { p.st.pickup *= 1.4; p.st.xp *= 1.12; if (l !== 2) p.st.grab += 1; },
       at: function (l) {
         return I18N.t('at_magnet', { n: Math.round((Math.pow(1.4, l + 1) - 1) * 100), x: Math.round((Math.pow(1.12, l + 1) - 1) * 100) }) +
@@ -224,7 +227,7 @@ var Skills = {
     {
       id: 'disc', kind: 'spell', max: 5, w: 7, rar: 'epic', ic: '⊚', col: '#ffb35c',
       syn: ['ricochet', 'orbit'],
-      ru: { n: 'ДИСК', d: 'Пила летит в ближнего врага и 5 раз отскакивает от врагов и стен' },
+      ru: { n: 'ДИСК', d: 'Пила летит в ближайшего врага и 5 раз отскакивает от врагов и стен' },
       en: { n: 'DISC', d: 'A saw flies at the nearest enemy and bounces 5 times off enemies and walls' },
       apply: function () {},
       at: function (l) {
@@ -266,15 +269,18 @@ var Skills = {
     {
       id: 'shove', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '≈', col: '#8fdcff',
       syn: ['dome', 'frost', 'ram'],
-      ru: { n: 'ТОЛЧОК', d: 'Раз в 8 секунд от машины расходится волна: отбрасывает врагов и их пули, на воде и мины' },
-      en: { n: 'SHOVE', d: 'Every 8 seconds a wave rolls out from your machine: it throws back enemies and their bullets, on water mines too' },
+      ru: { n: 'ТОЛЧОК', d: 'Раз в 8 секунд от машины расходится волна: отбрасывает врагов и их пули' },
+      en: { n: 'SHOVE', d: 'Every 8 seconds a wave rolls out from your machine: it throws back enemies and their bullets' },
+      sea: { tid: 'shove_sea', ic: '≈',
+        ru: { n: 'ТОЛЧОК', d: 'Раз в 8 секунд от машины расходится волна: отбрасывает врагов и их пули, на воде и мины' },
+        en: { n: 'SHOVE', d: 'Every 8 seconds a wave rolls out from your machine: it throws back enemies and their bullets, on water mines too' } },
       apply: function () {},
       at: function (l) { var N = Spells.N.shove; return I18N.t('at_shove', { t: N.cd(l + 1).toFixed(1), r: N.r(l + 1), d: N.dmg(l + 1) }); },
     },
     {
       id: 'torpedo', kind: 'spell', only: 'sea', max: 5, w: 7, rar: 'epic', ic: '⇝', col: '#7fe7ff',
       syn: ['rocket', 'chain', 'shove'],
-      ru: { n: 'ТОРПЕДЫ', d: 'Раз в 3 секунды торпеда идёт под водой в ближнего врага и рвётся под ним, мелочь глохнет. С уровнями торпед больше' },
+      ru: { n: 'ТОРПЕДЫ', d: 'Раз в 3 секунды торпеда идёт под водой в ближайшего врага и рвётся под ним, мелочь глохнет. С уровнями торпед больше' },
       en: { n: 'TORPEDOES', d: 'Every 3 seconds a torpedo runs underwater at the nearest enemy and blows up under it, stunning small fry. Levels add torpedoes' },
       apply: function () {},
       at: function (l) { var N = Spells.N.torp; return I18N.t('at_torp', { n: N.n(l + 1), d: N.dmg(l + 1), t: N.cd(l + 1).toFixed(1) }); },

@@ -55,6 +55,7 @@ var UI = {
     this.el('abDash').onclick = function () { this.blur(); Input.dashWanted = true; };
 
     this.el('btnReroll').onclick = function () { self.reroll(); };
+    this.el('btnSkip').onclick = function () { self.skipCards(); };
     this.el('btnRevive').onclick = function () { self.revive(); };
     this.el('btnDouble').onclick = function () { self.doubleCoins(); };
     this.el('btnAgain').onclick = function () { self.again(); };
@@ -63,6 +64,7 @@ var UI = {
     this.el('btnWinTake').onclick = function () { self.finishToMenu('upgrades'); };
     this.el('btnWinDouble').onclick = function () { self.winDouble(); };
     this.tipInit();
+    this.pauseSpinInit();
     this.el('btnAuth').onclick = function () {
       PF.auth(function (ok) { if (ok) self.openBoard(); });
     };
@@ -234,6 +236,7 @@ var UI = {
     this.el('btnFreeCoins').classList.toggle('hidden', off);
     this.adSums();
     this.el('btnReroll').classList.toggle('hidden', off || (Game.running && Nakal.has(7)));
+    this.syncSkip(off);
     if (off) {
       this.el('btnRevive').classList.add('hidden');
       this.el('btnDouble').classList.add('hidden');
@@ -498,7 +501,8 @@ var UI = {
       Game.pause(true);
       this.syncZoom();
       this.renderPauseSkills();
-      this.kitCar(this.el('pauseCar'), Game.player.char.id, Game.player.skin, Game.player.gun.id, Content.kitOf(Game.player));
+      this.pauseAng = -0.7;
+      this.drawPauseCar();
       this.el('pauseSlots').innerHTML = this.slotsHtml();
       this.el('pauseLvl').textContent = I18N.t('lvlUp') + ' ' + Game.player.level;
       var nk = Nakal.pauseText(), pn = this.el('pauseNakal');
@@ -656,6 +660,20 @@ var UI = {
 
   tipHtml: function (key) {
     var p = Game.player, k = key.split(':'), html = '';
+    if (k[0] === 'car') {
+      if (!p || !p.char) return '';
+      var st = p.st, gn = p.gun, row = function (l, v) { return '<div class="ci-row"><span>' + l + '</span><b>' + v + '</b></div>'; };
+      var shots = (gn.count || 1) + (st.count | 0);
+      return '<h3>' + I18N.name(p.char) + '</h3><p>' + I18N.name(gn) + '</p>' +
+        row(I18N.t('st_hp'), Math.ceil(p.hp) + ' / ' + Math.round(st.maxHp)) +
+        row(I18N.t('st_armor'), Math.round(st.armor * 100) + '%') +
+        row(I18N.t('st_dmg'), Math.round(gn.dmg * st.dmg) + (shots > 1 ? ' x' + shots : '')) +
+        row(I18N.t('st_rate'), (1 / Math.max(0.01, gn.cd * st.rate)).toFixed(1) + I18N.t('perSec')) +
+        row(I18N.t('st_crit'), Math.round(st.crit * 100) + '%') +
+        row(I18N.t('st_spd'), Math.round(st.speed)) +
+        row(I18N.t('st_pickup'), Math.round(st.pickup)) +
+        '<div class="ci-hint">' + I18N.t('carDrag') + '</div>';
+    }
     if (k[0] === 'nk') {
       return '<h3>' + I18N.t('nakal') + '</h3><p>' + I18N.t('nkInfo1') + '</p><p>' + I18N.t('nkInfo2') + '</p><p>' + I18N.t('nkInfo3') + '</p>';
     }
@@ -819,6 +837,10 @@ var UI = {
       if (this.barBoss !== boss) {
         this.barBoss = boss;
         this.el('bossName').textContent = boss.bd ? I18N.name(boss.bd) : Enemies.foeName(boss.type);
+        var mini = !boss.boss, tag = this.el('bossTag');
+        bar.classList.toggle('mini', mini);
+        tag.classList.toggle('hidden', !mini);
+        if (mini) tag.textContent = I18N.t('miniBoss');
       }
       this.hudW('bossFill', boss.hp / boss.maxHp);
       this.hudT('bossHpText', Math.ceil(boss.hp / boss.maxHp * 100) + '%');
@@ -980,6 +1002,26 @@ var UI = {
         var d = row.children[n];
         d.onmouseenter = function () { self.slotHot(n); };
         d.onmouseleave = function () { self.slotHot(-1); };
+        var hold = null, held = 0, xy = null;
+        var stop = function () { clearTimeout(hold); hold = null; };
+        d.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse') return;
+          stop(); xy = [e.clientX, e.clientY];
+          hold = setTimeout(function () { hold = null; held = Date.now(); d.classList.add('held'); self.slotHot(n); }, 350);
+        });
+        d.addEventListener('pointermove', function (e) {
+          if (hold && xy && Math.abs(e.clientX - xy[0]) + Math.abs(e.clientY - xy[1]) > 12) stop();
+        });
+        var up = function () {
+          stop();
+          if (d.classList.contains('held')) { d.classList.remove('held'); self.slotHot(-1); held = Date.now(); }
+        };
+        d.addEventListener('pointerup', up);
+        d.addEventListener('pointercancel', up);
+        d.addEventListener('contextmenu', function (e) { if (held) e.preventDefault(); });
+        d.addEventListener('click', function (e) {
+          if (held && Date.now() - held < 700) { held = 0; e.stopImmediatePropagation(); e.preventDefault(); }
+        }, true);
       })(ci);
     }
     this.slotHot(-1);
@@ -1041,11 +1083,31 @@ var UI = {
     }
   },
 
+  syncSkip: function (off) {
+    var b = this.el('btnSkip'), n = Game.skipsFree | 0, free = n > 0;
+    b.classList.toggle('free', free);
+    this.el('skipN').textContent = free ? '(' + n + ')' : '';
+    b.classList.toggle('hidden', !free && (off === undefined ? !PF.canReward() : off));
+  },
+  skipCards: function () {
+    var self = this;
+    if (this.mode !== 'lvl' || this.el('scrLevel').classList.contains('hidden')) return;
+    var skip = function () {
+      Input.reset();
+      Snd.play('pop');
+      self.closeCards();
+    };
+    if (Game.skipsFree > 0) { Game.skipsFree--; skip(); return; }
+    PF.showRewarded(skip, function (why) { self.adToast(why); });
+  },
   pickCard: function (skill) {
     Input.reset();
     this.cardGlow(skill, false);
     Player.take(Game.player, skill);
     Snd.play('buy');
+    this.closeCards();
+  },
+  closeCards: function () {
     this.el('scrLevel').classList.add('hidden');
     this.skillSig = null;
 
@@ -1579,12 +1641,36 @@ var UI = {
     View3D.thumb(c, 'car', charId, skinId, -0.5, false, gunId, undefined, kit);
   },
 
-  kitCar: function (c, charId, skinId, gunId, kit) {
-    if (View3D.thumb(c, 'car', charId, skinId, -0.7, false, gunId, undefined, kit)) return;
-    var g = c.getContext('2d'), r = c.width * 0.22;
+  kitCar: function (c, charId, skinId, gunId, kit, ang) {
+    if (ang === undefined) ang = -0.7;
+    if (View3D.thumb(c, 'car', charId, skinId, ang, false, gunId, undefined, kit)) return;
+    var g = c.getContext('2d'), r = c.width * 0.22, a2 = -Math.PI / 2 - (ang + 0.7);
     g.clearRect(0, 0, c.width, c.height);
-    Content.drawChar(g, c.width / 2, c.height * 0.54, r, charId, skinId, -Math.PI / 2, false);
-    if (kit) Content.drawKit(g, c.width / 2, c.height * 0.54, r, -Math.PI / 2, kit.s, kit.e, gunId);
+    Content.drawChar(g, c.width / 2, c.height * 0.54, r, charId, skinId, a2, false);
+    if (kit) Content.drawKit(g, c.width / 2, c.height * 0.54, r, a2, kit.s, kit.e, gunId);
+  },
+
+  pauseAng: -0.7,
+  pauseSpinInit: function () {
+    var self = this, c = this.el('pauseCar'), x0 = null, a0 = 0;
+    if (!c) return;
+    c.setAttribute('data-tip', 'car');
+    c.addEventListener('pointerdown', function (e) {
+      x0 = e.clientX; a0 = self.pauseAng;
+      try { c.setPointerCapture(e.pointerId); } catch (er) {}
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      self.pauseAng = a0 + (e.clientX - x0) * 0.018;
+      self.drawPauseCar();
+    });
+    var up = function () { x0 = null; };
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', up);
+  },
+  drawPauseCar: function () {
+    var p = Game.player;
+    if (p && p.char) this.kitCar(this.el('pauseCar'), p.char.id, p.skin, p.gun.id, Content.kitOf(p), this.pauseAng);
   },
 
   buyUpgrade: function (id) {

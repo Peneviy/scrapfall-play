@@ -37,10 +37,10 @@ var Enemies = {
     charger: { ru: 'Торпедный катер', en: 'Torpedo boat', step: 'torpStep' },
     nest: { ru: 'Плавучий док', en: 'Floating dock', step: 'dockStep', r: 34, spd: 34 },
     link: { ru: 'Сетевики', en: 'Netters' },
-    hooker: { ru: 'Гарпунер', en: 'Harpooner' },
+    hooker: { ru: 'Гарпунёр', en: 'Harpooner' },
     muter: { ru: 'Буй-ревун', en: 'Howler buoy', spK: 0.7 },
     spitter: { ru: 'Канонерка', en: 'Gunboat', step: 'gunStep', r: 18 },
-    diver: { ru: 'Дрон-минер', en: 'Mine drone', step: 'diverStep' },
+    diver: { ru: 'Дрон-минёр', en: 'Mine drone', step: 'diverStep' },
     mortar: { ru: 'Мортирная баржа', en: 'Mortar barge', step: 'mortarStep' },
     scope: { ru: 'Перископ', en: 'Periscope', step: 'scopeStep' },
     sentry: { ru: 'Сторожевой буй', en: 'Sentry buoy', step: 'sentryStep' },
@@ -1765,19 +1765,20 @@ var Enemies = {
     for (var i = S.length - 1; i >= 0; i--) {
       var s = S[i];
       if (s.w > 0) { s.w -= dt; continue; }
-      s.k = Math.min(1, s.k + dt / K.fly);
+      var SR = s.r || K.r;
+      s.k = Math.min(1, s.k + dt / (s.fly || K.fly));
       s.x = s.x0 + (s.tx - s.x0) * s.k; s.y = s.y0 + (s.ty - s.y0) * s.k;
-      s.h = Math.sin(Math.PI * s.k) * K.arc;
+      s.h = Math.sin(Math.PI * s.k) * (s.arc || K.arc);
       if (s.k < 1) continue;
       S.splice(i, 1);
-      FX.blast(s.x, s.y, K.r, '#ff8a3c');
-      FX.ring(s.x, s.y, 10, K.r, '#e8fbff', 0.4, 4);
+      FX.blast(s.x, s.y, SR, s.c || '#ff8a3c');
+      FX.ring(s.x, s.y, 10, SR, '#e8fbff', 0.4, 4);
       FX.burst(s.x, s.y, 16, '#e8fbff', 220, 0.5, 4);
       FX.shake(3);
-      Snd.play('rockLand');
-      var pr = K.r + p.r * 0.5;
+      Snd.play(s.snd || 'rockLand');
+      var pr = SR + p.r * 0.5;
       if (p.alive && U.dist2(s.x, s.y, p.x, p.y) < pr * pr) p.hurt(s.dmg);
-      World.igniteNear(s.x, s.y, K.r);
+      World.igniteNear(s.x, s.y, SR);
     }
   },
 
@@ -2285,7 +2286,7 @@ var Enemies = {
     if ((e.boss || e.elite) && e.f0 < 0) e.f0 = Game.time;
     e.hp -= amount;
     e.flash = 0.08;
-    if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !(e.def.ranged && e.aim > 0) && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
+    if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !e.def.ranged && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
       var a = U.angleTo(srcX, srcY, e.x, e.y);
       e.x += Math.cos(a) * knock;
       e.y += Math.sin(a) * knock;
@@ -2475,8 +2476,8 @@ var Enemies = {
       if (s.w > 0) continue;
       ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
       ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = '#2b2826'; ctx.strokeStyle = this.K.sea.mortar.c; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(s.x, s.y - s.h * 0.5, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#2b2826'; ctx.strokeStyle = s.c || this.K.sea.mortar.c; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(s.x, s.y - s.h * 0.5, 9 * (s.sz || 1), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
   },
   drawChains: function (ctx, e) {
@@ -2714,12 +2715,18 @@ var Enemies = {
         ctx.globalAlpha = 1;
       }
 
-      if ((e.boss || e.elite || e.def.heavy) && e.hp < e.maxHp) {
+      if (((e.boss || e.elite || e.def.heavy) && e.hp < e.maxHp) || e.esh > 0) {
         var w = e.r * 2;
         ctx.fillStyle = 'rgba(0,0,0,.6)';
         ctx.fillRect(e.x - w / 2, e.y - e.r - 10, w, 4);
         ctx.fillStyle = e.boss ? '#f0a24a' : '#e2503a';
         ctx.fillRect(e.x - w / 2, e.y - e.r - 10, w * (e.hp / e.maxHp), 4);
+        if (e.esh > 0) {
+          ctx.fillStyle = 'rgba(0,0,0,.6)';
+          ctx.fillRect(e.x - w / 2, e.y - e.r - 15, w, 4);
+          ctx.fillStyle = this.K.esp.c[2];
+          ctx.fillRect(e.x - w / 2, e.y - e.r - 15, w * Math.min(1, e.esh / e.eshMax), 4);
+        }
       }
     }
     var pl = Game.player;

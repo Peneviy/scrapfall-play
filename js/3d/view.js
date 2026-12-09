@@ -1491,7 +1491,7 @@ var View3D = {
       var hover = e.type === 'swarm' ? r * 0.5 + Math.sin(ph * 0.7) * r * 0.15 : 0;
       var nest = (e.type === 'nest' && !afloat) || e.type === 'pylon' || e.type === 'comb' || e.type === 'dummy';
       var hop = afloat ? Math.sin(t * 2.3 + e.phase) * r * 0.05 : (nest ? 0 : Math.abs(Math.sin(ph)) * r * 0.1);
-      var swell = (nest || e.type === 'nest') && e.shootCd < 0.7 ? 1 - e.shootCd / 0.7 : 0;
+      var swell = (nest || e.type === 'nest') && e.shootCd < 0.7 ? Math.min(1, 1 - e.shootCd / 0.7) : 0;
       if (e.def.larva && e.aim > 0) swell = 1 - e.aim / Bosses.K.hive.fuse;
       var blink = false;
       if (e.fuse > 0) { swell = 1 - e.fuse / Enemies.K.beetle.fuse; blink = Math.sin(t * 40) > 0; }
@@ -1828,10 +1828,11 @@ var View3D = {
     for (var i = 0; i < S.length; i++) {
       var s = S[i];
       if (s.w > 0) continue;
-      var sb = this.debris.put(s.x, s.h + 10, s.y, Game.time * 6 + i, 15, 15, 15);
+      var sz = s.sz || 1;
+      var sb = this.debris.put(s.x, s.h + 10, s.y, Game.time * 6 + i, 15 * sz, 15 * sz, 15 * sz);
       if (sb >= 0) this.debris.tint(sb, dark, 1);
-      var sg = this.glows.put(s.x, s.h + 9, s.y, 0, 16, 1, 16);
-      this.glows.disc(sg, fire, 0, 1.4, 1, 0.8);
+      var sg = this.glows.put(s.x, s.h + 9, s.y, 0, 16 * sz, 1, 16 * sz);
+      this.glows.disc(sg, s.c ? this.markCol(s.c) : fire, 0, 1.4, 1, 0.8);
       var sh = this.shadows.put(s.x, 0.6, s.y, 0, 9 + 8 * s.k, 1, 9 + 8 * s.k);
       this.shadows.disc(sh, null, 0, 1.2, 1, 0.3 + 0.4 * s.k);
     }
@@ -3253,6 +3254,18 @@ var View3D = {
         this.glows.disc(cg, cc.ice, 0, 0.8, 1, 0.12 * ca);
       }
     }
+    if (p.tr.leviathan) {
+      var dzl = Game.enemies, dzc = this.foamCol || (this.foamCol = Models.color('#e8fbff'));
+      for (i = 0; i < dzl.length; i++) {
+        var dz = dzl[i];
+        if (dz.dead || !(dz.dazeT > Game.time) || !(dz.frz > 0)) continue;
+        for (var dj = 0; dj < 3; dj++) {
+          var da = t * 6 + dj * 2.094, dr = dz.r * 0.8;
+          k = this.motes.put(dz.x + Math.cos(da) * dr, dz.r * 1.6 + 14, dz.y + Math.sin(da) * dr, dj, 4, 4, 4);
+          this.motes.tint(k, dzc, 1.8);
+        }
+      }
+    }
     if (p.tr.frostmaw) {
       var en = Game.enemies;
       for (i = 0; i < en.length; i++) {
@@ -3355,16 +3368,25 @@ var View3D = {
       for (i = 0; i < T.pits.length; i++) {
         var pt = T.pits[i];
         if (pt.up > 0) {
-          var pu = 1 - pt.up / 0.45;
-          var pc = this.shockwalls.put(pt.x, 0, pt.y, 0, pr * (0.55 + 0.25 * pu), 30 + 110 * Math.sqrt(pu), pr * (0.55 + 0.25 * pu));
-          this.shockwalls.wall(pc, foam, 0.7 * (1 - pu));
-          var pg = this.glows.put(pt.x, 1.4, pt.y, 0, pr, 1, pr);
-          this.glows.disc(pg, lcl, 0, 1.2, 1, 0.5 * (1 - pu));
+          var pu = 1 - pt.up / N.abyss.up, pf = Math.pow(1 - pu, 0.7);
+          var pc = this.shockwalls.put(pt.x, 0, pt.y, 0, pr * (0.55 + 0.3 * pu), 40 + 190 * Math.sqrt(pu), pr * (0.55 + 0.3 * pu));
+          this.shockwalls.wall(pc, foam, 0.85 * pf);
+          var pc2 = this.shockwalls.put(pt.x, 0, pt.y, 0, pr * 0.32, 60 + 230 * Math.sqrt(pu), pr * 0.32);
+          this.shockwalls.wall(pc2, lcl, 0.6 * pf);
+          var pg = this.glows.put(pt.x, 1.4, pt.y, 0, pr * 1.1, 1, pr * 1.1);
+          this.glows.disc(pg, lcl, 0, 1.2, 1, 0.6 * pf);
+          for (var sp = 0; sp < 10; sp++) {
+            var sa = sp * 0.63 + i, sd = pr * (0.3 + 0.5 * ((sp * 0.37) % 1)) * (0.6 + 0.6 * pu), ss = 6 * (1 - pu) + 2;
+            k = this.motes.put(pt.x + Math.cos(sa) * sd, 10 + 200 * pu * (0.6 + 0.4 * ((sp * 0.53) % 1)) - 160 * pu * pu, pt.y + Math.sin(sa) * sd, sp, ss, ss, ss);
+            this.motes.tint(k, foam, 1.5 * pf);
+          }
           continue;
         }
         var pk = 1 - pt.t / N.abyss.tell;
         var pri = this.rings.put(pt.x, 1.6, pt.y, 0, pr, 1, pr);
         this.rings.disc(pri, lcl, Math.min(0.5, 6 / pr), 0, 0.06, 0.45 + 0.45 * pk);
+        var pm = this.shockwalls.put(pt.x, 0, pt.y, 0, pr * (0.9 - 0.25 * pk), 4 + 26 * pk, pr * (0.9 - 0.25 * pk));
+        this.shockwalls.wall(pm, foam, 0.18 + 0.35 * pk);
         for (var pb = 0; pb < 9; pb++) {
           var pq = (t * 1.9 + pb * 0.37) % 1, pa = pb * 2.4 + Math.floor(t * 1.9 + pb * 0.37) * 1.3, pd = pr * 0.8 * ((pb * 0.31 + 0.1) % 1);
           var ps = 4 + 7 * pq;
@@ -3659,7 +3681,8 @@ var View3D = {
       var e = list[i];
       if (e.zz) { this.drawZz(ctx, e, s); continue; }
       var hb = e.def.decoy && e.owner ? e.owner : e;
-      if (!(hb.boss || e.elite || e.def.heavy) || hb.hp >= hb.maxHp || e.dead || e.sub) continue;
+      var esh = e.esh > 0 && !e.dead && !e.sub;
+      if (!esh && (!(hb.boss || e.elite || e.def.heavy) || hb.hp >= hb.maxHp || e.dead || e.sub)) continue;
       var top = e.r * (hb.boss ? 2.4 : 1.9) + 6;
       this.toScreen(e.x, e.y, top, s);
       var w = Math.max(24, e.r * 2 * this.ppu);
@@ -3667,6 +3690,12 @@ var View3D = {
       ctx.fillRect(s.x - w / 2, s.y - 4, w, 5);
       ctx.fillStyle = hb.boss ? (hb.bd ? hb.bd.trim : '#f0a24a') : '#e2503a';
       ctx.fillRect(s.x - w / 2, s.y - 4, w * (hb.hp / hb.maxHp), 5);
+      if (esh) {
+        ctx.fillStyle = 'rgba(0,0,0,.6)';
+        ctx.fillRect(s.x - w / 2, s.y - 9, w, 4);
+        ctx.fillStyle = Enemies.K.esp.c[2];
+        ctx.fillRect(s.x - w / 2, s.y - 9, w * U.clamp(e.esh / e.eshMax, 0, 1), 4);
+      }
       if (e.boss && e.state === 'return') {
         ctx.globalAlpha = 0.6;
         ctx.fillStyle = '#e8d5bd';

@@ -140,7 +140,7 @@ var Snd = {
       'v' + CFG.version + ', ' + CFG.platform + ', iOS ' + (this.isIos() ? 1 : 0) + ', во встройке ' + framed,
       'контекст: ' + (c ? c.state + ', ' + c.sampleRate + ' Гц, t ' + c.currentTime.toFixed(1) : 'нет'),
       'сессия: ' + ses + (this.sesErr ? ', ' + this.sesErr : ''),
-      'дорожка: ' + (el ? (this._iosOk ? 'играет' : (this._iosBusy ? 'ждет' : 'нет')) + (el.paused ? ', на паузе' : '') + (this.elErr ? ', ' + this.elErr : '') : 'не нужна или не создана'),
+      'дорожка: ' + (el ? (this._iosOk ? 'играет' : (this._iosBusy ? 'ждёт' : 'нет')) + (el.paused ? ', на паузе' : '') + (this.elErr ? ', ' + this.elErr : '') : 'не нужна или не создана'),
       'глушилки: реклама ' + (this.adMuted ? 1 : 0) + ', площадка ' + (this.pfMuted ? 1 : 0) + ', фон ' + (this.bgMuted ? 1 : 0),
       'громкость ' + (+this.vol).toFixed(2) + ', звуки ' + (this.on ? 1 : 0) + ', музыка ' + (this.musicOn ? 1 : 0) + ', выход ' + (this.master ? this.master.gain.value.toFixed(2) : '-'),
       'ошибки: запуск ' + (this.initErr || '-') + ', resume ' + (this.resErr || '-')
@@ -371,7 +371,7 @@ var Snd = {
   },
 
   gaps: { hit: 0.11, kill: 0.09, shot: 0.05, shotBig: 0.09, boom: 0.13, splash: 0.22, crate: 0.05, crateBreak: 0.06, pick: 0.045, coin: 0.05, aggro: 25, barrel: 0.3, tell: 0.25, open: 0.4, heal: 0.3, hook: 0.2, saw: 0.12, rocket: 0.2, ram: 0.2, dome: 0.4,
-    mute: 0.5, frostTell: 0.5, frostRing: 0.4, freeze: 0.6, threadTell: 0.5, thread: 0.4, snap: 0.3, leapTell: 0.5, leap: 0.3,
+    shHit: 0.12, mute: 0.5, frostTell: 0.5, frostRing: 0.4, freeze: 0.6, threadTell: 0.5, thread: 0.4, snap: 0.3, leapTell: 0.5, leap: 0.3,
     wardRev: 0.5, wardPush: 0.6, wardBlast: 0.4, hiveTell: 0.5, swarm: 0.35, spit: 0.25, acid: 0.3,
     larvae: 0.5, larvaFuse: 0.25, pop: 0.09, titanTell: 0.5, quake: 0.3, rockTell: 0.4, rockThrow: 0.3,
     rockLand: 0.2, blinkTell: 0.3, blink: 0.2, decoy: 0.5, decoyPop: 0.3, rushTell: 0.3, slash: 0.25,
@@ -756,6 +756,11 @@ var Snd = {
         this.pluck({ f: 165 * r, bright: true, dur: 0.3, vol: 0.32, lp: 1800, bus: this.sfxGain });
         this.burst({ type: 'bandpass', f0: 1400, f1: 700, q: 3, dur: 0.06, vol: 0.07 });
         break;
+      case 'shHit':
+        this.osc({ type: 'sine', f0: 1320, f1: 990, dur: 0.14, vol: 0.12, glide: 0.1 });
+        this.osc({ type: 'triangle', f0: 660, f1: 520, dur: 0.18, vol: 0.07 });
+        this.burst({ f0: 2400, q: 3, dur: 0.06, vol: 0.1 });
+        break;
       case 'snap':
         this.pluck({ f: 392 * r, bright: true, dur: 0.08, vol: 0.28, lp: 2200, bus: this.sfxGain });
         this.osc({ type: 'triangle', f0: 600, f1: 150, dur: 0.16, vol: 0.06, glide: 0.12 });
@@ -1046,7 +1051,7 @@ var Snd = {
   },
 
   motifs: [
-    { n: 'подъем', q: 1, m: [[0, 0, 1], [1, 1, 1], [2, 2, 2], [4, 4, 4]] },
+    { n: 'подъём', q: 1, m: [[0, 0, 1], [1, 1, 1], [2, 2, 2], [4, 4, 4]] },
     { n: 'качели', q: 1, m: [[0, 4, 1], [1, 2, 1], [2, 4, 1], [3, 5, 1], [4, 4, 3]] },
     { n: 'звезда', q: 1, m: [[0, 7, 2], [2, 6, 1], [3, 4, 1], [4, 2, 2], [6, 4, 2]] },
     { n: 'шаг', q: 1, m: [[0, 2, 2], [2, 4, 1], [3, 3, 1], [4, 2, 2], [6, 1, 2]] },

@@ -110,6 +110,7 @@ var Game = {
     this.kills = 0; this.score = 0; this.runCoins = 0; this.pendingLevels = 0; this.pendingEvo = 0; this.bossKills = 0;
     this.scoreParts = { kills: 0, levels: 0, bosses: 0, time: 0 };
     this.rerollsLeft = Nakal.run >= 7 ? 0 : CFG.ads.rerollPerRun;
+    this.skipsFree = CFG.ads.skipFree;
     this.reviveLeft = CFG.ads.revivePerRun;
     this.doubled = false;
     this.adLevelCounter = 0;
@@ -503,7 +504,7 @@ var Game = {
       Snd.play('coin');
     } else {
       var B = p.bf;
-      if (d.t === 'shield') p.buffs.shield = Math.min(2 * B.hits, p.buffs.shield + B.hits);
+      if (d.t === 'shield') p.buffs.shield = Math.max(p.buffs.shield, B.hits);
       else p.buffs[d.t] = Math.min(28 * B.t, Math.max(0, p.buffs[d.t]) + 14 * B.t);
       FX.ring(p.x, p.y, 10, 70, CFG.col.buff[d.t], 0.35, 3);
       FX.text(p.x, p.y - 26, I18N.t('buff_' + d.t), CFG.col.buff[d.t], 15);
@@ -887,11 +888,11 @@ var Game = {
     var dmax = Spells.dashMax(p), cd = Spells.dashCd(p) || 1, i;
     var dn = (p.dashCdT <= 0 ? 1 : 0) + (dmax > 1 ? p.dashQ : 0);
     var prog = dn >= dmax ? 0 : U.clamp(1 - (p.dashCdT > 0 ? p.dashCdT : p.dashQT) / cd, 0, 1);
-    var mute = p.muteT > 0, sw = (w - (dmax - 1)) / dmax;
+    var mute = p.muteT > 0, gap = dmax > 1 ? 2 : 0, sw = Math.floor((w - gap * (dmax - 1)) / dmax), x0 = Math.round(x);
     ctx.fillStyle = 'rgba(20,14,9,.8)';
     ctx.fillRect(x - 2, y - 4, w + 4, 4);
     for (i = 0; i < dmax; i++) {
-      var sx = x + i * (sw + 1);
+      var sx = x0 + i * (sw + gap);
       if (i < dn) { ctx.fillStyle = mute ? '#8a7a9c' : '#6fe3c3'; ctx.fillRect(sx, y - 3, sw, 3); }
       else if (i === dn && prog > 0) { ctx.fillStyle = mute ? 'rgba(138,122,156,.6)' : 'rgba(111,227,195,.5)'; ctx.fillRect(sx, y - 3, sw * prog, 3); }
     }

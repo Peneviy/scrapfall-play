@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.28q',
+  version: '3.28r',
   platform: 'pikabu',
   debug: false,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
@@ -56,7 +56,7 @@ var CFG = {
     hit: { scrap: { crusher: 1.4, driller: 1.4, sapper: 1.4, weaver: 1.5, frostmaw: 1.25, lancer: 1.2, hive: 1.5, warden: 0.6 },
            sea: { flagship: 2, leviathan: 1.5, hive: 1.3, warden: 1.3 } },
     lair: { dMin: 650, dMax: 900, r: 320, rise: 1.5, sleepMax: 2,
-            hpPerMin: 0.12, hpMax: 0.6, dmgPerMin: 0.06, dmgMax: 0.3,
+            hpPerMin: 0.12, hpMax: 0.6, dmgPerMin: 0.06, dmgMax: 0.3, step: 0.05,
             far: 1500, farT: 5, move: 700, moveMax: 900, hunt: 1.25 },
     arena: { shut: 300, late: 90, lateK: 1.25, lateMax: 1.5, lateRamp: 240 } },
   stage: { first: [{ at: 45, elites: 2, escort: 8 }, { at: 100, elites: 3, escort: 12 }], mid: 0.5 },
@@ -82,7 +82,7 @@ var CFG = {
 
   maps: {
     list: [
-      { id: 'scrap', theme: 'scrap', hp: 1, dmg: 1, coin: 1, score: 1 },
+      { id: 'scrap', theme: 'scrap', hp: 1, dmg: 1, coin: 1, score: 1, oneLair: 1 },
       { id: 'sea', theme: 'sea', need: 'scrap', hp: 1.25, dmg: 1.25, coin: 1.25, score: 1.25,
         sp: { from: 0.5, fromBoss: 1, plateau: 1.7, opening: { grunt: 5, runner: 3, spitter: 3, brute: 1 },
           ban: ['swarm', 'shellback', 'splitter'], w: { grunt: 0.3, runner: 0.5 }, cnt: 0.67,
@@ -115,6 +115,7 @@ var CFG = {
     firstFullscreenAfter: 90,
     levelEvery: 3,
     rerollPerRun: 5,
+    skipFree: 3,
     revivePerRun: 1,
     reviveMax: 4,
     timeout: 12,

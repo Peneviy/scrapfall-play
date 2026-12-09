@@ -12,10 +12,10 @@ var Cos = {
       ru: { n: 'ДОРОЖНАЯ ПЫЛЬ', d: 'Мягкое песочное кольцо, у земли кружат пылинки.' },
       en: { n: 'Road Dust', d: 'A soft sandy ring, dust motes drift near the ground.' } },
     { id: 'deep', tid: 'aura_deep', rar: 2, src: { coins: 8000 }, col: '#5cc8ff',
-      ru: { n: 'ХОЛОД ГЛУБИНЫ', d: 'Синие кольца расходятся волной над темной глубиной.' },
+      ru: { n: 'ХОЛОД ГЛУБИНЫ', d: 'Синие кольца расходятся волной над тёмной глубиной.' },
       en: { n: 'Chill of the Deep', d: 'Blue rings spread out like a wave over dark depths.' } },
     { id: 'void', tid: 'aura_void', rar: 3, src: { coins: 25000 }, col: '#b06bff',
-      ru: { n: 'ШЕПОТ ПУСТОТЫ', d: 'Фиолетовый круг, искры тянутся к центру.' },
+      ru: { n: 'ШЁПОТ ПУСТОТЫ', d: 'Фиолетовый круг, искры тянутся к центру.' },
       en: { n: 'Whisper of the Void', d: 'A violet circle, sparks are drawn to its center.' } },
     { id: 'wrath', tid: 'aura_wrath', rar: 4, src: { ach: 'queen3' }, col: '#ff6a3d',
       ru: { n: 'ГНЕВ КОРОЛЕВЫ', d: 'Красно-золотые языки пламени по кругу.' },
@@ -39,7 +39,7 @@ var Cos = {
       ru: { n: 'ЗУБ ДРАКОНА', d: 'Широкий клин, как наконечник копья.' },
       en: { n: 'Dragon Fang', d: 'A wide wedge, like a spearhead.' } },
     { id: 'star', tid: 'shape_star', rar: 4, src: { ach: 'bosses10' },
-      ru: { n: 'ЗВЕЗДА МЕРТВЕЦА', d: 'Звезда в четыре луча, крутится в полете.' },
+      ru: { n: 'ЗВЕЗДА МЕРТВЕЦА', d: 'Звезда в четыре луча, крутится в полёте.' },
       en: { n: 'Dead Man\'s Star', d: 'A four-pointed star that spins in flight.' } },
     { id: 'tear', tid: 'shape_tear', rar: 5, src: { sku: 'cos_shape_tear', coins: 100000 },
       ru: { n: 'СЛЕЗА ТИТАНА', d: 'Капля-комета с белым ядром.' },
@@ -48,13 +48,13 @@ var Cos = {
 
   tints: [
     { id: 'stock', tid: 'tint_stock', rar: 0, col: CFG.col.ally,
-      ru: { n: 'ЗАВОДСКОЕ ЗОЛОТО', d: 'Теплые золотые пули, как с завода.' },
+      ru: { n: 'ЗАВОДСКОЕ ЗОЛОТО', d: 'Тёплые золотые пули, как с завода.' },
       en: { n: 'Factory Gold', d: 'Warm golden bullets, straight from the factory.' } },
     { id: 'acid', tid: 'tint_acid', rar: 1, src: { coins: 1500 }, col: '#9cff3d',
-      ru: { n: 'КИСЛОТНЫЙ ДОЖДЬ', d: 'Ядовито-зеленые пули.' },
+      ru: { n: 'КИСЛОТНЫЙ ДОЖДЬ', d: 'Ядовито-зелёные пули.' },
       en: { n: 'Acid Rain', d: 'Toxic green bullets.' } },
     { id: 'ice', tid: 'tint_ice', rar: 2, src: { coins: 8000 }, col: '#6fe9ff',
-      ru: { n: 'ЛЕД СЕВЕРНЫХ МОРЕЙ', d: 'Холодные голубые пули.' },
+      ru: { n: 'ЛЁД СЕВЕРНЫХ МОРЕЙ', d: 'Холодные голубые пули.' },
       en: { n: 'Ice of the Northern Seas', d: 'Cold pale-blue bullets.' } },
     { id: 'dusk', tid: 'tint_dusk', rar: 3, src: { coins: 25000 }, col: '#ff6ad5',
       ru: { n: 'ЗАКАТ НАД ПУСТОШЬЮ', d: 'Розовые пули, как небо на закате.' },
@@ -84,7 +84,7 @@ var Cos = {
       ru: { n: 'ПЕПЕЛ ФЕНИКСА', d: 'Угольки поднимаются и гаснут.' },
       en: { n: 'Phoenix Ash', d: 'Embers rise and fade out.' } },
     { id: 'stars', tid: 'tail_stars', rar: 5, src: { sku: 'cos_tail_stars', coins: 100000 },
-      ru: { n: 'МЛЕЧНЫЙ ПУТЬ', d: 'Мерцающая звездная пыль.' },
+      ru: { n: 'МЛЕЧНЫЙ ПУТЬ', d: 'Мерцающая звёздная пыль.' },
       en: { n: 'Milky Way', d: 'Twinkling stardust.' } }
   ],
 
@@ -102,7 +102,7 @@ var Cos = {
       ru: { n: 'ПЕСНЯ ЛУЧА', d: 'Короткое "пиу" лазера.' },
       en: { n: 'Song of the Beam', d: 'A short laser "pew".' } },
     { id: 'forge', tid: 'bang_forge', rar: 4, src: { ach: 'queen5' },
-      ru: { n: 'ГРОМ КУЗНИЦЫ', d: 'Тяжелый низкий удар.' },
+      ru: { n: 'ГРОМ КУЗНИЦЫ', d: 'Тяжёлый низкий удар.' },
       en: { n: 'Forge Thunder', d: 'A heavy low thud.' } },
     { id: 'choir', tid: 'bang_choir', rar: 5, src: { sku: 'cos_bang_choir', coins: 100000 },
       ru: { n: 'ХОР ХРУСТАЛЯ', d: 'Колокольчик, ноты звенят по очереди.' },
@@ -121,9 +121,11 @@ var Cos = {
     } },
     bosses10: { of: function () { return Bosses.list.length; }, vars: function () { return { m: Maps.name('scrap') }; },
       n: function () { return Bosses.defeated(); } },
-    sea: { of: 1, vars: function () { return { m: Maps.name('sea') }; }, n: function () {
-      var m = Save.data.m && Save.data.m.sea;
-      return m && (m.wins | 0) > 0 ? 1 : 0;
+    sea: { of: function () { return Bosses.sea.length; }, vars: function () { return { m: Maps.name('sea') }; }, n: function () {
+      var m = Save.data.m && Save.data.m.sea, n = 0, i;
+      if (m && (m.wins | 0) > 0) return Bosses.sea.length;
+      for (i = 0; i < Bosses.sea.length; i++) if (Save.data.bosses[Bosses.sea[i].id]) n++;
+      return n;
     } },
     lvl30: { of: 30, n: function () {
       var R = Cos.recs(), m = 0, i;

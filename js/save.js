@@ -8,6 +8,7 @@ var Save = {
       v: 1,
       coins: 0,
       runs: 0,
+      mid: '',
       hintSeen: false,
       kills: 0,
       best: { score: 0, time: 0, level: 1 },
@@ -41,10 +42,37 @@ var Save = {
   load: function (cb) {
     var self = this;
     PF.load(function (raw) {
+      if (PF.profile) raw = self.profile(PF.profile, raw);
       var d = self.merge(raw);
       self.data = d;
       cb(d);
     });
+  },
+
+  profiles: {
+    mid: { up: 3, upSea: 1, chars: ['scav', 'brute', 'hound'], guns: ['pistol', 'smg', 'scatter'],
+      char: 'brute', gun: 'smg', coins: 8000, runs: 25, rank: 1, wins: 2, seaRank: 0, seaWins: 0, beat: 1, lvl: 24 },
+    pro: { up: 10, upSea: 10, chars: 'all', guns: 'all', char: 'rigger', gun: 'rail',
+      coins: 150000, runs: 120, rank: 2, wins: 15, seaRank: 2, seaWins: 8, beat: 6, lvl: 38 }
+  },
+  profile: function (name, raw) {
+    var d = this.def(), P = this.profiles[name], i, k;
+    if (raw && raw.set && typeof raw.set === 'object') for (k in raw.set) d.set[k] = raw.set[k];
+    if (!P) return d;
+    var all = function (L) { var o = {}; for (var j = 0; j < L.length; j++) o[L[j].id] = 1; return o; };
+    var pick = function (ids) { var o = {}; for (var j = 0; j < ids.length; j++) o[ids[j]] = 1; return o; };
+    d.chars = P.chars === 'all' ? all(Content.chars) : pick(P.chars);
+    d.guns = P.guns === 'all' ? all(Content.guns) : pick(P.guns);
+    d.char = P.char; d.gun = P.gun;
+    for (k in d.up) d.up[k] = Content.upgrades.some(function (u) { return u.id === k && u.need; }) ? P.upSea : P.up;
+    d.coins = P.coins; d.runs = P.runs; d.kills = P.runs * 450; d.nb3 = 1; d.hintSeen = true;
+    d.prestige = P.rank; d.wins = P.wins; d.nkWon = P.rank - 1; d.winBest = 1080;
+    d.best = { score: 40000 * P.rank + 30000, time: 1200, level: P.lvl };
+    for (i = 0; i < Bosses.list.length; i++) d.bosses[Bosses.list[i].id] = P.beat + (i % 3);
+    if (P.seaWins) for (i = 0; i < Bosses.sea.length; i++) d.bosses[Bosses.sea[i].id] = P.beat;
+    d.m.sea = { prestige: P.seaRank, nakal: -1, wins: P.seaWins, winBest: P.seaWins ? 1250 : 0,
+      nkWon: P.seaWins ? P.seaRank - 1 : null, best: { score: P.seaWins ? 90000 : 0, time: P.seaWins ? 1300 : 0, level: P.seaWins ? P.lvl : 1 } };
+    return d;
   },
 
   merge: function (raw) {

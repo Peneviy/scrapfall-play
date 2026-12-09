@@ -4,7 +4,7 @@ var Bosses = {
     {
       id: 'crusher', shape: 4, hpMul: 1, dmgMul: 1, speed: 40, r: 46,
       body: '#3a4a56', trim: '#f0a24a',
-      ru: { n: 'ДРОБИТЕЛЬ', d: 'Бьет кольцом пуль, но в кольце всегда есть дыра' },
+      ru: { n: 'ДРОБИТЕЛЬ', d: 'Бьёт кольцом пуль, но в кольце всегда есть дыра' },
       en: { n: 'CRUSHER', d: 'Fires a ring of bullets, but the ring always has a gap' },
       ai: function (e, dt, d) {
         var K = Bosses.K.crusher;
@@ -262,7 +262,7 @@ var Bosses = {
     {
       id: 'warden', shape: 4, hpMul: 1.35, dmgMul: 1.9, speed: 36, r: 48,
       body: '#5c2f3f', trim: '#ff4d8d',
-      ru: { n: 'СТРАЖ', d: 'Крутит луч у земли, а вплотную к корпусу луч не достает' },
+      ru: { n: 'СТРАЖ', d: 'Крутит луч у земли, а вплотную к корпусу луч не достаёт' },
       en: { n: 'WARDEN', d: 'Sweeps a low beam, but it cannot reach right next to him' },
       ai: function (e, dt, d) {
         var K = Bosses.K.warden, p = Game.player, rin = e.r + K.safe;
@@ -428,7 +428,7 @@ var Bosses = {
     {
       id: 'titan', shape: 6, hpMul: 2.2, dmgMul: 2.8, speed: 24, r: 62,
       body: '#3b3b46', trim: '#ffb35c',
-      ru: { n: 'ТИТАН', d: 'Бьет о землю волной, а раненый швыряет глыбы' },
+      ru: { n: 'ТИТАН', d: 'Бьёт о землю волной, а раненый швыряет глыбы' },
       en: { n: 'TITAN', d: 'Slams shockwaves into the ground, and when hurt hurls boulders' },
       phases: [0.5],
       ai: function (e, dt, d) {
@@ -476,7 +476,7 @@ var Bosses = {
     {
       id: 'phantom', shape: 5, hpMul: 1.1, dmgMul: 2.8, speed: 70, r: 38,
       body: '#0d2a2c', trim: '#8ff0e0',
-      ru: { n: 'ФАНТОМ', d: 'Прыгает и бьет веером, делится надвое, а под конец режет шлейфом' },
+      ru: { n: 'ФАНТОМ', d: 'Прыгает и бьёт веером, делится надвое, а под конец режет шлейфом' },
       en: { n: 'PHANTOM', d: 'Blinks and fans out, splits in two, and at the end slices with its trail' },
       phases: [0.6, 0.25],
       ai: function (e, dt, d) {
@@ -556,7 +556,7 @@ var Bosses = {
     {
       id: 'crane', map: 'sea', shape: 4, hpMul: 1.1, dmgMul: 1.15, speed: 0, r: 52, tier: 0,
       body: '#c98a2a', trim: '#ffb02e',
-      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьет по меткам, а брошенные контейнеры остаются стенами' },
+      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьёт по меткам, а брошенные контейнеры остаются стенами' },
       en: { n: 'CRANE', d: 'A dock crane in an island arena: its claw slams the marked spots and thrown containers stay as walls' },
       arena: { seed: 4111, wob: 22, look: 'yard', cover: 2 },
       phases: [0.5],
@@ -566,7 +566,7 @@ var Bosses = {
     {
       id: 'leviathan', map: 'sea', water: true, shape: 5, hpMul: 0.8, dmgMul: 1.25, speed: 66, r: 48, tier: 0,
       body: '#2c3a46', trim: '#5ad8ff',
-      ru: { n: 'ЛЕВИАФАН', d: 'Подлодка: под водой торчит только рубка, по ней урон слабее. Пускает торпеды и бьет снизу по метке, всплыл - бей в полную силу' },
+      ru: { n: 'ЛЕВИАФАН', d: 'Подлодка: под водой торчит только рубка, по ней урон слабее. Пускает торпеды и бьёт снизу по метке, всплыл - бей в полную силу' },
       en: { n: 'LEVIATHAN', d: 'A submarine: underwater only its tower shows and takes less damage. Fires torpedoes and strikes from below; surfaced, it takes full damage' },
       phases: [0.5],
       ai: function (e, dt, d) { Bosses.levStep(e, dt, d); },
@@ -575,7 +575,7 @@ var Bosses = {
     {
       id: 'beacon', map: 'sea', shape: 8, hpMul: 1.2, dmgMul: 1.4, speed: 0, r: 46, tier: 1,
       body: '#e8e2d4', trim: '#ffe36a',
-      ru: { n: 'МАЯК', d: 'Луч маяка жжет все, что в нем: прячься за скалы. Зовет сторожей - столбы-прожекторы с цепями' },
+      ru: { n: 'МАЯК', d: 'Луч маяка жжёт всё, что в нём: прячься за скалы. Зовёт сторожей - столбы-прожекторы с цепями' },
       en: { n: 'BEACON', d: 'The lighthouse beam burns everything in it: hide behind rocks. Calls watchmen, searchlight posts with chains' },
       arena: { seed: 7393, wob: 38, look: 'basalt', cover: 5 },
       phases: [0.5],
@@ -585,7 +585,7 @@ var Bosses = {
     {
       id: 'murena', map: 'sea', water: true, fem: true, shape: 3, hpMul: 1.25, dmgMul: 1.4, speed: 120, r: 40, tier: 1,
       body: '#36443f', trim: '#62ffb4',
-      ru: { n: 'МУРЕНА', d: 'Железное морское чудище, не стреляет вовсе: бросается по полосе, бьет хвостом, обвивает кольцом с одним разрывом и бьет снизу' },
+      ru: { n: 'МУРЕНА', d: 'Железное морское чудище, не стреляет вовсе: бросается по полосе, бьёт хвостом, обвивает кольцом с одним разрывом и бьёт снизу' },
       en: { n: 'MORAY', d: 'An iron sea monster that never shoots: lunges along a lane, whips its tail, coils around you with one gap and strikes from below' },
       phases: [0.6, 0.3],
       ai: function (e, dt, d) { Bosses.murStep(e, dt, d); },
@@ -688,7 +688,7 @@ var Bosses = {
   queen: {
     id: 'queen', shape: 8, hpMul: 1, dmgMul: 1, speed: 46, r: 56, mdl: 0.7,
     body: '#4a2a38', trim: '#ffcf4a',
-    ru: { n: 'КОРОЛЕВА ЛОМА', d: 'Берет приемы тех, кого ты победил, и обрушивает дождь лома' },
+    ru: { n: 'КОРОЛЕВА ЛОМА', d: 'Берёт приёмы тех, кого ты победил, и обрушивает дождь лома' },
     en: { n: 'SCRAP QUEEN', d: 'Uses the tricks of the bosses you beat and brings down a scrap rain' },
     tr: { n: 'HURDA KRALİÇESİ', d: 'Yendiğin bossların hilelerini kullanır ve hurda yağdırır' },
     de: { n: 'SCHROTTKÖNIGIN', d: 'Nutzt die Tricks der besiegten Bosse und lässt Schrott regnen' },
@@ -731,6 +731,7 @@ var Bosses = {
     if (Finale.tick(dt)) return;
     if (Game.time < Game.nextBoss || this.fighting) return;
     if (World.arenas.length && this.arenaWait()) return;
+    if (Maps.def().oneLair && this.waiting().length) return;
     Game.nextBoss = Game.time + CFG.boss.every;
     this.newLair(Game.bossIndex++);
     Enemies.newStage();
@@ -819,13 +820,14 @@ var Bosses = {
 
   grow: function (e) {
     var L = CFG.boss.lair, m = e.sleepT / 60 * Nakal.lairK();
-    var hk = 1 + Math.min(L.hpMax, L.hpPerMin * m);
+    var st = L.step, q = function (v, s) { return Math.floor(v / s + 1e-9) * s; };
+    var hk = 1 + q(Math.min(L.hpMax, L.hpPerMin * m), st);
     if (hk === e.hk) return;
     var full = e.hp / e.maxHp;
     e.hk = hk;
     e.maxHp = e.baseHp * hk;
     e.hp = e.maxHp * full;
-    e.dmg = e.baseDmg * (1 + Math.min(L.dmgMax, L.dmgPerMin * m));
+    e.dmg = e.baseDmg * (1 + q(Math.min(L.dmgMax, L.dmgPerMin * m), st / 2));
   },
   power: function (e) { return Math.round((e.hk || 1) * 100); },
 
@@ -890,7 +892,9 @@ var Bosses = {
       for (var i = 0; i < bd.phases.length; i++) if (f < (i ? bd.phases[i] : Nakal.phase(bd.phases[0]))) ph = i + 1;
       if (ph > e.ph) { this.phaseUp(e, ph); return; }
     }
+    if (e.wb) this.wetGoal(e, dt);
     bd.ai(e, dt, d);
+    if (e.wb) this.wetPoke(e, dt, d);
     if (d > this.K.chase.from && !(e.aim > 0) && !(e.charge > 0) && !(e.openT > 0) && !e.mech && !e.rep && !e.inv && !e.arena && !e.wb) {
       var asp = this.chaseSpeed(e, d);
       if (e.vx * e.vx + e.vy * e.vy < asp * asp) {
@@ -1156,6 +1160,38 @@ var Bosses = {
     if (e.m.pq.length) Snd.play('tell');
   },
 
+  wetGoal: function (e, dt) {
+    var p = Game.player, P = this.K.poke, g = e.m.goal || (e.m.goal = { x: p.x, y: p.y, d: 1, dry: false, t: 0 });
+    if (!p.alive || !World.land(p.x, p.y, 0)) { g.dry = false; g.x = p.x; g.y = p.y; }
+    else if (!g.dry || (g.t -= dt) <= 0) {
+      g.t = P.every;
+      var w = this.waterNear(p.x, p.y, P.look, e.r * 0.8, Math.atan2(e.y - p.y, e.x - p.x));
+      g.x = w ? w.x : e.x; g.y = w ? w.y : e.y;
+      if (!g.dry) e.m.pkT = Math.max(e.m.pkT || 0, P.first);
+      g.dry = true;
+    }
+    g.d = Math.max(1, U.dist(e.x, e.y, g.x, g.y));
+    return g;
+  },
+  wetPoke: function (e, dt, d) {
+    var P = this.K.poke, Q = P[e.bd.id], m = e.m, p = Game.player;
+    if (!Q || !m.goal || !m.goal.dry || !p.alive || d > P.reach) return;
+    if (U.dist2(p.x, p.y, m.goal.x, m.goal.y) < Q.min * Q.min) return;
+    if ((m.pkT = (m.pkT || 0) - dt) > 0) return;
+    var ph = e.ph > 0;
+    m.pkT = U.rand(Q.cd[0], Q.cd[1]) * (ph ? P.ph2 : 1);
+    var n = ph ? Q.n2 : Q.n, mv = Input.move, vs = p.st.speed;
+    var x0 = e.x, y0 = e.y;
+    for (var i = 0; i < n; i++) {
+      var lk = Q.lead + (Q.walk ? i * Q.walk : 0), x = p.x + mv.x * vs * lk, y = p.y + mv.y * vs * lk, w = i * Q.gap;
+      if (i && Q.spread) { var a = Math.random() * 6.28, r = U.rand(Q.spread * 0.5, Q.spread); x += Math.cos(a) * r; y += Math.sin(a) * r; }
+      var mk = this.mark({ k: 'disc', x: x, y: y, r: Q.r, t: w + Q.fly, c: Q.c, o: null });
+      Enemies.shells.push({ x0: x0, y0: y0, x: x0, y: y0, tx: x, ty: y, k: 0, h: 0, w: w, dmg: e.dmg * Q.k, mk: mk,
+        r: Q.r, fly: Q.fly, arc: Q.arc, c: Q.c, sz: Q.sz, snd: Q.land });
+    }
+    FX.burst(x0, y0, 12, Q.c, 170, 0.45, 4);
+    Snd.play(Q.snd);
+  },
   wetSteer: function (e) {
     var v2 = e.vx * e.vx + e.vy * e.vy;
     if (v2 < 100 || World.land(e.x, e.y, 0)) return;
@@ -1218,8 +1254,9 @@ var Bosses = {
       e.castM = e.castM || (Math.random() < 0.5 ? 1 : -1);
       e.t1 = U.rand(0.8, 1.2); e.t2 = U.rand(K.mineCd[0], K.mineCd[1]);
     }
-    var th = Math.atan2(e.y - p.y, e.x - p.x);
-    this.flagSteer(e, dt, th + e.castM * (Math.PI / 2 + U.clamp((d - K.keep) / K.keep, -0.8, 0.8)), this.wetSpeed(e, d, 1));
+    var gl = m.goal, gk = gl.dry ? this.K.poke.keep : K.keep;
+    var th = Math.atan2(e.y - gl.y, e.x - gl.x);
+    this.flagSteer(e, dt, th + e.castM * (Math.PI / 2 + U.clamp((gl.d - gk) / gk, -0.8, 0.8)), this.wetSpeed(e, d, 1));
     for (i = m.sh.length - 1; i >= 0; i--) {
       var s = m.sh[i];
       if ((s.t -= dt) > 0) continue;
@@ -1344,7 +1381,8 @@ var Bosses = {
       return;
     }
     if (!e.dv) this.levDive(e);
-    Enemies.orbitMove(e, d, p.x - e.x, p.y - e.y, this.wetSpeed(e, d, K.cruiseK), K.orbit, e.castM);
+    var gl = m.goal;
+    Enemies.orbitMove(e, gl.d, gl.x - e.x, gl.y - e.y, this.wetSpeed(e, d, K.cruiseK), gl.dry ? this.K.poke.near : K.orbit, e.castM);
     e.ang = Math.atan2(e.vy, e.vx);
     if (Math.random() < dt * 0.1) e.castM = -e.castM;
     if ((e.t1 -= dt) > 0 || !p.alive || d > K.reach) return;
@@ -1413,7 +1451,8 @@ var Bosses = {
       e.mode = 0; e.t1 = this.murCd(e);
       return;
     }
-    var ux = (p.x - e.x) / d, uy = (p.y - e.y) / d, k = U.clamp((d - K.want) / 160, -1, 1), t = 1 - Math.abs(k) * 0.5, mk = e.castM;
+    var gl = m.goal, gw = gl.dry ? this.K.poke.near : K.want;
+    var ux = (gl.x - e.x) / gl.d, uy = (gl.y - e.y) / gl.d, k = U.clamp((gl.d - gw) / 160, -1, 1), t = 1 - Math.abs(k) * 0.5, mk = e.castM;
     m.wig += dt * K.wig;
     var a = Math.atan2(uy * k + ux * mk * t, ux * k - uy * mk * t) + Math.sin(m.wig) * 0.45;
     if (World.land(e.x, e.y, 0)) {
@@ -1637,12 +1676,12 @@ var Bosses = {
   beamW: 36,
 
   K: {
-    chase: { from: 650, k: 0.9, max: 720, on: 950, off: 700, tp: 1600, tpT: 3, tpTell: 1.1, tpMin: 560, tpMax: 720 },
+    chase: { from: 650, k: 0.9, max: 720, on: 950, off: 700, tp: 2400, tpT: 3, tpTell: 1.1, tpMin: 1120, tpMax: 1440 },
     crusher: { n: 20, gap: 1.05, sp: 200, tell: 0.8, cd: [2.2, 2.8], off: [0.65, 1.15], back: 0.25, salvos: 3, heat: 3, heatK: 2 },
     driller: { sp: 900, time: 1.0, stuck: 3, stuckK: 2, dig: 1.0, digK: 1.3 },
     sapper: { stun: 2, stunK: 1.5, self: 0.02, chain: 0.12, fuseK: 1.1 },
     frostmaw: { tell: 0.75, cd: [4, 5], sp: 150, max: 560, band: 34, frz: 1, tired: 2, tiredK: 1.5 },
-    weaver: { pylons: 3, pylonR: 200, stay: 110, lost: 600, maxPyl: 9, pylonHp: 0.03, bare: 10, pull: 120, tieT: 4, tieTell: 0.6, tieCd: [4, 6], snap: 2, snapK: 1.5 },
+    weaver: { pylons: 3, pylonR: 200, pylonSea: 130, stay: 110, lost: 600, maxPyl: 9, pylonHp: 0.03, bare: 10, pull: 120, tieT: 4, tieTell: 0.6, tieCd: [4, 6], snap: 2, snapK: 1.5 },
     lancer: { tell: 0.8, cd: [1.6, 2.2], len: 620, w: 34, fly: 1500, stand: 6, wall: 150, max: 4, unarmed: 2.5, unarmedK: 1.5,
       jumpCd: 1.4, jumpTell: 0.7, jumpT: 0.5, slamR: 130, dizzy: 2, dizzyK: 1.6 },
     warden: { safe: 58, len: 540, spin: 0.9, walk: 320, revCd: [8, 11], revTell: 0.7, inMax: 2.4, pulseTell: 0.9, push: 80, cool: 2.2, coolK: 1.6 },
@@ -1661,6 +1700,10 @@ var Bosses = {
       boxTell: 1.3, fly: 0.6, boxR: 78, boxK: 1.3, life: 9, boxMin: 170, edge: 130, jam: 2.4, jamK: 1.6, cd: [1.1, 1.6], foeK: 3 },
     beacon: { len: 560, w: 40, spin: 0.7, spin2: 1.15, k: 0.55, foeK: 0.8, foeTick: 0.3, warm: 1.2, revCd: [7, 10], revBack: [2.5, 4], revTell: 0.8,
       heat: [15, 19], heatT: 3, heatK: 1.7, postCd: 12, postFirst: 4, postTell: 1.1, posts: 4, postMin: 190, postMax: 330 },
+    poke: { look: 1400, every: 0.5, near: 50, keep: 170, reach: 1300, first: 1.2, ph2: 0.8,
+      leviathan: { cd: [3.2, 4.0], n: 2, n2: 3, gap: 0.15, lead: 0.5, spread: 120, min: 110, r: 80, fly: 1.25, arc: 340, k: 0.6, sz: 1, c: '#5ad8ff', snd: 'rocket', land: 'boom' },
+      murena: { cd: [2.6, 3.3], n: 3, n2: 4, gap: 0.22, lead: 0.4, walk: 0.3, min: 170, r: 55, fly: 0.85, arc: 170, k: 0.4, sz: 0.7, c: '#62ffb4', snd: 'spit', land: 'acid' },
+      flagship: { cd: [4.0, 5.0], n: 1, n2: 2, gap: 0.35, lead: 0.6, spread: 150, min: 0, r: 115, fly: 1.6, arc: 420, k: 0.9, sz: 1.5, c: '#ff6a3a', snd: 'shotBig', land: 'rockLand' } },
     flagship: { keep: 330, turn: 0.75, look: 220, avoid: 0.8, guns: 6, bow: 0.6, stern: -0.85, side: 0.71, shots: [6, 8], shots2: [9, 11],
       gap: [0.13, 0.24], gap2: [0.09, 0.17], pause: [1.6, 2.2], pause2: [1.1, 1.5], tell: 0.32, tail: 80,
       sp: 430, k: 0.45, r: 10, len: 700, lead: [0.75, 1.1], fork: 80, cone: 0.75, heatN: 3, heatT: 2.6, heatK: 1.6,
@@ -1760,7 +1803,7 @@ var Bosses = {
     for (var i = 0; i < n; i++) {
       var x = 0, y = 0, ok = false;
       for (var t = 0; t < OFF.length * RK.length && !ok; t++) {
-        var a = a0 + i / K.pylons * Math.PI * 2 + OFF[t % OFF.length], rr = K.pylonR * RK[Math.floor(t / OFF.length)];
+        var a = a0 + i / K.pylons * Math.PI * 2 + OFF[t % OFF.length], rr = (World.sea ? K.pylonSea : K.pylonR) * RK[Math.floor(t / OFF.length)];
         x = e.x + Math.cos(a) * rr; y = e.y + Math.sin(a) * rr;
         ok = World.freeAt(x, y, 30);
       }
@@ -1834,7 +1877,7 @@ var Bosses = {
   combStep: function (s, dt) {
     var o = s.owner, K = this.K.hive, p = Game.player;
     if (!o || o.state !== 'fight' || o.openT > 0) return;
-    s.shootCd -= dt;
+    s.shootCd = Math.max(0, s.shootCd - dt);
     if (s.shootCd > 0 || U.dist2(s.x, s.y, p.x, p.y) > 700 * 700) return;
     s.shootCd = U.rand(K.spitCd[0], K.spitCd[1]);
     var tx = p.x + Input.move.x * p.st.speed * 0.4, ty = p.y + Input.move.y * p.st.speed * 0.4;

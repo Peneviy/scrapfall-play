@@ -18,11 +18,11 @@ var Tracks = {
   },
   W: {
     ru: {
-      day: ['ЭХО', 'СВЕТ', 'ПЫЛЬ', 'ВЕТЕР', 'СЛЕД', 'ГОЛОС', 'ПАМЯТЬ', 'УТРО', 'ТЕПЛО', 'ШЕПОТ', 'ПОЛДЕНЬ', 'ОСКОЛОК',
+      day: ['ЭХО', 'СВЕТ', 'ПЫЛЬ', 'ВЕТЕР', 'СЛЕД', 'ГОЛОС', 'ПАМЯТЬ', 'УТРО', 'ТЕПЛО', 'ШЁПОТ', 'ПОЛДЕНЬ', 'ОСКОЛОК',
         'МИРАЖ', 'ПРИВАЛ', 'ГОРИЗОНТ', 'ПУЛЬС'],
       night: ['СОН', 'ТЕНЬ', 'ТИШИНА', 'ПОЛНОЧЬ', 'ХОЛОД', 'ПЕПЕЛ', 'ДРЕЙФ', 'ПОМЕХИ', 'ТУМАН', 'ОЖИДАНИЕ', 'БЕССОННИЦА',
         'ГЛУБИНА', 'ЗАТМЕНИЕ', 'ОТБЛЕСК', 'МЕРЦАНИЕ', 'БЕЗМОЛВИЕ'],
-      of: ['ОРБИТЫ', 'РЕАКТОРА', 'МАЯКА', 'АНТЕНН', 'ПУСТОШИ', 'СТАРЫХ МАШИН', 'ДАЛЬНЕГО СИГНАЛА', 'РЖАВЫХ ЗВЕЗД',
+      of: ['ОРБИТЫ', 'РЕАКТОРА', 'МАЯКА', 'АНТЕНН', 'ПУСТОШИ', 'СТАРЫХ МАШИН', 'ДАЛЬНЕГО СИГНАЛА', 'РЖАВЫХ ЗВЁЗД',
         'ПОКИНУТОЙ СТАНЦИИ', 'МЕДНЫХ ПРОВОДОВ', 'ПОСЛЕДНЕГО СПУТНИКА', 'ПУСТЫХ ТРАСС', 'СПЯЩЕГО ЗАВОДА', 'НЕОНОВОГО ДОЖДЯ',
         'ЧУЖОГО НЕБА', 'ЗАБЫТОГО КОДА', 'СТЕКЛЯННЫХ ДЮН', 'НУЛЕВОГО ЧАСА', 'ТИХОГО КОСМОСА', 'ОСТЫВШЕГО ЯДРА',
         'ЖЕЛЕЗНОГО МОРЯ', 'ДОЛГОЙ ДОРОГИ', 'СЕВЕРНОГО ШЛЮЗА', 'ПЕРВОЙ ИСКРЫ'],
@@ -30,11 +30,11 @@ var Tracks = {
         day: ['ПРИЛИВ', 'ШТИЛЬ', 'ПЛЕСК', 'СОЛЬ', 'ПЕНА', 'ПАРУС', 'БЛИК', 'ЗЫБЬ', 'ПРИЧАЛ', 'ЗОВ', 'ПЕСНЯ', 'ДЫХАНИЕ',
           'КОЛЫБЕЛЬ', 'БЕРЕГ', 'ЧАЙКА', 'РАССВЕТ'],
         night: ['ОТЛИВ', 'ГЛУБИНА', 'МАЯК', 'БЕЗДНА', 'МГЛА', 'ОМУТ', 'ПРИБОЙ', 'ЗАТИШЬЕ', 'ДНО', 'МОЛЧАНИЕ', 'СИЯНИЕ',
-          'ПОКОЙ', 'КОЛОКОЛ', 'ОГОНЕК', 'ТЕЧЕНИЕ', 'ВЕЧЕР'],
+          'ПОКОЙ', 'КОЛОКОЛ', 'ОГОНЁК', 'ТЕЧЕНИЕ', 'ВЕЧЕР'],
         of: ['ТИХОЙ ВОДЫ', 'ВСТРЕЧНОГО ВЕТРА', 'РЖАВЫХ ЯКОРЕЙ', 'ЗАБЫТЫХ КОРАБЛЕЙ', 'ЛУННОЙ ДОРОЖКИ', 'СПЯЩЕГО ЗАТОНА',
-          'ДОЛГОГО ПЛАВАНИЯ', 'ТЕМНОЙ ВОДЫ', 'СЕДЫХ ВОЛН', 'ЗАТОПЛЕННЫХ УЛИЦ', 'ДАЛЕКОЙ ГРОЗЫ', 'ЧУЖИХ МОРЕЙ',
-          'БЕЗЫМЯННОГО МЫСА', 'УТРЕННЕГО ТУМАНА', 'СТАРОЙ ЛОДКИ', 'ОТКРЫТОГО МОРЯ', 'УТОНУВШИХ ЗВЕЗД', 'ПОСЛЕДНЕЙ ГАВАНИ',
-          'СЕВЕРНЫХ ШИРОТ', 'ПУСТЫХ ПАЛУБ', 'МОКРОГО ПЕСКА', 'ПЕРЕЛЕТНЫХ ПТИЦ', 'МЕДЛЕННОЙ ВОЛНЫ', 'ЗЕЛЕНОГО ЛУЧА']
+          'ДОЛГОГО ПЛАВАНИЯ', 'ТЁМНОЙ ВОДЫ', 'СЕДЫХ ВОЛН', 'ЗАТОПЛЕННЫХ УЛИЦ', 'ДАЛЁКОЙ ГРОЗЫ', 'ЧУЖИХ МОРЕЙ',
+          'БЕЗЫМЯННОГО МЫСА', 'УТРЕННЕГО ТУМАНА', 'СТАРОЙ ЛОДКИ', 'ОТКРЫТОГО МОРЯ', 'УТОНУВШИХ ЗВЁЗД', 'ПОСЛЕДНЕЙ ГАВАНИ',
+          'СЕВЕРНЫХ ШИРОТ', 'ПУСТЫХ ПАЛУБ', 'МОКРОГО ПЕСКА', 'ПЕРЕЛЁТНЫХ ПТИЦ', 'МЕДЛЕННОЙ ВОЛНЫ', 'ЗЕЛЁНОГО ЛУЧА']
       }
     },
     en: {
@@ -165,8 +165,8 @@ var Tracks = {
     for (var i = 0; i < f.length; i++) if (this.same(f[i], r)) return true;
     return false;
   },
-  fav: function () {
-    var r = this.cur();
+  fav: function (r) {
+    r = r || this.cur();
     if (!r || this.isDisc(r)) return;
     var f = this.favs(), i;
     for (i = 0; i < f.length; i++) if (this.same(f[i], r)) break;
@@ -200,12 +200,19 @@ var Tracks = {
   init: function () {
     var self = this;
     this.mount(document.getElementById('mpSet'), document.getElementById('mpList'));
-    this.mount(document.getElementById('mpPause'), null);
+    this.mount(document.getElementById('mpPause'), document.getElementById('mpPauseList'));
     document.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('[data-mp]') : null;
       if (!b) return;
       var a = b.getAttribute('data-mp');
       if (a === 'list') { self.toggleList(b); return; }
+      if (a === 'tab') { self.tab = b.getAttribute('data-t'); self.sync(true); return; }
+      if (a === 'favi') {
+        var fi = self._items && self._items[+b.getAttribute('data-i')];
+        if (fi && !self.isDisc(fi)) { self.fav(fi); try { Snd.play('pick'); } catch (er) {} }
+        self.sync(true);
+        return;
+      }
       if (a === 'play') {
         var it = self._items && self._items[+b.getAttribute('data-i')];
         if (it && !self.play(it)) UI.toast(I18N.t('mpWait'));
@@ -246,27 +253,38 @@ var Tracks = {
     }
   },
 
+  tab: 'all',
   renderList: function (box, cur) {
-    var items = this._items = [], html = '', self = this;
+    var items = this._items = [], html = '', self = this, fav = this.tab === 'fav', I = this.ICON;
+    var nf = this.discs.length + this.favs().length;
+    html += '<div class="mp-tabs"><button type="button" class="mp-tab' + (fav ? '' : ' on') + '" data-mp="tab" data-t="all">' + I18N.t('mpAll') + '</button>' +
+      '<button type="button" class="mp-tab' + (fav ? ' on' : '') + '" data-mp="tab" data-t="fav">' + I.fav + ' ' + I18N.t('mpFavs') + ' <i>' + nf + '</i></button></div>';
     var part = function (title, list) {
       if (!list.length) return;
       html += '<u>' + title + '</u>';
       for (var i = 0; i < list.length; i++) {
-        html += '<button type="button" class="mp-it' + (self.same(list[i], cur) ? ' on' : '') + '" data-mp="play" data-i="' + items.length + '">' +
-          self.name(list[i]) + (list[i].n ? '<s></s>' : '') + '</button>';
+        var on = self.isFav(list[i]), disc = self.isDisc(list[i]);
+        html += '<div class="mp-r"><button type="button" class="mp-it' + (self.same(list[i], cur) ? ' on' : '') + '" data-mp="play" data-i="' + items.length + '">' +
+          self.name(list[i]) + (list[i].n ? '<s></s>' : '') + '</button>' +
+          '<button type="button" class="mp-if' + (on ? ' on' : '') + (disc ? ' disc' : '') + '" data-mp="favi" data-i="' + items.length + '">' + I.fav + '</button></div>';
         items.push(list[i]);
       }
     };
-    part(I18N.t('mpDiscs'), this.discs);
-    part(I18N.t('mpFavs'), this.favs());
-    var seen = {}, rec = [];
-    for (var i = this.hist.length - 1; i >= 0; i--) {
-      var r = this.hist[i], k = this.key(r);
-      if (seen[k] || this.isFav(r)) continue;
-      seen[k] = 1;
-      rec.push(r);
+    if (fav) {
+      part(I18N.t('mpDiscs'), this.discs);
+      part(I18N.t('mpFavs'), this.favs().slice().reverse());
+      if (!this.favs().length) html += '<p class="mp-empty">' + I18N.t('mpFavEmpty') + '</p>';
+    } else {
+      part(I18N.t('mpDiscs'), this.discs);
+      var seen = {}, rec = [];
+      for (var i = this.hist.length - 1; i >= 0; i--) {
+        var r = this.hist[i], k = this.key(r);
+        if (seen[k] || this.isDisc(r)) continue;
+        seen[k] = 1;
+        rec.push(r);
+      }
+      part(I18N.t('mpRecent'), rec);
     }
-    part(I18N.t('mpRecent'), rec.slice(0, 8));
     box.innerHTML = html;
   }
 };

@@ -212,6 +212,7 @@ var LB = {
   overFix: function () {
     var v = this.verdict, el = this.ovEl;
     if (!v || !el || v.s !== this.ovS || el.classList.contains('hidden')) return;
+    if (!v.ok && v.step) { el.textContent = I18N.t('lbNkLock', { n: v.step, p: v.step - 1 }); return; }
     if (!v.ok) { el.textContent = I18N.t('lbWait'); return; }
     if (v.best !== v.s || !(v.rank > 0)) return;
     var html = I18N.t('lbOver', { r: v.rank });
@@ -236,7 +237,10 @@ var LB = {
   send: function (body) {
     var self = this;
     this._post('/lb', body, function (st, d) {
-      if (st === 200 && d && d.ok) {
+      if (st === 200 && d && d.ok && d.step) {
+        self._pend(null, body);
+        self.verdict = { s: body.s, ok: false, step: (body.tr | 0) & 7 };
+      } else if (st === 200 && d && d.ok) {
         self.me = { s: d.best, r: d.rank };
         self._pend(null, body);
         self.verdict = { s: body.s, ok: true, best: d.best, rank: d.rank | 0, prev: d.prev | 0 };

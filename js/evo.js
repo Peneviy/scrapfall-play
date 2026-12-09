@@ -44,7 +44,7 @@ var Evo = {
       ru: { n: 'БУЛЬДОЗЕР', d: 'Каждый рывок кончается ударной волной, а зарядов рывка становится 2' },
       en: { n: 'BULLDOZER', d: 'Every dash ends in a shockwave, and you get 2 dash charges' } },
     { id: 'evo_dome', skill: 'dome', ic: '◓',
-      ru: { n: 'ЗЕРКАЛО', d: 'Купол отбивает пули обратно, отбитая пуля бьет втрое сильнее твоей' },
+      ru: { n: 'ЗЕРКАЛО', d: 'Купол отбивает пули обратно, отбитая пуля бьёт втрое сильнее твоей' },
       en: { n: 'MIRROR', d: 'The dome bounces bullets back, a returned bullet hits three times harder than yours' } },
     { id: 'evo_pistol', gun: 'pistol', ic: '⇉',
       ru: { n: 'ДВУСТВОЛ', d: 'Пушка стреляет парой пуль, каждый 4-й залп прошивает всю линию' },

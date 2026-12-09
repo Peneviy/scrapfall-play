@@ -14,8 +14,8 @@ var Spells = {
       r: function (L) { return 120 + 16 * L; }, dmg: function (L) { return 80 * L; }, knock: 60,
       mirK: 3, mirSp: 520 },
     mortar: { fly0: 0.45, flyV: 1100, flyMax: 1.05, lock: 0.3, arc: 230, spread: 0.4, gap: 0.09, c: '#ffd27d' },
-    shove: { cd: function (L) { return 8 - 0.75 * (L - 1); }, r: function (L) { return 150 + 20 * L; },
-      dmg: function (L) { return 20 * L; }, push: 560, heavyK: 0.45, T: 0.4, life: 0.35, mineK: 0.8, wait: 0.25, c: '#8fdcff' },
+    shove: { cd: function (L) { return 8 - 0.75 * (L - 1); }, r: function (L) { return 225 + 30 * L; },
+      dmg: function (L) { return 20 * L; }, push: 840, heavyK: 0.45, T: 0.4, life: 0.35, mineK: 0.8, wait: 0.25, c: '#8fdcff' },
     net: { life: function (L) { return 1 + 0.5 * L; }, w: 14, slow: 0.35, tick: 0.1, gap: 0.2, cap: 36, c: '#b07ef5' },
     drone: { dmg: 14, rk: 18, cd: 0.5, cdFast: 0.36, fanL: 2, fanEvery: 3, fanN: 3, fanA: 0.2, wallL: 3, wallMax: 260, wallW: 10,
       fastL: 4, pierceL: 5, pick: 110, pickHeal: 45, every: 10, life: 20, lifeTech: 30, ring: 92, sp: 1.3, fetch: 240, max: 4 },
@@ -387,11 +387,16 @@ var Spells = {
 
   droneL: function (p) { return (p.skills.turret || 0) + (p.char.turret ? 1 : 0); },
 
+  boatN: function () {
+    var T = Game.turrets, n = 0;
+    for (var i = 0; i < T.length; i++) if (T[i].boat) n++;
+    return n;
+  },
   droneKeep: function (p, cdt) {
     if ((p.turretCd -= cdt) > 0) return;
     p.turretCd = 0.8;
     var T = Game.turrets;
-    if (T.length >= this.droneN(p) || World.land(p.x, p.y, 4)) return;
+    if (this.boatN() >= this.droneN(p) || World.land(p.x, p.y, 4)) return;
     var h = this.dHead, bx = p.x - Math.cos(h) * 26, by = p.y - Math.sin(h) * 26;
     if (World.land(bx, by, 4)) { bx = p.x; by = p.y; }
     T.push({ x: bx, y: by, vx: 0, vy: 0, r: 10, hd: h, life: 1e9, cd: 0.3, ang: h, rk: !!p.evo.turret, n: 0, boat: true, fx: null, look2: 0 });

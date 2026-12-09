@@ -159,10 +159,12 @@ var Player = {
         FX.ring(p.x, p.y, p.r, p.r + 50, CFG.col.shield, 0.35, 4);
         Snd.play('snap');
       } else if (dmg <= 0) {
-        FX.ring(p.x, p.y, p.r, p.r + 26, CFG.col.shield, 0.25, 3);
-        FX.shake(2);
-        Snd.play('dash');
+        FX.ring(p.x, p.y, p.r, p.r + 44, CFG.col.shield, 0.3, 4);
+        FX.burst(p.x, p.y, 6, CFG.col.shield, 170, 0.3, 3);
+        FX.shake(3);
+        Snd.play('shHit');
       }
+      FX.text(p.x, p.y - 26, '-' + Math.max(1, Math.round(ab)), CFG.col.shield, 13);
     }
     if (dmg > 0) {
       p.hp -= dmg;
@@ -326,7 +328,7 @@ var Player = {
         if (p.millK > 0) om = 2;
       }
       p.orbR = 62 + (p.millK > 0 ? 158 * Math.sin(Math.PI * p.millK) : 0);
-      p.orbA += dt * (om > 1 ? 4.2 : 2.6);
+      p.orbA += dt * (om > 1 ? 4.2 + Math.PI * 2 / 1.2 : 2.6);
       var rad = p.orbR, orr = om > 1 ? 24 : 18;
       for (var k = 0; k < p.st.orbit; k++) {
         var a = p.orbA + k / p.st.orbit * Math.PI * 2;
@@ -410,12 +412,12 @@ var Player = {
     }
 
     if (p.st.turret > 0 && !mute) {
-      if (World.sea) Spells.droneKeep(p, cdt);
+      if (World.sea && !World.land(p.x, p.y, 4)) Spells.droneKeep(p, cdt);
       else {
         var DN = Spells.N.drone;
         p.turretCd -= cdt;
         var bat = p.evo.turret ? 2 : 1;
-        if (p.turretCd <= 0 && Game.turrets.length < (p.st.turret + 1) * bat) {
+        if (p.turretCd <= 0 && Game.turrets.length - Spells.boatN() < (p.st.turret + 1) * bat) {
           p.turretCd = DN.every;
           for (var ti = 0; ti < bat; ti++) {
             var tx = bat > 1 ? (ti ? 34 : -34) : 0;
@@ -875,6 +877,14 @@ var Player = {
     if (p.inv > 0 && Math.floor(p.inv * 20) % 2 === 0) ctx.globalAlpha = 0.45;
     Content.drawChar(ctx, p.x, p.y, p.r, p.char.id, p.skin, p.ang, p.dashT > 0);
     Content.drawKit(ctx, p.x, p.y, p.r, p.ang, p.skills, p.evo, p.gun.id);
+    if (window.Models && Models.xmas()) {
+      var hr = p.r * 0.42, hx = p.x - p.r * 0.1, hy = p.y - p.r * 0.15;
+      ctx.fillStyle = '#d22f27';
+      ctx.beginPath(); ctx.moveTo(hx - hr, hy); ctx.lineTo(hx + hr, hy); ctx.lineTo(hx - hr * 0.9, hy - hr * 1.9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f4f1ea';
+      ctx.fillRect(hx - hr * 1.1, hy - hr * 0.15, hr * 2.2, hr * 0.38);
+      ctx.beginPath(); ctx.arc(hx - hr * 0.9, hy - hr * 1.9, hr * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.globalAlpha = 1;
 
     var tl = p.evo.tether ? p.tethers : (p.tetherTarget ? [p.tetherTarget] : null);

@@ -466,6 +466,8 @@ var World = {
           if (Math.abs(g - hi0) < bw / 2 + 2) w0.gap[1] = 1;
         }
       }
+      var orng = { x: ix, y: iy, E: E, Q: E + 96, gaps: gaps, s: null };
+      for (k = 0; k < p.walls.length; k++) if (p.walls[k].kind === fence || p.walls[k].kind === 'bunker') p.walls[k].ring = orng;
       var Dm = dirs[main], tw = null;
       for (k = -1; k <= 1 && !tw; k += 2) {
         var ta = at(Dm, E + 17, off[0] + k * (bw / 2 + 17), 30, 30), tc = pt(Dm, E + 17, off[0] + k * (bw / 2 + 17));

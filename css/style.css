@@ -246,8 +246,8 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .item:not(.active):hover{box-shadow:inset 0 0 0 2px rgba(255,222,160,.5),inset 0 1px 0 rgba(255,235,200,.12),inset 0 -3px 0 rgba(0,0,0,.35)}
 .item .buy{pointer-events:none}
 .item .buy .buy-btn{pointer-events:auto;cursor:pointer;transition:filter .12s}
-.item .buy:not(.poor):hover{filter:drop-shadow(0 0 6px rgba(255,196,80,.85))}
-.item .buy:not(.poor) .buy-btn:hover{background:var(--noise),linear-gradient(180deg,#ffe08a,#f6c24e)}
+.item .buy:not(.poor):hover{filter:drop-shadow(0 0 3px rgba(255,190,60,.95))}
+.item .buy:not(.poor) .buy-btn:hover{background:var(--noise),linear-gradient(180deg,#ffcc4a,#dc9516);color:#140d05}
 .item .buy.poor .buy-btn:hover{filter:brightness(1.18)}
 .buy-btn.nudge,.qu-buy.nudge{animation:buyNudge .45s ease-out}
 @keyframes buyNudge{0%{filter:brightness(1.6)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}100%{transform:none;filter:none}}
@@ -371,6 +371,9 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
   background:repeating-linear-gradient(90deg,transparent 0 calc(var(--xs,8.333%) - 2px),rgba(0,0,0,.3) calc(var(--xs,8.333%) - 2px) var(--xs,8.333%))}
 .xp-bar i{display:block;height:100%;width:0;
   background:linear-gradient(180deg,#9fe6d2,#4f9e8b)}
+.xp-bar.maxed i{background:linear-gradient(180deg,#ffe08a,#c4871a)}
+.xp-bar.maxed:after{display:none}
+.xp-max{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--gold);text-shadow:0 1px 2px #000;white-space:nowrap}
 .xp-wrap span{font-weight:700;color:var(--xp);font-size:16px;min-width:14px;text-align:center;
   text-shadow:0 1px 2px #000}
 .hud-row{display:flex;gap:6px;align-items:center}

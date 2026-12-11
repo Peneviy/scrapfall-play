@@ -1282,6 +1282,43 @@ var Enemies = {
       Snd.play('rollTell');
     }
   },
+  ringS: function (x, y, Q) {
+    if (Math.abs(x) >= Math.abs(y)) return x > 0 ? U.clamp(y, -Q, Q) + Q : 5 * Q - U.clamp(y, -Q, Q);
+    return y > 0 ? 3 * Q - U.clamp(x, -Q, Q) : 7 * Q + U.clamp(x, -Q, Q);
+  },
+  _rp: { x: 0, y: 0 },
+  ringP: function (s, Q) {
+    var L = 8 * Q, o = this._rp;
+    s = ((s % L) + L) % L;
+    var k = Math.min(3, Math.floor(s / (2 * Q))), u = s - k * 2 * Q - Q;
+    if (k === 0) { o.x = Q; o.y = u; } else if (k === 1) { o.x = -u; o.y = Q; }
+    else if (k === 2) { o.x = -Q; o.y = -u; } else { o.x = u; o.y = -Q; }
+    return o;
+  },
+  ringStep: function (e, R, sp, dt) {
+    var p = Game.player, Q = R.Q, rx = e.x - R.x, ry = e.y - R.y, i, d;
+    if (!p || !R.gaps.length) return false;
+    if (Math.max(Math.abs(rx), Math.abs(ry)) < R.E) return false;
+    if (Math.max(Math.abs(p.x - R.x), Math.abs(p.y - R.y)) > R.E) return false;
+    if (!R.s) { R.s = []; for (i = 0; i < R.gaps.length; i++) R.s.push(this.ringS(R.gaps[i][0] - R.x, R.gaps[i][1] - R.y, Q)); }
+    var L = 8 * Q, C = 2 * Q, se = this.ringS(rx, ry, Q), bd = 1e9, dir = 0, tg = 0;
+    for (i = 0; i < R.s.length; i++) {
+      d = ((R.s[i] - se) % L + L) % L;
+      if (d < bd) { bd = d; dir = 1; tg = R.s[i]; }
+      d = ((se - R.s[i]) % L + L) % L;
+      if (d < bd) { bd = d; dir = -1; tg = R.s[i]; }
+    }
+    if (bd < 24) return false;
+    var nc = dir > 0 ? (Math.floor(se / C) + 1) * C : (Math.ceil(se / C) - 1) * C;
+    if (Math.abs(nc - se) < 12) nc += dir * C;
+    var w = Math.max(Math.abs(rx), Math.abs(ry)) < Q - 10 ? this.ringP(se + dir * 24, Q) : this.ringP(Math.abs(nc - se) < bd ? nc : tg, Q);
+    var a = Math.atan2(R.y + w.y - e.y, R.x + w.x - e.x);
+    e.x += Math.cos(a) * sp * dt;
+    e.y += Math.sin(a) * sp * dt;
+    World.resolve(e);
+    return true;
+  },
+
   rollStop: function (e, wall) {
     if (e.rm) { e.rm.t = Math.min(e.rm.t, 0.35); e.rm.out = 0.35; e.rm.len = Math.max(0, e.rollL); e.rm = null; }
     e.roll = 3; e.rollT = wall ? this.K.roller.stun : 0.4;
@@ -2170,11 +2207,18 @@ var Enemies = {
         World.resolve(e);
         var moved = Math.hypot(e.x - wasX, e.y - wasY);
         var want = Math.hypot(e.vx, e.vy) * dt;
-        if (want > 0.01 && moved < want * 0.45) {
+        if (e.ringT > 0) {
+          e.ringT -= dt;
+          var rx0 = e.x, ry0 = e.y;
+          e.x = wasX; e.y = wasY;
+          if (!this.ringStep(e, e.ring, sp, dt)) { e.ringT = 0; e.ring = null; e.x = rx0; e.y = ry0; }
+        } else if (want > 0.01 && moved < want * 0.45) {
           if (e.roll === 2 && e.def.roller) { this.rollStop(e, true); continue; }
           e.stuckT = (e.stuckT || 0) + dt;
           var bw = e.stuckT > CFG.walls.patience ? World.blockingWall(e) : null;
-          if (bw) {
+          if (bw && bw.ring && this.ringStep(e, bw.ring, sp * 0.5, dt)) {
+            e.ring = bw.ring; e.ringT = 12; e.slide = 1;
+          } else if (bw) {
             var tx, ty;
             if (bw.w >= bw.h) {
               tx = (e.x - bw.x) < (bw.x + bw.w - e.x) ? bw.x - 45 : bw.x + bw.w + 45;
@@ -2263,7 +2307,7 @@ var Enemies = {
     ctx.fillRect(e.x - w / 2, e.y - e.r - 14, w * (e.hp / e.maxHp), 5);
   },
 
-  damage: function (e, amount, crit, srcX, srcY, knock) {
+  damage: function (e, amount, crit, srcX, srcY, knock, soft) {
     if (e.dead) return;
     if (e.arena && e.zz) { e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, e.bd.trim, 140); return; }
     if (e.boss && e.state !== 'fight' && e.bd) Bosses.hit(e);
@@ -2285,7 +2329,7 @@ var Enemies = {
     }
     if ((e.boss || e.elite) && e.f0 < 0) e.f0 = Game.time;
     e.hp -= amount;
-    e.flash = 0.08;
+    if (!soft) e.flash = 0.08;
     if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !e.def.ranged && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
       var a = U.angleTo(srcX, srcY, e.x, e.y);
       e.x += Math.cos(a) * knock;

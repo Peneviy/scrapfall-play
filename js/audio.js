@@ -398,7 +398,16 @@ var Snd = {
   bangSteps: [0, 2, 4, 7, 9, 12, 9, 7, 4, 2],
   bangN: 0,
   bangT: 0,
-  bang: function (id, big, r, now) {
+  bangKey: function (mine, now) {
+    var id = mine && window.Cos ? Cos.cur('bangs').id : 'stock';
+    if (id !== 'choir') return id;
+    if (now - this.bangT > 1.2) this.bangN = 0;
+    this.bangT = now;
+    return 'choir:' + this.bangSteps[this.bangN++ % this.bangSteps.length];
+  },
+  bang: function (key, big, r, now) {
+    var id = String(key || 'stock'), note = 0, c = id.indexOf(':');
+    if (c > 0) { note = +id.slice(c + 1) || 0; id = id.slice(0, c); }
     switch (id) {
       case 'rain':
         if (big) {
@@ -445,9 +454,7 @@ var Snd = {
         }
         break;
       case 'choir':
-        if (now - this.bangT > 1.2) this.bangN = 0;
-        this.bangT = now;
-        var f = 587.33 * Math.pow(2, this.bangSteps[this.bangN++ % this.bangSteps.length] / 12);
+        var f = 587.33 * Math.pow(2, note / 12);
         if (big) {
           this.osc({ type: 'sine', f0: f * 0.5, dur: 0.42, vol: 0.26, verb: 0.45 });
           this.osc({ t: now + 0.03, type: 'sine', f0: f * 0.75, dur: 0.3, vol: 0.12, verb: 0.45 });
@@ -489,6 +496,9 @@ var Snd = {
       if (now - this.pickT > 0.45) this.pickN = 0;
       this.pickT = now;
       pst = Math.min(this.pickN++, this.pickSteps.length - 1);
+    } else if (name === 'shot' || name === 'shotBig') {
+      pst = this.bangKey(mine, now);
+      if (pst.indexOf('choir') === 0) r = 1;
     }
     var key = this.fxKey(name, mine, pst);
     if (key && this.fxHit(key, name, mine, pst, r)) return;
@@ -503,8 +513,7 @@ var Snd = {
   fxQ: [],
   fxKey: function (name, mine, pst) {
     if (this.fxOff || this.fxLive[name]) return '';
-    if (name === 'shot' || name === 'shotBig') return name + ':' + (mine && window.Cos ? Cos.cur('bangs').id : 'stock');
-    if (name === 'pick') return 'pick:' + pst;
+    if (name === 'shot' || name === 'shotBig' || name === 'pick') return name + ':' + pst;
     return name;
   },
   fxHit: function (key, name, mine, pst, r) {
@@ -580,7 +589,7 @@ var Snd = {
     switch (name) {
       case 'shot':
       case 'shotBig':
-        this.bang(mine && window.Cos ? Cos.cur('bangs').id : 'stock', name === 'shotBig', r, now);
+        this.bang(pst, name === 'shotBig', r, now);
         break;
       case 'hit':
         this.osc({ type: 'sine', f0: 300 * r, f1: 110, dur: 0.055, vol: 0.085 });

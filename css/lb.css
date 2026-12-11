@@ -68,6 +68,7 @@
 .lb-tabs .lbt.active{opacity:1;box-shadow:inset 0 -3px 0 var(--paint)}
 .lb-tabs:not(.hidden) ~ .board-list{top:108px}
 .lb-head.lb-arch{color:var(--bone3);font-size:13px;padding-bottom:4px}
+.lb-head.lb-sum{color:var(--gold);font-size:14px;padding-bottom:6px}
 .lb-tiers{position:absolute;top:106px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:4px;padding:0 16px;flex-wrap:wrap}
 .lb-tiers > i{font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--red);text-transform:uppercase;margin-right:4px}
 .lb-tiers .nk-st{width:28px;height:26px;font-size:14px}

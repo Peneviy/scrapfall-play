@@ -288,6 +288,7 @@ var Trophy = {
       c.t += dt;
       c.r = Math.min(R, R * c.t / N.t);
       if (p.alive) { r0 = Math.max(0, r0 - U.dist(c.x, c.y, p.x, p.y)); c.x = p.x; c.y = p.y; }
+      r0 = Math.max(0, r0 - 40);
       for (var j = 0; j < list.length; j++) {
         var e = list[j];
         if (e.dead || e.zz || e.chl === c.n) continue;

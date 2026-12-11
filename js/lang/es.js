@@ -154,6 +154,7 @@ I18N.add('es', {
     newSkill: 'Nuevo',
     slotSpells: 'Habilidades', slotParts: 'Piezas', kindSpell: 'habilidad', kindPart: 'pieza',
     hpFull: 'Vida al máximo',
+    xpMax: 'TODO REUNIDO',
     tapStart: 'Toca para empezar',
     winGo: 'Seguir la incursión',
     winGoSub: 'La incursión sigue: los jefes vuelven en una segunda ronda y más fuertes, tu chatarra sigue sumando',

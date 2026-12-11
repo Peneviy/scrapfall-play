@@ -789,7 +789,14 @@ var UI = {
   updateHud: function () {
     var p = Game.player;
     if (!p) return;
-    this.hudW('xpFill', p.xp / p.xpNeed);
+    if (!(p.mxT <= Game.time && Game.time - p.mxT < 1)) { p.mxT = Game.time; p.maxed = Skills.full(p); }
+    var mx = !!p.maxed;
+    if (this.hudSeen.mx !== mx) {
+      this.hudSeen.mx = mx;
+      this.el('xpFill').parentNode.classList.toggle('maxed', mx);
+      this.el('xpMax').classList.toggle('hidden', !mx);
+    }
+    this.hudW('xpFill', mx ? 1 : p.xp / p.xpNeed);
     this.hudT('lvlText', p.level);
     var xn = Math.min(24, 3 + Math.floor((p.level - 1) / 2));
     if (this.hudSeen.xn !== xn) { this.hudSeen.xn = xn; this.el('xpFill').parentNode.style.setProperty('--xs', (100 / xn) + '%'); }

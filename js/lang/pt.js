@@ -154,6 +154,7 @@ I18N.add('pt', {
     newSkill: 'Novo',
     slotSpells: 'Habilidades', slotParts: 'Peças', kindSpell: 'habilidade', kindPart: 'peça',
     hpFull: 'Vida cheia',
+    xpMax: 'TUDO REUNIDO',
     tapStart: 'Toque para começar',
     winGo: 'Seguir a incursão',
     winGoSub: 'A incursão continua: os chefes voltam numa segunda rodada e mais fortes, sua sucata segue somando',

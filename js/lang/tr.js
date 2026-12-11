@@ -154,6 +154,7 @@ I18N.add('tr', {
     newSkill: 'Yeni',
     slotSpells: 'Yetenekler', slotParts: 'Parçalar', kindSpell: 'yetenek', kindPart: 'parça',
     hpFull: 'Can dolu',
+    xpMax: 'HEPSİ TOPLANDI',
     tapStart: 'Başlamak için dokun',
     winGo: 'Baskına devam',
     winGoSub: 'Baskın sürer: bosslar ikinci tura daha güçlü gelir, hurdan birikmeye devam eder',

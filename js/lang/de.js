@@ -154,6 +154,7 @@ I18N.add('de', {
     newSkill: 'Neu',
     slotSpells: 'Fähigkeiten', slotParts: 'Teile', kindSpell: 'Fähigkeit', kindPart: 'Teil',
     hpFull: 'Leben ist voll',
+    xpMax: 'ALLES GESAMMELT',
     tapStart: 'Tippen zum Starten',
     winGo: 'Raid fortsetzen',
     winGoSub: 'Der Raid geht weiter: die Bosse kommen in einer zweiten Runde und stärker, dein Schrott sammelt sich weiter',

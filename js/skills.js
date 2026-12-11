@@ -315,18 +315,29 @@ var Skills = {
     return out;
   },
 
+  offer: function (player, s, tk) {
+    var lvl = player.skills[s.id] || 0;
+    if (lvl >= s.max) return false;
+    if (!lvl && tk[this.kindOf(s)].length >= this.slots[this.kindOf(s)]) return false;
+    if (s.req && !player.skills[s.req]) return false;
+    if (s.only === 'sea' && !World.sea) return false;
+    if (s.rar === 'leg' && Game.time < 180) return false;
+    return true;
+  },
+  full: function (player) {
+    var tk = this.taken(player);
+    for (var i = 0; i < this.list.length; i++) if (this.offer(player, this.list[i], tk)) return false;
+    return true;
+  },
+
   roll: function (player, count) {
     var pool = [], tk = this.taken(player);
     for (var i = 0; i < this.list.length; i++) {
       var s = this.list[i];
+      if (!this.offer(player, s, tk)) continue;
       var lvl = player.skills[s.id] || 0;
-      if (lvl >= s.max) continue;
-      if (!lvl && tk[this.kindOf(s)].length >= this.slots[this.kindOf(s)]) continue;
-      if (s.req && !player.skills[s.req]) continue;
-      if (s.only === 'sea' && !World.sea) continue;
       var w = s.w;
       if (s.rar === 'epic' && Game.time < 45) w *= 0.25;
-      if (s.rar === 'leg') { if (Game.time < 180) continue; w *= 1; }
       if (lvl > 0) w *= 1.35;
       if (s.id === 'turret' && player.char.turret) w *= 1.6;
       if (player.char.gcd && /^(nova|disc|rocket|dome|shove|torpedo)$/.test(s.id)) w *= 1.3;

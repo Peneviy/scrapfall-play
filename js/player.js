@@ -300,8 +300,11 @@ var Player = {
     if (p.char.blade) this.blades(p);
 
     var manual = Save.data.set.aim === 'mouse' && !Input.touch && !Game.fit;
-    var rg = p.gun.range * p.st.range + 120, target = Game.nearestEnemy(p.x, p.y, rg);
-    if (target && !target.boss && !manual) target = Game.focusBoss(rg) || target;
+    var rg = p.gun.range * p.st.range + 120, target = this.seeTarget(p.x, p.y, rg, 6) || Game.nearestEnemy(p.x, p.y, rg);
+    if (target && !target.boss && !manual) {
+      var fb = Game.focusBoss(rg);
+      if (fb && !World.segBlocked(p.x, p.y, fb.x, fb.y)) target = fb;
+    }
     p.target = target;
     if (manual) {
       var m = Input.worldMouse();
@@ -403,7 +406,7 @@ var Player = {
     if (mute) {
     } else if (p.st.tether > 0 && p.evo.tether) this.web(p, dt);
     else if (p.st.tether > 0) {
-      var tg = Game.nearestEnemy(p.x, p.y, 240 + p.st.tether * 40);
+      var tg = this.seeTarget(p.x, p.y, 240 + p.st.tether * 40, 4);
       if (tg) {
         p.tetherTarget = tg;
         tg.slowT = 0.3;
@@ -524,11 +527,13 @@ var Player = {
       if (b.dead) { list.splice(i, 1); continue; }
       b.life -= dt;
       if (b.life <= 0) { list.splice(i, 1); continue; }
+      var ox = b.x, oy = b.y;
       if (b.fresh) b.fresh = false;
       else { b.x += b.vx * dt; b.y += b.vy * dt; }
       if (b.rail) { b.rail.x2 = b.x; b.rail.y2 = b.y; }
 
-      if (World.blocked(b.x, b.y)) {
+      var st2 = (b.x - ox) * (b.x - ox) + (b.y - oy) * (b.y - oy);
+      if (st2 > 196 ? World.segBlocked(ox, oy, b.x, b.y) : World.blocked(b.x, b.y)) {
         FX.spray(b.x, b.y, Math.atan2(-b.vy, -b.vx), 3, '#9ec7d6', 120);
         list.splice(i, 1);
         continue;
@@ -566,20 +571,24 @@ var Player = {
         if (b.frag > 0) { this.blast(ex, ey, b.frag, b.dmg * CFG.frag.dmg); b.frag = 0; }
         if (b.chain > 0) this.arc(ex, ey, b.chain, b.dmg * 0.45 * Game.player.st.tech, b.hits);
 
-        if (b.pierce > 0) {
-          b.pierce--;
-        } else if (b.ricochet > 0) {
-          var next = Game.nearestEnemy(b.x, b.y, 260, b.hits);
-          if (next) {
-            b.ricochet--;
-            var a = U.angleTo(b.x, b.y, next.x, next.y);
-            var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
-            b.vx = Math.cos(a) * sp;
-            b.vy = Math.sin(a) * sp;
-            b.life = Math.max(b.life, 0.5);
-          } else {
-            b.dead = true;
+        var next = b.ricochet > 0 ? Game.nearestEnemy(b.x, b.y, 260, b.hits) : null;
+        if (next) {
+          b.ricochet--;
+          var a = U.angleTo(b.x, b.y, next.x, next.y);
+          var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+          b.vx = Math.cos(a) * sp;
+          b.vy = Math.sin(a) * sp;
+          b.life = Math.max(b.life, 0.5);
+          if (b.rail) {
+            var rd = b.rail.dmg;
+            b.rail.x2 = b.x; b.rail.y2 = b.y; b.rail = null;
+            if (Game.rails.length < 12) {
+              b.rail = { x1: b.x, y1: b.y, x2: b.x, y2: b.y, life: 1.3, tick: 0.1, dmg: rd };
+              Game.rails.push(b.rail);
+            }
           }
+        } else if (b.pierce > 0) {
+          b.pierce--;
         } else {
           b.dead = true;
         }
@@ -689,16 +698,16 @@ var Player = {
     var ts = p.tethers, R = 240 + p.st.tether * 40, i, e;
     for (i = ts.length - 1; i >= 0; i--) {
       e = ts[i];
-      if (e.dead || e.zz || e.inv || U.dist2(p.x, p.y, e.x, e.y) > R * R * 1.3) {
+      if (e.dead || e.zz || e.inv || U.dist2(p.x, p.y, e.x, e.y) > R * R * 1.3 || World.segBlocked(p.x, p.y, e.x, e.y)) {
         ts.splice(i, 1);
         if (e.dead) {
           var nx = Game.nearestEnemy(e.x, e.y, R, ts);
-          if (nx && U.dist2(p.x, p.y, nx.x, nx.y) < R * R) { ts.push(nx); FX.bolt(e.x, e.y, nx.x, nx.y, CFG.col.tech); }
+          if (nx && U.dist2(p.x, p.y, nx.x, nx.y) < R * R && !World.segBlocked(p.x, p.y, nx.x, nx.y)) { ts.push(nx); FX.bolt(e.x, e.y, nx.x, nx.y, CFG.col.tech); }
         }
       }
     }
     while (ts.length < 4) {
-      e = Game.nearestEnemy(p.x, p.y, R, ts);
+      e = this.seeTarget(p.x, p.y, R, 4, ts);
       if (!e) break;
       ts.push(e);
     }
@@ -757,7 +766,7 @@ var Player = {
         if (e.dead || e.zz) continue;
         var k = U.clamp(((e.x - L.x1) * dx + (e.y - L.y1) * dy) / len2, 0, 1);
         var qx = L.x1 + dx * k - e.x, qy = L.y1 + dy * k - e.y, rr = e.r + 12;
-        if (qx * qx + qy * qy < rr * rr) Enemies.damage(e, L.dmg, false, e.x, e.y, 0);
+        if (qx * qx + qy * qy < rr * rr) { e.burnAt = Game.time; Enemies.damage(e, L.dmg, false, e.x, e.y, 0, true); }
       }
     }
     var bl = Game.bomblets, rad = 44 * Game.player.st.radius;
@@ -771,16 +780,20 @@ var Player = {
   },
 
   _tsk: [],
-  turretTarget: function (t) {
-    var skip = this._tsk;
+  seeTarget: function (x, y, R, n, skip0) {
+    var skip = this._tsk, k;
     skip.length = 0;
-    for (var k = 0; k < 4; k++) {
-      var e = Game.nearestEnemy(t.x, t.y, 420, skip);
+    if (skip0) for (k = 0; k < skip0.length; k++) skip.push(skip0[k]);
+    for (k = 0; k < n; k++) {
+      var e = Game.nearestEnemy(x, y, R, skip);
       if (!e) return null;
-      if (!World.segBlocked(t.x, t.y, e.x, e.y)) return e;
+      if (!World.segBlocked(x, y, e.x, e.y)) return e;
       skip.push(e);
     }
     return null;
+  },
+  turretTarget: function (t) {
+    return this.seeTarget(t.x, t.y, 420, 4);
   },
 
   updateTurrets: function (dt) {

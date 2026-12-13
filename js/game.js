@@ -736,7 +736,7 @@ var Game = {
       if (o.st >= 3) continue;
       mx = cx + (o.x - p.x) * k;
       my = cy + (o.y - p.y) * k;
-      ctx.strokeStyle = (o.tier || 0) >= World.K.camp.card ? '#ffd27d' : '#ff5a3c';
+      ctx.strokeStyle = World.campCard(o) ? '#ffd27d' : '#ff5a3c';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(mx - 3, my - 3); ctx.lineTo(mx + 3, my + 3);

@@ -228,6 +228,10 @@ var World = {
     return d;
   },
 
+  campCard: function (c) {
+    if ((c.tier || 0) < this.K.camp.card) return false;
+    return !c.out || c.seed % 2 === 0;
+  },
   outDef: function (cx, cy) {
     var K = this.K.out, n = K.cell, h = n >> 1, sx = Math.floor((cx + h) / n), sy = Math.floor((cy + h) / n);
     if (cx !== sx * n || cy !== sy * n) return null;
@@ -651,7 +655,7 @@ var World = {
   campClear: function (c) {
     c.st = 3;
     c.list.length = 0;
-    c.crates.push({ x: c.x, y: c.y, r: 17, hp: 60, dead: false, hit: 0, chest: true, loot: 'chest', tier: c.tier || 0 });
+    c.crates.push({ x: c.x, y: c.y, r: 17, hp: 60, dead: false, hit: 0, chest: true, loot: 'chest', tier: c.tier || 0, out: c.out, seed: c.seed });
     FX.ring(c.x, c.y, 10, 120, CFG.col.ally, 0.6, 4);
     FX.burst(c.x, c.y, 16, '#e8d2a0', 180, 0.6, 3);
     FX.text(c.x, c.y - 40, I18N.t('campChest'), CFG.col.ally, 16);
@@ -680,7 +684,7 @@ var World = {
         Game.drops.push({ x: c.x + (i ? 24 : -24), y: c.y - 84, r: 13, t: this.freshBuff(bf[(b0 + i) % 3]), life: 45, bob: i * 2, crate: true });
       }
     }
-    if (T >= K.card && Game.player && Game.player.alive && (c.sea || !this.sea || Math.random() < K.cardSea)) {
+    if (Game.player && Game.player.alive && (c.out ? this.campCard(c) : T >= K.card && (c.sea || Math.random() < K.cardSea))) {
       Player.grantLevel(Game.player);
       FX.text(c.x, c.y - 62, I18N.t('campCard'), CFG.col.tech, 18);
     }

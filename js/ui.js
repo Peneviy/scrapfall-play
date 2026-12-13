@@ -63,6 +63,7 @@ var UI = {
     this.el('btnWinNext').onclick = function () { self.winNext(); };
     this.el('btnWinTake').onclick = function () { self.finishToMenu('upgrades'); };
     this.el('btnWinDouble').onclick = function () { self.winDouble(); };
+    if (CFG.xmas) { this.el('btnDouble').classList.add('xmas'); this.el('btnWinDouble').classList.add('xmas'); }
     this.tipInit();
     this.pauseSpinInit();
     this.el('btnAuth').onclick = function () {
@@ -217,7 +218,8 @@ var UI = {
     for (id in D) (D[id] > 1 ? fast : slow).push(I18N.t('debuff_' + id));
     if (fast.length) up.push(I18N.t('pkFast', { n: fast.join(', ') }));
     if (slow.length) dn.push(I18N.t('pkSlow', { n: slow.join(', ') }));
-    return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(', ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(', ') + '</s>' : '') + '</div>';
+    var nk = ch.nk ? '<em class="pk-nk">' + I18N.t('nkPerk', { m1: Nakal.nm(1), a: Player.nkText(ch, 1), m2: Nakal.nm(2), b: Player.nkText(ch, 2) }) + '</em>' : '';
+    return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(', ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(', ') + '</s>' : '') + nk + '</div>';
   },
 
   toast: function (text) {
@@ -1425,7 +1427,7 @@ var UI = {
             '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>'
             : lock ? '<div class="price">' + I18N.t('upNeedMap', { m: Maps.name(it.need) }) + '</div>'
             : pr ? '<div class="cos-ach' + (can ? ' done' : '') + '"><em>' + Cos.achText(it.ach) + '</em>' +
-              (can ? '' : '<b>' + pr.n + ' / ' + pr.of + '</b><span class="cos-bar"><span style="width:' +
+              (can ? '' : '<b>' + Cos.achNum(it.ach, pr) + '</b><span class="cos-bar"><span style="width:' +
                 Math.round(pr.n / pr.of * 100) + '%"></span></span>') + '</div>' +
               (can ? '<div class="buy"><span class="buy-btn">' + I18N.t('cosClaim') + '</span></div>' : '')
             : self.buyHtml(it.cost));
@@ -1461,7 +1463,7 @@ var UI = {
         });
         div.onclick = function () {
           if (lock) { Snd.play('deny'); self.toast(I18N.t('upNeedMap', { m: Maps.name(it.need) })); return; }
-          if (!owned && pr && !can) { Snd.play('deny'); self.toast(Cos.achText(it.ach) + ': ' + pr.n + ' / ' + pr.of); return; }
+          if (!owned && pr && !can) { Snd.play('deny'); self.toast(Cos.achText(it.ach) + ': ' + Cos.achNum(it.ach, pr)); return; }
           if (!owned) { self.nudge(div); return; }
           Save.equip(kind, it.id);
           Snd.play('buy');
@@ -1573,7 +1575,7 @@ var UI = {
           pr = Cos.achProg(it.src.ach);
           done = pr.n >= pr.of;
           foot = '<div class="cos-ach' + (done ? ' done' : '') + '"><em>' + Cos.achText(it.src.ach) + '</em>' +
-            (done ? '' : '<b>' + pr.n + ' / ' + pr.of + '</b><span class="cos-bar"><span style="width:' +
+            (done ? '' : '<b>' + Cos.achNum(it.src.ach, pr) + '</b><span class="cos-bar"><span style="width:' +
               Math.round(pr.n / pr.of * 100) + '%"></span></span>') + '</div>' +
             (done ? '<div class="buy"><span class="buy-btn">' + I18N.t('cosClaim') + '</span></div>' : '');
         } else if (way === 'rub') {
@@ -1622,7 +1624,7 @@ var UI = {
           if (r === 'lock') {
             p = Cos.achProg(it.src.ach);
             Snd.play('deny');
-            self.toast(Cos.achText(it.src.ach) + ': ' + p.n + ' / ' + p.of);
+            self.toast(Cos.achText(it.src.ach) + ': ' + Cos.achNum(it.src.ach, p));
             return;
           }
           if (r !== 'ok') return;

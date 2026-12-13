@@ -50,8 +50,9 @@ var Nakal = {
   icon: function (n, off) { return '<i class="medal m' + Math.max(1, Math.min(3, (n | 0) + 1)) + (off ? ' off' : '') + '"></i>'; },
   add: function (n) { return n > 0 ? I18N.t('nkAdd' + n) : I18N.t('nkAdd0'); },
   bonus: function (n) {
-    var N = CFG.nakal;
-    return I18N.t('nkBonus', { s: this.scoreK(n), c: Math.round(n * N.coin * 100), l: n * N.startLevel, h: Math.round(n * N.hp * 100) });
+    var N = CFG.nakal, ch = Save.data && Content.char(Save.data.char);
+    var pk = n > 0 && ch && ch.nk ? ', ' + I18N.name(ch) + ': ' + Player.nkText(ch, n) : '';
+    return I18N.t('nkBonus', { s: this.scoreK(n), c: Math.round(n * N.coin * 100), p: pk, h: Math.round(n * N.hp * 100) });
   },
   pauseText: function () {
     var t = this.tier();

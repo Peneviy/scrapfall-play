@@ -57,14 +57,30 @@ var Player = {
     p.xpNeed = Player.xpFor(1);
     if (ch.turret) p.st.turret = 1;
 
-    var boost = Game.fit ? 0 : Nakal.tier() * CFG.nakal.startLevel;
-    for (var i = 0; i < boost; i++) {
-      var cards = Skills.roll(p, 1);
-      if (cards.length) Player.take(p, cards[0]);
-      p.level++;
-      p.xpNeed = Player.xpFor(p.level);
-    }
+    if (!Game.fit) this.nkPerk(p, Nakal.tier());
+    p.hp = p.st.maxHp;
+    p.sh = Player.shCap(p);
     return p;
+  },
+
+  nkPerk: function (p, n) {
+    var k = p.char.nk, v = k && n > 0 ? k[1] * n : 0;
+    if (!v) return;
+    var st = p.st;
+    if (k[0] === 'xp') st.xp *= 1 + v;
+    else if (k[0] === 'hp') st.maxHp = Math.round(st.maxHp * (1 + v));
+    else if (k[0] === 'dash') st.dashCd *= 1 - v;
+    else if (k[0] === 'dmg') st.dmg *= 1 + v;
+    else if (k[0] === 'blade') st.bladeK = 1 + v;
+    else if (k[0] === 'tech') st.tech *= 1 + v;
+    else if (k[0] === 'gcd') st.gcd *= 1 - v;
+    else if (k[0] === 'sh') st.shMax += v;
+  },
+  nkText: function (ch, n) {
+    var k = ch.nk;
+    if (!k) return '';
+    var v = k[1] * n;
+    return I18N.t('nkP_' + k[0], { v: k[0] === 'sh' ? v : Math.round(v * 100) });
   },
 
   xpFor: function (level) {
@@ -438,7 +454,7 @@ var Player = {
   BL: { dmg: 12, lv: 0.06, cd: 0.4, reach: 14, knock: 30, c: '#ff5a7a' },
   blades: function (p) {
     var B = this.BL, R = p.r + B.reach + 90, near = [], t = Game.time;
-    var dmg = B.dmg * (1 + B.lv * (p.level - 1)) * p.st.dmg;
+    var dmg = B.dmg * (1 + B.lv * (p.level - 1)) * p.st.dmg * (p.st.bladeK || 1);
     Game.grid.query(p.x, p.y, R, near);
     for (var i = 0; i < near.length; i++) {
       var e = near[i], rr = p.r + e.r + B.reach;

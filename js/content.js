@@ -6,56 +6,56 @@ var Content = {
       ru: { n: 'СКАВ', d: 'Обычный мусорщик: ровный во всем, зато находит на 15% больше лома.' },
       en: { n: 'SCAV', d: 'Plain scavenger: even at everything, but finds 15% more scrap.' },
       hp: 1, speed: 1, dmg: 1, rate: 1, pickup: 1, loot: 1.15, armor: 0,
-      pk: { on: 'heal' }
+      pk: { on: 'heal' }, nk: ['xp', 0.12]
     },
     {
       id: 'brute', cost: 2500,
       ru: { n: 'КРУШИТЕЛЬ', d: 'Медленный, но крепкий: толстая броня, урона получает на 20% меньше и держит больше всех.' },
       en: { n: 'BRUTE', d: 'Slow but tough: thick plating, takes 20% less damage and soaks more than anyone.' },
       hp: 1.6, speed: 0.9, dmg: 1, rate: 0.95, pickup: 1, loot: 1, armor: 0.2,
-      pk: { on: 'low', dbf: { slow: 2, net: 2, frz: 2, fire: 0.6 } }
+      pk: { on: 'low', dbf: { slow: 2, net: 2, frz: 2, fire: 0.6 } }, nk: ['hp', 0.12]
     },
     {
       id: 'hound', cost: 4000,
       ru: { n: 'ГОНЧАЯ', d: 'Быстрая, но хрупкая: ходит заметно быстрее и чаще делает рывок, зато здоровья мало.' },
       en: { n: 'HOUND', d: 'Fast but fragile: moves much faster and dashes more often, but has little health.' },
       hp: 0.85, speed: 1.2, dmg: 1, rate: 1, pickup: 1.1, loot: 1, armor: 0, dash: 0.7,
-      pk: { on: 'dash', dbf: { slow: 0.6, net: 0.6 } }
+      pk: { on: 'dash', dbf: { slow: 0.6, net: 0.6 } }, nk: ['dash', 0.12]
     },
     {
       id: 'ranger', cost: 6000,
       ru: { n: 'СТРЕЛОК', d: 'Дальний бой: бьёт сильнее, и пули летят на 30% дальше. Здоровья мало, промахов не прощают.' },
       en: { n: 'RANGER', d: 'Long range: hits harder and bullets fly 30% farther. Paper thin, mistakes are expensive.' },
       hp: 0.75, speed: 1.05, dmg: 1.35, rate: 0.9, pickup: 1.15, loot: 1, armor: 0, range: 1.3,
-      pk: { dbf: { jam: 2, acid: 2, mute: 0.6 } }
+      pk: { dbf: { jam: 2, acid: 2, mute: 0.6 } }, nk: ['dmg', 0.1]
     },
     {
       id: 'blade', cost: 0, ach: 'queen1',
       ru: { n: 'РУБАКА', d: 'Ближний бой: клинки на бортах режут каждого, кто коснётся машины, а удары вплотную по ней на 30% слабее.' },
       en: { n: 'SLASHER', d: 'Close combat: blades on the hull cut anyone who touches the machine, and contact hits on it are 30% weaker.' },
       hp: 1.1, speed: 1.05, dmg: 1, rate: 1, pickup: 1, loot: 1, armor: 0, blade: true, parry: 0.3,
-      pk: { on: 'hit', dbf: { acid: 0.6 } }
+      pk: { on: 'hit', dbf: { acid: 0.6 } }, nk: ['blade', 0.25]
     },
     {
       id: 'rigger', cost: 12000,
       ru: { n: 'ТЕХНИК', d: 'Турели и дроны: стартует с турелью, турели служат дольше, а ветка Турелей учит новое на уровень раньше. Сам стреляет слабее.' },
       en: { n: 'RIGGER', d: 'Turrets and drones: starts with a turret, turrets last longer, and the Turret branch learns its tricks a level earlier. Own shots are weaker.' },
       hp: 1, speed: 1, dmg: 0.85, rate: 1.1, pickup: 1.2, loot: 1, armor: 0, turret: true,
-      pk: { dbf: { zap: 2, jam: 2, mute: 0.6 } }
+      pk: { dbf: { zap: 2, jam: 2, mute: 0.6 } }, nk: ['tech', 0.1]
     },
     {
       id: 'tinker', cost: 0, ach: 'nakal2',
       ru: { n: 'МАСТЕР', d: 'Примочки: КОЛЬЦО, ДИСК, РАКЕТЫ, МОРТИРА, ТОЛЧОК, ТОРПЕДЫ и другие умения перезаряжаются на 20% быстрее. Сам стреляет чуть слабее.' },
       en: { n: 'TINKER', d: 'Gadgets: RING, DISC, ROCKETS, MORTAR, SHOVE, TORPEDOES and other skills recharge 20% faster. Own shots are a bit weaker.' },
       hp: 1, speed: 1, dmg: 0.95, rate: 1, pickup: 1, loot: 1, armor: 0, gcd: 0.8,
-      pk: { dbf: { mute: 2, fire: 2, zap: 0.6 } }
+      pk: { dbf: { mute: 2, fire: 2, zap: 0.6 } }, nk: ['gcd', 0.06]
     },
     {
       id: 'aegis', cost: 15000, need: 'sea',
-      ru: { n: 'КУПОЛ', d: 'Радиусные умения: взрывы, кольца и ауры на 20% шире, со старта щит 25 поверх здоровья.' },
-      en: { n: 'AEGIS', d: 'Area skills: blasts, rings and auras are 20% wider, and it starts with 25 shield over its health.' },
+      ru: { n: 'СФЕРА', d: 'Радиусные умения: взрывы, кольца и ауры на 20% шире, со старта щит 25 поверх здоровья.' },
+      en: { n: 'SPHERE', d: 'Area skills: blasts, rings and auras are 20% wider, and it starts with 25 shield over its health.' },
       hp: 1, speed: 0.95, dmg: 1, rate: 1, pickup: 1, loot: 1, armor: 0, radius: 1.2, shield: 25,
-      pk: { on: 'shield', dbf: { jam: 0.6 } }
+      pk: { on: 'shield', dbf: { jam: 0.6 } }, nk: ['sh', 12]
     }
   ],
 
@@ -114,8 +114,8 @@ var Content = {
     { id: 'tech', ru: { n: 'Балласт', d: '+5% урона турелей, спутников, разряда и ленты' }, en: { n: 'Ballast', d: '+5% damage from turrets, shards, arcs and tether' } },
     { id: 'regen', tid: 'up_regen', need: 'sea', ru: { n: 'Ремкомплект', d: '+0.25 здоровья в секунду за уровень: машина чинится сама' }, en: { n: 'Repair kit', d: '+0.25 health per second per level: your machine repairs itself' } },
     { id: 'scoop', tid: 'up_scoop', need: 'sea',
-      ru: { n: 'Сачок', d: 'Аптечка сама летит к машине, когда ты совсем рядом: +6 к дальности за уровень' },
-      en: { n: 'Dip net', d: 'Medkits fly to you when you are close: +6 reach per level' } },
+      ru: { n: 'Невод', d: 'Аптечка сама летит к машине, когда ты совсем рядом: +6 к дальности за уровень' },
+      en: { n: 'Seine', d: 'Medkits fly to you when you are close: +6 reach per level' } },
     { id: 'shield', tid: 'up_shield', need: 'sea',
       ru: { n: 'Щит', d: '+4 щита за уровень: берёт удары раньше здоровья и копится вне боя' },
       en: { n: 'Shield', d: '+4 shield per level: takes hits before your health and refills out of combat' } },

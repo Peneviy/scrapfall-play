@@ -1390,7 +1390,7 @@ var View3D = {
     for (i = 0; i < camps.length; i++) {
       var c = camps[i];
       if (c.st >= 3) continue;
-      var T = c.tier || 0, cs = 15 + T * 3, cc = T >= World.K.camp.card ? gold : red;
+      var T = c.tier || 0, cs = 15 + T * 3, cc = World.campCard(c) ? gold : red;
       var a = this.lines.line(c.x - cs, c.y - cs, c.x + cs, c.y + cs, 6 + T, 0.46);
       this.lines.strip(a, cc, 42, 0, 0, 0.85);
       a = this.lines.line(c.x - cs, c.y + cs, c.x + cs, c.y - cs, 6 + T, 0.46);

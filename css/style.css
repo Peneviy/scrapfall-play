@@ -131,6 +131,31 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 @keyframes quBought{from{filter:brightness(2)}}
 
 .ad-btn{display:inline-flex;align-items:center;gap:9px}
+.btn.xmas{position:relative;overflow:visible;
+  clip-path:polygon(0 7px,7px 0,calc(100% - 22px) 0,calc(100% - 22px) -18px,calc(100% + 14px) -18px,calc(100% + 14px) 14px,100% 14px,100% calc(100% - 5px),calc(100% - 5px) 100%,10px 100%,0 calc(100% - 10px));
+  background:radial-gradient(ellipse 9px 4px at 50% 0,#fbfdff 62%,transparent 70%) 0 0/15px 5px repeat-x,
+    linear-gradient(180deg,transparent calc(100% - 6px),rgba(214,240,255,.9) calc(100% - 6px)) 0 0/100% 100% no-repeat,
+    conic-gradient(from 150deg at 50% 0,transparent 0 60deg,rgba(214,240,255,.85) 60deg) 0 100%/11px 7px repeat-x,
+    linear-gradient(180deg,rgba(190,230,255,.28),rgba(120,190,240,.12) 45%,rgba(190,230,255,.34)),var(--plate);
+  box-shadow:inset 0 0 0 1px rgba(200,236,255,.7),inset 0 0 12px rgba(160,215,255,.55),inset 0 -3px 0 rgba(0,0,0,.3);
+  text-shadow:0 0 6px rgba(170,225,255,.6)}
+.btn.xmas:before{content:"";position:absolute;inset:3px 4px;pointer-events:none;
+  background:
+    radial-gradient(circle,#ff4646 0 2px,transparent 2.6px) 0 0/21px 6px repeat-x,
+    radial-gradient(circle,#4be38a 0 2px,transparent 2.6px) 7px 0/21px 6px repeat-x,
+    radial-gradient(circle,#ffd24a 0 2px,transparent 2.6px) 14px 0/21px 6px repeat-x,
+    radial-gradient(circle,#4bb8ff 0 2px,transparent 2.6px) 3px 100%/21px 6px repeat-x,
+    radial-gradient(circle,#ff4646 0 2px,transparent 2.6px) 10px 100%/21px 6px repeat-x,
+    radial-gradient(circle,#4be38a 0 2px,transparent 2.6px) 17px 100%/21px 6px repeat-x,
+    radial-gradient(circle,#ffd24a 0 2px,transparent 2.6px) 0 9px/6px 18px repeat-y,
+    radial-gradient(circle,#ff4646 0 2px,transparent 2.6px) 0 18px/6px 18px repeat-y,
+    radial-gradient(circle,#4bb8ff 0 2px,transparent 2.6px) 100% 4px/6px 18px repeat-y,
+    radial-gradient(circle,#4be38a 0 2px,transparent 2.6px) 100% 13px/6px 18px repeat-y;
+  filter:drop-shadow(0 0 2px rgba(255,240,200,.8));animation:xmasLights 2.4s steps(4) infinite}
+.btn.xmas:after{content:"";position:absolute;right:-13px;top:-17px;width:34px;height:30px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath d='M5 21 C8 9 15 3 24 4 C27 4 29 7 28 11 C24 8 20 9 19 13 L23 21 Z' fill='%23d42a2a' stroke='%237a1010' stroke-width='1'/%3E%3Cpath d='M9 9 C13 6 18 5 22 6' stroke='%23ff6b5e' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3Crect x='2' y='19' width='24' height='6.5' rx='3.2' fill='%23fff8ee' stroke='%23c9c0b4' stroke-width='.8'/%3E%3Ccircle cx='28' cy='12.5' r='3.6' fill='%23fff8ee' stroke='%23c9c0b4' stroke-width='.8'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(14deg);filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45))}
+@keyframes xmasLights{0%{filter:drop-shadow(0 0 2px rgba(255,240,200,.8)) hue-rotate(0)}100%{filter:drop-shadow(0 0 2px rgba(255,240,200,.8)) hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.btn.xmas:before{animation:none}}
 .no-ads .ad-tag{display:none}
 .ad-tag{font-style:normal;font-size:11px;font-weight:700;background:var(--bone);color:#1d150b;
   padding:1px 6px;letter-spacing:.1em;transform:rotate(-4deg);box-shadow:1px 1px 0 rgba(0,0,0,.35)}
@@ -231,6 +256,7 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .item .perk{font-size:12px;line-height:1.35;display:flex;flex-direction:column;gap:1px}
 .item .perk i{font-style:normal;color:var(--paint)}
 .item .perk s{text-decoration:none;color:#ff6a5a}
+.item .perk em.pk-nk{font-style:normal;color:#d9dee6}
 .item .price{align-self:flex-start;background:var(--noise),var(--bone);color:#1d150b;font-weight:600;font-size:13px;
   letter-spacing:.06em;padding:2px 10px;transform:rotate(-2deg);box-shadow:1px 2px 0 rgba(0,0,0,.4);text-transform:uppercase}
 .item .price:empty{display:none}

@@ -138,7 +138,7 @@ var Cos = {
       return s;
     } },
     queen1: { of: 1, n: function () { return Cos.ach.queen5.n(); } },
-    nakal2: { of: 2, n: function () {
+    nakal2: { of: 2, steps: ['nkM1', 'nkM2'], n: function () {
       var R = Cos.recs(), m = 0, i;
       for (i = 0; i < R.length; i++) m = Math.max(m, R[i].prestige | 0);
       return m;
@@ -157,6 +157,14 @@ var Cos = {
     if (!a || !Save.data) return { n: 0, of: 1 };
     var of = typeof a.of === 'function' ? a.of() : a.of;
     return { n: Math.max(0, Math.min(of, a.n() | 0)), of: of };
+  },
+
+  achNum: function (id, p) {
+    var a = this.ach[id], out = [], i;
+    p = p || this.achProg(id);
+    if (!a || !a.steps) return p.n + ' / ' + p.of;
+    for (i = 0; i < a.steps.length; i++) out.push((i < p.n ? '✓ ' : '') + I18N.t(a.steps[i]));
+    return out.join(' > ');
   },
 
   achText: function (id) {

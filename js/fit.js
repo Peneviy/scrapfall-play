@@ -314,7 +314,7 @@ var Fit = {
     } else if (way === 'ach') {
       pr = Cos.achProg(it.src.ach);
       html += pr.n >= pr.of ? '<button type="button" class="buy-btn fit-act">' + I18N.t('cosClaim') + '</button>' :
-        '<span class="fit-ach"><em>' + Cos.achText(it.src.ach) + '</em><b>' + pr.n + ' / ' + pr.of + '</b></span>';
+        '<span class="fit-ach"><em>' + Cos.achText(it.src.ach) + '</em><b>' + Cos.achNum(it.src.ach, pr) + '</b></span>';
     } else if (way === 'rub') {
       html += '<button type="button" class="buy-btn fit-act">' + I18N.t('buy') + ' <b class="cos-rub"></b></button>';
     } else {
@@ -339,7 +339,7 @@ var Fit = {
     if (r === 'lock') {
       p = Cos.achProg(it.src.ach);
       Snd.play('deny');
-      UI.toast(Cos.achText(it.src.ach) + ': ' + p.n + ' / ' + p.of);
+      UI.toast(Cos.achText(it.src.ach) + ': ' + Cos.achNum(it.src.ach, p));
       return;
     }
     if (r !== 'ok') return;

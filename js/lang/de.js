@@ -184,7 +184,7 @@ I18N.add('de', {
     rigger: ['TÜFTLER', 'Geschütze und Drohnen: startet mit Geschütz, Geschütze halten länger, und der Geschütz-Zweig lernt seine Tricks eine Stufe früher. Eigene Schüsse sind schwächer.'],
     hound: ['WINDHUND', 'Schnell, aber zerbrechlich: fährt deutlich schneller und dasht öfter, hat aber wenig Leben.'],
     blade: ['SCHLITZER', 'Nahkampf: Klingen am Rumpf schneiden jeden, der die Maschine berührt, und Nahtreffer auf sie sind 30% schwächer.'],
-    tinker: ['BASTLER', 'Gadgets: RING, SCHEIBE, RAKETEN, MÖRSER, STOSS, TORPEDOS und andere Fähigkeiten laden 20% schneller. Eigene Schüsse etwas schwächer.'],
+    tinker: ['BASTLER', 'Gadgets: RING, SCHEIBE, RAKETEN, MÖRSER, STOSS, TORPEDOS und andere Fähigkeiten laden 30% schneller. Eigene Schüsse etwas schwächer.'],
     aegis: ['SPHÄRE', 'Flächenfähigkeiten: Explosionen, Ringe und Auren 20% breiter, startet mit 25 Schild über dem Leben.'],
     pistol: ['Schneider', 'Einzelschuss, ruhiger Takt. Zuverlässig wie ein Brecheisen.'],
     smg: ['Rassel', 'Sehr schnell, aber schwach und breit gestreut.'],

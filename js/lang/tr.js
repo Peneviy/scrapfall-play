@@ -184,7 +184,7 @@ I18N.add('tr', {
     rigger: ['TAMİRCİ', 'Taretler ve dronlar: taretle başlar, taretler daha uzun yaşar ve Taret dalı numaralarını bir seviye erken öğrenir. Kendi atışları daha zayıf.'],
     hound: ['TAZI', 'Hızlı ama kırılgan: çok daha hızlı gider ve daha sık atılır, ama canı az.'],
     blade: ['KASAP', 'Yakın dövüş: gövdedeki bıçaklar makineye dokunan herkesi keser, ona temas darbeleri %30 daha zayıf.'],
-    tinker: ['USTA', 'Aletler: HALKA, DİSK, ROKETLER, HAVAN, İTİŞ, TORPİDOLAR ve diğer yetenekler %20 daha hızlı dolar. Kendi atışları biraz daha zayıf.'],
+    tinker: ['USTA', 'Aletler: HALKA, DİSK, ROKETLER, HAVAN, İTİŞ, TORPİDOLAR ve diğer yetenekler %30 daha hızlı dolar. Kendi atışları biraz daha zayıf.'],
     aegis: ['KÜRE', 'Alan yetenekleri: patlamalar, halkalar ve auralar %20 daha geniş, ve cana ek 25 kalkanla başlar.'],
     pistol: ['Kesici', 'Tek atış, sabit tempo. Levye kadar güvenilir.'],
     smg: ['Çıngırak', 'Çok hızlı ama zayıf ve dağınık.'],

@@ -184,7 +184,7 @@ I18N.add('es', {
     rigger: ['MECÁNICO', 'Torretas y drones: empieza con torreta, las torretas duran más y la rama Torreta aprende sus trucos un nivel antes. Sus disparos son más débiles.'],
     hound: ['SABUESO', 'Rápido pero frágil: se mueve mucho más rápido y usa el impulso más a menudo, pero tiene poca vida.'],
     blade: ['TAJADOR', 'Cuerpo a cuerpo: las cuchillas del casco cortan a quien toque la máquina, y los golpes de contacto sobre ella son un 30% más débiles.'],
-    tinker: ['MAÑOSO', 'Artilugios: ANILLO, DISCO, COHETES, MORTERO, EMPUJÓN, TORPEDOS y otras habilidades se recargan un 20% más rápido. Sus disparos son algo más débiles.'],
+    tinker: ['MAÑOSO', 'Artilugios: ANILLO, DISCO, COHETES, MORTERO, EMPUJÓN, TORPEDOS y otras habilidades se recargan un 30% más rápido. Sus disparos son algo más débiles.'],
     aegis: ['ESFERA', 'Habilidades de área: explosiones, anillos y auras un 20% más anchos, y empieza con 25 de escudo sobre la vida.'],
     pistol: ['Cortador', 'Tiro a tiro, ritmo constante. Fiable como una palanca.'],
     smg: ['Matraca', 'Muy rápida, pero floja y con mucha dispersión.'],

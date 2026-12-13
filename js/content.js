@@ -45,9 +45,9 @@ var Content = {
     },
     {
       id: 'tinker', cost: 0, ach: 'nakal2',
-      ru: { n: 'МАСТЕР', d: 'Примочки: КОЛЬЦО, ДИСК, РАКЕТЫ, МОРТИРА, ТОЛЧОК, ТОРПЕДЫ и другие умения перезаряжаются на 20% быстрее. Сам стреляет чуть слабее.' },
-      en: { n: 'TINKER', d: 'Gadgets: RING, DISC, ROCKETS, MORTAR, SHOVE, TORPEDOES and other skills recharge 20% faster. Own shots are a bit weaker.' },
-      hp: 1, speed: 1, dmg: 0.95, rate: 1, pickup: 1, loot: 1, armor: 0, gcd: 0.8,
+      ru: { n: 'МАСТЕР', d: 'Примочки: КОЛЬЦО, ДИСК, РАКЕТЫ, МОРТИРА, ТОЛЧОК, ТОРПЕДЫ и другие умения перезаряжаются на 30% быстрее. Сам стреляет чуть слабее.' },
+      en: { n: 'TINKER', d: 'Gadgets: RING, DISC, ROCKETS, MORTAR, SHOVE, TORPEDOES and other skills recharge 30% faster. Own shots are a bit weaker.' },
+      hp: 1, speed: 1, dmg: 0.95, rate: 1, pickup: 1, loot: 1, armor: 0, gcd: 0.7,
       pk: { dbf: { mute: 2, fire: 2, zap: 0.6 } }, nk: ['gcd', 0.06]
     },
     {

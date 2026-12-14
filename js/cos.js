@@ -132,11 +132,7 @@ var Cos = {
       for (i = 0; i < R.length; i++) m = Math.max(m, (R[i].best && R[i].best.level) | 0);
       return m;
     } },
-    queen5: { of: 5, n: function () {
-      var R = Cos.recs(), s = 0, i;
-      for (i = 0; i < R.length; i++) s += R[i].wins | 0;
-      return s;
-    } },
+    queen5: { of: 5, n: function () { return Bosses.wins('queen'); } },
     queen1: { of: 1, n: function () { return Cos.ach.queen5.n(); } },
     nakal2: { of: 2, steps: ['nkM1', 'nkM2'], n: function () {
       var R = Cos.recs(), m = 0, i;

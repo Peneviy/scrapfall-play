@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.28w',
+  version: '3.29',
   platform: 'pikabu',
   debug: false,
   xmas: true,
@@ -51,7 +51,9 @@ var CFG = {
       el: { scrap: [[30, 60], [90, 25], [150, 55], [210, 80], [270, 120], [330, 160], [390, 205], [450, 245], [510, 285], [570, 320], [900, 340]],
             sea: [[30, 50], [90, 55], [150, 25], [270, 60], [390, 80], [450, 105], [570, 110], [630, 115], [690, 190], [900, 210]] },
       nom: { crusher: 45, driller: 45, sapper: 38, weaver: 60, frostmaw: 60, lancer: 60, warden: 64, hive: 83, titan: 138, phantom: 114,
-             flagship: 50, crane: 45, leviathan: 45, beacon: 60, murena: 75 } },
+             flagship: 50, crane: 45, leviathan: 45, beacon: 60, murena: 75,
+             cachalot: 60, hermit: 82, squall: 68, tanker: 138, stormer: 114,
+             kraken: 100 } },
     took: { scrap: { crusher: 0.99, driller: 0.85, sapper: 0.7, weaver: 1.05, frostmaw: 1, lancer: 0.85, hive: 1.3, warden: 0.92, phantom: 0.83 },
             sea: { flagship: 0.83, hive: 1.6, warden: 1.3 } },
     hit: { scrap: { crusher: 1.4, driller: 1.4, sapper: 1.4, weaver: 1.5, frostmaw: 1.25, lancer: 1.2, hive: 1.5, warden: 0.6 },
@@ -89,7 +91,7 @@ var CFG = {
           ban: ['swarm', 'shellback', 'splitter'], w: { grunt: 0.3, runner: 0.5 }, cnt: 0.67,
           sea: { hp: 1.35, dmg: 1.35, loot: 1.55 },
           add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 },
-          bosses: { 0: 'flagship', 1: 'crane', 2: 'leviathan', 3: 'beacon', 4: 'murena' } } }
+          bosses: { 0: 'flagship', 1: 'crane', 2: 'leviathan', 3: 'beacon', 4: 'murena', 5: 'cachalot', 6: 'hermit', 7: 'squall', 8: 'tanker', 9: 'stormer' } } }
     ],
     soon: 5
   },
@@ -134,7 +136,7 @@ var CFG = {
     shield: '#8fe3ff',
     buff: { rage: '#ffa726', haste: '#7ec8ff', shield: '#b07ef5' },
     debuff: '#ff4d6d',
-    debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c', net: '#e8d9a8', harp: '#ffd84a', zap: '#46f0ff', jam: '#ff2a8a', acid: '#c8ff3a' },
+    debuffs: { mute: '#c58bff', frz: '#a8ecff', slow: '#6aa8ff', hook: '#ffd84a', fire: '#ff8a3c', net: '#e8d9a8', harp: '#ffd84a', zap: '#46f0ff', jam: '#ff2a8a', acid: '#c8ff3a', oil: '#c9a06a', grab: '#ff3b5c' },
     enemyShot: '#ff4d8d',
     enemyShotGlow: 'rgba(255,77,141,.35)',
     spit: '#b6e07a',

@@ -873,6 +873,15 @@ var UI = {
       }
       this.hudW('bossFill', boss.hp / boss.maxHp);
       this.hudT('bossHpText', Math.ceil(boss.hp / boss.maxHp * 100) + '%');
+      var hm = boss.hs && boss.m, hk = hm && (hm.sh2 || hm.sh), hsl = this.el('bossShell');
+      if (hk) {
+        var hcol = Enemies.defs['hs' + hk].trim;
+        if (this.hudSeen.bossShellC !== hcol) { this.hudSeen.bossShellC = hcol; hsl.style.background = hcol; }
+        var hfr = U.clamp(hm.sh2 ? hm.sh2Hp / hm.sh2Max : hm.shHp / hm.shMax, 0, 1);
+        var hv = 'calc(' + Math.round(hfr * 1000) / 10 + '% - ' + Math.round(hfr * 6) + 'px)';
+        if (this.hudSeen.bossShell !== hv) { this.hudSeen.bossShell = hv; hsl.style.width = hv; }
+      }
+      if (this.hudSeen.bossShellOn !== !!hk) { this.hudSeen.bossShellOn = !!hk; hsl.classList.toggle('hidden', !hk); }
     } else {
       bar.classList.add('hidden');
       this.barBoss = null;
@@ -1235,7 +1244,7 @@ var UI = {
     title.textContent = I18N.t(title.getAttribute('data-i18n'));
     this.el('ovWinSub').classList.toggle('hidden', !win);
     var mapN = Maps.name(res.map);
-    this.el('ovWinSub').innerHTML = I18N.t('winSub') + '. ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
+    this.el('ovWinSub').innerHTML = I18N.t(res.map === 'sea' && Bosses.finals.sea === 'kraken' ? 'winSubSea' : 'winSub') + '. ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
       '<span class="nk-win map-done">' + Nakal.icon(res.nakal) + ' ' + I18N.t('mapDoneNk', { m: mapN, n: Nakal.nm(res.nakal) }) + '</span>' +
       (Game.mapUp ? '<span class="nk-win map-win">' + I18N.t('mapOpened', { m: Maps.name(Game.mapUp) }) + '</span>' : '') +
       (Game.nakalUp ? '<span class="nk-win nk-up">' + Nakal.icon(Game.nakalUp) + ' ' + I18N.t('nkOpened', { m: Nakal.nm(Game.nakalUp) }) + '</span>' : '');
@@ -1837,7 +1846,8 @@ var UI = {
   },
 
   renderTrophies: function (list) {
-    var self = this, all = Bosses.list.concat(Bosses.finals.scrap ? [Bosses.byId(Bosses.finals.scrap)] : []).concat(Bosses.sea);
+    var self = this, all = Bosses.list.concat(Bosses.finals.scrap ? [Bosses.byId(Bosses.finals.scrap)] : []).concat(Bosses.sea)
+      .concat(Bosses.finals.sea && Bosses.finals.sea !== Bosses.finals.scrap ? [Bosses.byId(Bosses.finals.sea)] : []);
     for (var i = 0; i < all.length; i++) {
       (function (b) {
         var wins = Bosses.wins(b.id);

@@ -26,7 +26,8 @@ var World = {
             tierHp: 0.3, tierGuard: 1, tierGuardHp: 0.2, tierChest: 0.5, tierMax: 3, buff: 1, card: 3, cardSea: 0.5 },
     mine: { touch: 2 },
     arena: { R: 640, ring: 470, step: 96, blk: [124, 168], gate: 3, dMin: 1700, dMax: 2400,
-             pass: 6, passW: 3, fall: 1.4, rise: 0.7, far: 5200, box: 120, boxW: 52, boxes: 5 }
+             pass: 6, passW: 3, fall: 1.4, rise: 0.7, far: 5200, box: 120, boxW: 52, boxes: 5 },
+    grid: { T: 110, g: 16, rodR: 470, rod: 36 }
   },
 
   reset: function (theme) {
@@ -710,31 +711,48 @@ var World = {
   },
 
   arenaMake: function (bd, px, py) {
-    var K = this.K.arena, A = bd.arena, s = this.arenaSpot(px, py), i;
+    var K = this.K.arena, A = bd.arena, AR = A.R || K.R, s = this.arenaSpot(px, py, AR * 1.15 + 40), i;
     var r = this.rng(A.seed, A.seed * 7 + 3);
     var ga = Math.atan2(py - s.y, px - s.x);
-    var a = { x: s.x, y: s.y, R: K.R, Rx: K.R * 1.15 + 40, ring: K.ring, id: bd.id, look: A.look, gateA: ga, st: 0,
+    var a = { x: s.x, y: s.y, R: AR, Rx: AR * 1.15 + 40, ring: A.ring || K.ring, id: bd.id, look: A.look, gateA: ga, st: 0,
       t0: Game.time, late: 0, isles: [], walls: [], gate: [], cover: [], boxes: [], props: [], boss: null };
-    a.isles.push({ x: s.x, y: s.y, r: K.R, main: 1 });
-    for (i = 0; i < 4; i++) {
-      var la = ga + Math.PI * (0.45 + (i >> 1) * 0.37) * (i % 2 ? -1 : 1) + (r() - 0.5) * 0.4;
-      a.isles.push({ x: s.x + Math.cos(la) * K.R * 0.55, y: s.y + Math.sin(la) * K.R * 0.55, r: K.R * (0.42 + r() * 0.12), main: 0 });
+    if (A.shut) a.shut = A.shut;
+    if (A.look === 'grid') this.gridIsles(a, A);
+    else {
+      a.isles.push({ x: s.x, y: s.y, r: K.R, main: 1 });
+      for (i = 0; i < 4; i++) {
+        var la = ga + Math.PI * (0.45 + (i >> 1) * 0.37) * (i % 2 ? -1 : 1) + (r() - 0.5) * 0.4;
+        a.isles.push({ x: s.x + Math.cos(la) * K.R * 0.55, y: s.y + Math.sin(la) * K.R * 0.55, r: K.R * (0.42 + r() * 0.12), main: 0 });
+      }
     }
-    var n = Math.round(Math.PI * 2 * K.ring / K.step), g2 = (K.gate - 1) / 2;
+    var n = Math.round(Math.PI * 2 * a.ring / K.step), g2 = (K.gate - 1) / 2;
     var f0 = r() * 6.28, f1 = r() * 6.28, f2 = r() * 6.28;
     for (i = 0; i < n; i++) {
       var t = i / n * Math.PI * 2, ang = ga + t;
-      var rr = K.ring + A.wob * (0.5 * Math.sin(t * 2 + f0) + 0.35 * Math.sin(t * 3 + f1) + 0.15 * Math.sin(t * 5 + f2));
+      var rr = a.ring + A.wob * (0.5 * Math.sin(t * 2 + f0) + 0.35 * Math.sin(t * 3 + f1) + 0.15 * Math.sin(t * 5 + f2));
       var bs = K.blk[0] + r() * (K.blk[1] - K.blk[0]), bx = s.x + Math.cos(ang) * rr, by = s.y + Math.sin(ang) * rr;
       var w = { x: bx - bs / 2, y: by - bs / 2, w: bs, h: bs, kind: 'cliff', look: A.look, ang: ang };
       if (i <= g2 || i >= n - g2) { w.kind = 'gate'; w.up = 0; a.gate.push(w); }
       else a.walls.push(w);
     }
-    for (i = 0; i < A.cover; i++) {
+    if (A.look === 'grid') {
+      var KG = this.K.grid;
+      a.rods = [];
+      for (i = 0; i < 4; i++) {
+        var ra = ga + Math.PI / 4 + i * Math.PI / 2, rx = s.x + Math.cos(ra) * KG.rodR, ry = s.y + Math.sin(ra) * KG.rodR;
+        a.cover.push({ x: rx - KG.rod / 2, y: ry - KG.rod / 2, w: KG.rod, h: KG.rod, kind: 'rod', n: i });
+        a.rods.push({ x: rx, y: ry, n: i });
+      }
+    }
+    for (i = 0; i < (A.look === 'grid' ? 0 : A.cover); i++) {
       var ca = ga + Math.PI * 2 * (i + 0.5) / A.cover + (r() - 0.5) * 0.5, cd = 210 + r() * 90;
+      if (A.look === 'atoll') ca = ga + (i % 2 ? -1 : 1) * (2.45 + (r() - 0.5) * 0.3);
       if (Math.abs(Math.atan2(Math.sin(ca - ga), Math.cos(ca - ga))) < 0.5) ca += 0.8;
       var cx = s.x + Math.cos(ca) * cd, cy = s.y + Math.sin(ca) * cd;
-      if (A.look === 'basalt') {
+      if (A.look === 'atoll') {
+        var as = 70 + r() * 26;
+        a.cover.push({ x: cx - as / 2, y: cy - as / 2, w: as, h: as, kind: 'cliff', look: A.look });
+      } else if (A.look === 'basalt') {
         var cs = 76 + r() * 30;
         a.cover.push({ x: cx - cs / 2, y: cy - cs / 2, w: cs, h: cs, kind: 'cliff', look: A.look });
       } else {
@@ -743,10 +761,18 @@ var World = {
       }
     }
     for (i = 0; i < 16; i++) {
-      var pa = ga + 0.4 + r() * (Math.PI * 2 - 0.8), pd = K.ring + 140 + r() * (K.R - K.ring - 170), kd = r();
+      var pa = ga + 0.4 + r() * (Math.PI * 2 - 0.8), pd = a.ring + 140 + r() * (a.R - a.ring - 170), kd = r();
       a.props.push({ k: kd < 0.45 ? 'palm' : (kd < 0.8 ? 'fern' : 'rock'), x: s.x + Math.cos(pa) * pd, y: s.y + Math.sin(pa) * pd,
         a: r() * 6.28, s: 0.85 + r() * 0.4, ci: r() });
     }
+    if (A.look === 'atoll') {
+      for (i = 0; i < 46; i++) {
+        var sa = r() * 6.28, out = i >= 30, sd = out ? K.ring + 110 + r() * (K.R - K.ring - 150) : 70 + r() * (K.ring - 170);
+        a.props.push({ k: r() < 0.5 ? 'star' : 'shell', x: s.x + Math.cos(sa) * sd, y: s.y + Math.sin(sa) * sd,
+          a: r() * 6.28, s: 0.8 + r() * 0.5, ci: r() });
+      }
+    }
+    if (A.look === 'grid') this.gridMap(a);
     this.arenas.push(a);
     for (var key in this.chunks) {
       var kk = key.split(':');
@@ -755,8 +781,152 @@ var World = {
     return a;
   },
 
-  arenaSpot: function (px, py) {
-    var K = this.K.arena, Rx = K.R * 1.15 + 40, b = this.block, best = null, bs = -1, i;
+  lagoon: function (px, py) {
+    var KK = Bosses.K.kraken, ring = KK.ring, Rx = ring + 200, K = this.K.arena, s = null, i, pass;
+    var a0 = Math.random() * Math.PI * 2, D = [400, 320, 480];
+    for (pass = 0; pass < 3 && !s; pass++) {
+      for (i = 0; i < 36 && !s; i++) {
+        var ang = a0 + (i % 12) / 12 * Math.PI * 2, d = D[Math.floor(i / 12)];
+        var x = px + Math.cos(ang) * d, y = py + Math.sin(ang) * d;
+        if (pass < 2 ? this.arenaClear(x, y, Rx, pass === 1) : !this.arenaHit(x, y, Rx)) s = { x: x, y: y };
+      }
+    }
+    if (!s) s = { x: px + Math.cos(a0) * D[0], y: py + Math.sin(a0) * D[0] };
+    var r = this.rng(KK.seed, Math.floor(Math.random() * 1e6));
+    var a = { x: s.x, y: s.y, R: ring + 120, Rx: Rx, ring: ring, id: 'kraken', look: 'reef', gateA: Math.atan2(py - s.y, px - s.x), st: 1,
+      t0: Game.time, late: 1, isles: [], walls: [], gate: [], cover: [], boxes: [], props: [], boss: null, rise: KK.reefRise, lagoon: true };
+    var n = Math.round(Math.PI * 2 * ring / K.step), f0 = r() * 6.28, f1 = r() * 6.28;
+    for (i = 0; i < n; i++) {
+      var t = i / n * Math.PI * 2, rr = ring + 40 * (0.6 * Math.sin(t * 3 + f0) + 0.4 * Math.sin(t * 5 + f1));
+      var bs = K.blk[0] + r() * (K.blk[1] - K.blk[0]), bx = s.x + Math.cos(t) * rr, by = s.y + Math.sin(t) * rr;
+      a.gate.push({ x: bx - bs / 2, y: by - bs / 2, w: bs, h: bs, kind: 'gate', look: 'reef', up: 0, ang: t });
+    }
+    this.arenas.push(a);
+    this.shut = a;
+    for (var key in this.chunks) {
+      var kk = key.split(':');
+      this.arenaStrip(this.chunks[key], +kk[0], +kk[1]);
+    }
+    return a;
+  },
+  arenaHit: function (x, y, Rx) {
+    for (var i = 0; i < this.arenas.length; i++) {
+      var o = this.arenas[i], rr = Rx + o.Rx + 60;
+      if (U.dist2(x, y, o.x, o.y) < rr * rr) return true;
+    }
+    return false;
+  },
+
+  gridIsles: function (a, A) {
+    var r = this.rng(A.seed * 3 + 11, A.seed + 5), L = [], i, j, ring = a.ring, Ri = ring - 120, T = this.K.grid.T;
+    var put = function (x, y, rr, k) { L.push({ x: x, y: y, r: rr, k: k }); };
+    var nb = Math.round(Math.PI * 2 * (ring + 70) / 185);
+    for (i = 0; i < nb; i++) {
+      var ba = (i + (r() - 0.5) * 0.3) / nb * Math.PI * 2, bd = ring + 70 + (r() - 0.5) * 24;
+      put(Math.cos(ba) * bd, Math.sin(ba) * bd, 200 + r() * 30, 'band');
+    }
+    for (i = 0; i < 4; i++) {
+      var la = Math.PI * (0.45 + (i >> 1) * 0.37) * (i % 2 ? -1 : 1) + (r() - 0.5) * 0.4;
+      put(Math.cos(la) * (ring + 160), Math.sin(la) * (ring + 160), 190 + r() * 50, 'band');
+    }
+    put(0, 0, 108, 'mid');
+    for (i = 0; i < 2; i++) { var ma = r() * 6.28; put(Math.cos(ma) * 92, Math.sin(ma) * 92, 50 + r() * 14, 'mid'); }
+    var nc = 6, a0 = r() * 6.28;
+    for (i = 0; i < nc; i++) {
+      var ca = a0 + i / nc * Math.PI * 2 + (r() - 0.5) * 0.5, cd = 230 + r() * 120;
+      var x = Math.cos(ca) * cd, y = Math.sin(ca) * cd, dir = ca + (r() < 0.5 ? 1 : -1) * Math.PI / 2, rr = 50 + r() * 34;
+      var steps = 3 + Math.floor(r() * 3);
+      for (j = 0; j < steps; j++) {
+        put(x, y, rr, 'cont');
+        var nr = 42 + r() * 40, nx, ny, nd, tries = 0;
+        dir += (r() - 0.5) * 1.4;
+        do {
+          nx = x + Math.cos(dir) * (rr + nr) * 0.6; ny = y + Math.sin(dir) * (rr + nr) * 0.6; nd = Math.sqrt(nx * nx + ny * ny);
+          if (nd < 200 || nd > Ri - 20) dir += 0.9;
+        } while ((nd < 200 || nd > Ri - 20) && ++tries < 6);
+        x = nx; y = ny; rr = nr;
+      }
+    }
+    for (i = 0; i < 6; i++) { var ia = r() * 6.28, id = 170 + r() * (Ri - 210); put(Math.cos(ia) * id, Math.sin(ia) * id, 24 + r() * 14, 'isl'); }
+    var fix = 0, m;
+    for (;;) {
+      m = this.gridScan(L, 0, 0, ring, true);
+      if (fix >= 24 || (m.maxW <= T && m.maxL <= T)) break;
+      fix++;
+      if (m.maxW > T) { put(m.wx, m.wy, 30 + r() * 10, 'isl'); continue; }
+      var best = null;
+      for (i = 0; i < L.length; i++) {
+        var q = L[i];
+        if (q.k === 'band' || q.k === 'mid') continue;
+        if ((q.x - m.lx) * (q.x - m.lx) + (q.y - m.ly) * (q.y - m.ly) < q.r * q.r && (!best || q.r > best.r)) best = q;
+      }
+      if (!best) break;
+      best.r *= 0.8;
+      if (best.r < 26) L.splice(L.indexOf(best), 1);
+    }
+    a.gridM = { maxW: Math.round(m.maxW), maxL: Math.round(m.maxL), land: +m.land.toFixed(2), p90W: Math.round(m.p90W), p90L: Math.round(m.p90L), n: L.length, fix: fix };
+    var c = Math.cos(a.gateA), sn = Math.sin(a.gateA);
+    for (i = 0; i < L.length; i++) {
+      var o = L[i];
+      a.isles.push({ x: a.x + o.x * c - o.y * sn, y: a.y + o.x * sn + o.y * c, r: o.r, main: i ? 0 : 1 });
+    }
+  },
+  gridScan: function (L, cx, cy, ring, stat) {
+    var g = this.K.grid.g, H = ring - 80, n = Math.ceil(2 * H / g), N = n * n, Ri = ring - 120, IN = ring - 90;
+    var ty = new Int8Array(N), dW = new Float32Array(N), dL = new Float32Array(N), i, j, k, BIG = 1e9;
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+      var x = -H + (i + 0.5) * g, y = -H + (j + 0.5) * g;
+      k = j * n + i;
+      ty[k] = x * x + y * y > IN * IN ? 0 : (this.inIsles(L, cx + x, cy + y, 0) ? 2 : 1);
+      dW[k] = ty[k] === 1 ? 0 : BIG;
+      dL[k] = ty[k] === 2 ? 0 : BIG;
+    }
+    var pass = function (D) {
+      var a = g, b = g * 1.4142, v;
+      for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+        k = j * n + i; v = D[k];
+        if (i > 0) v = Math.min(v, D[k - 1] + a);
+        if (j > 0) { v = Math.min(v, D[k - n] + a); if (i > 0) v = Math.min(v, D[k - n - 1] + b); if (i < n - 1) v = Math.min(v, D[k - n + 1] + b); }
+        D[k] = v;
+      }
+      for (j = n - 1; j >= 0; j--) for (i = n - 1; i >= 0; i--) {
+        k = j * n + i; v = D[k];
+        if (i < n - 1) v = Math.min(v, D[k + 1] + a);
+        if (j < n - 1) { v = Math.min(v, D[k + n] + a); if (i < n - 1) v = Math.min(v, D[k + n + 1] + b); if (i > 0) v = Math.min(v, D[k + n - 1] + b); }
+        D[k] = v;
+      }
+    };
+    pass(dW); pass(dL);
+    var o = { n: n, g: g, x0: cx - H, y0: cy - H, ty: ty, dW: dW, dL: dL };
+    if (!stat) return o;
+    var nl = 0, nn = 0, aw = [], al = [];
+    o.maxW = o.maxL = o.wx = o.wy = o.lx = o.ly = 0;
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+      var x2 = -H + (i + 0.5) * g, y2 = -H + (j + 0.5) * g, dd = x2 * x2 + y2 * y2;
+      k = j * n + i;
+      if (dd > Ri * Ri || dd < 90 * 90 || !ty[k]) continue;
+      nn++;
+      if (ty[k] === 2) { nl++; al.push(dW[k]); if (dW[k] > o.maxL) { o.maxL = dW[k]; o.lx = x2; o.ly = y2; } }
+      else { aw.push(dL[k]); if (dL[k] > o.maxW) { o.maxW = dL[k]; o.wx = x2; o.wy = y2; } }
+    }
+    aw.sort(function (p, q) { return p - q; }); al.sort(function (p, q) { return p - q; });
+    o.land = nl / (nn || 1); o.p90W = aw[Math.floor(aw.length * 0.9)] || 0; o.p90L = al[Math.floor(al.length * 0.9)] || 0;
+    return o;
+  },
+  gridMap: function (a) {
+    var G = a.grid = this.gridScan(a.isles, a.x, a.y, a.ring, false), deep = 26, Ri = a.ring - 130, Rb = 150, i, j;
+    G.pw = []; G.pl = [];
+    for (j = 0; j < G.n; j++) for (i = 0; i < G.n; i++) {
+      var k = j * G.n + i, x = G.x0 + (i + 0.5) * G.g, y = G.y0 + (j + 0.5) * G.g, d2 = U.dist2(x, y, a.x, a.y);
+      if (!G.ty[k] || d2 > Ri * Ri || d2 < Rb * Rb) continue;
+      if (G.ty[k] === 1 && G.dL[k] >= deep) G.pw.push(x, y);
+      else if (G.ty[k] === 2 && G.dW[k] >= deep) G.pl.push(x, y);
+    }
+  },
+
+  arenaSpot: function (px, py, Rx) {
+    var K = this.K.arena, b = this.block, best = null, bs = -1, i;
+    Rx = Rx || K.R * 1.15 + 40;
     var d0 = Math.max(K.dMin, Game.viewRadius() + Rx + 150), seen = [];
     for (var k in this.seen) { var q = k.split(':'); seen.push((+q[0] + 0.5) * b, (+q[1] + 0.5) * b); }
     for (var pass = 0; pass < 4 && !best; pass++) {
@@ -813,7 +983,7 @@ var World = {
       var a = this.arenas[i], rr = radius + a.Rx;
       if (U.dist2(x, y, a.x, a.y) > rr * rr) continue;
       for (j = 0; j < a.isles.length; j++) this.isles.push(a.isles[j]);
-      this.isleSets.push(a.isles);
+      if (a.isles.length) this.isleSets.push(a.isles);
       for (j = 0; j < a.walls.length; j++) N.push(a.walls[j]);
       for (j = 0; j < a.cover.length; j++) N.push(a.cover[j]);
       for (j = 0; j < a.boxes.length; j++) N.push(a.boxes[j]);
@@ -1048,6 +1218,7 @@ var World = {
     }
     if (p && p.alive && U.dist2(c.x, c.y, p.x, p.y) < R * R * 0.4) p.hurt(p.st.maxHp * 0.12);
     this.igniteNear(c.x, c.y, R * 0.8);
+    if (Bosses.oils.length) Bosses.oilBlast(c.x, c.y, R * 0.8);
   },
 
   igniteNear: function (x, y, rad) {
@@ -1087,7 +1258,8 @@ var World = {
     blocks: ['#4d4b47', '#7f7c74', '#9a978f'], tower: ['#4a3e34', '#6b4f33', '#8a6a45'],
     mast: ['#7a3424', '#cfc8b4', '#a8402c'], cont: ['#4a2a22', '#7a3424', '#a0503a'],
     hulk: ['#3a2a24', '#5a3a2c', '#8a4a2a'],
-    cliff: ['#3f474c', '#6f7b80', '#87939a'], gate: ['#5a4a38', '#8a7a64', '#b39a78']
+    cliff: ['#3f474c', '#6f7b80', '#87939a'], gate: ['#5a4a38', '#8a7a64', '#b39a78'],
+    rod: ['#5f5c56', '#e8c22a', '#16161a']
   },
 
   draw: function (ctx) {
@@ -1116,6 +1288,14 @@ var World = {
       ctx.fillStyle = '#7fb3c2';
       ctx.fillRect(w.x + 4, w.y + 11, 3, 3);
       ctx.fillRect(w.x + w.w - 7, w.y + 11, 3, 3);
+      if (w.kind === 'rod') {
+        var rcx = w.x + w.w / 2, rcy = w.y + w.h / 2;
+        GlowCache.draw(ctx, 'rgba(154,132,255,.55)', rcx, rcy - 6, 26, 0.7 + 0.3 * Math.sin((Game.time || 0) * 6 + w.n));
+        ctx.fillStyle = '#9aa0a8';
+        ctx.beginPath(); ctx.arc(rcx, rcy - 4, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9a84ff';
+        ctx.beginPath(); ctx.arc(rcx, rcy - 6, 4, 0, Math.PI * 2); ctx.fill();
+      }
     }
     var tm = Game.time || 0;
     for (i = 0; i < this.lights.length; i++) {

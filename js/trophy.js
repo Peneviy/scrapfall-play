@@ -46,7 +46,25 @@ var Trophy = {
       en: { n: 'ABYSS', d: 'Every 8 seconds a column bursts up where enemies are thickest: damage and stun' } },
     { id: 'tr_murena', boss: 'murena', ic: '§',
       ru: { n: 'УГОРЬ', d: 'Железный угорь плывёт рядом, бросается на ближайших врагов и кусает всех на пути туда и обратно' },
-      en: { n: 'EEL', d: 'An iron eel swims next to you, lunges at nearby enemies and bites everyone on its way there and back' } }
+      en: { n: 'EEL', d: 'An iron eel swims next to you, lunges at nearby enemies and bites everyone on its way there and back' } },
+    { id: 'tr_cachalot', boss: 'cachalot', ic: '◎',
+      ru: { n: 'СОНАР', d: 'Раз в 6 секунд пинг метит врагов вокруг: по меченым урон +30% на 3 секунды' },
+      en: { n: 'SONAR', d: 'Every 6 seconds a ping marks enemies around you: marked ones take +30% damage for 3 seconds' } },
+    { id: 'tr_hermit', boss: 'hermit', ic: '◈',
+      ru: { n: 'ПАНЦИРЬ', d: 'Раз в 20 секунд на машине нарастает панцирь: берёт один удар целиком и разлетается осколками по врагам рядом' },
+      en: { n: 'SHELL', d: 'Every 20 seconds a shell grows on your car: it takes one hit in full and bursts into shards that hit nearby enemies' } },
+    { id: 'tr_squall', boss: 'squall', ic: '⇶',
+      ru: { n: 'ПОПУТНЫЙ', d: 'Попутный ветер: на воде твои пули летят на 25% дальше и быстрее' },
+      en: { n: 'TAILWIND', d: 'A tailwind: on water your bullets fly 25% farther and faster' } },
+    { id: 'tr_tanker', boss: 'tanker', ic: '♨',
+      ru: { n: 'ФАКЕЛ', d: 'Машина оставляет за собой горючий след на 2 секунды: твои взрывы его поджигают, огонь бежит по следу и жжёт врагов' },
+      en: { n: 'FLARE', d: 'Your car leaves a flammable trail that lasts 2 seconds: your explosions ignite it, and the fire runs along the trail burning enemies' } },
+    { id: 'tr_stormer', boss: 'stormer', ic: '⚡',
+      ru: { n: 'ГРОМООТВОД', d: 'Постой на месте секунду - машина заряжается и раз в 3 секунды бьёт разрядом всех врагов вокруг' },
+      en: { n: 'LIGHTNING ROD', d: 'Stand still for a second - your car charges up and every 3 seconds zaps all enemies around it' } },
+    { id: 'tr_kraken', boss: 'kraken', ic: '∿',
+      ru: { n: 'ЩУПАЛЬЦЕ', d: 'Раз в 10 секунд рядом с машиной встаёт твоё щупальце и 5 секунд хлещет врагов вокруг' },
+      en: { n: 'TENTACLE', d: 'Every 10 seconds your own tentacle rises next to the car and lashes nearby enemies for 5 seconds' } }
   ],
 
   N: {
@@ -64,15 +82,21 @@ var Trophy = {
     watch: { cd: 12, life: 8, off: 90, r: 120, spin: 5, tick: 0.25, dmg: 26, cap: 2 },
     cannon: { cd: 7, n: 6, gap: 0.14, range: 560, sp: 820, r: 50, dmg: 32 },
     abyss: { cd: 8, range: 520, r: 110, tell: 0.6, dmg: 70, frz: 1.2, up: 0.7 },
-    eel: { cd: 1.3, range: 340, over: 70, sp: 950, back: 560, swim: 420, w: 14, dmg: 55, orbit: 70, segs: 7, gap: 10 }
+    eel: { cd: 1.3, range: 340, over: 70, sp: 950, back: 560, swim: 420, w: 14, dmg: 55, orbit: 70, segs: 7, gap: 10 },
+    sonar: { cd: 6, r: 500, t: 3, k: 1.3, sp: 900 },
+    shell: { cd: 20, r: 140, dmg: 60 },
+    tail: { k: 1.25 },
+    torch: { every: 0.12, step: 18, r: 22, life: 2, burn: 1.5, dmg: 16, max: 20 },
+    rod: { still: 1, cd: 3, r: 150, dmg: 80, v: 30 },
+    tent: { cd: 10, life: 5, off: 80, len: 240, w: 46, rise: 0.4, tell: 0.35, gap: 0.5, dmg: 90, boss: 0.6, knock: 24, first: 3 }
   },
 
-  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [],
+  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [], sonars: [], zaps: [], tents: [],
   chillN: 0,
   reset: function () {
     this.mines.length = 0; this.posts.length = 0; this.spears.length = 0;
     this.drones.length = 0; this.chills.length = 0; this.drops.length = 0; this.watch.length = 0;
-    this.shells.length = 0; this.pits.length = 0; this.eels.length = 0;
+    this.shells.length = 0; this.pits.length = 0; this.eels.length = 0; this.sonars.length = 0; this.zaps.length = 0; this.tents.length = 0;
   },
 
   byBoss: function (b) {
@@ -118,7 +142,7 @@ var Trophy = {
 
   state: function (p) {
     return p.trs || (p.trs = { salvo: 2, mine: 1, post: 1.5, chill: 2, spear: 1.5, beamA: 0, beamT: 0, cargo: 2, watch: 1.5,
-      cannon: 2, can: 0, canT: 0, abyss: 2.5,
+      cannon: 2, can: 0, canT: 0, abyss: 2.5, sonar: 2, hsh: 0,
       dashN: 0, dashing: false, hit: [], hx: 1, hy: 0, da: 0, drT: 0, drHit: 0 });
   },
 
@@ -155,6 +179,14 @@ var Trophy = {
     }
     if (tr.lancer && (s.spear -= dt) <= 0) { s.spear = this.throwSpear(p) ? N.spear.cd : 1; }
     if (tr.warden) this.beam(p, s, dt, k);
+    if (tr.cachalot && (s.sonar = (s.sonar === undefined ? 2 : s.sonar) - dt) <= 0) { s.sonar = N.sonar.cd; this.sonar(p); }
+    if (this.sonars.length) this.stepSonar(dt);
+    if (tr.tanker) this.torchTrail(p, s, dt);
+    if (tr.stormer) this.rodStep(p, s, dt, k);
+    if (this.zaps.length) this.stepZaps(dt);
+    if (tr.kraken && (s.tent = (s.tent === undefined ? N.tent.first : s.tent) - dt) <= 0) { s.tent = N.tent.cd; this.raiseTent(p, s); }
+    if (this.tents.length) this.stepTents(dt, k);
+    if (tr.hermit && s.hsh > 0) s.hsh -= dt;
     if (tr.crane && (s.cargo -= dt) <= 0) s.cargo = this.dropCargo(p) ? N.cargo.cd : 1;
     if (tr.beacon && (s.watch -= dt) <= 0) { s.watch = N.watch.cd; this.plantWatch(p, s); }
     if (this.drops.length) this.stepDrops(dt, k);
@@ -472,6 +504,127 @@ var Trophy = {
     }
   },
 
+  torchTrail: function (p, s, dt) {
+    var N = this.N.torch;
+    if ((s.tt = (s.tt || 0) - dt) > 0 || p.dashT > 0) return;
+    s.tt = N.every;
+    var bx = p.x - s.hx * p.r * 0.9, by = p.y - s.hy * p.r * 0.9;
+    if (s.tx !== undefined && U.dist2(bx, by, s.tx, s.ty) < N.step * N.step) return;
+    s.tx = bx; s.ty = by;
+    var o = Bosses.oilAdd(null, bx, by, N.r, Math.atan2(s.hy, s.hx), true);
+    o.g0 = 0.7; o.gT = 0.35; o.creep = 0.1; o.r = o.R * o.g0;
+  },
+
+  sonar: function (p) {
+    this.sonars.push({ x: p.x, y: p.y, r: 0 });
+    Snd.play('sonar');
+  },
+  stepSonar: function (dt) {
+    var N = this.N.sonar, list = Game.enemies;
+    for (var i = this.sonars.length - 1; i >= 0; i--) {
+      var w = this.sonars[i], r0 = w.r;
+      w.r = Math.min(N.r, w.r + N.sp * dt);
+      for (var j = 0; j < list.length; j++) {
+        var o = list[j];
+        if (o.dead || o.sub) continue;
+        var d2 = U.dist2(w.x, w.y, o.x, o.y);
+        if (d2 >= r0 * r0 && d2 < w.r * w.r) o.sonU = Game.time + N.t;
+      }
+      if (w.r >= N.r) this.sonars.splice(i, 1);
+    }
+  },
+
+  rodStep: function (p, s, dt, k) {
+    var N = this.N.rod, dx = p.x - (s.rx === undefined ? p.x : s.rx), dy = p.y - (s.ry === undefined ? p.y : s.ry);
+    s.rx = p.x; s.ry = p.y;
+    if (dx * dx + dy * dy > N.v * N.v * dt * dt || p.dashT > 0) { s.rodS = 0; s.rodT = 0; return; }
+    s.rodS = (s.rodS || 0) + dt;
+    if (s.rodS < N.still || (s.rodT = (s.rodT || 0) - dt) > 0) return;
+    s.rodT = N.cd;
+    var near = this._near || (this._near = []), n = 0;
+    Game.grid.query(p.x, p.y, N.r + 40, near);
+    for (var i = 0; i < near.length; i++) {
+      var e = near[i];
+      if (e.dead || e.zz || U.dist2(p.x, p.y, e.x, e.y) > (N.r + e.r) * (N.r + e.r)) continue;
+      Enemies.damage(e, N.dmg * k, false, p.x, p.y, 30);
+      if (n++ < 8) this.zaps.push({ x0: p.x, y0: p.y, x1: e.x, y1: e.y, t: 0.22, sd: Math.random() * 1000 });
+    }
+    FX.ring(p.x, p.y, p.r, p.r + N.r, '#9a84ff', 0.3, 4);
+    FX.burst(p.x, p.y, 14, '#efe8ff', 260, 0.4, 3);
+    Snd.play('rodZap');
+  },
+  stepZaps: function (dt) {
+    for (var i = this.zaps.length - 1; i >= 0; i--) if ((this.zaps[i].t -= dt) <= 0) this.zaps.splice(i, 1);
+  },
+  raiseTent: function (p, s) {
+    var N = this.N.tent, sd = Math.random() < 0.5 ? -1 : 1, x = p.x - s.hy * N.off * sd, y = p.y + s.hx * N.off * sd;
+    this.tents.push({ x: x, y: y, a: Math.atan2(s.hy, s.hx), l: 0, h: 0, t: N.life, st: 0, kt: N.rise, sa: 0, wv: Math.random() * 6.28 });
+    FX.ring(x, y, 6, 70, '#e8fbff', 0.5, 3, true);
+    FX.burst(x, y, 12, '#e8fbff', 200, 0.5, 3);
+    Snd.play('krTent');
+  },
+  stepTents: function (dt, k) {
+    var N = this.N.tent, list = Game.enemies, i, j;
+    for (i = this.tents.length - 1; i >= 0; i--) {
+      var c = this.tents[i], want = N.len, hw = 0.15;
+      if ((c.t -= dt) <= 0) { FX.burst(c.x, c.y, 10, '#e8fbff', 180, 0.4, 3); this.tents.splice(i, 1); continue; }
+      c.kt -= dt;
+      if (c.st === 0) { want = N.len * 0.7; if (c.kt <= 0) c.st = 1; }
+      else if (c.st === 1) {
+        var best = null, bd = (N.len + 30) * (N.len + 30);
+        for (j = 0; j < list.length; j++) {
+          var o = list[j];
+          if (o.dead || o.zz || o.sub || o.inv) continue;
+          var q = U.dist2(c.x, c.y, o.x, o.y);
+          if (q < bd) { bd = q; best = o; }
+        }
+        want = N.len * 0.8;
+        c.a = U.turn(c.a, c.a + 0.6 * Math.sin(Game.time * 1.4 + c.wv) * dt * 3, 3 * dt);
+        if (best) { c.st = 2; c.kt = N.tell; c.sa = U.angleTo(c.x, c.y, best.x, best.y); }
+      } else if (c.st === 2) {
+        c.a = U.turn(c.a, c.sa, 12 * dt); hw = 1;
+        if (c.kt <= 0) {
+          var ca = Math.cos(c.sa), sa = Math.sin(c.sa);
+          for (j = 0; j < list.length; j++) {
+            var e = list[j];
+            if (e.dead || e.zz || e.sub) continue;
+            var dx = e.x - c.x, dy = e.y - c.y, al = dx * ca + dy * sa, pp = -dx * sa + dy * ca;
+            if (al < -e.r || al > N.len + e.r || Math.abs(pp) > N.w / 2 + e.r) continue;
+            Enemies.damage(e, N.dmg * k * (e.boss ? N.boss : 1), false, c.x, c.y, N.knock);
+          }
+          for (j = 0; j < 3; j++) FX.ring(c.x + ca * N.len * (0.35 + j * 0.3), c.y + sa * N.len * (0.35 + j * 0.3), 6, 40, '#e8fbff', 0.35, 3, true);
+          FX.shake(3);
+          Snd.play('krSlam');
+          c.a = c.sa; c.h = 0; c.st = 3; c.kt = N.gap;
+        }
+      } else if (c.kt <= 0) c.st = 1;
+      if (c.st === 3) hw = 0;
+      if (c.t < 0.4) want = N.len * c.t / 0.4;
+      c.l += (want - c.l) * Math.min(1, dt * (c.st === 0 ? 8 : 6));
+      c.h += (hw - c.h) * Math.min(1, dt * (c.st === 2 ? 14 : 6));
+    }
+  },
+  rodK: function (p) { var s = p.trs; return s && s.rodS ? Math.min(1, s.rodS / this.N.rod.still) : 0; },
+
+  shellHit: function (p) {
+    var s = this.state(p), N = this.N.shell, near = this._near || (this._near = []), k = p.st.dmg * p.st.tech;
+    if (s.hsh > 0) return false;
+    s.hsh = N.cd;
+    p.inv = CFG.player.iframes;
+    Game.grid.query(p.x, p.y, N.r + 40, near);
+    for (var i = 0; i < near.length; i++) {
+      var e = near[i];
+      if (e.dead || e.zz || U.dist2(p.x, p.y, e.x, e.y) > (N.r + e.r) * (N.r + e.r)) continue;
+      Enemies.damage(e, N.dmg * k, false, p.x, p.y, 20);
+    }
+    FX.burst(p.x, p.y, 22, '#9fd8ff', 300, 0.6, 5);
+    FX.burst(p.x, p.y, 10, '#c0562e', 240, 0.5, 4);
+    FX.ring(p.x, p.y, p.r, p.r + N.r, '#9fd8ff', 0.35, 4);
+    FX.shake(5);
+    Snd.play('crack');
+    return true;
+  },
+
   stepEels: function (p, dt, k) {
     var N = this.N.eel, near = this._near || (this._near = []);
     for (var i = 0; i < this.eels.length; i++) {
@@ -605,6 +758,73 @@ var Trophy = {
     var p = Game.player, i, N = this.N;
     if (!p || !p.trN) return;
     ctx.save();
+    if (p.tr.hermit && p.trs && !(p.trs.hsh > 0)) {
+      ctx.strokeStyle = '#9fd8ff'; ctx.lineWidth = 3; ctx.globalAlpha = 0.75 + 0.2 * Math.sin(Game.time * 5);
+      ctx.beginPath();
+      for (i = 0; i <= 6; i++) { var ha = i / 6 * Math.PI * 2, hr = p.r + 12; if (i) ctx.lineTo(p.x + Math.cos(ha) * hr, p.y + Math.sin(ha) * hr); else ctx.moveTo(p.x + hr, p.y); }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (p.tr.stormer && p.alive) {
+      var rk = this.rodK(p);
+      if (rk > 0) {
+        ctx.strokeStyle = '#9a84ff'; ctx.lineWidth = 3; ctx.globalAlpha = rk < 1 ? 0.6 : 0.6 + 0.35 * (Math.sin(Game.time * 31) > 0 ? 1 : 0);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rk); ctx.stroke();
+      }
+    }
+    for (i = 0; i < this.tents.length; i++) {
+      var tc2 = this.tents[i], tpx = tc2.x, tpy = tc2.y;
+      ctx.strokeStyle = this.col; ctx.lineWidth = 3; ctx.globalAlpha = 0.6;
+      ctx.beginPath(); ctx.arc(tc2.x, tc2.y, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineCap = 'round';
+      for (var tj = 1; tj <= 8; tj++) {
+        var tf = tj / 8, twb = 0.08 * tc2.l * Math.sin(tf * 5 - Game.time * 2.2 + tc2.wv) * tf;
+        var tx = tc2.x + Math.cos(tc2.a) * tc2.l * tf - Math.sin(tc2.a) * twb, ty = tc2.y + Math.sin(tc2.a) * tc2.l * tf + Math.cos(tc2.a) * twb - tc2.h * 50 * Math.sin(tf * Math.PI * 0.6);
+        ctx.strokeStyle = tc2.st === 2 ? '#f0b8ff' : '#8a4fa8'; ctx.lineWidth = 24 * (1 - 0.7 * tf) + 2;
+        ctx.beginPath(); ctx.moveTo(tpx, tpy); ctx.lineTo(tx, ty); ctx.stroke();
+        if (tj % 2 === 0) { ctx.fillStyle = this.col; ctx.beginPath(); ctx.arc(tx, ty, 3, 0, Math.PI * 2); ctx.fill(); }
+        tpx = tx; tpy = ty;
+      }
+    }
+    if (this.zaps.length) {
+      ctx.strokeStyle = '#efe8ff'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+      for (i = 0; i < this.zaps.length; i++) {
+        var zp = this.zaps[i], zo = Bosses.boltPath(zp.x0, zp.y0, zp.x1, zp.y1, zp.sd + Math.floor(Game.time / 0.05), 0.08, 0).p;
+        ctx.globalAlpha = Math.min(1, zp.t / 0.12);
+        ctx.beginPath();
+        for (var zj = 0; zj < zo.length; zj += 3) { if (zj) ctx.lineTo(zo[zj], zo[zj + 1]); else ctx.moveTo(zo[zj], zo[zj + 1]); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (p.tr.squall && World.sea && p.alive && !World.land(p.x, p.y, 0)) {
+      var tc = Math.cos(p.ang), ts = Math.sin(p.ang);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+      for (i = 0; i < 3; i++) {
+        var tf = (Game.time * 1.6 + i / 3) % 1, to = (i - 1) * p.r * 0.9, td = p.r * 0.4 + tf * p.r * 2.4;
+        ctx.globalAlpha = 0.6 * Math.sin(tf * Math.PI);
+        ctx.beginPath();
+        ctx.moveTo(p.x + tc * td - ts * to, p.y + ts * td + tc * to);
+        ctx.lineTo(p.x + tc * (td + 18) - ts * to, p.y + ts * (td + 18) + tc * to);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (p.tr.cachalot) {
+      ctx.strokeStyle = '#ff5ad1'; ctx.lineWidth = 3;
+      for (i = 0; i < this.sonars.length; i++) {
+        var sw = this.sonars[i];
+        ctx.globalAlpha = 0.8 * (1 - sw.r / N.sonar.r);
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.85; ctx.lineWidth = 2;
+      for (i = 0; i < Game.enemies.length; i++) {
+        var so = Game.enemies[i];
+        if (so.dead || !(so.sonU > Game.time)) continue;
+        ctx.beginPath(); ctx.arc(so.x, so.y, so.r + 7, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
     if (p.tr.driller && p.trs) {
       var dc = Math.cos(p.trs.da), dsn = Math.sin(p.trs.da), bx = p.x + dc * p.r * 0.85, by = p.y + dsn * p.r * 0.85;
       ctx.fillStyle = p.trs.drHit > 0 ? '#ffe0c0' : '#aab2ba';

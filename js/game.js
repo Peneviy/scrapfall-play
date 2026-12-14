@@ -248,7 +248,7 @@ var Game = {
     var A = CFG.boss.aim, p = this.player;
     if (!A || this.time % A.cyc >= A.cyc * A.share) return null;
     var b = this.activeBoss();
-    if (!b || b.state !== 'fight' || b.zz || b.inv) return null;
+    if (!b || b.state !== 'fight' || b.zz || b.inv || b.krSub) return null;
     return U.dist2(p.x, p.y, b.x, b.y) < rg * rg ? b : null;
   },
 
@@ -275,6 +275,9 @@ var Game = {
       if (e.pylon) d *= 0.36;
       else if (e.openT > 0 && e.openK > 1) d *= 0.25;
       else if (e.def.medic) d *= 0.49;
+      else if (e.def.hshell) d *= Bosses.K.hermit.aimK;
+      else if (e.krSub) d *= Bosses.K.kraken.aimK;
+      else if (e.def.kt && e.kr && !e.kr.krSub) d *= Bosses.K.kraken.tAim;
       if (d < bd && e.lk && e.lk.st === 2 && e.type === 'shellback' && Enemies.ropeBlock(x, y, e.x, e.y)) continue;
       if (d < bd) { bd = d; best = e; }
     }
@@ -639,6 +642,8 @@ var Game = {
 
     this.drawFloor(ctx);
     World.draw(ctx);
+    if (Bosses.oils.length) Bosses.oilDraw(ctx);
+    if (Bosses.zaps.length || Bosses.mats.length) Bosses.stormFloor(ctx);
     this.drawClouds(ctx);
     this.drawDrops(ctx);
     this.drawPickups(ctx);
@@ -883,7 +888,7 @@ var Game = {
     ctx.restore();
   },
 
-  _obIds: ['mute', 'frz', 'slow', 'net', 'zap', 'hook', 'harp', 'fire', 'jam', 'acid'],
+  _obIds: ['mute', 'frz', 'slow', 'net', 'zap', 'hook', 'harp', 'fire', 'oil', 'jam', 'acid'],
   overBars: function (ctx, p, x, y, w, label) {
     var dmax = Spells.dashMax(p), cd = Spells.dashCd(p) || 1, i;
     var dn = (p.dashCdT <= 0 ? 1 : 0) + (dmax > 1 ? p.dashQ : 0);

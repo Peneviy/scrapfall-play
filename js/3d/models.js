@@ -360,6 +360,9 @@ var Models = {
         add(C(0.36, 0.3, 0.72, 10), body, 0.04, 2.95, 0, 0, 0, HALF);
         add(C(0.38, 0.38, 0.06, 10), '#2a2a2e', 0.4, 2.95, 0, 0, 0, HALF);
         add(C(0.31, 0.31, 0.04, 10), trim, 0.44, 2.95, 0, 0, 0, HALF, 1, 1, 1, 'glow');
+      } else if (d.hshell) {
+        M.shellParts(add, d.hshell, 1.5, 0, d.hshell === 'barrel' ? 0.84 : (d.hshell === 'bell' ? 0.6 : 0.7), 0);
+        if (d.hshell === 'barrel') add(B(1.6, 0.05, 0.5), '#b39468', 0, 0.02, 0);
       } else if (type === 'dummy') {
         var tilt = 0.6, ny = Math.sin(tilt), nz = Math.cos(tilt), cy0 = 1.62;
         var disc = function (r, col, k, lit) {
@@ -1390,6 +1393,218 @@ var Models = {
         }
         for (var mc = 0; mc < 3; mc++) add(K(0.06, 0.34 - mc * 0.06, 4), dark, -0.02 - mc * 0.2, 0.82 - mc * 0.03, 0, 0, 0, 0.35);
         add(C(0.4, 0.4, 0.14, 8), metal, -0.5, 0.4, 0, 0, 0, HALF);
+      } else if (bd.id === 'cachalot') {
+        var d2 = M.shade(body, 0.75), l2 = M.shade(body, 1.3);
+        add(B(1.5, 1.0, 1.0), body, 0.9, 0.62, 0);
+        add(B(1.42, 0.08, 0.92), l2, 0.9, 1.14, 0);
+        add(B(0.1, 0.92, 0.92), metal, 1.67, 0.62, 0);
+        for (var ci = 0; ci < 3; ci++) add(B(0.05, 1.02, 1.03), dark, 0.35 + ci * 0.45, 0.62, 0);
+        for (var cr = 0; cr < 4; cr++) for (var cz = -1; cz <= 1; cz += 2) add(S(0.035, 4, 3), metal, 0.25 + cr * 0.45, 1.0, cz * 0.51);
+        add(T(0.26, 0.05, 6, 18), trim, 1.73, 0.68, 0, 0, HALF, 0, 1, 1, 1, g);
+        add(S(0.13, 8, 6), trim, 1.72, 0.68, 0, 0, 0, 0, 0.6, 1, 1, g);
+        add(T(0.42, 0.025, 4, 18), trim, 1.73, 0.68, 0, 0, HALF, 0, 1, 1, 1, g);
+        add(B(1.45, 0.12, 0.32), d2, 0.85, 0.08, 0, 0, 0, -0.06);
+        for (var ct = 0; ct < 6; ct++) for (var tz = -1; tz <= 1; tz += 2) add(K(0.035, 0.14, 3), '#d8d2c0', 0.35 + ct * 0.2, 0.2, tz * 0.12);
+        add(C(0.38, 0.55, 1.6, 12), body, -0.6, 0.55, 0, 0, 0, HALF);
+        for (var cb = 0; cb < 3; cb++) add(T(0.5 - cb * 0.05, 0.03, 4, 14), dark, -0.15 - cb * 0.45, 0.55, 0, 0, HALF, 0);
+        add(C(0.2, 0.38, 0.8, 10), body, -1.75, 0.5, 0, 0, 0, HALF);
+        add(B(0.4, 0.07, 1.4), d2, -2.25, 0.5, 0);
+        add(K(0.2, 0.4, 4), d2, -2.25, 0.5, 0.75, HALF, 0, 0, 1, 1, 0.4);
+        add(K(0.2, 0.4, 4), d2, -2.25, 0.5, -0.75, -HALF, 0, 0, 1, 1, 0.4);
+        for (var ck = 0; ck < 4; ck++) add(B(0.16, 0.12, 0.2), l2, -0.5 - ck * 0.38, 1.02 - ck * 0.08, 0);
+        add(C(0.07, 0.09, 0.26, 6), metal, 1.4, 1.25, -0.25);
+        add(S(0.05, 5, 4), trim, 1.4, 1.4, -0.25, 0, 0, 0, 1, 1, 1, g);
+        add(B(0.3, 0.02, 0.22), '#d8d2c0', -0.3, 0.86, 0.47, 0.5);
+        for (var ce = -1; ce <= 1; ce += 2) {
+          add(S(0.07, 6, 4), trim, 0.55, 0.42, ce * 0.51, 0, 0, 0, 1, 1, 1, g);
+          add(B(0.55, 0.05, 0.28), d2, 0.25, 0.22, ce * 0.6, 0.3 * ce, -0.5 * ce, -0.2);
+        }
+      } else if (bd.id === 'squall') {
+        var sq = function (rb, rt, n, hex, x0, y0, z0, x1, y1, z1) {
+          var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          var qq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
+          var ee = new THREE.Euler().setFromQuaternion(qq);
+          add(C(rt, rb, L, n), hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, ee.x, ee.y, ee.z);
+        };
+        var pt = '#2f6fa8', sd = M.shade(body, 0.7);
+        for (var ss = -1; ss <= 1; ss += 2) {
+          add(C(0.27, 0.27, 2.3, 10), pt, -0.1, 0.27, ss * 0.58, 0, 0, HALF);
+          add(K(0.27, 0.5, 10), pt, 1.3, 0.27, ss * 0.58, 0, 0, -HALF);
+          add(B(2.2, 0.04, 0.06), trim, -0.1, 0.42, ss * 0.86, 0, 0, 0, 1, 1, 1, g);
+          add(B(2.3, 0.08, 0.08), dark, -0.1, 0.06, ss * 0.84);
+        }
+        add(B(2.0, 0.1, 1.35), body, -0.1, 0.55, 0);
+        add(B(1.2, 0.22, 0.9), M.shade(body, 0.85), 0.2, 0.7, 0);
+        add(B(0.5, 0.18, 0.6), M.shade(body, 0.92), 0.25, 0.9, 0);
+        add(B(0.12, 0.55, 1.55), steel, 1.2, 0.5, 0, 0, 0, 0.35);
+        add(B(0.05, 0.08, 1.4), trim, 1.29, 0.74, 0, 0, 0, 0.35, 1, 1, 1, g);
+        for (var rv = 0; rv < 5; rv++) add(S(0.03, 4, 3), metal, 1.27, 0.42, -0.6 + rv * 0.3);
+        add(S(0.24, 8, 6), metal, 0.45, 1.06, 0);
+        add(B(0.08, 0.08, 0.28), trim, 0.66, 1.1, 0, 0, 0, 0, 1, 1, 1, g);
+        add(C(0.02, 0.02, 0.3, 4), dark, 0.38, 1.38, 0.12);
+        add(S(0.035, 4, 3), trim, 0.38, 1.54, 0.12, 0, 0, 0, 1, 1, 1, g);
+        for (var f = -1; f <= 1; f += 2) {
+          var fz = f * M.SQ_FAN[2], fx = -0.9, fy = M.SQ_FAN[1];
+          add(T(0.6, 0.05, 4, 18), metal, fx, fy, fz, 0, HALF, 0);
+          add(T(0.3, 0.025, 4, 14), metal, fx - 0.05, fy, fz, 0, HALF, 0);
+          for (var sp2 = 0; sp2 < 4; sp2++) add(B(0.03, 1.2, 0.03), dark, fx - 0.06, fy, fz, sp2 * Math.PI / 4, 0, 0);
+          add(C(0.1, 0.12, 0.3, 8), steel, fx + 0.18, fy, fz, 0, 0, HALF);
+          sq(0.04, 0.04, 5, steel, fx + 0.1, 0.6, fz, fx + 0.12, fy - 0.2, fz);
+          sq(0.03, 0.03, 5, steel, fx + 0.45, 0.6, fz * 0.6, fx + 0.15, fy, fz);
+          add(S(0.05, 5, 4), trim, fx + 0.34, fy, fz, 0, 0, 0, 1, 1, 1, g);
+        }
+        for (var rd = -1; rd <= 1; rd++) add(B(0.28, 0.62, 0.04), sd, -1.45, 1.05, rd * 0.35);
+        add(B(0.3, 0.06, 0.9), sd, -1.4, 0.72, 0);
+      } else if (bd.id === 'tanker') {
+        var thull = function (len, hw, x, bow, h, side, deck, y0) {
+          var R = hw / 0.866, bz = bow / (1.5 * R), x1 = x + len / 2;
+          add(B(len, h, hw * 2), side, x, y0 + h / 2, 0);
+          add(C(R, R, h, 3), side, x1 + bow / 3, y0 + h / 2, 0, 0, HALF, 0, 1, 1, bz);
+          if (deck) {
+            add(B(len - 0.06, 0.05, hw * 2 - 0.12), deck, x, y0 + h + 0.02, 0);
+            add(C(R * 0.84, R * 0.84, 0.05, 3), deck, x1 - 0.03 + bow * 0.84 / 3, y0 + h + 0.02, 0, 0, HALF, 0, 1, 1, bz);
+          }
+        };
+        var tseg = function (rb, rt, n, hex, x0, y0, z0, x1, y1, z1) {
+          var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          var qq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
+          var ee = new THREE.Euler().setFromQuaternion(qq);
+          add(C(rt, rb, L, n), hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, ee.x, ee.y, ee.z);
+        };
+        var white = '#e8e2d4';
+        thull(3.4, 0.52, -0.15, 0.75, 0.26, body, null, 0);
+        thull(3.4, 0.52, -0.15, 0.75, 0.3, '#26262a', '#3f6a3a', 0.26);
+        for (var ts = -1; ts <= 1; ts += 2) {
+          add(C(0.03, 0.03, 3.2, 6), metal, -0.1, 0.65, ts * 0.16, 0, 0, HALF);
+          for (var th = 0; th < 5; th++) add(C(0.09, 0.09, 0.05, 8), metal, 1.1 - th * 0.55, 0.6, ts * 0.3);
+          for (var tl = 0; tl < 4; tl++) add(B(0.18, 0.12, 0.02), '#0e0e10', 0.9 - tl * 0.7 + (ts > 0 ? 0 : 0.3), 0.25, ts * 0.535);
+          add(B(3.0, 0.03, 0.02), trim, -0.2, 0.5, ts * 0.535);
+        }
+        add(B(0.22, 0.16, 0.7), metal, 0.3, 0.68, 0);
+        for (var tv = -1; tv <= 1; tv++) add(S(0.04, 5, 4), trim, 0.3, 0.8, tv * 0.2, 0, 0, 0, 1, 1, 1, g);
+        add(B(0.62, 0.62, 0.9), white, -1.5, 0.87, 0);
+        add(B(0.42, 0.18, 1.08), white, -1.38, 1.27, 0);
+        add(B(0.03, 0.06, 0.9), '#ffe9a0', -1.165, 1.28, 0, 0, 0, 0, 1, 1, 1, g);
+        for (var tw = 0; tw < 4; tw++) add(B(0.02, 0.07, 0.1), '#1c2a33', -1.185, 0.98, -0.3 + tw * 0.2);
+        add(C(0.13, 0.16, 0.5, 10), '#2b2826', -1.72, 1.45, 0);
+        add(C(0.135, 0.135, 0.08, 10), trim, -1.72, 1.62, 0);
+        add(C(0.02, 0.03, 0.55, 5), dark, -1.4, 1.62, 0);
+        tseg(0.04, 0.025, 5, steel, 1.35, 0.55, 0, 1.6, 1.9, 0);
+        tseg(0.02, 0.02, 4, steel, 1.15, 0.55, 0.12, 1.6, 1.9, 0);
+        tseg(0.02, 0.02, 4, steel, 1.15, 0.55, -0.12, 1.6, 1.9, 0);
+        add(C(0.06, 0.05, 0.12, 6), dark, 1.6, 1.95, 0);
+        add(K(0.12, 0.42, 6), trim, 1.6, 2.22, 0, 0, 0, -0.15, 1, 1, 1, g);
+        add(K(0.07, 0.3, 6), '#fff0a0', 1.6, 2.15, 0, 0, 0, -0.15, 1, 1, 1, g);
+      } else if (bd.id === 'kraken') {
+        var kd = M.shade(body, 0.68), kl = M.shade(body, 1.3), ki;
+        add(C(1.2, 1.28, 0.6, 20), body, 0, 0.3, 0);
+        add(S(1.2, 20, 10), body, 0, 0.6, 0, 0, 0, 0, 1, 0.8, 1);
+        add(T(1.21, 0.05, 5, 32), kd, 0, 0.6, 0, HALF, 0, 0);
+        add(T(1.28, 0.06, 5, 32), kd, 0, 0.04, 0, HALF, 0, 0);
+        for (ki = 0; ki < 28; ki++) {
+          var ka = ki / 28 * Math.PI * 2;
+          add(S(0.045, 4, 3), metal, Math.cos(ka) * 1.24, 0.66, Math.sin(ka) * 1.24);
+          add(S(0.045, 4, 3), metal, Math.cos(ka) * 1.27, 0.24, Math.sin(ka) * 1.27);
+        }
+        for (ki = 0; ki < 6; ki++) {
+          var km = ki / 6 * Math.PI * 2 + 0.26;
+          for (var kj = 1; kj <= 4; kj++) {
+            var kp = kj / 5 * HALF, kr2 = 1.22 * Math.cos(kp);
+            add(S(0.04, 4, 3), metal, Math.cos(km) * kr2, 0.6 + 0.98 * Math.sin(kp), Math.sin(km) * kr2);
+          }
+        }
+        add(B(0.36, 0.05, 0.3), M.RUST, -0.55, 1.25, 0.45, 0.5, 0.4, 0.3);
+        add(B(0.3, 0.05, 0.26), M.RUST, -0.2, 1.45, -0.45, -0.4, -0.3, 0.2);
+        add(B(0.28, 0.24, 0.05), M.RUST, -0.95, 0.5, -0.62, 0, 0.6, 0);
+        add(C(0.3, 0.33, 0.1, 14), kd, -0.25, 1.57, 0);
+        add(T(0.31, 0.035, 4, 16), metal, -0.25, 1.62, 0, HALF, 0, 0);
+        add(C(0.03, 0.03, 0.16, 5), metal, -0.25, 1.7, 0);
+        add(T(0.13, 0.022, 4, 12), steel, -0.25, 1.78, 0, HALF, 0, 0);
+        add(B(0.24, 0.02, 0.03), steel, -0.25, 1.78, 0, 0, 0.6, 0);
+        add(C(0.08, 0.08, 0.55, 8), metal, -0.75, 1.3, 0.55, 0.3, 0, 0.35);
+        add(C(0.11, 0.08, 0.08, 8), kd, -0.86, 1.55, 0.63, 0.3, 0, 0.35);
+        for (var ke = -1; ke <= 1; ke += 2) {
+          var ez = ke * 0.4, tl = 0.3;
+          add(C(0.2, 0.25, 0.3, 14), steel, 0.74, 1.12, ez, 0, -ke * 0.18, -HALF - tl);
+          add(T(0.2, 0.03, 4, 14), metal, 0.74 + Math.cos(tl) * 0.15, 1.12 - Math.sin(tl) * 0.15, ez, 0, HALF - ke * 0.18, tl);
+          add(C(0.17, 0.17, 0.04, 14), trim, 0.74 + Math.cos(tl) * 0.16, 1.12 - Math.sin(tl) * 0.16, ez, 0, -ke * 0.18, -HALF - tl, 1, 1, 1, g);
+          add(B(0.32, 0.03, 0.4), kd, 0.7, 1.32, ez, 0, 0, -0.25);
+        }
+        add(B(0.34, 0.4, 0.56), kd, 1.12, 0.3, 0);
+        add(K(0.22, 0.62, 6), steel, 1.42, 0.36, 0, 0, 0, -HALF - 0.28);
+        add(K(0.18, 0.5, 6), M.shade(steel, 0.8), 1.38, 0.13, 0, 0, 0, -HALF + 0.3);
+        add(B(0.2, 0.12, 0.3), dark, 1.35, 0.24, 0);
+        for (ki = 0; ki < 8; ki++) {
+          var kb = (ki + 0.5) * Math.PI / 4;
+          add(T(0.2, 0.06, 4, 12), metal, Math.cos(kb) * 1.2, 0.22, Math.sin(kb) * 1.2, 0, HALF - kb, 0);
+          add(C(0.17, 0.2, 0.12, 10), kl, Math.cos(kb) * 1.16, 0.22, Math.sin(kb) * 1.16, 0, -kb, -HALF);
+        }
+      } else if (bd.id === 'stormer') {
+        var sseg = function (rb, rt, n, hex, x0, y0, z0, x1, y1, z1) {
+          var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          var qq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
+          var ee = new THREE.Euler().setFromQuaternion(qq);
+          add(C(rt, rb, L, n), hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, ee.x, ee.y, ee.z);
+        };
+        var conc = '#7d7a72', ins = '#e8e6df', cop = '#b8733a', warn = '#e8c22a';
+        for (var sl = 0; sl < 4; sl++) {
+          var la2 = HALF / 2 + sl * HALF, lx = Math.cos(la2) * 0.85, lz = Math.sin(la2) * 0.85;
+          sseg(0.12, 0.09, 6, dark, lx * 1.05, 0, lz * 1.05, lx * 0.8, 0.3, lz * 0.8);
+        }
+        add(B(1.9, 0.2, 1.9), conc, 0, 0.35, 0);
+        add(B(1.94, 0.04, 1.94), M.shade(conc, 0.8), 0, 0.26, 0);
+        add(B(1.0, 0.9, 0.8), body, 0, 0.9, 0);
+        for (var fz = -1; fz <= 1; fz += 2) {
+          for (var fi = 0; fi < 6; fi++) add(B(0.05, 0.72, 0.2), metal, -0.4 + fi * 0.16, 0.88, fz * 0.5);
+        }
+        add(B(1.08, 0.07, 0.88), metal, 0, 1.38, 0);
+        add(B(0.03, 0.26, 0.36), warn, 0.51, 0.98, 0);
+        add(B(0.035, 0.14, 0.05), '#16161a', 0.515, 1.0, 0.02, 0.5, 0, 0);
+        add(B(0.03, 0.18, 0.2), warn, -0.51, 0.98, 0.15);
+        for (var si = 0; si < 3; si++) {
+          var ix = 0.3, iz = -0.3 + si * 0.3;
+          add(C(0.025, 0.025, 0.62, 5), cop, ix, 1.72, iz);
+          for (var sd = 0; sd < 5; sd++) add(C(0.1, 0.1, 0.04, 10), ins, ix, 1.5 + sd * 0.1, iz);
+          add(S(0.06, 6, 4), metal, ix, 2.05, iz);
+        }
+        add(C(0.13, 0.17, 1.1, 10), cop, -0.2, 1.75, 0);
+        for (var sc = 0; sc < 7; sc++) add(T(0.17 - sc * 0.005, 0.03, 4, 12), '#7a4a26', -0.2, 1.3 + sc * 0.14, 0, HALF, 0, 0);
+        add(T(0.48, 0.13, 6, 18), '#9aa0a8', -0.2, 2.38, 0, HALF, 0, 0);
+        add(C(0.05, 0.05, 0.12, 6), metal, -0.2, 2.32, 0);
+      } else if (bd.id === 'hermit') {
+        var hd2 = M.shade(body, 0.7), hl2 = M.shade(body, 1.25);
+        var seg = function (rb, rt, n, hex, x0, y0, z0, x1, y1, z1) {
+          var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          var qq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / L, dy / L, dz / L));
+          var ee = new THREE.Euler().setFromQuaternion(qq);
+          add(C(rt, rb, L, n), hex, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, ee.x, ee.y, ee.z);
+        };
+        add(B(1.0, 0.34, 1.1), body, 0.35, 0.5, 0);
+        add(B(0.92, 0.08, 1.0), hl2, 0.38, 0.7, 0);
+        add(B(0.18, 0.2, 0.7), hd2, 0.88, 0.45, 0);
+        add(C(0.42, 0.5, 0.7, 10), M.shade(body, 0.85), -0.45, 0.62, 0, 0, 0, HALF);
+        for (var hr = 0; hr < 4; hr++) add(S(0.035, 4, 3), metal, 0.05 + hr * 0.22, 0.75, (hr % 2 ? 1 : -1) * 0.36);
+        for (var hs = -1; hs <= 1; hs += 2) {
+          for (var hl = 0; hl < 3; hl++) {
+            var x0 = 0.55 - hl * 0.32, kx = x0 + 0.05 - hl * 0.12, fx = x0 - 0.05 - hl * 0.2;
+            seg(0.07, 0.06, 6, hd2, x0, 0.45, hs * 0.5, kx, 0.85, hs * 1.0);
+            seg(0.06, 0.03, 6, hd2, kx, 0.85, hs * 1.0, fx, 0.02, hs * 1.35);
+          }
+        }
+        var claw = function (k, z) {
+          var cz = z * (0.45 + 0.35 * k);
+          seg(0.09 * k, 0.08 * k, 6, body, 0.75, 0.5, z * 0.45, 1.15, 0.58, cz);
+          add(B(0.62 * k, 0.36 * k, 0.42 * k), body, 1.15 + 0.3 * k, 0.58, cz);
+          add(B(0.5 * k, 0.06, 0.38 * k), hl2, 1.15 + 0.3 * k, 0.58 + 0.19 * k, cz);
+          add(K(0.12 * k, 0.55 * k, 4), hd2, 1.15 + 0.85 * k, 0.66, cz, 0, 0, -HALF - 0.12);
+          add(K(0.1 * k, 0.45 * k, 4), hd2, 1.15 + 0.8 * k, 0.46, cz, 0, 0, -HALF + 0.2);
+        };
+        claw(1.25, -1); claw(0.7, 1);
+        for (var he = -1; he <= 1; he += 2) {
+          add(C(0.025, 0.03, 0.42, 5), dark, 0.78, 0.92, he * 0.14);
+          add(S(0.075, 6, 4), trim, 0.78, 1.15, he * 0.14, 0, 0, 0, 1, 1, 1, g);
+          add(B(0.7, 0.02, 0.02), dark, 1.2, 0.95, he * 0.2, 0, he * 0.4, 0.4);
+        }
       } else {
         add(B(1.6, 1.2, 1.6), body, 0, 1.0, 0);
         add(B(0.1, 0.2, 0.8), trim, 0.82, 1.2, 0, 0, 0, 0, 1, 1, 1, g);
@@ -1407,7 +1622,7 @@ var Models = {
       add(S(0.09, 5, 4), '#ff3b2e', 0.78, back - 0.28, 0.24, 0, 0, 0, 1, 1, 1, 'glow');
       add(S(0.09, 5, 4), '#ff3b2e', 0.78, back - 0.28, -0.24, 0, 0, 0, 1, 1, 1, 'glow');
     });
-    if (bd.id !== 'phantom' && bd.id !== 'hive' && bd.id !== 'queen' && bd.id !== 'crane' && bd.id !== 'beacon' && !bd.water) {
+    if (bd.id !== 'phantom' && bd.id !== 'hive' && bd.id !== 'queen' && bd.id !== 'crane' && bd.id !== 'beacon' && bd.id !== 'hermit' && !bd.water) {
       main = { geo: THREE.mergeGeometries([main.geo, menace.geo]), glow: main.glow ? THREE.mergeGeometries([main.glow, menace.glow]) : menace.glow };
     }
 
@@ -1493,8 +1708,127 @@ var Models = {
         }
       });
     }
-    var fit = { crane: 3.9, beacon: 2.6, flagship: 1.3, leviathan: 1.5, murena: 2.2 }[bd.id];
+    if (bd.id === 'hermit') {
+      thumb = this.build(function (add) {
+        M.shellParts(function (g, c, x, y, z, rx, ry, rz, sx, sy, sz, lit) { add(g, c, x + M.SHELL_AT.barrel[0], y + M.SHELL_AT.barrel[1], z, rx, ry, rz, sx, sy, sz, lit); }, 'barrel', 1);
+      });
+    }
+    if (bd.id === 'squall') {
+      thumb = this.build(function (add) {
+        for (var f = -1; f <= 1; f += 2) M.sqFanParts(add, M.SQ_FAN[0], M.SQ_FAN[1], f * M.SQ_FAN[2], 0.3);
+      });
+    }
+    if (bd.id === 'stormer') {
+      thumb = this.build(function (add) {
+        add(T(0.48, 0.035, 4, 24), trim, -0.2, 2.52, 0, HALF, 0, 0, 1, 1, 1, 'glow');
+        add(S(0.09, 6, 4), trim, -0.2, 2.42, 0, 0, 0, 0, 1, 1, 1, 'glow');
+      });
+    }
+    if (bd.id === 'kraken') {
+      var kseg = this.krSegParts(body, trim);
+      thumb = this.build(function (add) {
+        for (var ti = 0; ti < 8; ti++) {
+          var ta = (ti + 0.5) * Math.PI / 4, px = Math.cos(ta) * 1.15, pz = Math.sin(ta) * 1.15, pa = ta;
+          for (var tj = 0; tj < 9; tj++) {
+            var tw = 0.2 * (1 - tj / 11), tl = 0.3;
+            var nx = px + Math.cos(pa) * tl, nz = pz + Math.sin(pa) * tl;
+            kseg(add, px, 0.15 + tw * 0.5, pz, nx, 0.15 + tw * 0.5, nz, tw);
+            px = nx; pz = nz; pa += (ti % 2 ? 0.32 : -0.32) * (0.6 + tj * 0.08);
+          }
+        }
+      });
+    }
+    var fit = { crane: 3.9, beacon: 2.6, flagship: 1.3, leviathan: 1.5, murena: 2.2, hermit: 1.7, stormer: 2.4, kraken: 3.6 }[bd.id];
     return { main: main, spin: spin, fit: fit, thumb: thumb };
+  },
+
+  stormMat: function () {
+    var M = this, C = M.C, B = M.B;
+    return this.build(function (add) {
+      add(C(1, 1, 0.06, 28), '#16161a', 0, 0.03, 0);
+      add(C(0.84, 0.84, 0.07, 28), '#ffd23a', 0, 0.035, 0);
+      for (var j = -3; j <= 3; j++) {
+        var hw = Math.sqrt(Math.max(0, 0.84 * 0.84 - j * 0.2 * j * 0.2));
+        add(B(0.07, 0.02, hw * 2), '#16161a', j * 0.2, 0.075, 0);
+      }
+    });
+  },
+
+  SQ_FAN: [-0.86, 1.25, 0.62],
+  sqFanParts: function (add, x, y, z, a0) {
+    var B = this.B, S = this.S;
+    for (var bl = 0; bl < 3; bl++) add(B(0.05, 1.08, 0.16), '#2a2826', x, y, z, bl * Math.PI / 1.5 + a0, 0, 0.12);
+    add(S(0.09, 6, 4), '#d8d2c0', x + 0.03, y, z);
+  },
+  sqFan: function () {
+    var M = this;
+    return this.build(function (add) { M.sqFanParts(add, 0, 0, 0, 0); });
+  },
+
+  SHELL_AT: { barrel: [-0.55, 0.78], bell: [-0.5, 0.74], mine: [-0.5, 0.82] },
+  shellParts: function (raw, kind, s, ox, oy, oz) {
+    var M = this, B = M.B, C = M.C, K = M.K, S = M.S, T = M.T, HALF = Math.PI / 2, i;
+    ox = ox || 0; oy = oy || 0; oz = oz || 0;
+    var add = function (g, c, x, y, z, rx, ry, rz, sx, sy, sz, lit) {
+      sx = sx || 1;
+      raw(g, c, ox + (x || 0) * s, oy + (y || 0) * s, oz + (z || 0) * s, rx, ry, rz,
+        sx * s, (sy === undefined ? sx : sy) * s, (sz === undefined ? sx : sz) * s, lit);
+    };
+    if (kind === 'barrel') {
+      var sh = '#3f6f8c';
+      add(C(0.56, 0.56, 1.3, 12), sh, 0, 0, 0, 0, 0, HALF);
+      for (i = 0; i < 3; i++) add(T(0.57, 0.035, 4, 16), M.DARK, -0.55 + i * 0.55, 0, 0, 0, HALF, 0);
+      add(B(0.3, 0.2, 0.05), M.RUST, 0.15, 0.27, 0.45, 0.4, 0, 0);
+      add(B(0.25, 0.15, 0.05), M.RUST, -0.35, -0.23, -0.5, -0.5, 0, 0);
+      add(B(0.22, 0.05, 0.18), M.RUST, -0.1, 0.55, -0.1, 0, 0.3, 0);
+      add(C(0.5, 0.5, 0.04, 12), M.shade(sh, 0.6), -0.66, 0, 0, 0, 0, HALF);
+      add(C(0.08, 0.08, 0.06, 6), M.METAL, -0.68, 0.25, 0.1, 0, 0, HALF);
+    } else if (kind === 'bell') {
+      var br = '#b08a3a', bd2 = M.shade(br, 0.6);
+      add(C(0.5, 0.62, 0.8, 12), br, 0, 0, 0);
+      add(S(0.5, 12, 6), br, 0, 0.4, 0, 0, 0, 0, 1, 0.7, 1);
+      add(T(0.62, 0.05, 4, 16), bd2, 0, -0.38, 0, HALF, 0, 0);
+      add(T(0.53, 0.035, 4, 16), bd2, 0, 0.22, 0, HALF, 0, 0);
+      for (i = 0; i < 3; i++) {
+        var a = i * 2.1 + 0.4;
+        add(C(0.13, 0.13, 0.06, 10), bd2, Math.cos(a) * 0.55, 0.02, Math.sin(a) * 0.55, HALF, 0, a + HALF);
+        add(C(0.1, 0.1, 0.07, 10), '#bfe6ee', Math.cos(a) * 0.56, 0.02, Math.sin(a) * 0.56, HALF, 0, a + HALF);
+      }
+      add(T(0.12, 0.035, 4, 8), bd2, 0, 0.78, 0);
+    } else {
+      add(S(0.45, 10, 8), '#2b2f33', 0, 0, 0);
+      add(T(0.46, 0.03, 4, 16), '#40454a', 0, 0, 0, HALF, 0, 0);
+      for (i = 0; i < 8; i++) {
+        var sa = i / 8 * Math.PI * 2, tl = i % 2 ? 0.35 : -0.3;
+        add(K(0.07, 0.3, 5), M.METAL, Math.cos(sa) * Math.cos(tl) * 0.58, Math.sin(tl) * 0.58, Math.sin(sa) * Math.cos(tl) * 0.58, 0, -sa, -HALF + tl);
+      }
+      add(K(0.07, 0.3, 5), M.METAL, 0, 0.55, 0);
+      add(S(0.06, 5, 4), '#ff6a3a', 0.25, 0.32, 0.18, 0, 0, 0, 1, 1, 1, 'glow');
+    }
+  },
+  shell: function (kind) {
+    var M = this;
+    return this.build(function (add) { M.shellParts(add, kind, 1); });
+  },
+
+  krSeg: function (body, trim) {
+    var put = this.krSegParts(body, trim);
+    return this.build(function (add) { put(add, -0.5, 0, 0, 0.5, 0, 0, 1); });
+  },
+  krSegParts: function (body, trim) {
+    var M = this, B = M.B, C = M.C, S = M.S, HALF = Math.PI / 2, kl = M.shade(body, 1.3);
+    return function (add, x0, y0, z0, x1, y1, z1, w) {
+      var dx = x1 - x0, dz = z1 - z0, L = Math.sqrt(dx * dx + dz * dz) || 1, yaw = -Math.atan2(dz, dx);
+      var c = Math.cos(-yaw), s = Math.sin(-yaw), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, mz = (z0 + z1) / 2;
+      var at = function (geo, col, lx, ly, lz, rz, sx, sy, sz, lit) {
+        add(geo, col, mx + lx * L * c - lz * w * s, my + ly * w, mz + lx * L * s + lz * w * c, 0, yaw, rz || 0, sx, sy, sz, lit);
+      };
+      at(C(1, 1, 1, 8), body, 0, 0, 0, HALF, w, L * 1.04, w);
+      at(C(1.1, 1.1, 0.16, 8), M.METAL, 0.42, 0, 0, HALF, w, L, w);
+      at(B(0.8, 0.22, 0.9), kl, 0, 0.84, 0, 0, L, w, w);
+      at(S(0.24, 5, 4), trim, 0, 0.42, 0.86, 0, w, w, w, 'glow');
+      at(S(0.24, 5, 4), trim, 0, 0.42, -0.86, 0, w, w, w, 'glow');
+    };
   },
 
   murSeg: function (body, trim, part) {
@@ -2145,6 +2479,20 @@ var Models = {
           add(B(1.1, 0.05, 0.36), fl % 2 ? '#4fa24e' : '#70c05c', Math.cos(fla) * 0.5, 0.36, Math.sin(fla) * 0.5, 0, -fla, 0.5);
         }
         add(M.S(0.2, 5, 4), '#ffffff', 0, 0.62, 0);
+      } else if (kind === 'star') {
+        add(C(0.3, 0.34, 0.12, 10), '#ffffff', 0, 0.06, 0);
+        for (var sl = 0; sl < 5; sl++) {
+          var sla = sl / 5 * Math.PI * 2;
+          add(M.K(0.17, 0.85, 4), '#ffffff', Math.cos(sla) * 0.5, 0.06, Math.sin(sla) * 0.5, 0, -sla, -Math.PI / 2, 0.45, 1, 1);
+          add(M.S(0.05, 4, 3), '#fff4e0', Math.cos(sla) * 0.35, 0.13, Math.sin(sla) * 0.35);
+        }
+      } else if (kind === 'shell') {
+        add(M.S(0.6, 8, 4), '#ffffff', 0, 0, 0, 0, 0, 0, 1, 0.3, 0.85);
+        for (var sr = 0; sr < 5; sr++) {
+          var sra = -0.9 + sr * 0.45;
+          add(B(0.6, 0.06, 0.07), '#e8dccb', Math.cos(sra) * 0.28 - 0.05, 0.15, Math.sin(sra) * 0.28, 0, -sra, 0);
+        }
+        add(B(0.22, 0.1, 0.4), '#e8dccb', -0.5, 0.05, 0);
       } else if (kind === 'drift') {
         add(C(0.2, 0.27, 3.0, 6), '#ffffff', 0, 0.12, 0, 0, 0, Math.PI / 2);
         add(C(0.09, 0.12, 0.9, 5), '#ffffff', 0.5, 0.42, 0.2, 0.5, 0, 0.9);

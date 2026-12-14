@@ -6,6 +6,7 @@ var FX = {
   blasts: [],
   scorch: [],
   strikes: [],
+  slashes: [],
   shakeAmt: 0,
   shakeX: 0,
   shakeY: 0,
@@ -19,6 +20,7 @@ var FX = {
     this.blasts.length = 0;
     this.scorch.length = 0;
     this.strikes.length = 0;
+    this.slashes.length = 0;
     this.shakeAmt = 0;
   },
 
@@ -101,6 +103,25 @@ var FX = {
     this.rings.push({ x: x, y: y, r: r0, r1: r1, life: life || 0.35, max: life || 0.35, c: color, w: width || 3, flat: !!flat });
   },
 
+  slash: function (o, a, span, r, dir, color) {
+    if (this.slashes.length > 6) this.slashes.shift();
+    this.slashes.push({ o: o, x: o.x, y: o.y, a: a, span: span, r: r, dir: dir, c: color, life: 0.24, max: 0.24 });
+  },
+  slashPts: function (s, n, out, r) {
+    r = r || s.r;
+    var k = 1 - s.life / s.max, run = Math.min(1, k / 0.6);
+    var a0 = s.a - s.dir * s.span / 2, head = a0 + s.dir * s.span * run;
+    var tail = Math.max(0, run - 0.7 + Math.max(0, k - 0.6) * 1.75);
+    var t0 = a0 + s.dir * s.span * Math.min(tail, run);
+    out.length = 0;
+    for (var i = 0; i <= n; i++) {
+      var aa = t0 + (head - t0) * i / n;
+      out.push(s.x + Math.cos(aa) * r, s.y + Math.sin(aa) * r);
+    }
+    return out;
+  },
+  _sp: [],
+
   text: function (x, y, str, color, size) {
     if (this.texts.length > 40) this.texts.shift();
     this.texts.push({ x: x, y: y, t: str, c: color || '#fff', s: size || 14, life: 0.8, vy: -46 });
@@ -162,6 +183,12 @@ var FX = {
       this.strikes[i].life -= dt;
       if (this.strikes[i].life <= 0) this.strikes.splice(i, 1);
     }
+    for (i = this.slashes.length - 1; i >= 0; i--) {
+      var sl = this.slashes[i];
+      sl.life -= dt;
+      if (sl.life <= 0) { this.slashes.splice(i, 1); continue; }
+      if (sl.o) { sl.x = sl.o.x; sl.y = sl.o.y; }
+    }
     if (this.shakeAmt > 0) {
       this.shakeAmt = Math.max(0, this.shakeAmt - dt * 34);
       this.shakeX = U.rand(-this.shakeAmt, this.shakeAmt);
@@ -214,6 +241,27 @@ var FX = {
       ctx.beginPath();
       ctx.arc(st.x, st.y, 26 * (1 - st.life / st.max) + 10, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    for (i = 0; i < this.slashes.length; i++) {
+      var sw = this.slashes[i], fade = Math.min(1, sw.life / sw.max * 2.2), wf = Math.max(6, sw.r * 0.55);
+      var pts = this.slashPts(sw, 12, this._sp, sw.r - wf / 2), N = pts.length / 2 - 1, j, f;
+      ctx.strokeStyle = sw.c;
+      for (j = 0; j < N; j++) {
+        f = (j + 1) / N;
+        ctx.globalAlpha = fade * f * 0.45;
+        ctx.lineWidth = wf * (0.4 + 0.6 * f);
+        ctx.beginPath(); ctx.moveTo(pts[j * 2], pts[j * 2 + 1]); ctx.lineTo(pts[j * 2 + 2], pts[j * 2 + 3]); ctx.stroke();
+      }
+      pts = this.slashPts(sw, 12, this._sp);
+      ctx.strokeStyle = '#fff4f6';
+      ctx.lineCap = 'round';
+      for (j = 0; j < N; j++) {
+        f = (j + 1) / N;
+        ctx.globalAlpha = fade * f;
+        ctx.lineWidth = 1.5 + 2 * f;
+        ctx.beginPath(); ctx.moveTo(pts[j * 2], pts[j * 2 + 1]); ctx.lineTo(pts[j * 2 + 2], pts[j * 2 + 3]); ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
     }
     ctx.globalAlpha = 1;
     ctx.restore();

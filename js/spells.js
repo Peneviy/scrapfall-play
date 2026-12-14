@@ -586,6 +586,7 @@ var Spells = {
       else e.frz = Math.max(e.frz || 0, N.stun);
     }
     World.damageArea(x, y, R, dmg);
+    if (Bosses.oils.length) Bosses.oilBlast(x, y, R);
     FX.burst(x, y, 16, '#e8fbff', 280, 0.65, 4);
     FX.ring(x, y, 10, R, N.c, 0.4, 5);
     FX.ring(x, y, 6, R * 0.7, '#ffffff', 0.3, 3, true);
@@ -790,6 +791,7 @@ var Spells = {
         if (!e.dead && !e.zz && U.dist2(s.x, s.y, e.x, e.y) < (BR + e.r * 0.5) * (BR + e.r * 0.5)) Enemies.damage(e, bd, false, s.x, s.y, 30);
       }
       World.damageArea(s.x, s.y, BR, bd);
+      if (Bosses.oils.length) Bosses.oilBlast(s.x, s.y, BR);
       FX.ring(s.x, s.y, 10, BR + 30, s.sea ? N.cSea : N.c, 0.35, 5);
       FX.burst(s.x, s.y, 16, s.sea ? '#e8fbff' : '#c9a46a', 260, 0.6, 4);
       Snd.play('boom');
@@ -806,6 +808,7 @@ var Spells = {
       if (U.dist2(x, y, e.x, e.y) < (R + e.r * 0.5) * (R + e.r * 0.5)) Enemies.damage(e, dmg, false, x, y, 18);
     }
     World.damageArea(x, y, R, dmg);
+    if (Bosses.oils.length) Bosses.oilBlast(x, y, R);
     FX.rocket(x, y, R);
     Snd.play('splash');
   },

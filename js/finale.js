@@ -86,7 +86,7 @@ var Finale = {
       var alive = this.repAlive();
       if (alive) this.repWait = Game.time + CFG.nakal.repGap;
       else if (this.repN < this.reps.length && Game.time >= Math.max(this.t0 + CFG.nakal.repAt[this.repN], this.repWait)) { this.spawnRep(this.reps[this.repN++]); alive = true; }
-      if (Game.time >= this.t && !alive && this.repN >= this.reps.length) this.spawnQueen();
+      if (Game.time >= this.t && !alive && this.repN >= this.reps.length) this.spawnFinal();
       return true;
     }
     return true;
@@ -185,6 +185,51 @@ var Finale = {
     return e;
   },
   repDead: function () { this.marks.rep.push(-Math.round(Game.time)); },
+
+  spawnFinal: function () { return World.sea && Bosses.finals.sea === 'kraken' ? this.spawnKraken() : this.spawnQueen(); },
+  spawnKraken: function () {
+    var bd = Bosses.kraken, p = Game.player, i;
+    this.stage = 'queen';
+    this.marks.queen = Math.round(Game.time);
+    var a = World.lagoon(p.x, p.y);
+    var e = Enemies.spawn('boss', a.x, a.y, false);
+    e.bd = bd;
+    e.r = bd.r * 1.2;
+    e.speed = bd.speed;
+    var auto = Bosses.auto(bd);
+    e.dmg *= bd.dmgMul * auto;
+    e.hp = e.maxHp = e.maxHp * bd.hpMul * auto;
+    e.coins = Math.floor(e.coins * 3);
+    e.anchorX = a.x; e.anchorY = a.y;
+    e.zz = false; e.state = 'rise'; e.riseT = 2.2; e.hunt = true;
+    e.arena = a; a.boss = e;
+    Bosses.fit(e);
+    e.lairT = Game.time; e.sleepT = 0; e.farT = 0; e.hk = 1;
+    e.baseHp = e.maxHp; e.baseDmg = e.dmg;
+    e.ang = e.sleepAng = U.angleTo(a.x, a.y, p.x, p.y);
+    e.t1 = 2; e.t2 = 4; e.aim = 0; e.charge = 0; e.chargeAng = 0; e.shield = 0; e.beamA = 0;
+    e.idx = -1;
+    e.ph = 0; e.m = {}; e.pyl = []; e.twin = null;
+    Bosses.krInit(e);
+    var L = Game.enemies, R = a.ring + 60;
+    for (i = 0; i < L.length; i++) {
+      var o = L[i];
+      if (o !== e && !o.dead && !o.boss && !o.kr && U.dist2(o.x, o.y, a.x, a.y) < R * R) World.outside(o);
+    }
+    for (i = 0; i < a.gate.length; i += 2) {
+      var g = a.gate[i];
+      FX.burst(g.x + g.w / 2, g.y + g.h / 2, 8, Bosses.K.kraken.foam, 220, 0.8, 5);
+    }
+    FX.ring(e.x, e.y, 10, 460, bd.trim, 1.1, 8, true);
+    FX.shake(16);
+    Snd.play('queen');
+    Snd.play('quake');
+    UI.banner(I18N.t('queenKind'), I18N.name(bd));
+    UI.toast(I18N.t('krHint'));
+    Bosses.emit('lair', e);
+    Bosses.emit('wake', e);
+    return e;
+  },
 
   spawnQueen: function () {
     var Q = CFG.finale.queen, bd = Bosses.queen, p = Game.player;
@@ -301,27 +346,27 @@ var Finale = {
   words: function () {
     var W = {
       ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА, держись {t}',
-        queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winNext: 'Дальше', winTake: 'Забрать добычу',
+        queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winSubSea: 'Кракен ушел на дно', krHint: 'Режь щупальца - голова всплывет', krUp: 'ВСПЛЫЛ!', krFree: 'СВОБОДА', winNext: 'Дальше', winTake: 'Забрать добычу',
         winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен',
         chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n}, злее через {t}' },
       en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER, hold on {t}',
-        queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winNext: 'Keep going', winTake: 'Take the loot',
+        queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winSubSea: 'The Kraken has sunk', krHint: 'Cut the tentacles - the head will surface', krUp: 'SURFACED!', krFree: 'FREE', winNext: 'Keep going', winTake: 'Take the loot',
         winsN: 'Wins: {n}', breakWin: 'Victory', winLootX: 'scrap x2', overWon: 'Raid over',
         chaosKind: 'After victory', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: enemies tougher, health {k}%', chaosGoal: 'CHAOS {n}, angrier in {t}' },
       tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU, dayan {t}',
-        queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winNext: 'Devam et', winTake: 'Ganimeti al',
+        queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winSubSea: 'Kraken dibe battı', krHint: 'Dokunaçları kes - kafa yüzeye çıkacak', krUp: 'YÜZEYDE!', krFree: 'SERBEST', winNext: 'Devam et', winTake: 'Ganimeti al',
         winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti',
         chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can {k}%', chaosGoal: 'KAOS {n}, {t} sonra daha sert' },
       de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE, halte durch {t}',
-        queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winNext: 'Weiter', winTake: 'Beute nehmen',
+        queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winSubSea: 'Der Krake ist versunken', krHint: 'Schneide die Tentakel ab - der Kopf taucht auf', krUp: 'AUFGETAUCHT!', krFree: 'FREI', winNext: 'Weiter', winTake: 'Beute nehmen',
         winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei',
         chaosKind: 'Nach dem Sieg', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: Gegner zäher, Leben {k}%', chaosGoal: 'CHAOS {n}, härter in {t}' },
       es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO, aguanta {t}',
-        queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winNext: 'Seguir', winTake: 'Llevar el botín',
+        queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winSubSea: 'El Kraken se hundió', krHint: 'Corta los tentáculos: la cabeza saldrá a flote', krUp: '¡A FLOTE!', krFree: 'LIBRE', winNext: 'Seguir', winTake: 'Llevar el botín',
         winsN: 'Victorias: {n}', breakWin: 'Victoria', winLootX: 'chatarra x2', overWon: 'Incursión terminada',
         chaosKind: 'Tras la victoria', chaosName: 'CAOS', chaosUp: 'CAOS {n}: enemigos más duros, vida {k}%', chaosGoal: 'CAOS {n}, más duro en {t}' },
       pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA, aguente {t}',
-        queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winNext: 'Continuar', winTake: 'Pegar o saque',
+        queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winSubSea: 'O Kraken afundou', krHint: 'Corte os tentáculos: a cabeça vai emergir', krUp: 'EMERGIU!', krFree: 'LIVRE', winNext: 'Continuar', winTake: 'Pegar o saque',
         winsN: 'Vitórias: {n}', breakWin: 'Vitória', winLootX: 'sucata x2', overWon: 'Incursão encerrada',
         chaosKind: 'Após a vitória', chaosName: 'CAOS', chaosUp: 'CAOS {n}: inimigos mais duros, vida {k}%', chaosGoal: 'CAOS {n}, mais duro em {t}' }
     };
@@ -332,4 +377,4 @@ var Finale = {
   }
 };
 Finale.words();
-Bosses.on('kill', function (e) { if (e.bd === Bosses.queen && !Game.won) Finale.win(); });
+Bosses.on('kill', function (e) { if (Bosses.isFin(e.bd) && !Game.won) Finale.win(); });

@@ -379,7 +379,12 @@ var Snd = {
     beetleBoom: 0.12, rope: 0.5, linkPass: 0.3, rollTell: 0.5, roll: 0.3, rollCrash: 0.3, muteTell: 0.5,
     unmute: 0.5, bubble: 0.15, fuse: 0.2, rep: 1,
     lockClick: 0.09, lockDone: 1, lockJoin: 0.5, cableBlock: 0.25, cableBurn: 0.8,
-    mine: 0.25, torpGo: 0.3 },
+    mine: 0.25, torpGo: 0.3,
+    fanUp: 0.5, gust: 1, surge: 0.5,
+    oilThrow: 0.4, oilSplat: 0.12, flare: 0.5, flame: 0.4, ignite: 0.16, alarm: 1, horn: 0.6,
+    zapTell: 0.5, zapLive: 0.5, zap: 0.2, arcTell: 0.4, thunder: 0.3, overload: 1, mats: 1, rodZap: 0.5,
+    krTell: 0.3, krGrabTell: 0.5, krGrab: 0.5, krFree: 0.5, krSlam: 0.2, krCut: 0.3, krGrow: 0.4, krRise: 1,
+    krInhale: 1, krCrunch: 0.5, krSpit: 0.5, krWhirl: 0.5, krBite: 0.5, krTent: 0.4 },
   last: {},
   recent: [],
   pickN: 0,
@@ -977,6 +982,184 @@ var Snd = {
         this.osc({ type: 'sine', f0: 360 * r, f1: 1100, dur: 0.09, vol: 0.12, glide: 0.06 });
         this.osc({ t: now + 0.05, type: 'triangle', f0: 900 * r, f1: 300, dur: 0.14, vol: 0.05, glide: 0.12, verb: 0.3 });
         this.burst({ t: now + 0.04, type: 'bandpass', f0: 1600, q: 1.5, dur: 0.08, vol: 0.06 });
+        break;
+      case 'sonar':
+        this.osc({ type: 'sine', f0: 1480 * r, f1: 1400, dur: 0.55, vol: 0.13, glide: 0.5, verb: 0.6 });
+        this.osc({ type: 'sine', f0: 2960 * r, dur: 0.12, vol: 0.03 });
+        this.osc({ t: now + 0.28, type: 'sine', f0: 1480 * r, f1: 1420, dur: 0.4, vol: 0.04, verb: 0.6 });
+        break;
+      case 'gulp':
+        this.osc({ type: 'sine', f0: 180 * r, f1: 55, dur: 0.35, vol: 0.3, glide: 0.3 });
+        this.burst({ brown: true, type: 'lowpass', f0: 700, f1: 160, q: 0.8, dur: 0.4, vol: 0.35, atk: 0.04 });
+        this.osc({ t: now + 0.18, type: 'sine', f0: 300 * r, f1: 700, dur: 0.08, vol: 0.06, glide: 0.06 });
+        this.osc({ t: now + 0.3, type: 'sine', f0: 260 * r, f1: 620, dur: 0.08, vol: 0.05, glide: 0.06 });
+        break;
+      case 'bell':
+        this.osc({ type: 'sine', f0: 392 * r, dur: 1.1, vol: 0.14, verb: 0.5 });
+        this.osc({ type: 'sine', f0: 392 * 2.76 * r, dur: 0.5, vol: 0.05 });
+        this.osc({ type: 'sine', f0: 392 * 5.4 * r, dur: 0.18, vol: 0.03 });
+        this.burst({ type: 'bandpass', f0: 2400, q: 4, dur: 0.05, vol: 0.06 });
+        break;
+      case 'pinch':
+        this.burst({ type: 'highpass', f0: 2600, dur: 0.035, vol: 0.14 });
+        this.osc({ type: 'square', f0: 320 * r, f1: 140, dur: 0.06, vol: 0.06 });
+        this.burst({ t: now + 0.06, type: 'highpass', f0: 3200, dur: 0.03, vol: 0.1 });
+        break;
+      case 'fanUp':
+        this.osc({ type: 'sawtooth', f0: 70 * r, f1: 260, dur: 0.65, vol: 0.05, atk: 0.5, glide: 0.6, lp: 900 });
+        this.osc({ type: 'triangle', f0: 140 * r, f1: 520, dur: 0.65, vol: 0.03, atk: 0.5, glide: 0.6 });
+        this.burst({ type: 'bandpass', f0: 500, f1: 1600, q: 1.5, dur: 0.6, vol: 0.12, atk: 0.45 });
+        break;
+      case 'gust':
+        for (k = 0; k < 3; k++) {
+          this.burst({ t: now + k * 0.95, brown: true, type: 'bandpass', f0: 700 + k * 90, f1: 380, q: 0.9, dur: 1.25, vol: 0.2, atk: 0.35 });
+          this.burst({ t: now + k * 0.95 + 0.1, type: 'highpass', f0: 2600, dur: 0.9, vol: 0.035, atk: 0.3 });
+        }
+        this.osc({ type: 'sawtooth', f0: 255 * r, f1: 240, dur: 3, vol: 0.025, atk: 0.2, glide: 3, lp: 700 });
+        break;
+      case 'surge':
+        this.burst({ brown: true, type: 'lowpass', f0: 380, f1: 160, dur: 1.4, vol: 0.32, atk: 0.25 });
+        this.burst({ type: 'bandpass', f0: 1400, f1: 700, q: 0.8, dur: 1.0, vol: 0.09, atk: 0.3 });
+        this.osc({ type: 'sine', f0: 62 * r, f1: 44, dur: 1.2, vol: 0.12, glide: 1.2 });
+        break;
+      case 'oilThrow':
+        this.burst({ brown: true, type: 'lowpass', f0: 520, f1: 180, dur: 0.35, vol: 0.22 });
+        this.osc({ type: 'square', f0: 95 * r, f1: 55, dur: 0.25, vol: 0.06, lp: 400 });
+        this.burst({ t: now + 0.12, brown: true, type: 'bandpass', f0: 380, f1: 220, q: 1.2, dur: 0.3, vol: 0.16 });
+        break;
+      case 'oilSplat':
+        this.burst({ brown: true, type: 'lowpass', f0: 700, f1: 150, dur: 0.28, vol: 0.24 });
+        this.osc({ type: 'sine', f0: 180 * r, f1: 70, dur: 0.18, vol: 0.1 });
+        break;
+      case 'flare':
+        this.burst({ type: 'highpass', f0: 1800, f1: 3200, dur: 1.0, vol: 0.06, atk: 0.8 });
+        this.burst({ brown: true, type: 'bandpass', f0: 240, f1: 520, q: 0.8, dur: 1.0, vol: 0.2, atk: 0.75 });
+        this.osc({ type: 'sawtooth', f0: 60 * r, f1: 90, dur: 1.0, vol: 0.03, atk: 0.8, glide: 1, lp: 300 });
+        break;
+      case 'flame':
+        this.burst({ brown: true, type: 'lowpass', f0: 900, f1: 300, dur: 0.6, vol: 0.32, atk: 0.03 });
+        this.burst({ type: 'bandpass', f0: 1500, f1: 800, q: 0.7, dur: 0.5, vol: 0.12 });
+        break;
+      case 'ignite':
+        this.burst({ brown: true, type: 'lowpass', f0: 420, f1: 900, dur: 0.3, vol: 0.18, atk: 0.06 });
+        break;
+      case 'alarm':
+        for (k = 0; k < 2; k++) {
+          this.osc({ t: now + k * 0.75, type: 'square', f0: 520 * r, f1: 880, dur: 0.7, vol: 0.035, glide: 0.35, lp: 1800 });
+          this.osc({ t: now + k * 0.75 + 0.35, type: 'square', f0: 880 * r, f1: 520, dur: 0.35, vol: 0.03, glide: 0.35, lp: 1800 });
+        }
+        break;
+      case 'horn':
+        this.osc({ type: 'sawtooth', f0: 82 * r, f1: 80, dur: 0.9, vol: 0.07, atk: 0.08, lp: 500 });
+        this.osc({ type: 'sawtooth', f0: 123 * r, f1: 120, dur: 0.9, vol: 0.05, atk: 0.08, lp: 600 });
+        break;
+      case 'zapTell':
+        this.burst({ type: 'highpass', f0: 2500, f1: 4200, dur: 1.25, vol: 0.05, atk: 1.0 });
+        this.osc({ type: 'sawtooth', f0: 100 * r, f1: 100, dur: 1.25, vol: 0.035, atk: 1.0, lp: 700 });
+        for (k = 0; k < 7; k++) this.burst({ t: now + 0.15 + k * 0.15 + Math.random() * 0.05, type: 'bandpass', f0: 3000 + Math.random() * 2000, q: 3, dur: 0.03, vol: 0.06 + k * 0.012 });
+        break;
+      case 'zapLive':
+        this.burst({ type: 'bandpass', f0: 2600, f1: 900, q: 1, dur: 0.18, vol: 0.22 });
+        this.osc({ type: 'sawtooth', f0: 50 * r, f1: 50, dur: 1.5, vol: 0.06, atk: 0.02, lp: 900 });
+        this.osc({ type: 'square', f0: 100 * r, f1: 100, dur: 1.5, vol: 0.025, atk: 0.02, lp: 1400, detune: 12 });
+        break;
+      case 'zap':
+        this.burst({ type: 'bandpass', f0: 3800, f1: 1600, q: 2, dur: 0.07, vol: 0.18 });
+        this.osc({ type: 'square', f0: 900 * r, f1: 300, dur: 0.07, vol: 0.03 });
+        break;
+      case 'arcTell':
+        this.osc({ type: 'sine', f0: 600 * r, f1: 2400, dur: 0.9, vol: 0.04, atk: 0.7, glide: 0.9 });
+        this.burst({ type: 'highpass', f0: 3000, f1: 6000, dur: 0.9, vol: 0.035, atk: 0.8 });
+        break;
+      case 'thunder':
+        this.burst({ type: 'highpass', f0: 2000, f1: 900, dur: 0.08, vol: 0.32 });
+        this.burst({ brown: true, type: 'lowpass', f0: 700, f1: 120, dur: 1.1, vol: 0.4, atk: 0.02, shape: this.soft });
+        this.burst({ t: now + 0.12, brown: true, type: 'lowpass', f0: 300, f1: 80, dur: 0.9, vol: 0.25, shape: this.soft });
+        break;
+      case 'overload':
+        this.burst({ brown: true, type: 'lowpass', f0: 600, f1: 150, dur: 0.5, vol: 0.4, shape: this.soft });
+        this.osc({ type: 'sawtooth', f0: 220 * r, f1: 40, dur: 1.2, vol: 0.07, glide: 1.2, lp: 800 });
+        for (k = 0; k < 5; k++) this.burst({ t: now + 0.2 + k * 0.22, type: 'bandpass', f0: 2500 + Math.random() * 2500, q: 3, dur: 0.04, vol: 0.07 });
+        break;
+      case 'mats':
+        for (k = 0; k < 3; k++) this.burst({ t: now + k * 0.08, brown: true, type: 'lowpass', f0: 500, f1: 200, dur: 0.12, vol: 0.18 });
+        break;
+      case 'krTell':
+        this.burst({ brown: true, type: 'bandpass', f0: 300, f1: 700, q: 1, dur: 0.6, vol: 0.16, atk: 0.4 });
+        for (k = 0; k < 4; k++) this.burst({ t: now + k * 0.13, type: 'bandpass', f0: 2200 + k * 300, q: 6, dur: 0.04, vol: 0.05 });
+        this.osc({ type: 'sawtooth', f0: 70 * r, f1: 110, dur: 0.7, vol: 0.03, atk: 0.5, glide: 0.7, lp: 400 });
+        break;
+      case 'krSlam':
+        this.burst({ brown: true, type: 'lowpass', f0: 900, f1: 140, dur: 0.45, vol: 0.42, shape: this.soft });
+        this.osc({ type: 'sine', f0: 90 * r, f1: 38, dur: 0.35, vol: 0.2, glide: 0.3 });
+        this.burst({ t: now + 0.05, type: 'highpass', f0: 2000, f1: 1200, dur: 0.45, vol: 0.09 });
+        break;
+      case 'krGrabTell':
+        for (k = 0; k < 3; k++) this.osc({ t: now + k * 0.18, type: 'sine', f0: 520 * r, f1: 180, dur: 0.07, vol: 0.06, glide: 0.06 });
+        this.burst({ type: 'bandpass', f0: 2600, f1: 3400, q: 5, dur: 0.6, vol: 0.04, atk: 0.4 });
+        break;
+      case 'krGrab':
+        this.burst({ brown: true, type: 'lowpass', f0: 800, f1: 200, dur: 0.25, vol: 0.3 });
+        this.osc({ type: 'square', f0: 140 * r, f1: 90, dur: 0.3, vol: 0.05, lp: 700 });
+        this.burst({ t: now + 0.08, type: 'bandpass', f0: 3000, q: 8, dur: 0.12, vol: 0.06 });
+        break;
+      case 'krFree':
+        this.burst({ type: 'bandpass', f0: 900, f1: 2600, q: 1.2, dur: 0.18, vol: 0.16 });
+        this.osc({ type: 'triangle', f0: 400 * r, f1: 900, dur: 0.15, vol: 0.06, glide: 0.12 });
+        break;
+      case 'krCut':
+        this.burst({ type: 'bandpass', f0: 1600, f1: 400, q: 1, dur: 0.25, vol: 0.24 });
+        this.burst({ t: now + 0.1, brown: true, type: 'lowpass', f0: 700, f1: 120, dur: 0.6, vol: 0.38, shape: this.soft });
+        this.osc({ t: now + 0.1, type: 'sine', f0: 70 * r, f1: 34, dur: 0.5, vol: 0.18, glide: 0.5 });
+        break;
+      case 'krGrow':
+        for (k = 0; k < 4; k++) this.osc({ t: now + k * 0.09, type: 'sine', f0: (240 + k * 60) * r, f1: 600 + k * 90, dur: 0.07, vol: 0.05, glide: 0.06 });
+        this.burst({ brown: true, type: 'lowpass', f0: 500, f1: 900, dur: 0.4, vol: 0.14, atk: 0.2 });
+        break;
+      case 'krRise':
+        this.burst({ brown: true, type: 'lowpass', f0: 300, f1: 900, dur: 1.4, vol: 0.4, atk: 0.6, shape: this.soft });
+        this.osc({ type: 'sawtooth', f0: 46 * r, f1: 62, dur: 1.8, vol: 0.09, atk: 0.4, glide: 1.6, lp: 380 });
+        this.osc({ type: 'sawtooth', f0: 69 * r, f1: 92, dur: 1.8, vol: 0.06, atk: 0.4, glide: 1.6, lp: 420 });
+        this.burst({ t: now + 1.2, type: 'highpass', f0: 1800, f1: 900, dur: 0.9, vol: 0.06, atk: 0.1 });
+        break;
+      case 'krInhale':
+        this.burst({ brown: true, type: 'bandpass', f0: 180, f1: 600, q: 0.7, dur: 2.4, vol: 0.32, atk: 2.0 });
+        this.burst({ type: 'bandpass', f0: 800, f1: 2400, q: 2, dur: 2.4, vol: 0.06, atk: 2.1 });
+        this.osc({ type: 'sine', f0: 50 * r, f1: 90, dur: 2.5, vol: 0.12, atk: 1.8, glide: 2.4 });
+        break;
+      case 'krCrunch':
+        this.burst({ type: 'bandpass', f0: 1200, f1: 300, q: 0.9, dur: 0.3, vol: 0.36 });
+        for (k = 0; k < 4; k++) this.burst({ t: now + 0.04 + k * 0.05, type: 'highpass', f0: 2500 + k * 400, dur: 0.03, vol: 0.1 });
+        this.osc({ type: 'square', f0: 110 * r, f1: 50, dur: 0.25, vol: 0.08, lp: 600 });
+        break;
+      case 'krSpit':
+        for (k = 0; k < 3; k++) {
+          this.burst({ t: now + k * 0.12, brown: true, type: 'lowpass', f0: 600, f1: 250, dur: 0.18, vol: 0.2 });
+          this.osc({ t: now + k * 0.12, type: 'sine', f0: 220 * r, f1: 90, dur: 0.12, vol: 0.06 });
+        }
+        break;
+      case 'krWhirl':
+        this.burst({ type: 'bandpass', f0: 600, f1: 1400, q: 1.5, dur: 1.0, vol: 0.12, atk: 0.2 });
+        this.burst({ brown: true, type: 'lowpass', f0: 400, dur: 1.0, vol: 0.14, atk: 0.2 });
+        break;
+      case 'krBite':
+        this.burst({ type: 'highpass', f0: 2400, dur: 0.05, vol: 0.2 });
+        this.osc({ type: 'triangle', f0: 880 * r, f1: 620, dur: 0.25, vol: 0.06 });
+        this.burst({ t: now + 0.04, brown: true, type: 'lowpass', f0: 900, f1: 180, dur: 0.35, vol: 0.38, shape: this.soft });
+        break;
+      case 'krTent':
+        this.burst({ brown: true, type: 'lowpass', f0: 400, f1: 900, dur: 0.35, vol: 0.2, atk: 0.1 });
+        for (k = 0; k < 3; k++) this.osc({ t: now + k * 0.07, type: 'sine', f0: (300 + k * 80) * r, f1: 700, dur: 0.06, vol: 0.04, glide: 0.05 });
+        break;
+      case 'rodZap':
+        this.burst({ type: 'bandpass', f0: 3200, f1: 900, q: 1.2, dur: 0.2, vol: 0.16 });
+        this.osc({ type: 'square', f0: 180 * r, f1: 60, dur: 0.2, vol: 0.04, lp: 1200 });
+        break;
+      case 'crack':
+        this.burst({ type: 'bandpass', f0: 1800, f1: 500, q: 1.2, dur: 0.22, vol: 0.2 });
+        this.burst({ brown: true, type: 'lowpass', f0: 900, f1: 200, dur: 0.3, vol: 0.25, shape: this.soft });
+        this.osc({ t: now + 0.05, type: 'triangle', f0: 1700 * r, f1: 1500, dur: 0.12, vol: 0.04 });
+        this.osc({ t: now + 0.12, type: 'triangle', f0: 2300 * r, f1: 2100, dur: 0.1, vol: 0.03 });
         break;
       case 'fuse':
         this.burst({ type: 'bandpass', f0: 1100, f1: 2200, q: 2, dur: 0.95, vol: 0.06, atk: 0.85 });

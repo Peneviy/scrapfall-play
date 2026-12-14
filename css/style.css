@@ -661,7 +661,10 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
 .bb-name{display:flex;justify-content:space-between;font-size:15px;font-weight:600;
   letter-spacing:.16em;text-transform:uppercase;color:var(--paint);margin-bottom:3px;
   text-shadow:0 1px 3px #000}
-.bb-track{height:14px;padding:3px;background:var(--hazard);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.bb-track{position:relative;height:14px;padding:3px;background:var(--hazard);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.bb-track u{position:absolute;left:3px;top:3px;height:4px;width:0;background:#9fd8ff;
+  box-shadow:0 1px 0 rgba(0,0,0,.6);transition:width .15s linear}
+.boss-bar.mini .bb-track u{display:none}
 .bb-track i{display:block;height:100%;width:100%;transition:width .15s linear;
   background:repeating-linear-gradient(90deg,transparent 0 9%,rgba(0,0,0,.3) 9% 10%),linear-gradient(180deg,#ff7a5c,#b8301a)}
 .bb-name em{font-style:normal;font-size:.72em;letter-spacing:.1em;margin-left:8px;padding:1px 5px;
@@ -851,6 +854,32 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
   #scrMenu .logo{font-size:32px}
   #heroPreview{width:60px;height:60px}
   #scrMenu .hero-perk{max-width:none;font-size:11px;line-height:1.2}
+}
+@media (orientation:landscape) and (max-height:420px) and (max-width:760px){
+  #scrMenu .map-card{gap:8px;padding:5px 14px 5px 6px}
+  #scrMenu .map-sw{width:30px;height:30px;border-radius:4px}
+  #scrMenu .map-info{flex-direction:row;align-items:baseline;gap:7px}
+  #scrMenu .map-info b{font-size:18px}
+  #scrMenu .menu-stats{row-gap:3px;padding-top:6px;padding-bottom:6px}
+  #scrMenu .menu-stats div{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;padding-bottom:2px}
+  #scrMenu .menu-stats .ms-l{font-size:10px;gap:5px}
+  #scrMenu .menu-stats .ms-l .ico{width:13px;height:13px}
+  #scrMenu .menu-stats b{font-size:13px;white-space:nowrap;line-height:1.1}
+  #scrMenu .quick-up{gap:5px}
+  #scrMenu .qu{padding-left:1px;padding-right:1px}
+  #scrMenu .qu b{font-size:10.5px;letter-spacing:0}
+}
+@media (orientation:landscape) and (max-height:350px) and (max-width:640px){
+  #scrMenu .menu-stats{grid-template-columns:1fr;gap:3px;padding:6px 14px}
+  #scrMenu .menu-stats div{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-bottom:3px}
+  #scrMenu .menu-stats .ms-l{font-size:inherit;gap:6px}
+  #scrMenu .menu-stats .ms-l .ico{width:15px;height:15px}
+  #scrMenu .menu-stats b{font-size:inherit}
+  #scrMenu .quick-up{gap:4px}
+  #scrMenu .qu{padding:5px 1px 4px}
+  #scrMenu .qu b{font-size:10px;letter-spacing:0}
+  #scrMenu .qu s{font-size:0}
+  #scrMenu .qu s:after{content:attr(data-short);font-size:11px;font-weight:600;color:var(--bone2)}
 }
 
 @media (orientation:landscape) and (max-height:560px){

@@ -11,10 +11,13 @@ var Player = {
       level: 1, xp: 0, xpNeed: 0,
       fireCd: 0, frzT: 0, dashT: 0, dashCdT: 0, inv: 0, slowT: 0, novaCd: 6, burnCd: 0, killCount: 0,
       muteT: 0, hook: null,
+      pinchT: 0,
+      krGrab: null,
       netT: 0,
       zapT: 0,
       jamT: 0, acidT: 0,
       fireT: 0, fireD: 0, fireTk: 0,
+      oilT: 0, ovx: 0, ovy: 0, oilF: 0,
       orbA: 0, turretCd: 6, fragN: 0,
       evo: {}, evoN: 0, gunN: 0, sporeCd: 3,
       orbR: 62, millT: 3, millK: 0,
@@ -135,6 +138,9 @@ var Player = {
     if (p.zapT > 0) a.push('zap', p.zapT);
     if (p.hook) a.push(p.hook.wet ? 'harp' : 'hook', 0);
     if (p.fireT > 0) a.push('fire', p.fireT);
+    else if (p.oilF > 0) a.push('fire', 0);
+    if (p.oilT > 0) a.push('oil', 0);
+    if (p.krGrab) a.push('grab', 0);
     if (p.jamT > 0) a.push('jam', p.jamT);
     if (p.acidT > 0) a.push('acid', p.acidT);
     return a;
@@ -163,6 +169,7 @@ var Player = {
       Snd.play('dash');
       return;
     }
+    if (p.tr.hermit && Trophy.shellHit(p)) return;
     dmg = dmg * (1 - p.st.armor);
     p.inv = CFG.player.iframes;
     p.shWait = this.SH.wait;
@@ -269,8 +276,22 @@ var Player = {
       }
     }
 
+    if (p.oilF > 0) p.oilF -= dt;
+    if (p.oilT > 0) p.oilT -= dt;
+    if (Bosses.oils.length && p.dashT <= 0 && !p.gulp && Bosses.oilAt(p.x, p.y, p.r * 0.35)) {
+      if (!(p.oilT > 0)) {
+        var sp0 = p.st.speed * (p.slowT > 0 ? 0.55 : 1);
+        p.ovx = Input.move.x * sp0; p.ovy = Input.move.y * sp0;
+        Player.debuffText(p, 'oil');
+      }
+      p.oilT = Bosses.K.tanker.stick;
+    }
+
     var mv = Input.move;
     if (p.frzT > 0) { p.frzT -= dt; mv = Bosses.still; Input.takeDash(); }
+    if (p.gulp && Bosses.gulpTick(p, dt)) { mv = Bosses.still; Input.takeDash(); }
+    if (p.pinchT > 0) { p.pinchT -= dt; mv = Bosses.still; Input.takeDash(); }
+    if (p.krGrab) { mv = Bosses.still; if (Input.takeDash() && (p.dashCdT <= 0 || (p.dashQ > 0 && p.dashGapT <= 0))) Bosses.krTug(p); }
     var mute = p.muteT > 0, hooked = !!p.hook && p.frzT <= 0;
     if (mute && (p.muteT -= dt) <= 0) Snd.play('unmute');
     if (p.dashT > 0) {
@@ -282,7 +303,18 @@ var Player = {
       if (!Save.data.set.low) FX.burst(p.x, p.y, 2, Content.skin(p.skin).trail, 40, 0.3, 3);
     } else {
       var spd = p.st.speed * (p.slowT > 0 ? 0.55 : 1) * (p.netT > 0 ? Enemies.K.sea.net.slow : 1) * (p.zapT > 0 ? Enemies.K.sea.scope.slow : 1);
-      if (!hooked) {
+      if (p.oilT > 0) {
+        var KO = Bosses.K.tanker, ov = Math.sqrt(p.ovx * p.ovx + p.ovy * p.ovy), ml = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
+        var want = ml * spd * KO.slow, oa = ov > 4 ? Math.atan2(p.ovy, p.ovx) : Math.atan2(mv.y, mv.x), na = oa;
+        if (ml > 0.05) {
+          var wa = Math.atan2(mv.y, mv.x), df = Math.atan2(Math.sin(wa - oa), Math.cos(wa - oa));
+          na = ov > 4 ? U.turn(oa, wa, KO.turn * dt) : wa;
+          want *= Math.max(0.35, Math.cos(df));
+        }
+        ov += (want - ov) * Math.min(1, KO.inert * dt);
+        p.ovx = Math.cos(na) * ov; p.ovy = Math.sin(na) * ov;
+        if (!hooked) { p.x += p.ovx * dt; p.y += p.ovy * dt; }
+      } else if (!hooked) {
         p.x += mv.x * spd * dt;
         p.y += mv.y * spd * dt;
       }
@@ -296,6 +328,7 @@ var Player = {
         else p.dashQ--;
         p.dashGapT = CFG.player.dashTime + Spells.N.ram.gap;
         p.dashAng = Math.atan2(mv.y, mv.x);
+        if (p.oilT > 0) { p.ovx = Math.cos(p.dashAng) * spd * Bosses.K.tanker.slow; p.ovy = Math.sin(p.dashAng) * spd * Bosses.K.tanker.slow; }
         if (this.pk(p) === 'dash') this.cleanse(p);
         Snd.play('dash');
         FX.ring(p.x, p.y, 8, 50, Content.skin(p.skin).trail, 0.25, 2);
@@ -321,6 +354,7 @@ var Player = {
       var fb = Game.focusBoss(rg);
       if (fb && !World.segBlocked(p.x, p.y, fb.x, fb.y)) target = fb;
     }
+    if (p.gulp) target = p.gulp;
     p.target = target;
     if (manual) {
       var m = Input.worldMouse();
@@ -451,18 +485,28 @@ var Player = {
     }
   },
 
-  BL: { dmg: 12, lv: 0.06, cd: 0.4, reach: 14, knock: 30, c: '#ff5a7a' },
+  BL: { dmg: 12, lv: 0.06, cd: 0.4, reach: 24, knock: 30, c: '#ff5a7a', swing: 0.13, span: 2.3 },
   blades: function (p) {
-    var B = this.BL, R = p.r + B.reach + 90, near = [], t = Game.time;
+    var B = this.BL, R = p.r + B.reach + 90, near = [], t = Game.time, n = 0, sx = 0, sy = 0;
     var dmg = B.dmg * (1 + B.lv * (p.level - 1)) * p.st.dmg * (p.st.bladeK || 1);
     Game.grid.query(p.x, p.y, R, near);
     for (var i = 0; i < near.length; i++) {
       var e = near[i], rr = p.r + e.r + B.reach;
       if (e.dead || e.zz || e.sub || (e.bladeAt || 0) > t) continue;
-      if (U.dist2(p.x, p.y, e.x, e.y) >= rr * rr) continue;
+      if (p.gulp && e !== p.gulp) continue;
+      var d2 = U.dist2(p.x, p.y, e.x, e.y);
+      if (d2 >= rr * rr) continue;
       e.bladeAt = t + B.cd;
+      var d = Math.sqrt(d2) || 1;
+      sx += (e.x - p.x) / d; sy += (e.y - p.y) / d; n++;
       Enemies.damage(e, dmg, false, p.x, p.y, B.knock);
       FX.burst(e.x, e.y, 5, B.c, 150, 0.25, 2);
+    }
+    if (n && !p.gulp && t >= (p.slashT || 0)) {
+      p.slashT = t + B.swing;
+      p.slashDir = p.slashDir === 1 ? -1 : 1;
+      var m = Math.sqrt(sx * sx + sy * sy) / n;
+      FX.slash(p, Math.atan2(sy, sx), m < 0.4 ? Math.PI * 2 : B.span, p.r + B.reach, p.slashDir, B.c);
     }
   },
 
@@ -532,6 +576,7 @@ var Player = {
       b.rail = { x1: b.x, y1: b.y, x2: b.x, y2: b.y, life: 1.3, tick: 0.1, dmg: dmg * 0.25 };
       Game.rails.push(b.rail);
     }
+    if (p.tr && p.tr.squall && World.sea && !World.land(p.x, p.y, 0)) { b.vx *= Trophy.N.tail.k; b.vy *= Trophy.N.tail.k; }
     Game.bullets.push(b);
     return b;
   },
@@ -544,6 +589,7 @@ var Player = {
       b.life -= dt;
       if (b.life <= 0) { list.splice(i, 1); continue; }
       var ox = b.x, oy = b.y;
+      if (Bosses.winds.length) Bosses.windShot(b, dt);
       if (b.fresh) b.fresh = false;
       else { b.x += b.vx * dt; b.y += b.vy * dt; }
       if (b.rail) { b.rail.x2 = b.x; b.rail.y2 = b.y; }
@@ -628,6 +674,7 @@ var Player = {
       if (U.dist2(x, y, e.x, e.y) < radius * radius) Enemies.damage(e, dmg, false, x, y, 20);
     }
     World.damageArea(x, y, radius, dmg);
+    if (Bosses.oils.length) Bosses.oilBlast(x, y, radius);
   },
 
   arc: function (x, y, jumps, dmg, skip) {
@@ -852,6 +899,7 @@ var Player = {
   },
 
   draw: function (ctx, p) {
+    if (p.gulp) return;
     var sk = Content.skin(p.skin);
 
     ctx.globalAlpha = 0.07;

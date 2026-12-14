@@ -19,6 +19,10 @@ var Enemies = {
     comb: { hp: 100, speed: 0, dmg: 0, r: 24, coins: 0.3, xp: 3, body: '#4a3a5c', trim: '#d9c26a', from: 1e9, w: 0, pylon: true, comb: true, heavy: true },
     larva: { hp: 12, speed: 150, dmg: 0, r: 12, coins: 0, xp: 1, body: '#6e4a3a', trim: '#ff9a4a', from: 1e9, w: 0, larva: true },
     decoy: { hp: 100, speed: 0, dmg: 0, r: 38, coins: 0, xp: 0, body: '#0d2a2c', trim: '#8ff0e0', from: 1e9, w: 0, pylon: true, decoy: true, heavy: true },
+    hsbarrel: { hp: 100, speed: 0, dmg: 0, r: 40, coins: 0.3, xp: 3, body: '#3f6f8c', trim: '#9fd8ff', from: 1e9, w: 0, pylon: true, heavy: true, hshell: 'barrel' },
+    hsbell: { hp: 100, speed: 0, dmg: 0, r: 40, coins: 0.3, xp: 3, body: '#b08a3a', trim: '#ffe08a', from: 1e9, w: 0, pylon: true, heavy: true, hshell: 'bell' },
+    hsmine: { hp: 100, speed: 0, dmg: 0, r: 40, coins: 0.3, xp: 3, body: '#2b2f33', trim: '#ff6a3a', from: 1e9, w: 0, pylon: true, heavy: true, hshell: 'mine' },
+    ktent: { hp: 100, speed: 0, dmg: 0, r: 36, coins: 0.3, xp: 3, body: '#5a3446', trim: '#ff3b5c', from: 1e9, w: 0, pylon: true, heavy: true, kt: true },
     dummy: { hp: 1000, speed: 0, dmg: 0, r: 22, coins: 0, xp: 0, body: '#e9e5dc', trim: '#e2503a', from: 1e9, w: 0, dummy: true, heavy: true },
     diver: { hp: 34, speed: 105, dmg: 8, r: 13, coins: 0.7, xp: 2.5, body: '#3c5a66', trim: '#ffcf4a', from: 90, w: 0, sea: true, alt: 'runner' },
     mortar: { hp: 110, speed: 40, dmg: 15, r: 24, coins: 1.8, xp: 6, body: '#4a4238', trim: '#ff9a3a', from: 160, w: 0, sea: true, heavy: true, alt: 'spitter' },
@@ -1808,14 +1812,17 @@ var Enemies = {
       s.h = Math.sin(Math.PI * s.k) * (s.arc || K.arc);
       if (s.k < 1) continue;
       S.splice(i, 1);
-      FX.blast(s.x, s.y, SR, s.c || '#ff8a3c');
-      FX.ring(s.x, s.y, 10, SR, '#e8fbff', 0.4, 4);
-      FX.burst(s.x, s.y, 16, '#e8fbff', 220, 0.5, 4);
-      FX.shake(3);
+      if (s.oil) Bosses.oilLand(s);
+      else {
+        FX.blast(s.x, s.y, SR, s.c || '#ff8a3c');
+        FX.ring(s.x, s.y, 10, SR, '#e8fbff', 0.4, 4);
+        FX.burst(s.x, s.y, 16, '#e8fbff', 220, 0.5, 4);
+        FX.shake(3);
+      }
       Snd.play(s.snd || 'rockLand');
       var pr = SR + p.r * 0.5;
       if (p.alive && U.dist2(s.x, s.y, p.x, p.y) < pr * pr) p.hurt(s.dmg);
-      World.igniteNear(s.x, s.y, SR);
+      if (!s.oil) World.igniteNear(s.x, s.y, SR);
     }
   },
 
@@ -2241,7 +2248,7 @@ var Enemies = {
 
       e.atkCd -= dt;
       var touch = e.r + p.r;
-      if (d < touch && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20) && !e.sub && !e.calm) {
+      if (d < touch && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20) && !e.sub && !e.calm && !e.hs && !e.krk) {
         e.atkCd = 0.8;
         if (e.cur) this.curseHit(p, e.cur);
         if (Player.pk(p) === 'hit' && p.inv <= 0 && p.dashT <= 0) Player.perkRage(p, Player.PK.hitT, Player.PK.hitCd);
@@ -2316,8 +2323,14 @@ var Enemies = {
     if (e.def.decoy) { FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 1, e.def.trim, 120); return; }
     var open = e.openT > 0 && e.openK > 1;
     if (open) amount *= e.openK;
+    if (e.blow && Bosses.sqSide(e, srcX, srcY)) { amount *= Bosses.K.squall.fanK; open = true; }
     if (Game.player && Game.player.acidT > 0) amount *= this.K.cur.acid.k;
     if (e.dv) amount *= Bosses.K.leviathan.subK;
+    if (e.krSub) amount *= Bosses.K.kraken.subK;
+    if (e.def.kt) { amount = Bosses.krHurt(e, amount); if (e.km === 3) open = true; }
+    if (e.boss && Game.player && Game.player.gulp === e) amount *= Bosses.K.cachalot.eatK;
+    if (e.sonU > Game.time) amount *= Trophy.N.sonar.k;
+    if (e.oilB > Game.time && !soft) { amount *= Bosses.K.tanker.burnK; open = true; }
     if (e.shield > 0) amount *= 0.45;
     if (e.def.armor) amount *= 1 - e.def.armor;
     if (e.fuse > 0) amount *= 1 - this.K.beetle.shell;
@@ -2328,6 +2341,8 @@ var Enemies = {
       return;
     }
     if ((e.boss || e.elite) && e.f0 < 0) e.f0 = Game.time;
+    var shown = amount;
+    if (e.hs) { amount = Bosses.hermHit(e, amount); shown = e.m.hsShow; }
     e.hp -= amount;
     if (!soft) e.flash = 0.08;
     if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !e.def.ranged && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
@@ -2336,16 +2351,19 @@ var Enemies = {
       e.y += Math.sin(a) * knock;
     }
     if (crit || e.boss || e.elite || e.def.heavy) {
-      FX.text(e.x + U.rand(-6, 6), e.y - e.r - 4, Math.round(amount), crit || open ? '#ffd27d' : '#ffffff', crit || open ? 17 : 13);
+      FX.text(e.x + U.rand(-6, 6), e.y - e.r - 4, Math.round(shown), crit || open ? '#ffd27d' : (e.hs && e.m.sh ? Bosses.K.hermit.txt : '#ffffff'), crit || open ? 17 : 13);
     }
     if (e.def.dummy) e.hp = e.maxHp;
-    if (e.hp <= 0) this.kill(e);
-    else Snd.play('hit');
+    if (e.hp <= 0) {
+      this.kill(e);
+      if (e.def.hshell && e.owner && !e.owner.dead) Bosses.hermCheck(e.owner);
+    } else Snd.play('hit');
   },
 
   kill: function (e) {
     if (e.def.dummy) { e.hp = e.maxHp; return; }
     e.dead = true;
+    if (e.def.kt && e.kr && !e.kr.dead) Bosses.krCut(e.kr, e);
     var mult = Save.mult().loot * Game.player.char.loot;
     var coins = e.coins * mult * (e.boss ? CFG.coins.boss : CFG.coins.mob);
     Game.runCoins += coins;
@@ -2388,7 +2406,7 @@ var Enemies = {
       if (e.bd) {
         Save.data.bosses[e.bd.id] = (Save.data.bosses[e.bd.id] || 0) + 1;
         Save.flush(true);
-        if (e.bd !== Bosses.queen) UI.bossBanner(I18N.name(e.bd), false, e.bd.fem);
+        if (!Bosses.isFin(e.bd)) UI.bossBanner(I18N.name(e.bd), false, e.bd.fem);
       }
       Game.nextBoss = Game.time + U.clamp(Game.nextBoss - Game.time, CFG.boss.grace, CFG.boss.graceMax);
       Enemies.retimeFlags();
@@ -2398,7 +2416,7 @@ var Enemies = {
         Game.reviveLeft = CFG.ads.revivePerRun;
         restored = true;
       }
-      if (e.bd !== Bosses.queen) UI.toast(I18N.t(restored ? 'bossRewardBack' : 'bossReward'));
+      if (!Bosses.isFin(e.bd)) UI.toast(I18N.t(restored ? 'bossRewardBack' : 'bossReward'));
       PF.happyMoment();
       if (e.arena) Bosses.arenaWin(e.arena);
       Bosses.emit('kill', e);
@@ -2520,7 +2538,7 @@ var Enemies = {
       if (s.w > 0) continue;
       ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
       ctx.beginPath(); ctx.arc(s.x, s.y, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = '#2b2826'; ctx.strokeStyle = s.c || this.K.sea.mortar.c; ctx.lineWidth = 2;
+      ctx.globalAlpha = 1; ctx.fillStyle = s.oil ? '#101013' : '#2b2826'; ctx.strokeStyle = s.oil ? '#d8cfc0' : (s.c || this.K.sea.mortar.c); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(s.x, s.y - s.h * 0.5, 9 * (s.sz || 1), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
   },
@@ -2583,6 +2601,7 @@ var Enemies = {
       var e = list[i];
       var d = e.def;
       if (e.boss && e.bd) { Bosses.draw(ctx, e); this.drawHpBar(ctx, e); continue; }
+      if (d.kt) continue;
       if (d.decoy && e.owner) { Bosses.body(ctx, e, e.owner.bd, e.x, e.y, e.ang, 0.72, true); continue; }
       if (d.dummy) { this.drawDummy(ctx, e); continue; }
       if (e.sub) { this.drawSub(ctx, e); continue; }
@@ -2763,7 +2782,7 @@ var Enemies = {
         var w = e.r * 2;
         ctx.fillStyle = 'rgba(0,0,0,.6)';
         ctx.fillRect(e.x - w / 2, e.y - e.r - 10, w, 4);
-        ctx.fillStyle = e.boss ? '#f0a24a' : '#e2503a';
+        ctx.fillStyle = e.boss ? '#f0a24a' : (d.hshell ? d.trim : '#e2503a');
         ctx.fillRect(e.x - w / 2, e.y - e.r - 10, w * (e.hp / e.maxHp), 4);
         if (e.esh > 0) {
           ctx.fillStyle = 'rgba(0,0,0,.6)';

@@ -384,7 +384,8 @@ var Snd = {
     oilThrow: 0.4, oilSplat: 0.12, flare: 0.5, flame: 0.4, ignite: 0.16, alarm: 1, horn: 0.6,
     zapTell: 0.5, zapLive: 0.5, zap: 0.2, arcTell: 0.4, thunder: 0.3, overload: 1, mats: 1, rodZap: 0.5,
     krTell: 0.3, krGrabTell: 0.5, krGrab: 0.5, krFree: 0.5, krSlam: 0.2, krCut: 0.3, krGrow: 0.4, krRise: 1,
-    krInhale: 1, krCrunch: 0.5, krSpit: 0.5, krWhirl: 0.5, krBite: 0.5, krTent: 0.4 },
+    krInhale: 1, krCrunch: 0.5, krSpit: 0.5, krWhirl: 0.5, krBite: 0.5, krTent: 0.4,
+    storm: 1, stormThunder: 1 },
   last: {},
   recent: [],
   pickN: 0,
@@ -492,7 +493,7 @@ var Snd = {
       this.last[name] = now;
     }
     while (this.recent.length && now - this.recent[0] > 0.1) this.recent.shift();
-    if (this.recent.length >= 9 && name !== 'boss' && name !== 'level' && name !== 'over' && name !== 'win' && name !== 'queen' && name !== 'frenzy') return;
+    if (this.recent.length >= 9 && name !== 'boss' && name !== 'level' && name !== 'over' && name !== 'win' && name !== 'queen' && name !== 'frenzy' && name !== 'storm') return;
     this.recent.push(now);
 
     var r = 1 + (Math.random() - 0.5) * 0.14;
@@ -510,10 +511,53 @@ var Snd = {
     this.synth(name, mine, r, now, pst);
   },
 
+  wx: null,
+  weather: function (k) {
+    var c = this.ctx, W = this.wx;
+    if (!this.on) k = 0;
+    if (!c || c.state !== 'running' || (!W && k <= 0.001)) return;
+    var now = c.currentTime;
+    if (!W) {
+      W = this.wx = { k: -1, off: 0 };
+      var rain = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter();
+      rain.buffer = this.white; rain.loop = true;
+      hp.type = 'highpass'; hp.frequency.value = 900;
+      lp.type = 'lowpass'; lp.frequency.value = 5200;
+      W.rg = c.createGain(); W.rg.gain.value = 0;
+      rain.connect(hp); hp.connect(lp); lp.connect(W.rg); W.rg.connect(this.sfxGain);
+      var wind = c.createBufferSource(), bp = c.createBiquadFilter(), lfo = c.createOscillator(), lg = c.createGain();
+      wind.buffer = this.brown; wind.loop = true;
+      bp.type = 'bandpass'; bp.frequency.value = 380; bp.Q.value = 0.8;
+      lfo.frequency.value = 0.11; lg.gain.value = 170;
+      lfo.connect(lg); lg.connect(bp.frequency);
+      var gust = c.createOscillator(), gg = c.createGain();
+      gust.frequency.value = 0.07;
+      W.wg = c.createGain(); W.wg.gain.value = 0;
+      W.gg = gg; gg.gain.value = 0;
+      gust.connect(gg); gg.connect(W.wg.gain);
+      wind.connect(bp); bp.connect(W.wg); W.wg.connect(this.sfxGain);
+      rain.start(); wind.start(); lfo.start(); gust.start();
+      W.src = [rain, wind, lfo, gust];
+    }
+    if (Math.abs(k - W.k) > 0.01) {
+      W.rg.gain.setTargetAtTime(0.1 * k, now, 0.6);
+      W.wg.gain.setTargetAtTime(0.15 * k, now, 0.8);
+      W.gg.gain.setTargetAtTime(0.09 * k, now, 0.8);
+      W.k = k;
+    }
+    if (k > 0.001) { W.off = 0; return; }
+    if (!W.off) W.off = now;
+    else if (now - W.off > 4) {
+      for (var i = 0; i < W.src.length; i++) { try { W.src[i].stop(); } catch (e) {} }
+      W.rg.disconnect(); W.wg.disconnect();
+      this.wx = null;
+    }
+  },
+
   fxOff: false,
   fxVar: 2,
   fxMax: 2.5,
-  fxLive: { boss: 1, level: 1, over: 1, win: 1, queen: 1, frenzy: 1 },
+  fxLive: { boss: 1, level: 1, over: 1, win: 1, queen: 1, frenzy: 1, storm: 1 },
   fx: {},
   fxQ: [],
   fxKey: function (name, mine, pst) {
@@ -695,6 +739,18 @@ var Snd = {
         }
         this.burst({ brown: true, type: 'lowpass', f0: 200, f1: 600, dur: 1.8, vol: 0.55, atk: 0.4, verb: 0.4 });
         this.osc({ type: 'sine', f0: 55, f1: 32, dur: 1.6, vol: 0.5 });
+        break;
+      case 'storm':
+        this.burst({ type: 'highpass', f0: 2600, f1: 1200, dur: 0.1, vol: 0.3 });
+        this.burst({ brown: true, type: 'lowpass', f0: 650, f1: 90, dur: 2.6, vol: 0.6, atk: 0.03, shape: this.soft, verb: 0.5 });
+        for (k = 0; k < 3; k++) this.burst({ t: now + 0.35 + k * 0.5, brown: true, type: 'lowpass', f0: 280, f1: 70, dur: 1.2, vol: 0.32 - k * 0.07, shape: this.soft });
+        this.burst({ t: now + 0.4, brown: true, type: 'bandpass', f0: 300, f1: 900, q: 1.2, dur: 2.4, vol: 0.28, atk: 1.3, verb: 0.4 });
+        this.osc({ type: 'sine', f0: 48, f1: 28, dur: 2.2, vol: 0.45 });
+        break;
+      case 'stormThunder':
+        this.burst({ brown: true, type: 'lowpass', f0: 420, f1: 80, dur: 1.9, vol: 0.42, atk: 0.08, shape: this.soft, verb: 0.35 });
+        this.burst({ t: now + 0.25, brown: true, type: 'lowpass', f0: 240, f1: 60, dur: 1.5, vol: 0.28, shape: this.soft });
+        this.burst({ t: now + 0.7, brown: true, type: 'lowpass', f0: 180, f1: 50, dur: 1.2, vol: 0.18, shape: this.soft });
         break;
       case 'queen':
         this.burst({ brown: true, type: 'lowpass', f0: 140, f1: 380, dur: 2.6, vol: 0.75, atk: 0.5, verb: 0.5 });
@@ -1239,7 +1295,10 @@ var Snd = {
     night: 0.35,
     heart: 0.16,
     drumIn: 5,
-    drumOut: 8
+    drumOut: 8,
+    stormBpm: [88, 104],
+    stormArp: 2.1,
+    stormDark: 0.3
   },
 
   motifs: [
@@ -1303,6 +1362,7 @@ var Snd = {
   layer: 0,
   mood: 0,
   hot: false,
+  wet: 0,
   E1: 41.2,
   mb: null,
   pc: null,
@@ -1353,6 +1413,7 @@ var Snd = {
   wantLayer: function () {
     if (!Game.running || Game.over || Game.fit) return 0;
     if (window.Finale && Finale.frenzy()) return 3;
+    if (this.wantWet()) return 3;
     if (Game.activeBoss && Game.activeBoss()) return 3;
     if (Game.time > 75 || Game.enemies.length > 70) return 2;
     return 1;
@@ -1361,6 +1422,14 @@ var Snd = {
     return (typeof View3D !== 'undefined' && View3D.on && Game.running && !Game.fit) ? View3D.dark : 0;
   },
   wantHot: function () { return !!(window.Finale && Finale.frenzy() && Game.running); },
+  wantWet: function () {
+    try {
+      if (!window.Finale || !Finale.stormy || !Game.running || Game.over || Game.fit) return 0;
+      var st = Finale.stage;
+      if (st !== 'frenzy' && st !== 'queen') return 0;
+      return Finale.stormy() ? (st === 'queen' ? 2 : 1) : 0;
+    } catch (e) { return 0; }
+  },
   wantSea: function () {
     try { return typeof Maps !== 'undefined' && Maps.theme() === 'sea'; } catch (e) { return false; }
   },
@@ -2337,13 +2406,13 @@ var Snd = {
     var M = this.mus, z = hot && M.fzForm > 0 ? this.wantFz() : null, mb = this.mb;
     this.fzOn = !!z;
     if (!z) {
-      this.fzLv = 1; this.fzDip = 0; this.fzA = 0;
+      this.fzLv = 1; this.fzDip = 0; this.fzA = 0; this.fzUp = 1;
       if (this.fzWas) { this.aim(mb.fz.gain, 1, now, 0.25, 'fz'); this.fzWas = false; }
       return;
     }
     this.fzWas = true;
     var B = 0.4 * z.len, D = Math.min(35, 0.23 * z.len);
-    var u = Math.min(1, Math.max(0, z.el / B)), up = u * u * (3 - 2 * u);
+    var u = Math.min(1, Math.max(0, z.el / B)), up = this.fzUp = u * u * (3 - 2 * u);
     var w = z.rep ? 0 : Math.min(1, Math.max(0, (z.el - (z.len - D)) / 4));
     this.fzDip = w;
     this.fzLv = Math.min(0.4 + 0.6 * up, 1 - 0.55 * w);
@@ -2365,6 +2434,7 @@ var Snd = {
     var L = this.layer = this.wantLayer();
     var night = this.mood = this.wantMood();
     this.hot = this.wantHot();
+    var wet = this.wet = this.wantWet(), wk = wet ? M.stormDark : 0;
     var boss = L === 3 && on;
     if (boss !== this.drumOn) {
       this.drumOn = boss;
@@ -2379,9 +2449,9 @@ var Snd = {
 
     var dip = this.fzDip || 0;
     this.aim(mb.bus.gain, on ? M.vol * (boss ? M.bossAmb : 1) * (1 - 0.55 * dip) : 0, now, dip > 0 ? 1.5 : 2.5, 'bus');
-    this.aim(mb.lp.frequency, p.cut * p.cutMul * p.arcCut * M.cut * (L >= 2 ? 1.3 : 1) * (1 - M.night * night) * (1 - 0.45 * dip), now, 3, 'cut');
-    this.aim(mb.dg.gain, M.drone * (1 + 0.2 * night), now, 2, 'drone');
-    this.aim(mb.dlp.frequency, 170 + (L >= 2 ? 40 : 0) - 40 * night, now, 2, 'dlp');
+    this.aim(mb.lp.frequency, p.cut * p.cutMul * p.arcCut * M.cut * (L >= 2 ? 1.3 : 1) * (1 - M.night * night) * (1 - 0.45 * dip) * (1 - wk), now, 3, 'cut');
+    this.aim(mb.dg.gain, M.drone * (1 + 0.2 * night) * (1 + 2 * wk), now, 2, 'drone');
+    this.aim(mb.dlp.frequency, 170 + (L >= 2 ? 40 : 0) - 40 * night - 100 * wk, now, 2, 'dlp');
     this.aim(mb.wind.gain, M.wind * (1 + 0.5 * night) * (p.breath ? 1.5 : 1) * (boss ? 0.6 : 1) * (p.sea ? M.seaWind : 1), now, 2, 'wind');
 
     if (night > 0.6) this.nightSt = true;
@@ -2601,10 +2671,11 @@ var Snd = {
   drumRun: function (now) {
     if (this.nextT < now - 0.2) this.nextT = now + 0.05;
     while (this.nextT < now + 0.15) {
-      if (this.step16 % 16 === 0) this.bpm = this.hot ? 118 : 96;
+      if (this.step16 % 16 === 0) this.bpm = this.wet ? this.stormBpm() : (this.hot ? 118 : 96);
       if (this.musicOn) {
         this.beat(this.step16, this.nextT, this.fzOn ? Math.min(this.drumLv, this.fzLv) : this.drumLv);
-        if (this.fzOn) this.arpHotStep(this.step16, this.nextT);
+        if (this.wet) this.arpStormStep(this.step16, this.nextT);
+        else if (this.fzOn) this.arpHotStep(this.step16, this.nextT);
       }
       this.nextT += 60 / this.bpm / 4;
       this.step16++;
@@ -2666,6 +2737,7 @@ var Snd = {
   },
 
   beat: function (s, t, lv) {
+    if (this.wet) return this.beatStorm(s, t, lv);
     var b = s % 16, bar = Math.floor(s / 16), p = this.pc;
     var night = this.mood > 0.5, hot = this.hot, M = this.mb.drum;
     var d = this.degs(p)[p.prog[p.idx]];
@@ -2697,6 +2769,56 @@ var Snd = {
       var fb = 220 * Math.pow(2, ((p.tonic + 7) % 12) / 12) * (night ? 0.5 : 1);
       this.flute(t, fb * Math.pow(2, sc[Math.floor(mot(b * 3 + 1) * sc.length)] / 12), 0.5 + Math.floor(mot(b + 5) * 3) * 0.35, 0.045, M);
     }
+  },
+
+  beatStorm: function (s, t, lv) {
+    var b = s % 16, bar = Math.floor(s / 16), p = this.pc, M = this.mb.drum;
+    var dip = this.fzOn ? this.fzDip : 0, up = this.fzOn ? (this.fzUp || 0) : 1;
+    var root = this.note(this.E1, p.tonic % 12), turn = bar % 4 === 3, semi = Math.pow(2, 1 / 12);
+    var rnd = function (k) { var x = Math.sin(s * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+
+    if (b === 0 || (dip < 0.5 && (b === 6 || (b === 12 && lv > 0.5)))) this.taiko(t, 0.75 * (0.3 + 0.7 * lv) * (b ? 0.8 : 1), M);
+    if (b === 0) this.osc({ t: t, type: 'sine', f0: root * 2, f1: root, glide: 0.3, dur: 1.4, vol: 0.2 * (0.4 + 0.6 * lv), bus: M });
+    if (lv < 0.35) return;
+
+    if (b === 0 || b === 6 || (b === 12 && dip < 0.5)) this.tom(t, 54, b === 0 ? 0.5 : 0.36, M);
+    if (b === 0 || b === 6 || b === 12) {
+      this.osc({ t: t, type: 'triangle', f0: root * (turn && b === 12 ? semi : 1), dur: b === 12 ? 0.9 : 0.55, vol: 0.32, lp: 240, bus: M });
+    }
+    if (lv < 0.6) return;
+
+    if (rnd(3) < 0.3 + 0.4 * up) this.burst({ t: t, type: 'bandpass', f0: 2200 + 1400 * rnd(7), q: 2.5, dur: 0.025, vol: b % 4 === 0 ? 0.028 : 0.017, bus: M });
+    if (b === 4 || b === 10 || (b === 15 && rnd(4) < 0.5)) this.tom(t, 88, 0.26, M);
+    if (bar % 2 === 1 && b >= 12) this.tom(t, 118 - (b - 12) * 14, 0.2, M);
+    if (lv < 0.85) return;
+
+    if (b === 0 && bar % 2 === 0) this.horn(t, root * 2, 2.2, 0.065, M);
+    if (turn && b === 8) this.horn(t, root * 2 * semi, 1.1, 0.05, M);
+    if (up > 0.6 && b === 14 && rnd(8) < up) this.taiko(t, 0.42, M);
+  },
+
+  stormBpm: function () {
+    var B = this.mus.stormBpm, u = this.fzOn ? (this.fzUp || 0) : 1;
+    return Math.round(B[0] + (B[1] - B[0]) * u);
+  },
+
+  stormPat: [[0, 12, 0, 7, 0, 12, 0, 3], [0, 12, 0, 7, 0, 1, 0, 1]],
+  arpStormStep: function (s, t) {
+    var M = this.mus, p = this.pc;
+    if (!(M.arp > 0) || !(M.stormArp > 0)) return;
+    var b = s % 16, bar = Math.floor(s / 16), dip = this.fzOn ? this.fzDip : 0, A = this.fzOn ? this.fzA : 0.7;
+    var base = M.arp * M.stormArp * A * Math.min(1, 0.3 + this.drumLv);
+    var f0 = this.note(this.E1 * 2, p.tonic % 12);
+    var cut = M.arpCut * 0.75 * (0.85 + 0.3 * A) * (1 - 0.45 * dip), st, v;
+    if (b % 2 === 0) {
+      st = dip > 0.5 ? 0 : this.stormPat[bar % 4 === 3 ? 1 : 0][b / 2];
+      v = base * (b % 8 === 0 ? 1 : b % 4 === 0 ? 0.8 : 0.66);
+    } else {
+      if (dip < 0.5 && this.sh(p.seed, s) > 0.2 + 0.5 * A) return;
+      st = dip > 0.5 && b % 4 === 3 ? 12 : 0;
+      v = base * (dip > 0.5 ? 0.75 : 0.32);
+    }
+    this.arpNote(t, f0 * Math.pow(2, st / 12), v, cut, (b % 4 < 2 ? -0.18 : 0.18), dip > 0.5 ? 0.06 : 60 / this.bpm / 2);
   },
 
   musicStop: function () {

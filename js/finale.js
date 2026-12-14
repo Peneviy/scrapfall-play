@@ -12,12 +12,20 @@ var Finale = {
   repWait: 0,
   chaosT: 0,
   chaosN: 0,
+  storm: 0, flash: 0, bolt: null, boltT: 0, thT: 0, sw: [], swT: 0, hinted: false,
+  wxr: null,
+  S: { wait: 0.3, lo: 0.7, fin: 1, up: 0.3, down: 0.25, fight: 0.6, fightDown: 0.08, boltFight: 1.6,
+    every: [8, 2.4], n: [2, 6], d: [700, 300], dJ: 70, r: [62, 110], life: [5, 7],
+    pull: 36, swirl: 0.4, pullFrom: 0.45, eyeFrom: 0.6, hintAt: 0.7,
+    bolt: [7, 14], boltK: 0.5, flashK: 3.5, thunder: [0.3, 1.4], boltD: [420, 760] },
 
   start: function () {
     this.stage = 'bosses'; this.t = 0; this.frozenAt = -1; this.frozenDur = 0;
     this.eliteT = 0; this.red = 0; this.marks = {};
     this.t0 = 0; this.reps = []; this.repN = 0; this.repWait = 0;
     this.chaosT = 0; this.chaosN = 0;
+    this.storm = 0; this.flash = 0; this.bolt = null; this.boltT = 0; this.thT = 0; this.sw = []; this.swT = 0; this.hinted = false;
+    this.wxr = this.rng(Date.now() & 0xffffff);
     Game.endless = false; Game.won = false; Game.pendingWin = false;
     var sd = this.seedNext != null ? this.seedNext : (Date.now() ^ ((Save.data && Save.data.runs) | 0) * 7919);
     this.seedNext = null;
@@ -61,6 +69,7 @@ var Finale = {
     var hot = this.stage === 'frenzy' || this.stage === 'queen';
     var redTo = hot ? 1 : (Game.endless ? Math.min(1, 0.2 + 0.1 * this.chaosLv()) : 0);
     this.red = this.red < redTo ? Math.min(redTo, this.red + dt * 0.5) : Math.max(redTo, this.red - dt * 0.35);
+    this.stormStep(dt);
     if (Game.endless) { this.chaosTick(); return false; }
     if (this.stage === 'bosses') {
       if (Game.bossIndex < Bosses.list.length) return false;
@@ -120,9 +129,106 @@ var Finale = {
       var e = Enemies.summon('roller', pos.x, pos.y);
       if (e) e.wave = true;
     }
+    var wet = this.stormy();
+    if (wet) { this.flash = 1; this.boltT = 2.5; this.swT = 3; this.hinted = false; }
     FX.shake(14);
-    Snd.play('frenzy');
-    UI.banner(I18N.t('frenzyKind'), I18N.t('frenzyName'));
+    Snd.play(wet ? 'storm' : 'frenzy');
+    UI.banner(I18N.t('frenzyKind'), I18N.t(wet ? 'stormName' : 'frenzyName'));
+  },
+
+  stormy: function () { return World.sea && Bosses.finals.sea === 'kraken'; },
+  stormF: function () { return this.stage === 'frenzy' ? U.clamp((Game.time - this.t0) / Math.max(1, this.t - this.t0), 0, 1) : (this.stage === 'queen' ? 1 : 0); },
+  swA: function (w) { return Math.min(1, w.t) * U.clamp((w.T - w.t) / 0.8, 0, 1); },
+  swR: function (w) { return w.r * (0.35 + 0.65 * Math.min(1, w.t)) * (0.7 + 0.3 * U.clamp((w.T - w.t) / 0.8, 0, 1)); },
+  stormStep: function (dt) {
+    var S = this.S, st = this.stage, f = this.stormF(), to = 0, i;
+    if (this.stormy()) {
+      if (st === 'wait') to = S.wait;
+      else if (st === 'frenzy') to = S.lo + (S.fin - S.lo) * f;
+      else if (st === 'queen') to = S.fight;
+    }
+    this.storm = this.storm < to ? Math.min(to, this.storm + dt * S.up) : Math.max(to, this.storm - dt * (st === 'queen' ? S.fightDown : S.down));
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * S.flashK);
+    if (this.bolt && (this.bolt.t -= dt) <= 0) this.bolt = null;
+    if (this.thT > 0 && (this.thT -= dt) <= 0) Snd.play('stormThunder');
+    var sw = this.sw, p = Game.player;
+    for (i = sw.length - 1; i >= 0; i--) {
+      var w = sw[i];
+      w.t += dt; w.spin += dt * 3.2;
+      if (w.t >= w.T) { sw.splice(i, 1); continue; }
+      if (w.gx !== undefined) {
+        var gd = U.dist(w.x, w.y, w.gx, w.gy);
+        if (gd > 1) { var gs = Math.min(gd, 260 * dt); w.x += (w.gx - w.x) / gd * gs; w.y += (w.gy - w.y) / gd * gs; }
+        continue;
+      }
+      if (!w.k || !p || !p.alive || p.dashT > 0 || p.krGrab) continue;
+      var R = this.swR(w), dx = w.x - p.x, dy = w.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d > R) continue;
+      var k = S.pull * w.k * this.swA(w) * (0.4 + 0.6 * (1 - d / R));
+      p.x += (dx / d + dy / d * S.swirl) * k * dt;
+      p.y += (dy / d - dx / d * S.swirl) * k * dt;
+      World.resolve(p);
+    }
+    if (this.storm < 0.05 || !p) return;
+    if ((this.boltT -= dt) <= 0) {
+      var rr = this.wxr || (this.wxr = this.rng(7));
+      this.boltT = (S.bolt[0] + rr() * (S.bolt[1] - S.bolt[0])) * (st === 'frenzy' ? 1 - (1 - S.boltK) * f : S.boltFight);
+      var ba = rr() * 6.28, bd = S.boltD[0] + rr() * (S.boltD[1] - S.boltD[0]);
+      this.strike(p.x + Math.cos(ba) * bd, p.y + Math.sin(ba) * bd, S.thunder[0] + rr() * (S.thunder[1] - S.thunder[0]));
+    }
+    if (st !== 'frenzy' || !p.alive || (this.swT -= dt) > 0) return;
+    this.swT = (S.every[0] + (S.every[1] - S.every[0]) * f) * (0.75 + Math.random() * 0.5);
+    if (sw.length >= Math.round(S.n[0] + (S.n[1] - S.n[0]) * f)) return;
+    var d0 = S.d[0] + (S.d[1] - S.d[0]) * Math.pow(f, 0.8), r = S.r[0] + (S.r[1] - S.r[0]) * f;
+    for (var tr = 0; tr < 8; tr++) {
+      var a = Math.random() * 6.28, dd = d0 + (Math.random() * 2 - 1) * S.dJ;
+      var x = p.x + Math.cos(a) * dd, y = p.y + Math.sin(a) * dd, near = false;
+      for (i = 0; i < sw.length && !near; i++) near = U.dist2(x, y, sw[i].x, sw[i].y) < (r + sw[i].r) * (r + sw[i].r);
+      if (near || World.land(x, y, r * 0.6)) continue;
+      sw.push({ x: x, y: y, r: r, t: 0, T: S.life[0] + Math.random() * (S.life[1] - S.life[0]), spin: Math.random() * 6.28,
+        k: U.clamp((f - S.pullFrom) / (1 - S.pullFrom), 0, 1), eye: U.clamp((f - S.eyeFrom) / (1 - S.eyeFrom), 0, 1) });
+      if (dd < 760) Snd.play('krWhirl');
+      break;
+    }
+    if (!this.hinted && f >= S.hintAt) { this.hinted = true; UI.toast(I18N.t('stormHint')); }
+  },
+  strike: function (x, y, th) {
+    var rr = this.wxr || (this.wxr = this.rng(7));
+    this.flash = 1;
+    this.bolt = { x: x, y: y, t: 0.32, T: 0.32, sd: Math.floor(rr() * 1e6) };
+    if (th > 0) this.thT = th; else { this.thT = 0; Snd.play('stormThunder'); }
+  },
+
+  stormDraw: function (ctx) {
+    var sw = this.sw, B = this.bolt, i;
+    ctx.save();
+    for (i = 0; i < sw.length; i++) {
+      var w = sw[i], fa = this.swA(w), R = this.swR(w);
+      ctx.globalAlpha = 0.4 * fa; ctx.fillStyle = '#0a3040';
+      ctx.beginPath(); ctx.arc(w.x, w.y, R, 0, Math.PI * 2); ctx.fill();
+      Bosses.spiral2d(ctx, w.x, w.y, R, 3, w.spin, '#8fe8ff', 3, 0.7 * fa);
+      ctx.globalAlpha = 0.8 * fa; ctx.fillStyle = '#041018';
+      ctx.beginPath(); ctx.arc(w.x, w.y, Bosses.K.kraken.wCore * R / 110, 0, Math.PI * 2); ctx.fill();
+      if (w.eye > 0) {
+        ctx.globalAlpha = fa * w.eye * (0.6 + 0.4 * Math.sin(Game.time * 4 + w.spin));
+        GlowCache.draw(ctx, 'rgba(255,59,92,.6)', w.x, w.y, 26, 1);
+      }
+    }
+    if (B) {
+      var k = B.t / B.T, sd = B.sd + Math.floor(Game.time / 0.05), x = B.x, y = B.y, n = 9;
+      var top = y - 700, fr = function (q) { var v = Math.sin((sd + q) * 127.1) * 43758.5453; return v - Math.floor(v); };
+      ctx.globalAlpha = 0.35 * k; ctx.fillStyle = '#dfe8ff';
+      ctx.beginPath(); ctx.arc(x, y, 90, 0, Math.PI * 2); ctx.fill();
+      ctx.lineCap = 'round';
+      for (var pass = 0; pass < 2; pass++) {
+        ctx.globalAlpha = (pass ? 1 : 0.45) * Math.min(1, k * 2);
+        ctx.strokeStyle = pass ? '#ffffff' : '#9fb8ff'; ctx.lineWidth = pass ? 3 : 9;
+        ctx.beginPath(); ctx.moveTo(x + (fr(0) - 0.5) * 120, top);
+        for (i = 1; i < n; i++) ctx.lineTo(x + (fr(i) - 0.5) * 90 * (1 - i / n), top + (y - top) * i / n);
+        ctx.lineTo(x, y); ctx.stroke();
+      }
+    }
+    ctx.restore();
   },
 
   queenPicks: function () {
@@ -219,6 +325,10 @@ var Finale = {
     for (i = 0; i < a.gate.length; i += 2) {
       var g = a.gate[i];
       FX.burst(g.x + g.w / 2, g.y + g.h / 2, 8, Bosses.K.kraken.foam, 220, 0.8, 5);
+    }
+    if (this.stormy()) {
+      this.strike(a.x, a.y, 0);
+      for (i = 0; i < this.sw.length; i++) { var w = this.sw[i]; w.gx = a.x; w.gy = a.y; w.k = 0; w.T = Math.min(w.T, w.t + 1.6); }
     }
     FX.ring(e.x, e.y, 10, 460, bd.trim, 1.1, 8, true);
     FX.shake(16);
@@ -339,33 +449,33 @@ var Finale = {
       return I18N.t('chaosGoal', { n: this.chaosLv(), t: U.time(Math.max(0, Math.ceil(next - Game.time))) });
     }
     if (this.stage !== 'wait' && this.stage !== 'frenzy') return null;
-    var left = U.time(Math.max(0, Math.ceil(this.t - Game.time)));
-    return I18N.t(this.stage === 'wait' ? 'frenzySoon' : 'frenzyLeft', { t: left });
+    var left = U.time(Math.max(0, Math.ceil(this.t - Game.time))), wet = this.stormy();
+    return I18N.t(this.stage === 'wait' ? (wet ? 'stormSoon' : 'frenzySoon') : (wet ? 'stormLeft' : 'frenzyLeft'), { t: left });
   },
 
   words: function () {
     var W = {
-      ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА, держись {t}',
+      ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА, держись {t}', stormName: 'ШТОРМ', stormSoon: 'ШТОРМ через {t}', stormLeft: 'ШТОРМ, держись {t}', stormHint: 'Из бездны поднимается нечто древнее',
         queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winSubSea: 'Кракен ушел на дно', krHint: 'Режь щупальца - голова всплывет', krUp: 'ВСПЛЫЛ!', krFree: 'СВОБОДА', winNext: 'Дальше', winTake: 'Забрать добычу',
         winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен',
         chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n}, злее через {t}' },
-      en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER, hold on {t}',
+      en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER, hold on {t}', stormName: 'TEMPEST', stormSoon: 'TEMPEST in {t}', stormLeft: 'TEMPEST, hold on {t}', stormHint: 'Something ancient rises from the abyss',
         queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winSubSea: 'The Kraken has sunk', krHint: 'Cut the tentacles - the head will surface', krUp: 'SURFACED!', krFree: 'FREE', winNext: 'Keep going', winTake: 'Take the loot',
         winsN: 'Wins: {n}', breakWin: 'Victory', winLootX: 'scrap x2', overWon: 'Raid over',
         chaosKind: 'After victory', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: enemies tougher, health {k}%', chaosGoal: 'CHAOS {n}, angrier in {t}' },
-      tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU, dayan {t}',
+      tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU, dayan {t}', stormName: 'KASIRGA', stormSoon: 'KASIRGA {t} sonra', stormLeft: 'KASIRGA, dayan {t}', stormHint: 'Derinlerden kadim bir şey yükseliyor',
         queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winSubSea: 'Kraken dibe battı', krHint: 'Dokunaçları kes - kafa yüzeye çıkacak', krUp: 'YÜZEYDE!', krFree: 'SERBEST', winNext: 'Devam et', winTake: 'Ganimeti al',
         winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti',
         chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can {k}%', chaosGoal: 'KAOS {n}, {t} sonra daha sert' },
-      de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE, halte durch {t}',
+      de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE, halte durch {t}', stormName: 'STURM', stormSoon: 'STURM in {t}', stormLeft: 'STURM, halte durch {t}', stormHint: 'Aus der Tiefe erhebt sich etwas Uraltes',
         queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winSubSea: 'Der Krake ist versunken', krHint: 'Schneide die Tentakel ab - der Kopf taucht auf', krUp: 'AUFGETAUCHT!', krFree: 'FREI', winNext: 'Weiter', winTake: 'Beute nehmen',
         winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei',
         chaosKind: 'Nach dem Sieg', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: Gegner zäher, Leben {k}%', chaosGoal: 'CHAOS {n}, härter in {t}' },
-      es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO, aguanta {t}',
+      es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO, aguanta {t}', stormName: 'TEMPORAL', stormSoon: 'TEMPORAL en {t}', stormLeft: 'TEMPORAL, aguanta {t}', stormHint: 'Algo primigenio surge del abismo',
         queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winSubSea: 'El Kraken se hundió', krHint: 'Corta los tentáculos: la cabeza saldrá a flote', krUp: '¡A FLOTE!', krFree: 'LIBRE', winNext: 'Seguir', winTake: 'Llevar el botín',
         winsN: 'Victorias: {n}', breakWin: 'Victoria', winLootX: 'chatarra x2', overWon: 'Incursión terminada',
         chaosKind: 'Tras la victoria', chaosName: 'CAOS', chaosUp: 'CAOS {n}: enemigos más duros, vida {k}%', chaosGoal: 'CAOS {n}, más duro en {t}' },
-      pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA, aguente {t}',
+      pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA, aguente {t}', stormName: 'TORMENTA', stormSoon: 'TORMENTA em {t}', stormLeft: 'TORMENTA, aguente {t}', stormHint: 'Algo ancestral emerge do abismo',
         queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winSubSea: 'O Kraken afundou', krHint: 'Corte os tentáculos: a cabeça vai emergir', krUp: 'EMERGIU!', krFree: 'LIVRE', winNext: 'Continuar', winTake: 'Pegar o saque',
         winsN: 'Vitórias: {n}', breakWin: 'Vitória', winLootX: 'sucata x2', overWon: 'Incursão encerrada',
         chaosKind: 'Após a vitória', chaosName: 'CAOS', chaosUp: 'CAOS {n}: inimigos mais duros, vida {k}%', chaosGoal: 'CAOS {n}, mais duro em {t}' }

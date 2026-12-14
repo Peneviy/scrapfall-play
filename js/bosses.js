@@ -3858,18 +3858,7 @@ var Bosses = {
     var a = e.arena;
     ctx.save();
     if (a && a.st === 1) { ctx.globalAlpha = K.dark * 0.6; ctx.fillStyle = '#04141c'; ctx.beginPath(); ctx.arc(a.x, a.y, a.ring + 30, 0, Math.PI * 2); ctx.fill(); }
-    var spiral = function (x, y, R, arms, spin, col, lw, al) {
-      ctx.strokeStyle = col; ctx.lineWidth = lw;
-      for (var q = 0; q < arms; q++) {
-        ctx.globalAlpha = al;
-        ctx.beginPath();
-        for (var s = 0; s <= 18; s++) {
-          var f = s / 18, ra = R * (1 - f * 0.92), aa = -spin + q * Math.PI * 2 / arms - f * 4.6;
-          if (s) ctx.lineTo(x + Math.cos(aa) * ra, y + Math.sin(aa) * ra); else ctx.moveTo(x + Math.cos(aa) * ra, y + Math.sin(aa) * ra);
-        }
-        ctx.stroke();
-      }
-    };
+    var self = this, spiral = function (x, y, R, arms, spin, col, lw, al) { self.spiral2d(ctx, x, y, R, arms, spin, col, lw, al); };
     var I = e.m && e.m.inh;
     if (I) {
       var B = this.krBeak(e, this.krTmp2), f = Math.min(1, I.t / 0.4);
@@ -3897,6 +3886,18 @@ var Bosses = {
       ctx.beginPath(); ctx.arc(w.x, w.y, K.wCore, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
+  },
+  spiral2d: function (ctx, x, y, R, arms, spin, col, lw, al) {
+    ctx.strokeStyle = col; ctx.lineWidth = lw;
+    for (var q = 0; q < arms; q++) {
+      ctx.globalAlpha = al;
+      ctx.beginPath();
+      for (var s = 0; s <= 18; s++) {
+        var f = s / 18, ra = R * (1 - f * 0.92), aa = -spin + q * Math.PI * 2 / arms - f * 4.6;
+        if (s) ctx.lineTo(x + Math.cos(aa) * ra, y + Math.sin(aa) * ra); else ctx.moveTo(x + Math.cos(aa) * ra, y + Math.sin(aa) * ra);
+      }
+      ctx.stroke();
+    }
   },
   krDraw: function (ctx, e, top) {
     var K = this.K.kraken, m = e.m, bd = e.bd, tm = Game.time, i, j;

@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.29',
+  version: '3.29a',
   platform: 'pikabu',
   debug: false,
   xmas: true,

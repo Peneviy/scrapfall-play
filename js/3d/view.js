@@ -299,6 +299,8 @@ var View3D = {
     this.atmosSets = sets;
     this.atmosKeys = sets[this.theme] || sets.scrap;
     this.dark = 0;
+    this.lit = 0;
+    this.seaFx = 0; this.seaFy = 0; this.seaFt = 0;
     this.vig = { k: 0.25, rgb: '60,35,15' };
     this._fog = new THREE.Color();
   },
@@ -325,8 +327,8 @@ var View3D = {
     this.scene.fog.color.copy(this._fog);
     this.renderer.setClearColor(this._fog, 1);
     this.ground.material.color.copy(a.ground).lerp(b.ground, k);
-    var sea = this.theme === 'sea';
-    var red = Game.running && window.Finale ? Finale.red : 0;
+    var sea = this.theme === 'sea', run = Game.running && window.Finale;
+    var red = run && (!sea || Game.endless) ? Finale.red : 0;
     if (red > 0.01) {
       var RS = this._red || (this._red = {
         scrap: { sky: new THREE.Color('#d0583a'), sun: new THREE.Color('#ff6a3a'),
@@ -343,15 +345,38 @@ var View3D = {
       this.ground.material.color.lerp(R.ground, rk * 0.8);
     }
     var dark = this.dark = U.lerp(a.dark, b.dark, k);
-    var glowMode = dark > 0.45 ? THREE.AdditiveBlending : THREE.NormalBlending;
+    var sk = sea && run ? Finale.storm : 0, fl = sea && run ? Finale.flash : 0;
+    if (sk > 0.01 || fl > 0.01) {
+      var SC = this._storm || (this._storm = { sky: new THREE.Color('#2c3848'), bounce: new THREE.Color('#0c141c'), sun: new THREE.Color('#7a8ca4'),
+        fog: new THREE.Color('#101924'), ground: new THREE.Color().setRGB(0.32, 0.52, 0.64), flash: new THREE.Color('#e4ecff') });
+      var wk = Math.min(1, sk * 1.25) * (0.92 - 0.35 * dark);
+      this.hemi.color.lerp(SC.sky, wk);
+      this.hemi.groundColor.lerp(SC.bounce, wk);
+      this.sun.color.lerp(SC.sun, wk);
+      this.hemi.intensity *= 1 - 0.32 * sk * (1 - 0.5 * dark);
+      this.sun.intensity *= 1 - 0.6 * sk * (1 - 0.6 * dark);
+      this._fog.lerp(SC.fog, wk);
+      this.ground.material.color.lerp(SC.ground, wk);
+      if (fl > 0.01) {
+        this.hemi.intensity += 1.3 * fl;
+        this.hemi.color.lerp(SC.flash, 0.6 * fl);
+        this._fog.lerp(SC.flash, 0.22 * fl);
+      }
+      this.scene.fog.color.copy(this._fog);
+      this.renderer.setClearColor(this._fog, 1);
+    }
+    var lit = this.lit = Math.max(dark, 0.6 * sk);
+    var glowMode = lit > 0.45 ? THREE.AdditiveBlending : THREE.NormalBlending;
     if (this.glows.mesh.material.blending !== glowMode) this.glows.mesh.material.blending = glowMode;
-    this.lamp.intensity = dark * 300;
-    this.head.intensity = dark * 1700;
-    this.vig.k = 0.22 + dark * 0.3;
-    this.vig.rgb = dark > 0.5 ? '4,6,16' : (sea ? '14,44,66' : '70,40,18');
+    this.lamp.intensity = lit * 300;
+    this.head.intensity = lit * 1700;
+    this.vig.k = 0.22 + lit * 0.3;
+    this.vig.rgb = lit > 0.5 ? '4,6,16' : (sea ? '14,44,66' : '70,40,18');
     if (sea && this.gtex.sea) {
-      var ft = performance.now() / 1000;
-      this.gtex.sea.offset.set((ft * 0.011) % 1, (ft * 0.006) % 1);
+      var ft = performance.now() / 1000, fdt = Math.min(0.1, Math.max(0, ft - (this.seaFt || ft))), fs = 1 + 3 * sk;
+      this.seaFt = ft;
+      this.seaFx = (this.seaFx + fdt * 0.011 * fs) % 1; this.seaFy = (this.seaFy + fdt * 0.006 * fs) % 1;
+      this.gtex.sea.offset.set(this.seaFx, this.seaFy);
     }
   },
 
@@ -669,6 +694,7 @@ var View3D = {
     this.syncPickups();
     this.syncHazards();
     this.syncMarks();
+    if (Game.running && (Finale.sw.length || Finale.bolt)) this.syncTempest();
     if (p.trN) this.syncTrophy(p);
     if (Spells.on(p)) this.syncSpells(p);
     this.syncFx();
@@ -1433,7 +1459,7 @@ var View3D = {
       a = this.lines.line(c.x - cs, c.y + cs, c.x + cs, c.y - cs, 6 + T, 0.46);
       this.lines.strip(a, cc, 42, 0, 0, 0.85);
     }
-    var L = World.lights, now = performance.now() / 1000, dk = this.dark || 0;
+    var L = World.lights, now = performance.now() / 1000, dk = this.lit || 0;
     var fireR = this.mastCol || (this.mastCol = Models.color('#ff3a24'));
     var ember = this.emberCol || (this.emberCol = Models.color('#ff7a2a'));
     var coal = this.coalCol || (this.coalCol = Models.color('#c8301a'));
@@ -1957,11 +1983,16 @@ var View3D = {
       px = x; pz = z; ph = h;
     }
   },
+  krCols: function () {
+    var K = Bosses.K.kraken;
+    return this.krCol || (this.krCol = { lie: Models.color('#ffb0b8'), red: Models.color(K.c), foam: Models.color(K.foam),
+      deep: Models.color('#04121a'), ink: Models.color(K.ink), cut: Models.color('#ff6a7a'), white: Models.color('#ffffff'), one: Models.color('#ffffff'),
+      flash: Models.color('#dfe8ff'), bolt: Models.color('#9fb8ff') });
+  },
   syncKraken: function (e, c, g, ms) {
     var K = Bosses.K.kraken, m = e.m, tm = Game.time, i, j, k;
     if (!m || !m.sl) return;
-    var CL = this.krCol || (this.krCol = { lie: Models.color('#ffb0b8'), red: Models.color(K.c), foam: Models.color(K.foam),
-      deep: Models.color('#04121a'), ink: Models.color(K.ink), cut: Models.color('#ff6a7a'), white: Models.color('#ffffff'), one: Models.color('#ffffff') });
+    var CL = this.krCols();
     var sub = e.krSub ? 1 : (m.up > 0 ? U.clamp(m.up / K.rise, 0, 1) : 0), sk = sub * sub * (3 - 2 * sub);
     var bob = Math.sin(tm * 1.3 + e.phase) * ms * 0.03;
     g.position.y = -ms * (0.8 * sk + 0.12) + bob;
@@ -2016,8 +2047,8 @@ var View3D = {
     }
   },
   syncKrFx: function () {
-    var K = Bosses.K.kraken, e = Bosses.krE, tm = Game.time, i, j, k, CL = this.krCol;
-    if (!e || e.dead || !CL) return;
+    var K = Bosses.K.kraken, e = Bosses.krE, tm = Game.time, i, j, k, CL = this.krCols();
+    if (!e || e.dead) return;
     var SS = this.cosB.krStrips || this.cosMake('krStrips'), SL = this.cosB.krLines || this.cosMake('krLines');
     var a = e.arena;
     if (a) {
@@ -2086,7 +2117,7 @@ var View3D = {
     }
   },
   krSpiral: function (SS, SL, x, y, R, spin, arms, st, tw, fa, wk) {
-    var tm = Game.time, CL = this.krCol, a2 = Math.PI * 2 / arms;
+    var tm = Game.time, CL = this.krCols(), a2 = Math.PI * 2 / arms;
     for (var arm = 0; arm < arms; arm++) {
       for (var s = 0; s < st; s++) {
         var f0 = s / st, f1 = (s + 1) / st, r0 = R * (1 - f0 * 0.9), r1 = R * (1 - f1 * 0.9);
@@ -2098,6 +2129,55 @@ var View3D = {
         k = SL.line(x + Math.cos(b0) * r0, y + Math.sin(b0) * r0, x + Math.cos(b1) * r1, y + Math.sin(b1) * r1, (26 - f0 * 14) * wk, 1.0);
         SL.strip(k, CL.deep, U.dist(Math.cos(b0) * r0, Math.sin(b0) * r0, Math.cos(b1) * r1, Math.sin(b1) * r1), 0, 1, 0.42 * fa);
       }
+    }
+  },
+
+  syncTempest: function () {
+    var F = Finale, K = Bosses.K.kraken, tm = Game.time, CL = this.krCols(), low = Save.data.set.low, i, j, k;
+    if (F.sw.length) {
+      var SS = this.cosB.krStrips || this.cosMake('krStrips'), SL = this.cosB.krLines || this.cosMake('krLines');
+      for (i = 0; i < F.sw.length; i++) {
+        var w = F.sw[i], wa = F.swA(w), R = F.swR(w);
+        k = this.decals.put(w.x, 0.62, w.y, 0, R * 0.7, 1, R * 0.7);
+        this.decals.disc(k, CL.deep, 0, 1.3, 1, 0.72 * wa);
+        k = this.rings.put(w.x, 1.7, w.y, 0, R, 1, R);
+        this.rings.disc(k, CL.foam, Math.min(0.5, 4 / R), 0, 0, 0.55 * wa);
+        if (w.eye > 0) {
+          var ek = K.wCore * 1.8 * R / K.wR;
+          k = this.glows.put(w.x, 1.5, w.y, 0, ek, 1, ek);
+          this.glows.disc(k, CL.red, 0, 1.1, 1, 0.8 * wa * w.eye * (0.7 + 0.3 * Math.sin(tm * 4 + w.spin)));
+        }
+        this.krSpiral(SS, SL, w.x, w.y, R, w.spin, 3, 8, 4.4, wa, 0.6 * Math.max(0.65, R / K.wR));
+        for (j = 0; j < (low ? 5 : 10); j++) {
+          var mp = (tm * 0.9 + j / 10) % 1, mr = R * (1 - mp * 0.9), ma = j * 2.5 - mp * 6 - w.spin * 0.4;
+          k = this.motes.put(w.x + Math.cos(ma) * mr, 2, w.y + Math.sin(ma) * mr, ma, 3, 3, 3);
+          this.motes.tint(k, CL.foam, 1.2 * wa);
+        }
+      }
+    }
+    var B = F.bolt;
+    if (B) {
+      var bk = B.t / B.T, sd = B.sd + Math.floor(tm / 0.05), n = 9, top = 760;
+      var fr = function (q) { var v = Math.sin((sd + q) * 127.1) * 43758.5453; return v - Math.floor(v); };
+      var px = B.x + (fr(0) - 0.5) * 160, py = top, pz = B.y + (fr(20) - 0.5) * 60;
+      for (j = 1; j <= n; j++) {
+        var f = j / n, jx = j === n ? 0 : (fr(j) - 0.5) * 150 * (1 - 0.6 * f), jz = j === n ? 0 : (fr(j + 40) - 0.5) * 60 * (1 - f);
+        var x = B.x + jx + 0.5, h = top * (1 - f), z = B.y + jz;
+        k = this.motes.putSeg(px, py, pz, x, h, z, 3.5, 3.5);
+        this.motes.tint(k, CL.white, 2.2);
+        if (j % 2 === 0) this.halo(x, h, z, 70, CL.bolt, 0.6 * bk);
+        if (j === 4 && fr(60) < 0.7) {
+          var bxx = x + (fr(61) - 0.5) * 220, bh = h * 0.45, bz = z + (fr(62) - 0.5) * 80;
+          k = this.motes.putSeg(x, h, z, bxx, bh, bz, 2.2, 2.2);
+          this.motes.tint(k, CL.white, 1.8);
+        }
+        px = x; py = h; pz = z;
+      }
+      k = this.glows.put(B.x, 1.4, B.y, 0, 150, 1, 150);
+      this.glows.disc(k, CL.flash, 0, 1.2, 1, 0.75 * bk);
+      var rr = 30 + 140 * (1 - bk);
+      k = this.rings.put(B.x, 1.8, B.y, 0, rr, 1, rr);
+      this.rings.disc(k, CL.foam, Math.min(0.5, 6 / rr), 0, 0, 0.8 * bk);
     }
   },
 
@@ -3348,7 +3428,7 @@ var View3D = {
     v.fire = p.fireCd;
     v.recoil = Math.max(0, v.recoil - dt * 9);
 
-    if (this.dark > 0.01) {
+    if (this.lit > 0.01) {
       var ca = Math.cos(p.ang), sa = Math.sin(p.ang);
       this.lamp.position.set(p.x, 140, p.y);
       this.head.position.set(p.x + ca * 10, 24, p.y + sa * 10);
@@ -3356,10 +3436,11 @@ var View3D = {
       this.head.target.updateMatrixWorld();
     }
     var boat = this.theme === 'sea' && !this.dry;
-    var bob = boat ? Math.sin(Game.time * 2.4) * 0.6 - 0.3 : ((mx || my) ? Math.sin(Game.time * 26) * 0.35 : 0);
+    var swell = boat && Game.running && window.Finale ? 1 + 1.6 * Finale.storm : 1;
+    var bob = boat ? (Math.sin(Game.time * 2.4) * 0.6 - 0.3) * swell : ((mx || my) ? Math.sin(Game.time * 26) * 0.35 : 0);
     g.position.set(p.x, bob, p.y);
-    g.rotation.x = boat ? Math.sin(Game.time * 1.9) * 0.045 : 0;
-    g.rotation.z = boat ? Math.cos(Game.time * 1.5) * 0.03 : 0;
+    g.rotation.x = boat ? Math.sin(Game.time * 1.9) * 0.045 * swell : 0;
+    g.rotation.z = boat ? Math.cos(Game.time * 1.5) * 0.03 * swell : 0;
     g.scale.set(r, r, r);
     if (boat) this.wake(v, p, mx * mx + my * my > 0.04, dt);
     v.chassis.rotation.y = -v.heading;
@@ -3647,7 +3728,7 @@ var View3D = {
     var bits = tail !== 'none' && tail !== 'comet' && glow && !Save.data.set.low;
     if (tail === 'comet') {
       streak = this.cosB.tails || this.cosMake('tails');
-      var sm = this.dark > 0.45 ? THREE.AdditiveBlending : THREE.NormalBlending;
+      var sm = this.lit > 0.45 ? THREE.AdditiveBlending : THREE.NormalBlending;
       if (streak.mesh.material.blending !== sm) streak.mesh.material.blending = sm;
     }
     for (i = 0; i < list.length; i++) {

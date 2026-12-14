@@ -625,6 +625,7 @@ var Game = {
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, this.w, this.h);
       if (ph && ph.off.lay) return;
+      if (Finale.storm > 0.02) this.drawRain(ctx);
       View3D.drawOverlay(ctx);
       this.drawVignette(ctx);
       if (!this.fit) { this.drawMinimap(ctx); this.drawBossMarker(ctx); }
@@ -642,6 +643,13 @@ var Game = {
 
     this.drawFloor(ctx);
     World.draw(ctx);
+    var sk = World.sea ? Finale.storm : 0;
+    if (sk > 0.02) {
+      var hw = this.w / 2 / this.scale + 40, hh = this.h / 2 / this.scale + 40;
+      ctx.fillStyle = 'rgba(4,12,28,' + (Math.round(sk * 40) / 100) + ')';
+      ctx.fillRect(this.cam.x - hw, this.cam.y - hh, hw * 2, hh * 2);
+    }
+    if (Finale.sw.length || Finale.bolt) Finale.stormDraw(ctx);
     if (Bosses.oils.length) Bosses.oilDraw(ctx);
     if (Bosses.zaps.length || Bosses.mats.length) Bosses.stormFloor(ctx);
     this.drawClouds(ctx);
@@ -662,9 +670,63 @@ var Game = {
 
     ctx.restore();
 
+    if (sk > 0.02) this.drawRain(ctx);
     this.drawVignette(ctx);
     if (!this.fit) { this.drawMinimap(ctx); this.drawBossMarker(ctx); }
     Input.draw(ctx);
+  },
+
+  rain: null,
+  drawRain: function (ctx) {
+    var F = Finale, s = Game.running && World.sea ? F.storm : 0;
+    if (s < 0.02 || this.w < 2 || this.h < 2) return;
+    var R = this.rain, i, j;
+    if (!R) {
+      R = this.rain = { x: [], p: [], v: [], q: [] };
+      for (i = 0; i < 400; i++) {
+        var fr = function (k) { var v = Math.sin((i * 7 + k) * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+        R.x.push(fr(1)); R.p.push(fr(2)); R.v.push(0.8 + 0.4 * fr(3)); R.q.push(fr(4));
+      }
+    }
+    var w = this.w, h = this.h, t = performance.now() / 1000, low = Save.data.set.low;
+    var area = U.clamp(w * h / 640000, 0.45, 1.5), sc = View3D.on ? View3D.ppu || this.scale : this.scale;
+    var cx = this.cam.x * sc, cy = this.cam.y * sc * (View3D.on ? 0.75 : 1);
+    var slant = 0.28, pad = h * slant + 20, Wp = w + pad + 20;
+    var n = Math.round(s * (low ? 80 : 170) * area);
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (var L = 0; L < 2; L++) {
+      var len = (L ? 0.04 : 0.022) * h, sp = (L ? 1.7 : 1.15) * h, par = L ? 1 : 0.8, H = h + len;
+      var a0 = L ? n * 0.4 : n * 0.6, off = L ? 200 : 0;
+      ctx.beginPath();
+      for (i = 0; i < a0; i++) {
+        var k = i + off, y = ((R.p[k] * H + t * sp * R.v[k] - cy * par) % H + H) % H - len;
+        var x = ((R.x[k] * Wp - cx * par + slant * y) % Wp + Wp) % Wp - pad;
+        ctx.moveTo(x, y); ctx.lineTo(x + slant * len, y + len);
+      }
+      ctx.strokeStyle = L ? 'rgba(200,218,240,' + (0.2 + 0.25 * s).toFixed(2) + ')' : 'rgba(170,190,215,' + (0.12 + 0.16 * s).toFixed(2) + ')';
+      ctx.lineWidth = L ? 1.6 : 1;
+      ctx.stroke();
+    }
+    var m = Math.round(s * (low ? 14 : 34) * area), sy = View3D.on ? 0.5 : 1;
+    for (j = 0; j < 3; j++) {
+      ctx.beginPath();
+      for (i = 0; i < m; i++) {
+        var cyc = t * (1.4 + R.v[i] * 0.6) + R.q[i], ci = Math.floor(cyc), g = cyc - ci;
+        if (Math.floor(g * 3) !== j) continue;
+        var hx = Math.sin((i * 13 + ci * 7.7) * 91.3) * 43758.5453, hy = Math.sin((i * 17 + ci * 3.1) * 57.9) * 24634.6345;
+        var px = ((hx - Math.floor(hx)) * Wp - cx) % Wp, py = ((hy - Math.floor(hy)) * h - cy) % h;
+        if (px < 0) px += Wp; if (py < 0) py += h;
+        var rr = 2 + 8 * g;
+        ctx.moveTo(px + rr, py);
+        ctx.ellipse(px, py, rr, rr * sy, 0, 0, Math.PI * 2);
+      }
+      ctx.strokeStyle = 'rgba(205,225,245,' + ((0.42 - j * 0.13) * s).toFixed(2) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    if (F.flash > 0.02) { ctx.fillStyle = 'rgba(214,226,255,' + (0.24 * F.flash).toFixed(2) + ')'; ctx.fillRect(0, 0, w, h); }
+    ctx.restore();
   },
 
   idleFlat: function () {
@@ -1151,7 +1213,8 @@ var Game = {
     if (this.w < 2 || this.h < 2) return;
     var rgb = View3D.on ? View3D.vig.rgb : '0,0,0';
     var a = View3D.on ? Math.round(View3D.vig.k * 20) / 20 : 0.55;
-    if (Finale.red > 0.05) { rgb = Maps.theme() === 'sea' ? '6,22,70' : '120,16,0'; a = Math.max(a, Math.round((0.3 + 0.35 * Finale.red) * 10) / 10); }
+    var sea = Maps.theme() === 'sea', fr = sea ? Math.max(Finale.storm, Game.endless ? Finale.red : 0) : Finale.red;
+    if (fr > 0.05) { rgb = sea ? '4,12,34' : '120,16,0'; a = Math.max(a, Math.round((0.3 + 0.35 * fr) * 10) / 10); }
     var key = this.w + 'x' + this.h + ':' + rgb + ':' + a;
     if (!this.vignetteCache || this.vignetteCache.key !== key) {
       var c = document.createElement('canvas');
@@ -1218,6 +1281,7 @@ var Game = {
     if (ph) this.perfTick(ph, dt, pt1 - pt0, performance.now() - pt1);
     if (ph) { var pm = performance.now(); Snd.music(); ph.mus += performance.now() - pm; }
     else Snd.music();
+    Snd.weather(this.running && !this.paused && !this.over && World.sea ? Finale.storm : 0);
   },
 
   perf: { t: 0, n: 0, bad: 0 },

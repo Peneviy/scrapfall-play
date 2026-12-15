@@ -456,7 +456,7 @@ var Finale = {
   words: function () {
     var W = {
       ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА, держись {t}', stormName: 'ШТОРМ', stormSoon: 'ШТОРМ через {t}', stormLeft: 'ШТОРМ, держись {t}', stormHint: 'Из бездны поднимается нечто древнее',
-        queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winSubSea: 'Кракен ушел на дно', krHint: 'Режь щупальца - голова всплывет', krUp: 'ВСПЛЫЛ!', krFree: 'СВОБОДА', winNext: 'Дальше', winTake: 'Забрать добычу',
+        queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winSubSea: 'Кракен ушёл на дно', krHint: 'Режь щупальца - голова всплывёт', krUp: 'ВСПЛЫЛ!', krFree: 'СВОБОДА', winNext: 'Дальше', winTake: 'Забрать добычу',
         winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен',
         chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n}, злее через {t}' },
       en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER, hold on {t}', stormName: 'TEMPEST', stormSoon: 'TEMPEST in {t}', stormLeft: 'TEMPEST, hold on {t}', stormHint: 'Something ancient rises from the abyss',
@@ -466,7 +466,7 @@ var Finale = {
       tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU, dayan {t}', stormName: 'KASIRGA', stormSoon: 'KASIRGA {t} sonra', stormLeft: 'KASIRGA, dayan {t}', stormHint: 'Derinlerden kadim bir şey yükseliyor',
         queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winSubSea: 'Kraken dibe battı', krHint: 'Dokunaçları kes - kafa yüzeye çıkacak', krUp: 'YÜZEYDE!', krFree: 'SERBEST', winNext: 'Devam et', winTake: 'Ganimeti al',
         winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti',
-        chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can {k}%', chaosGoal: 'KAOS {n}, {t} sonra daha sert' },
+        chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can %{k}', chaosGoal: 'KAOS {n}, {t} sonra daha sert' },
       de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE, halte durch {t}', stormName: 'STURM', stormSoon: 'STURM in {t}', stormLeft: 'STURM, halte durch {t}', stormHint: 'Aus der Tiefe erhebt sich etwas Uraltes',
         queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winSubSea: 'Der Krake ist versunken', krHint: 'Schneide die Tentakel ab - der Kopf taucht auf', krUp: 'AUFGETAUCHT!', krFree: 'FREI', winNext: 'Weiter', winTake: 'Beute nehmen',
         winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei',

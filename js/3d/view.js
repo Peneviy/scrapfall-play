@@ -45,7 +45,7 @@ var View3D = {
     this.weak = this.weakGpu(r);
     if (Save.data) Quality.start(this.weak);
     var lvl = Quality.level();
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     sun.shadow.mapSize.set(Quality.shadowSize(lvl), Quality.shadowSize(lvl));
     sun.shadow.bias = -0.0006;
     sun.shadow.normalBias = 0.6;

@@ -123,7 +123,7 @@ var Trophy = {
     if (!S) return '';
     for (i = 0; i < S.length; i++) {
       var k = S[i][0], N = this.N[S[i][1]];
-      var v = k === 'dps' ? Math.round(N.dmg / N.tick) : k === 'r' ? N.r : k === 'len' ? N.len : k === 'stun' ? N.frz : N.dmg;
+      var v = k === 'dps' ? Math.round(N.dmg / N.tick) : k === 'burn' ? Math.round(N.dmg / Bosses.K.tanker.tick) : k === 'r' ? N.r : k === 'len' ? N.len : k === 'stun' ? N.frz : N.dmg;
       out.push(I18N.t('ts_' + (k === 'burn' ? 'dps' : k), { n: v }));
     }
     return out.join(', ');

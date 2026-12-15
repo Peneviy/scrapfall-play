@@ -556,8 +556,8 @@ var Bosses = {
     {
       id: 'crane', map: 'sea', shape: 4, hpMul: 1.1, dmgMul: 1.15, speed: 0, r: 52, tier: 0,
       body: '#c98a2a', trim: '#ffb02e',
-      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьёт по меткам и ломает турели под ними, а брошенные контейнеры остаются стенами' },
-      en: { n: 'CRANE', d: 'A dock crane in an island arena: its claw slams the marked spots and smashes turrets there, thrown containers stay as walls' },
+      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня и контейнеры бьют по меткам и ломают турели под ними, а контейнеры остаются стенами' },
+      en: { n: 'CRANE', d: 'A dock crane in an island arena: its claw and containers slam the marked spots and smash turrets there, containers stay as walls' },
       arena: { seed: 4111, wob: 22, look: 'yard', cover: 2 },
       phases: [0.5],
       ai: function (e, dt, d) { Bosses.craneStep(e, dt, d); },

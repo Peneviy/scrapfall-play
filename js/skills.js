@@ -6,7 +6,7 @@ var Skills = {
       ru: { n: 'Расщепитель', d: 'В каждом выстреле на 1 пулю больше, пули летят веером' },
       en: { n: 'Splitter', d: 'Each shot fires 1 more bullet, spread in a fan' },
       apply: function (p) { p.st.count += 1; p.st.spread += 0.06; },
-      at: function (l) { return I18N.t('at_split', { n: l + 2 }); },
+      at: function (l) { var p = Game.player; return I18N.t('at_split', { n: (p ? p.gun.count : 1) + l + 1 }); },
     },
     {
       id: 'triple', max: 2, w: 7, rar: 'rare', ic: '✵', col: '#ffd27d',
@@ -30,7 +30,7 @@ var Skills = {
       ru: { n: 'Сердечник', d: 'Пуля пробивает насквозь ещё одного врага' },
       en: { n: 'Hard core', d: 'Bullets pierce one more enemy' },
       apply: function (p) { p.st.pierce += 1; },
-      at: function (l) { return I18N.t('at_pierce', { n: l + 1 }); },
+      at: function (l) { var p = Game.player; return I18N.t('at_pierce', { n: (p ? p.gun.pierce : 0) + l + 1 }); },
     },
     {
       id: 'ricochet', max: 2, w: 7, rar: 'rare', ic: '↻', col: '#ffd27d',
@@ -83,10 +83,11 @@ var Skills = {
       apply: function (p, l) { if (l <= 3) p.st.turret += 1; else p.st.turretLife += 18; },
       at: function (l) {
         var L = l + 1, D = Spells.N.drone, p = Game.player, t;
-        if (World.sea) t = I18N.t('at_boats', { n: Math.min(D.max, Math.min(L, 3) + (p && p.char.turret ? 1 : 0) + (L >= 4 ? 1 : 0)) });
+        var tech = p && p.char.turret ? 1 : 0, bat = p && p.evo.turret ? 2 : 1;
+        if (World.sea) t = I18N.t('at_boats', { n: Math.min(D.max, Math.min(L, 3) + tech + (L >= 4 ? 1 : 0)) * bat });
         else {
-          t = I18N.t('at_turret', { n: Math.min(L, 3) + 1 });
-          if (L >= 4) t += ', ' + I18N.t('at_reactor', { n: D.life + (L - 3) * 18 });
+          t = I18N.t('at_turret', { n: (Math.min(L, 3) + tech + 1) * bat });
+          if (L >= 4 || tech || bat > 1) t += ', ' + I18N.t('at_reactor', { n: ((tech ? D.lifeTech : D.life) + Math.max(0, L - 3) * 18) * bat });
         }
         return t + ', ' + I18N.t('ts_dmg', { n: p && p.evo.turret ? D.rk : D.dmg }) + ', ' + I18N.t('at_dr' + Math.min(L + (p && p.char.turret ? 1 : 0), 5));
       },

@@ -7,7 +7,7 @@ var Enemies = {
     brute: { hp: 120, speed: 44, dmg: 18, r: 24, coins: 2, xp: 9, body: '#33505e', trim: '#e2a05c', from: 100, w: 3, heavy: true },
     charger: { hp: 55, speed: 60, dmg: 15, r: 18, coins: 1.2, xp: 5, body: '#8a4030', trim: '#ffc27a', from: 150, w: 4, charger: true, fromBoss: 1, ru: 'Таран', en: 'Rammer' },
     shellback: { hp: 260, speed: 34, dmg: 24, r: 27, coins: 3, xp: 12, body: '#2c4a44', trim: '#8fe0c8', from: 200, w: 2, heavy: true, armor: 0.45, fromBoss: 2, ru: 'Панцирь', en: 'Shellback' },
-    splitter: { hp: 90, speed: 70, dmg: 14, r: 20, coins: 1.5, xp: 6, body: '#6a4a7a', trim: '#d0a6ff', from: 240, w: 3.5, split: true, fromBoss: 3, ru: 'Делитель', en: 'Splitter' },
+    splitter: { hp: 90, speed: 70, dmg: 14, r: 20, coins: 1.5, xp: 6, body: '#6a4a7a', trim: '#d0a6ff', from: 240, w: 3.5, split: true, fromBoss: 3, ru: 'Делитель', en: 'Divider' },
     nest: { hp: 420, speed: 0, dmg: 0, r: 30, coins: 6, xp: 26, body: '#2f5a3a', trim: '#9ff2a8', from: 300, w: 2.5, nest: true, fromBoss: 4, ru: 'Гнездо', en: 'Nest' },
     beetle: { hp: 45, speed: 160, dmg: 32, r: 12, coins: 0.2, xp: 0.8, body: '#5a2a24', trim: '#ff5a3a', from: 180, w: 0, beetle: true, ru: 'Жук', en: 'Beetle' },
     link: { hp: 45, speed: 82, dmg: 12, r: 14, coins: 0.4, xp: 1.5, body: '#3a3f4a', trim: '#7ae0ff', from: 240, w: 0, link: true, ru: 'Звено', en: 'Link' },

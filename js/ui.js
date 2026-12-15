@@ -239,6 +239,14 @@ var UI = {
     var over = document.querySelector('.screen:not(.hidden)');
     t.classList.toggle('ingame', !!(Game.running && !over && !Game.fit));
     t.classList.toggle('fit', !!Game.fit);
+    t.style.bottom = '';
+    if (t.classList.contains('ingame')) {
+      var hb = document.querySelector('.hud-bottom'), hr = hb && hb.getBoundingClientRect();
+      if (hr && hr.height) {
+        var need = window.innerHeight - hr.top + 8, cur = parseFloat(getComputedStyle(t).bottom) || 0;
+        if (need > cur && need < window.innerHeight * 0.45) t.style.bottom = Math.round(need) + 'px';
+      }
+    }
     t.classList.remove('hidden');
     clearTimeout(this.toastT);
     this.toastT = setTimeout(function () { t.classList.add('hidden'); }, 1900);
@@ -883,7 +891,7 @@ var UI = {
         bh += '<div class="bad" style="--dc:' + (CFG.col.debuffs[dbf[bi]] || CFG.col.debuff) + '">' + (dic ? Icons.svg(dic, 12) : '') + I18N.t('debuff_' + dbf[bi]) + ' <s>' + I18N.t('debuffEff_' + dbf[bi]) + '</s>' + (dbf[bi + 1] > 0 ? ' ' + Math.ceil(dbf[bi + 1]) : '') + '</div>';
       }
       if (p.buffs.rage > 0) bh += '<div style="color:' + BC.rage + ';border-color:' + BC.rage + '">' + Icons.svg('b_rage', 12) + I18N.t('buff_rage') + ' <s>' + I18N.t('buffEff_rage', { n: Math.round(p.bf.rage * 100) }) + '</s> ' + Math.ceil(p.buffs.rage) + '</div>';
-      if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + Icons.svg('b_haste', 12) + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste', { n: Math.round(p.bf.haste * 100) }) + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
+      if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + Icons.svg('b_haste', 12) + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste', { n: Math.round((1 / (1 - p.bf.haste) - 1) * 100) }) + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
       if (p.buffs.shield > 0) bh += '<div style="color:' + BC.shield + ';border-color:' + BC.shield + '">' + Icons.svg('b_shield', 12) + I18N.t('buff_shield') + ' <s>' + I18N.t('buffEff_shield') + '</s> ' + p.buffs.shield + ', ' + I18N.t('buffSec', { t: Math.ceil(p.buffs.shieldT) }) + '</div>';
       this.el('buffStrip').innerHTML = bh;
     }
@@ -1237,8 +1245,14 @@ var UI = {
     });
   },
 
+  bannerHide: function () {
+    clearTimeout(this.bannerT);
+    this.el('bossBanner').classList.add('hidden');
+  },
+
   showGameOver: function () {
     Input.reset();
+    this.bannerHide();
     var res = Game.settle();
     this.fillOver(res, false);
     this.el('btnRevive').classList.toggle('hidden', Game.reviveLeft <= 0);
@@ -1248,6 +1262,7 @@ var UI = {
   },
 
   showWin: function () {
+    this.bannerHide();
     Input.reset();
     Game.pause(true);
     var res = Game.settle();

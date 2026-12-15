@@ -45,8 +45,8 @@ var Content = {
     },
     {
       id: 'tinker', cost: 0, ach: 'nakal2',
-      ru: { n: 'МАСТЕР', d: 'Примочки: КОЛЬЦО, ДИСК, РАКЕТЫ, МОРТИРА, ТОЛЧОК, ТОРПЕДЫ и другие умения перезаряжаются на 30% быстрее. Сам стреляет чуть слабее.' },
-      en: { n: 'TINKER', d: 'Gadgets: RING, DISC, ROCKETS, MORTAR, SHOVE, TORPEDOES and other skills recharge 30% faster. Own shots are a bit weaker.' },
+      ru: { n: 'МАСТЕР', d: 'Примочки: КОЛЬЦО, ДИСК, РАКЕТЫ, МОРТИРА, КУПОЛ, ТОЛЧОК и ТОРПЕДЫ перезаряжаются на 30% быстрее. Сам стреляет чуть слабее.' },
+      en: { n: 'TINKER', d: 'Gadgets: RING, DISC, ROCKETS, MORTAR, DOME, SHOVE and TORPEDOES recharge 30% faster. Own shots are a bit weaker.' },
       hp: 1, speed: 1, dmg: 0.95, rate: 1, pickup: 1, loot: 1, armor: 0, gcd: 0.7,
       pk: { dbf: { mute: 2, fire: 2, zap: 0.6 } }, nk: ['gcd', 0.06]
     },
@@ -62,7 +62,7 @@ var Content = {
   guns: [
     {
       id: 'pistol', cost: 0,
-      ru: { n: 'Резак', d: 'Одиночные, средний темп. Надежно как лом.' },
+      ru: { n: 'Резак', d: 'Одиночные, средний темп. Надёжно, как лом.' },
       en: { n: 'Cutter', d: 'Single shots, steady rate. Reliable as a crowbar.' },
       dmg: 14, cd: 0.3, speed: 620, count: 1, spread: 0.05, pierce: 0, range: 520, size: 4, sfx: 'shot'
     },
@@ -111,7 +111,7 @@ var Content = {
     { id: 'loot', ru: { n: 'Магнит', d: '+6% лома за рейд' }, en: { n: 'Magnet', d: '+6% scrap per raid' } },
     { id: 'cd', ru: { n: 'Затвор', d: '-3% времени между выстрелами' }, en: { n: 'Bolt', d: '-3% time between shots' } },
     { id: 'radius', ru: { n: 'Резонатор', d: '+4% радиуса взрывов, колец и аур' }, en: { n: 'Resonator', d: '+4% radius of blasts, rings and auras' } },
-    { id: 'tech', ru: { n: 'Балласт', d: '+5% урона турелей, спутников, разряда и ленты' }, en: { n: 'Ballast', d: '+5% damage from turrets, shards, arcs and tether' } },
+    { id: 'tech', ru: { n: 'Балласт', d: '+5% урона умений и трофеев, кроме самой пушки' }, en: { n: 'Ballast', d: '+5% damage from skills and trophies, not the gun itself' } },
     { id: 'regen', tid: 'up_regen', need: 'sea', ru: { n: 'Ремкомплект', d: '+0.25 здоровья в секунду за уровень: машина чинится сама' }, en: { n: 'Repair kit', d: '+0.25 health per second per level: your machine repairs itself' } },
     { id: 'scoop', tid: 'up_scoop', need: 'sea',
       ru: { n: 'Невод', d: 'Аптечка сама летит к машине, когда ты совсем рядом: +6 к дальности за уровень' },

@@ -160,14 +160,13 @@ var Tracks = {
   isDisc: function (r) { for (var i = 0; i < this.discs.length; i++) if (this.same(this.discs[i], r)) return true; return false; },
   isFav: function (r) {
     if (!r) return false;
-    if (this.isDisc(r)) return true;
     var f = this.favs();
     for (var i = 0; i < f.length; i++) if (this.same(f[i], r)) return true;
     return false;
   },
   fav: function (r) {
     r = r || this.cur();
-    if (!r || this.isDisc(r)) return;
+    if (!r) return;
     var f = this.favs(), i;
     for (i = 0; i < f.length; i++) if (this.same(f[i], r)) break;
     if (i < f.length) { f.splice(i, 1); UI.toast(I18N.t('mpFavOff')); }
@@ -209,7 +208,7 @@ var Tracks = {
       if (a === 'tab') { self.tab = b.getAttribute('data-t'); self.sync(true); return; }
       if (a === 'favi') {
         var fi = self._items && self._items[+b.getAttribute('data-i')];
-        if (fi && !self.isDisc(fi)) { self.fav(fi); try { Snd.play('pick'); } catch (er) {} }
+        if (fi) { self.fav(fi); try { Snd.play('pick'); } catch (er) {} }
         self.sync(true);
         return;
       }
@@ -256,22 +255,21 @@ var Tracks = {
   tab: 'all',
   renderList: function (box, cur) {
     var items = this._items = [], html = '', self = this, fav = this.tab === 'fav', I = this.ICON;
-    var nf = this.discs.length + this.favs().length;
+    var nf = this.favs().length;
     html += '<div class="mp-tabs"><button type="button" class="mp-tab' + (fav ? '' : ' on') + '" data-mp="tab" data-t="all">' + I18N.t('mpAll') + '</button>' +
       '<button type="button" class="mp-tab' + (fav ? ' on' : '') + '" data-mp="tab" data-t="fav">' + I.fav + ' ' + I18N.t('mpFavs') + ' <i>' + nf + '</i></button></div>';
     var part = function (title, list) {
       if (!list.length) return;
       html += '<u>' + title + '</u>';
       for (var i = 0; i < list.length; i++) {
-        var on = self.isFav(list[i]), disc = self.isDisc(list[i]);
+        var on = self.isFav(list[i]);
         html += '<div class="mp-r"><button type="button" class="mp-it' + (self.same(list[i], cur) ? ' on' : '') + '" data-mp="play" data-i="' + items.length + '">' +
           self.name(list[i]) + (list[i].n ? '<s></s>' : '') + '</button>' +
-          '<button type="button" class="mp-if' + (on ? ' on' : '') + (disc ? ' disc' : '') + '" data-mp="favi" data-i="' + items.length + '">' + I.fav + '</button></div>';
+          '<button type="button" class="mp-if' + (on ? ' on' : '') + '" data-mp="favi" data-i="' + items.length + '">' + I.fav + '</button></div>';
         items.push(list[i]);
       }
     };
     if (fav) {
-      part(I18N.t('mpDiscs'), this.discs);
       part(I18N.t('mpFavs'), this.favs().slice().reverse());
       if (!this.favs().length) html += '<p class="mp-empty">' + I18N.t('mpFavEmpty') + '</p>';
     } else {

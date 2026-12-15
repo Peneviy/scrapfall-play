@@ -109,6 +109,26 @@ var Trophy = {
   },
   bossName: function (t) { return I18N.name(Bosses.byId(t.boss)); },
 
+  ST: {
+    driller: [['dps', 'drill']], sapper: [['dmg', 'mine'], ['r', 'mine']], weaver: [['dps', 'post']],
+    frostmaw: [['dmg', 'chill'], ['r', 'chill']], lancer: [['dmg', 'spear']], warden: [['dps', 'beam'], ['len', 'beam']],
+    hive: [['dmg', 'drone']], titan: [['dmg', 'slam'], ['r', 'slam']], crane: [['dmg', 'cargo'], ['r', 'cargo']],
+    beacon: [['dps', 'watch'], ['r', 'watch']], flagship: [['dmg', 'cannon'], ['r', 'cannon']],
+    leviathan: [['dmg', 'abyss'], ['r', 'abyss'], ['stun', 'abyss']], murena: [['dmg', 'eel']],
+    hermit: [['dmg', 'shell'], ['r', 'shell']], tanker: [['burn', 'torch']], stormer: [['dmg', 'rod'], ['r', 'rod']],
+    kraken: [['dmg', 'tent'], ['len', 'tent']]
+  },
+  stats: function (t) {
+    var S = t && this.ST[t.boss], out = [], i;
+    if (!S) return '';
+    for (i = 0; i < S.length; i++) {
+      var k = S[i][0], N = this.N[S[i][1]];
+      var v = k === 'dps' ? Math.round(N.dmg / N.tick) : k === 'r' ? N.r : k === 'len' ? N.len : k === 'stun' ? N.frz : N.dmg;
+      out.push(I18N.t('ts_' + (k === 'burn' ? 'dps' : k), { n: v }));
+    }
+    return out.join(', ');
+  },
+
   offer: function (p, count) {
     var pool = [], out = [];
     if (p.trN >= this.max) return out;

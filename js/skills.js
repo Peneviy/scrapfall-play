@@ -70,7 +70,7 @@ var Skills = {
       ru: { n: 'Спутник', d: 'Вокруг машины крутится сгусток энергии и жжёт врагов, с каждым уровнем сгустков больше' },
       en: { n: 'Satellite', d: 'An energy orb circles your machine and burns enemies, each level adds one more' },
       apply: function (p) { p.st.orbit += 1; },
-      at: function (l) { return I18N.t('at_orbit', { n: l + 1 }); },
+      at: function (l) { return I18N.t('at_orbit', { n: l + 1 }) + ', ' + I18N.t('ts_dmg', { n: 14 }); },
     },
     {
       id: 'turret', kind: 'spell', max: 5, w: 8, rar: 'epic', ic: '▣', col: '#b07ef5',
@@ -88,7 +88,7 @@ var Skills = {
           t = I18N.t('at_turret', { n: Math.min(L, 3) + 1 });
           if (L >= 4) t += ', ' + I18N.t('at_reactor', { n: D.life + (L - 3) * 18 });
         }
-        return t + ', ' + I18N.t('at_dr' + Math.min(L + (p && p.char.turret ? 1 : 0), 5));
+        return t + ', ' + I18N.t('ts_dmg', { n: p && p.evo.turret ? D.rk : D.dmg }) + ', ' + I18N.t('at_dr' + Math.min(L + (p && p.char.turret ? 1 : 0), 5));
       },
     },
     {
@@ -101,8 +101,9 @@ var Skills = {
         en: { n: 'Arc', d: 'A bullet that hits zaps nearby enemies with lightning. From level 2 a net stays between them on water and slows enemies down' } },
       apply: function (p) { p.st.chain += 1; },
       at: function (l) {
-        if (World.sea && l >= 1) return I18N.t('at_chainNet', { n: l + 1, t: Spells.N.net.life(l + 1) });
-        return I18N.t('at_chain', { n: l + 1 });
+        var pc = ', ' + I18N.t('ts_pct', { n: 45 });
+        if (World.sea && l >= 1) return I18N.t('at_chainNet', { n: l + 1, t: Spells.N.net.life(l + 1) }) + pc;
+        return I18N.t('at_chain', { n: l + 1 }) + pc;
       },
     },
     {
@@ -155,7 +156,7 @@ var Skills = {
       ru: { n: 'Отдача', d: 'Удар по тебе отбрасывает и ранит всех рядом' },
       en: { n: 'Kickback', d: 'Taking a hit blasts everyone around you' },
       apply: function (p) { p.st.thorns += 1; },
-      at: function (l) { return I18N.t('at_thorns', { n: 120 + (l + 1) * 50 }); },
+      at: function (l) { var T = Player.TH; return I18N.t('at_thorns', { n: T.r0 + (l + 1) * T.rL, d: T.dmg * (l + 1) }); },
     },
     {
       id: 'vamp', def: true, max: 3, w: 6, rar: 'epic', ic: '♥', col: '#7ee08a',
@@ -193,7 +194,7 @@ var Skills = {
       ru: { n: 'КОЛЬЦО', d: 'Раз в 6 секунд от тебя раскатывается ударное кольцо' },
       en: { n: 'RING', d: 'Every 6 seconds a shock ring rolls out from you' },
       apply: function (p) { p.st.nova += 1; },
-      at: function (l) { return I18N.t('at_nova', { n: 180 + (l + 1) * 70 }); },
+      at: function (l) { return I18N.t('at_nova', { n: 180 + (l + 1) * 70 }) + ', ' + I18N.t('ts_dmg', { n: 34 * (l + 1) }); },
     },
     {
       id: 'tether', kind: 'spell', max: 5, w: 4, rar: 'leg', ic: '⌇', col: '#b07ef5',
@@ -201,14 +202,14 @@ var Skills = {
       ru: { n: 'ЛЕНТА', d: 'Луч цепляется за ближайшего врага, жжёт и замедляет его' },
       en: { n: 'TETHER', d: 'A beam latches onto the nearest enemy, burns and slows it' },
       apply: function (p) { p.st.tether += 1; },
-      at: function (l) { return I18N.t('at_tether', { n: l + 1 }); },
+      at: function (l) { return I18N.t('ts_dps', { n: 26 * (l + 1) }); },
     },
     {
       id: 'spore', kind: 'spell', max: 5, w: 4, rar: 'leg', ic: '☁', col: '#7ee08a',
       ru: { n: 'СПОРЫ', d: 'Раз в 5 секунд ядовитое облако падает в самую гущу врагов' },
       en: { n: 'SPORES', d: 'Every 5 seconds a poison cloud drops into the thickest crowd' },
       apply: function (p) { p.st.spore += 1; },
-      at: function (l) { return I18N.t('at_spore', { n: 120 + (l + 1) * 40 }); },
+      at: function (l) { return I18N.t('at_spore', { n: 120 + (l + 1) * 40 }) + ', ' + I18N.t('ts_dps', { n: 28 * (l + 1) }); },
     },
     {
       id: 'burn', kind: 'spell', max: 5, w: 4, rar: 'leg', ic: '♨', col: '#ff7a5c',
@@ -221,7 +222,7 @@ var Skills = {
       apply: function (p) { p.st.burn += 1; },
       at: function (l) {
         if (World.sea) { var G = Spells.N.ghost; return I18N.t('at_ghost', { n: G.n(l + 1), k: Math.round(G.dmgK(l + 1) * 100) }); }
-        return I18N.t('at_burn', { n: 130 + (l + 1) * 45 });
+        return I18N.t('at_burn', { n: 130 + (l + 1) * 45 }) + ', ' + I18N.t('ts_dps', { n: 22 * (l + 1) });
       },
     },
     {

@@ -48,7 +48,7 @@ var Player = {
         shMax: (m.shield || 0) + (ch.shield || 0), shK: 0,
         range: ch.range || 1, gcd: ch.gcd || 1, parry: ch.parry || 0
       },
-      buffs: { rage: 0, haste: 0, shield: 0 },
+      buffs: { rage: 0, haste: 0, shield: 0, shieldT: 0 },
       bf: m.bf || Save.bf(0),
       healK: Nakal.healK(),
       heal: function (n) { this.hp = Math.min(this.st.maxHp, this.hp + n * this.healK); },
@@ -79,11 +79,13 @@ var Player = {
     else if (k[0] === 'gcd') st.gcd *= 1 - v;
     else if (k[0] === 'sh') st.shMax += v;
   },
-  nkText: function (ch, n) {
+  nkText: function (ch, n, num) {
     var k = ch.nk;
     if (!k) return '';
     var v = k[1] * n;
-    return I18N.t('nkP_' + k[0], { v: k[0] === 'sh' ? v : Math.round(v * 100) });
+    var s = I18N.t('nkP_' + k[0], { v: k[0] === 'sh' ? v : Math.round(v * 100) });
+    var m = num && /[+-]?%?\d[\d.,]*%?$/.exec(s);
+    return m ? m[0] : s;
   },
 
   xpFor: function (level) {
@@ -99,6 +101,7 @@ var Player = {
   },
 
   SH: { wait: 4, rate: 0.25 },
+  TH: { r0: 120, rL: 50, dmg: 40, knock: 90 },
   shCap: function (p) { return p.st.shMax + p.st.shK * p.st.maxHp; },
   shAdd: function (p, n) { var c = this.shCap(p); if (c > 0) p.sh = Math.min(c, p.sh + n); },
 
@@ -197,7 +200,7 @@ var Player = {
     }
 
     if (p.st.thorns > 0) {
-      var rad = (120 + p.st.thorns * 50) * p.st.radius;
+      var TH = this.TH, rad = (TH.r0 + p.st.thorns * TH.rL) * p.st.radius;
       FX.ring(p.x, p.y, 10, rad, '#f0a24a', 0.35, 4);
       var near = [];
       Game.grid.query(p.x, p.y, rad, near);
@@ -205,7 +208,7 @@ var Player = {
         var e = near[i];
         if (e.dead) continue;
         if (U.dist2(p.x, p.y, e.x, e.y) < rad * rad) {
-          Enemies.damage(e, 18 * p.st.thorns * p.st.dmg, false, p.x, p.y, 34);
+          Enemies.damage(e, TH.dmg * p.st.thorns * p.st.dmg, false, p.x, p.y, TH.knock);
         }
       }
     }
@@ -258,6 +261,10 @@ var Player = {
     this.shrug(p, dt);
     if (p.buffs.rage > 0) p.buffs.rage -= dt;
     if (p.buffs.haste > 0) p.buffs.haste -= dt;
+    if (p.buffs.shield > 0 && (p.buffs.shieldT -= dt) <= 0) {
+      p.buffs.shield = 0;
+      FX.ring(p.x, p.y, p.r + 30, p.r + 6, CFG.col.buff.shield, 0.35, 2);
+    }
     if (p.st.regen > 0) p.heal(p.st.regen * dt);
     if (p.shHit > 0) p.shHit -= dt;
     var shc = this.shCap(p);
@@ -603,6 +610,7 @@ var Player = {
       var cr = World.crates, hitCrate = false;
       for (var q = 0; q < cr.length; q++) {
         if (cr[q].dead) continue;
+        if (cr[q].safe > Game.time) continue;
         var rc = cr[q].r + b.r;
         if (U.dist2(b.x, b.y, cr[q].x, cr[q].y) < rc * rc) {
           World.hitCrate(cr[q], b.dmg);

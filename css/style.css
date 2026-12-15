@@ -336,6 +336,18 @@ canvas#game3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .nk-st.md,.lb-tiers .nk-st.md{width:28px;height:28px;clip-path:none;border-radius:5px;
   display:inline-flex;align-items:center;justify-content:center}
 .nk-st.md .medal{display:block;flex:none}
+.nk-st.md.lock{background:rgba(0,0,0,.55);cursor:not-allowed;position:relative}
+.nk-st.md.lock .medal{opacity:.28;filter:grayscale(1)}
+.nk-st.md.lock:after{content:"";position:absolute;right:3px;bottom:3px;width:7px;height:6px;border-radius:1px;background:var(--bone3);
+  box-shadow:0 -4px 0 -1.5px transparent}
+.nk-st.md.lock:before{content:"";position:absolute;right:4px;bottom:7px;width:3px;height:3px;border:1.5px solid var(--bone3);border-bottom:0;border-radius:3px 3px 0 0}
+#menuPrestige{display:flex;gap:3px}
+#menuPrestige .nk-st.md{width:23px;height:23px;border-radius:4px}
+#menuPrestige .nk-st .medal{width:14px;height:14px}
+@media (max-width:560px),(orientation:landscape) and (max-height:560px){
+  #menuPrestige .nk-st.md{width:20px;height:20px}
+  #menuPrestige .nk-st .medal{width:12px;height:12px}
+}
 .nk-add b{color:var(--red);font-weight:600}
 .nk-add{margin-top:5px;font-size:13px;color:var(--bone);line-height:1.3}
 .nk-bon{font-size:12px;color:var(--teal);line-height:1.3}
@@ -617,6 +629,9 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
 .ps.troph{border-color:#d77bff;box-shadow:0 0 8px rgba(215,123,255,.35)}
 .ps.troph b{color:#e2a6ff}
 .ps.troph span{color:var(--bone3);font-weight:600;font-size:10px;letter-spacing:.06em}
+.ps em u.tst{display:block;text-decoration:none;color:#e2a6ff;font-weight:600;margin-top:2px}
+.tip p.tst{color:#e2a6ff;font-weight:500}
+.card.troph .next.tst{color:#e2a6ff}
 
 .over-stats{display:flex;flex-direction:column;gap:6px;min-width:260px;font-size:17px;color:#2a2018;
   background:var(--noise),linear-gradient(180deg,#f1e6cc,#ddcca6);padding:16px 20px 10px;
@@ -666,11 +681,14 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
   box-shadow:0 1px 0 rgba(0,0,0,.6);transition:width .15s linear}
 .boss-bar.mini .bb-track u{display:none}
 .bb-track i{display:block;height:100%;width:100%;transition:width .15s linear;
-  background:repeating-linear-gradient(90deg,transparent 0 9%,rgba(0,0,0,.3) 9% 10%),linear-gradient(180deg,#ff7a5c,#b8301a)}
+  background:linear-gradient(180deg,#ff7a5c,#b8301a)}
+.bb-ticks{position:absolute;inset:0;pointer-events:none;text-decoration:none}
+.bb-ticks b{position:absolute;top:3px;bottom:3px;width:2px;background:rgba(0,0,0,.38)}
+.boss-bar.mini .bb-ticks b{top:2px;bottom:2px}
 .bb-name em{font-style:normal;font-size:.72em;letter-spacing:.1em;margin-left:8px;padding:1px 5px;
   color:#1b140c;background:#ffd27d;border-radius:2px;vertical-align:2px}
 .boss-bar.mini .bb-track{height:10px;padding:2px;background:#3a2c1c}
-.boss-bar.mini .bb-track i{background:repeating-linear-gradient(90deg,transparent 0 9%,rgba(0,0,0,.3) 9% 10%),linear-gradient(180deg,#ffe2a0,#c8923a)}
+.boss-bar.mini .bb-track i{background:linear-gradient(180deg,#ffe2a0,#c8923a)}
 .stage-bar{margin:8px auto 0;max-width:min(420px,calc(100% - 2 * var(--mm) - 16px));width:100%}
 .sb-goal{text-align:center;font-size:15px;font-weight:500;letter-spacing:.03em;color:var(--bone2);margin-bottom:5px;
   text-shadow:0 1px 3px #000,0 0 4px #000;transition:font-size .4s}
@@ -1263,7 +1281,6 @@ p.was{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,23
 .mp-if svg{width:13px;height:13px;fill:currentColor}
 .mp-if:hover{opacity:1}
 .mp-if.on{color:#ff6b5a;opacity:1}
-.mp-if.disc{cursor:default}
 .mp-empty{margin:6px 2px;font-size:12px;color:var(--bone3)}
 .mp-list u{flex:none;text-decoration:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--bone3);margin-top:5px}
 .mp-list u:first-child{margin-top:0}

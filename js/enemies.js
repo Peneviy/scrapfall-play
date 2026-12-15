@@ -2028,7 +2028,7 @@ var Enemies = {
   },
   seaChest: function (e) {
     var K = this.K.sea.frigate;
-    var c = { x: e.x, y: e.y, r: 17, hp: 60, dead: false, hit: 0, chest: true, sea: true, loot: 'chest', tier: K.chest };
+    var c = { x: e.x, y: e.y, r: 17, hp: 60, dead: false, hit: 0, chest: true, sea: true, loot: 'chest', tier: K.chest, safe: Game.time + World.K.camp.chestSafe };
     World.chunk(Math.floor(e.x / World.block), Math.floor(e.y / World.block)).crates.push(c);
     FX.ring(e.x, e.y, 10, 120, CFG.col.ally, 0.6, 4);
     FX.text(e.x, e.y - 40, I18N.t('campChest'), CFG.col.ally, 16);

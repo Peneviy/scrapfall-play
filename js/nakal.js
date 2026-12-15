@@ -59,15 +59,19 @@ var Nakal = {
     return t > 0 ? this.icon(t) + ' ' + I18N.t('nkPause', { n: this.nm(t), s: this.scoreK(t) }) : '';
   },
 
-  cardHtml: function (id, on) {
-    var r = this.rank(id), s = this.sel(id), w = this.won(id), html, i;
-    if (r <= 0) return '';
-    html = '<span class="map-nk"><span class="nk-head"><b>' + I18N.t('nakal') + '</b>' +
-      '<button type="button" class="nk-q" data-tip="nk">?</button><span class="nk-steps">';
-    for (i = 0; i <= r; i++) {
-      html += '<button type="button" class="nk-st md m' + (i + 1) + (i === s ? ' on' : '') + '" data-n="' + i + '"' +
-        ' title="' + this.nm(i) + '">' + this.icon(i, i > w) + '</button>';
+  stepsHtml: function (id) {
+    var r = this.rank(id), s = this.sel(id), w = this.won(id), html = '', i;
+    for (i = 0; i <= this.max(); i++) {
+      html += '<button type="button" class="nk-st md m' + (i + 1) + (i === s ? ' on' : '') + (i > r ? ' lock' : '') +
+        '" data-n="' + i + '" title="' + (i > r ? this.lockText(i) : this.nm(i)) + '">' + this.icon(i, i > w) + '</button>';
     }
+    return html;
+  },
+  lockText: function (n) { return I18N.t('nkLock', { m: this.nm(n), p: this.nm(n - 1) }); },
+  cardHtml: function (id, on) {
+    var r = this.rank(id), s = this.sel(id), html;
+    html = '<span class="map-nk"><span class="nk-head"><b>' + I18N.t('nakal') + '</b>' +
+      '<button type="button" class="nk-q" data-tip="nk">?</button><span class="nk-steps">' + this.stepsHtml(id);
     html += '</span></span>';
     if (on) {
       html += '<span class="nk-add"><b>' + this.nm(s) + ':</b> ' + (s > 0 ? '+ ' : '') + this.add(s) +

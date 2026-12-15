@@ -218,8 +218,19 @@ var UI = {
     for (id in D) (D[id] > 1 ? fast : slow).push(I18N.t('debuff_' + id));
     if (fast.length) up.push(I18N.t('pkFast', { n: fast.join(', ') }));
     if (slow.length) dn.push(I18N.t('pkSlow', { n: slow.join(', ') }));
-    var nk = ch.nk ? '<em class="pk-nk">' + I18N.t('nkPerk', { m1: Nakal.nm(1), a: Player.nkText(ch, 1), m2: Nakal.nm(2), b: Player.nkText(ch, 2) }) + '</em>' : '';
+    var nk = ch.nk ? '<em class="pk-nk">' + I18N.t('nkPerk', { m1: Nakal.nm(1), a: Player.nkText(ch, 1), m2: Nakal.nm(2), b: Player.nkText(ch, 2, true) }) + '</em>' : '';
     return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(', ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(', ') + '</s>' : '') + nk + '</div>';
+  },
+
+  bossTicks: function () {
+    var pad = this.el('bossBar').classList.contains('mini') ? 2 : 3, key = Game.w + 'x' + Game.h + ':' + pad;
+    if (this.ticksK === key) return;
+    var w = this.el('bossTrack').clientWidth;
+    if (!w) return;
+    this.ticksK = key;
+    var inner = w - pad * 2, h = '';
+    for (var k = 1; k < 10; k++) h += '<b style="left:' + (pad + Math.round(inner * k / 10) - 1) + 'px"></b>';
+    this.el('bossTicks').innerHTML = h;
   },
 
   toast: function (text) {
@@ -261,8 +272,14 @@ var UI = {
     this.el('menuMapName').textContent = Maps.name(mid);
     this.el('menuMap').className = 'map-card th-' + Maps.byId(mid).theme;
     if (View3D.setTheme) View3D.setTheme(Maps.theme());
-    var ns = Nakal.sel();
-    this.el('menuPrestige').innerHTML = Nakal.icon(ns, ns > Nakal.won()) + ' ' + Nakal.nm(ns);
+    var mp = this.el('menuPrestige'), self = this;
+    mp.innerHTML = Nakal.stepsHtml(mid);
+    if (!mp.onclick) mp.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('.nk-st');
+      if (!b || !self.nkTap(b, Maps.sel())) return;
+      self.refreshMenu();
+      if (self.tipFor && self.tipFor.contains(mp)) self.tipShow(self.tipFor);
+    };
     this.el('menuCoins').textContent = U.num(d.coins);
     this.el('menuBosses').textContent = Bosses.defeated() + ' / ' + Bosses.list.length;
     this.renderQuickUp();
@@ -486,14 +503,21 @@ var UI = {
     var sts = nk.querySelectorAll('.nk-st');
     for (j = 0; j < sts.length; j++) {
       sts[j].onclick = function () {
+        if (this.classList.contains('lock')) { self.nkTap(this, id); return; }
         if (id !== Maps.sel()) Maps.pick(id);
-        Nakal.pick(+this.getAttribute('data-n'), id);
-        Snd.play('pick');
+        self.nkTap(this, id);
         if (View3D.setTheme) View3D.setTheme(Maps.theme());
         self.tipHide();
         self.renderMaps();
       };
     }
+  },
+  nkTap: function (b, id) {
+    var n = +b.getAttribute('data-n');
+    if (b.classList.contains('lock')) { Snd.play('deny'); this.toast(Nakal.lockText(n)); return false; }
+    Nakal.pick(n, id);
+    Snd.play('pick');
+    return true;
   },
 
   escapeScreen: function () {
@@ -611,7 +635,8 @@ var UI = {
       var tr = Trophy.list[ti];
       if (!p.tr[tr.boss]) continue;
       html += '<div class="ps troph" data-tip="t:' + tr.boss + '">' + Glyph.html(tr.ic, Bosses.byId(tr.boss).trim) +
-        '<b>' + I18N.name(tr) + '</b><span>' + Trophy.bossName(tr) + '</span><em>' + I18N.desc(tr) + '</em></div>';
+        '<b>' + I18N.name(tr) + '</b><span>' + Trophy.bossName(tr) + '</span><em>' + I18N.desc(tr) +
+        (Trophy.stats(tr) ? '<u class="tst">' + Trophy.stats(tr) + '</u>' : '') + '</em></div>';
     }
     this.el('pauseSkills').innerHTML = html;
   },
@@ -695,7 +720,10 @@ var UI = {
         '<div class="ci-hint">' + I18N.t('carDrag') + '</div>';
     }
     if (k[0] === 'nk') {
-      return '<h3>' + I18N.t('nakal') + '</h3><p>' + I18N.t('nkInfo1') + '</p><p>' + I18N.t('nkInfo2') + '</p><p>' + I18N.t('nkInfo3') + '</p>';
+      var nks = Nakal.sel(), nkr = Nakal.rank();
+      return '<h3>' + I18N.t('nakal') + ': ' + Nakal.icon(nks) + ' ' + Nakal.nm(nks) + '</h3>' +
+        '<div class="next">' + (nks > 0 ? '+ ' : '') + Nakal.add(nks) + (nks === nkr && nkr < Nakal.max() ? ', ' + I18N.t('nkNext', { m: Nakal.nm(nkr + 1) }) : '') + '. ' + Nakal.bonus(nks) + '</div>' +
+        '<p>' + I18N.t('nkInfo1') + '</p><p>' + I18N.t('nkInfo2') + '</p><p>' + I18N.t('nkInfo3') + '</p>';
     }
     if (k[0] === 'u') {
       var up = Content.upgrades.filter(function (x) { return x.id === k[1]; })[0];
@@ -740,6 +768,7 @@ var UI = {
       var tr = Trophy.byBoss(k[1]);
       if (!tr) return '';
       return '<h3 class="tip-tr">' + I18N.name(tr) + '</h3><p>' + I18N.desc(tr) + '</p>' +
+        (Trophy.stats(tr) ? '<p class="tst">' + Trophy.stats(tr) + '</p>' : '') +
         '<div class="stack tip-tr">' + I18N.t('trophyOf', { n: Trophy.bossName(tr) }) + '</div>';
     }
     return '';
@@ -844,7 +873,7 @@ var UI = {
     if (dmax <= 1) this.hudW('abDashCd', onCd ? 1 - p.dashCdT / p.st.dashCd : 0);
 
     var dbf = Player.debuffs(p);
-    var bsig = Math.ceil(p.buffs.rage) + ':' + Math.ceil(p.buffs.haste) + ':' + p.buffs.shield;
+    var bsig = Math.ceil(p.buffs.rage) + ':' + Math.ceil(p.buffs.haste) + ':' + p.buffs.shield + ':' + Math.ceil(p.buffs.shieldT);
     for (var bi = 0; bi < dbf.length; bi += 2) bsig += ':' + dbf[bi] + Math.ceil(dbf[bi + 1]);
     if (bsig !== this.buffSig) {
       this.buffSig = bsig;
@@ -855,7 +884,7 @@ var UI = {
       }
       if (p.buffs.rage > 0) bh += '<div style="color:' + BC.rage + ';border-color:' + BC.rage + '">' + Icons.svg('b_rage', 12) + I18N.t('buff_rage') + ' <s>' + I18N.t('buffEff_rage', { n: Math.round(p.bf.rage * 100) }) + '</s> ' + Math.ceil(p.buffs.rage) + '</div>';
       if (p.buffs.haste > 0) bh += '<div style="color:' + BC.haste + ';border-color:' + BC.haste + '">' + Icons.svg('b_haste', 12) + I18N.t('buff_haste') + ' <s>' + I18N.t('buffEff_haste', { n: Math.round(p.bf.haste * 100) }) + '</s> ' + Math.ceil(p.buffs.haste) + '</div>';
-      if (p.buffs.shield > 0) bh += '<div style="color:' + BC.shield + ';border-color:' + BC.shield + '">' + Icons.svg('b_shield', 12) + I18N.t('buff_shield') + ' <s>' + I18N.t('buffEff_shield') + '</s> ' + p.buffs.shield + '</div>';
+      if (p.buffs.shield > 0) bh += '<div style="color:' + BC.shield + ';border-color:' + BC.shield + '">' + Icons.svg('b_shield', 12) + I18N.t('buff_shield') + ' <s>' + I18N.t('buffEff_shield') + '</s> ' + p.buffs.shield + ', ' + I18N.t('buffSec', { t: Math.ceil(p.buffs.shieldT) }) + '</div>';
       this.el('buffStrip').innerHTML = bh;
     }
 
@@ -871,6 +900,7 @@ var UI = {
         tag.classList.toggle('hidden', !mini);
         if (mini) tag.textContent = I18N.t('miniBoss');
       }
+      this.bossTicks();
       this.hudW('bossFill', boss.hp / boss.maxHp);
       this.hudT('bossHpText', Math.ceil(boss.hp / boss.maxHp * 100) + '%');
       var hm = boss.hs && boss.m, hk = hm && (hm.sh2 || hm.sh), hsl = this.el('bossShell');
@@ -1006,7 +1036,8 @@ var UI = {
             '<div class="ic" style="color:' + Bosses.byId(s.boss).trim + '">' + Glyph.html(s.ic) + '</div>' +
             '<h3>' + I18N.name(s) + '</h3>' +
             '<p>' + I18N.desc(s) + '</p>' +
-            '<div class="stack">' + I18N.t('trophyOf', { n: Trophy.bossName(s) }) + '</div>';
+            '<div class="stack">' + I18N.t('trophyOf', { n: Trophy.bossName(s) }) + '</div>' +
+            (Trophy.stats(s) ? '<div class="next tst">' + Trophy.stats(s) + '</div>' : '');
           div.onclick = function () { self.pickEvo(s); };
           row.appendChild(div);
           return;

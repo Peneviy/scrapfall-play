@@ -509,7 +509,7 @@ var Game = {
       Snd.play('coin');
     } else {
       var B = p.bf;
-      if (d.t === 'shield') p.buffs.shield = Math.max(p.buffs.shield, B.hits);
+      if (d.t === 'shield') { p.buffs.shield = Math.max(p.buffs.shield, B.hits); p.buffs.shieldT = CFG.player.shieldT; }
       else p.buffs[d.t] = Math.min(28 * B.t, Math.max(0, p.buffs[d.t]) + 14 * B.t);
       FX.ring(p.x, p.y, 10, 70, CFG.col.buff[d.t], 0.35, 3);
       FX.text(p.x, p.y - 26, I18N.t('buff_' + d.t), CFG.col.buff[d.t], 15);

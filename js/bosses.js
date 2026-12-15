@@ -556,8 +556,8 @@ var Bosses = {
     {
       id: 'crane', map: 'sea', shape: 4, hpMul: 1.1, dmgMul: 1.15, speed: 0, r: 52, tier: 0,
       body: '#c98a2a', trim: '#ffb02e',
-      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьёт по меткам, а брошенные контейнеры остаются стенами' },
-      en: { n: 'CRANE', d: 'A dock crane in an island arena: its claw slams the marked spots and thrown containers stay as walls' },
+      ru: { n: 'КРАН', d: 'Портовый кран на острове-арене: клешня бьёт по меткам и ломает турели под ними, а брошенные контейнеры остаются стенами' },
+      en: { n: 'CRANE', d: 'A dock crane in an island arena: its claw slams the marked spots and smashes turrets there, thrown containers stay as walls' },
       arena: { seed: 4111, wob: 22, look: 'yard', cover: 2 },
       phases: [0.5],
       ai: function (e, dt, d) { Bosses.craneStep(e, dt, d); },
@@ -1170,7 +1170,16 @@ var Bosses = {
     m.d0 = m.cd;
   },
   craneHit: function (e, x, y, R, k, box) {
-    var K = this.K.crane, p = Game.player, near = this.tmpA, i;
+    var K = this.K.crane, p = Game.player, near = this.tmpA, T = Game.turrets, i;
+    for (i = T.length - 1; i >= 0; i--) {
+      var t = T[i], tr = R + (t.r || K.turR);
+      if (U.dist2(x, y, t.x, t.y) > tr * tr) continue;
+      FX.burst(t.x, t.y, 14, CFG.col.tech, 220, 0.5, 4);
+      FX.burst(t.x, t.y, 10, '#c9b08a', 260, 0.6, 3);
+      FX.ring(t.x, t.y, 6, 46, CFG.col.tech, 0.35, 3);
+      T.splice(i, 1);
+      this.turBroke = (this.turBroke || 0) + 1;
+    }
     FX.ring(x, y, 10, R + 30, e.bd.trim, 0.4, 5);
     FX.burst(x, y, box ? 24 : 16, '#c9b08a', 240, 0.7, 5);
     FX.shake(box ? 9 : 6);
@@ -3977,7 +3986,7 @@ var Bosses = {
       echoT: 0.6, echoK: 0.25, echoTell: 0.45, echoSp: 1100, echoHit: 0.5 },
     queen: { first: 5, cd: [8, 10], again: 2.5, rainT: 1.1, n: [5, 6, 8, 7], r: 70, lie: 0.9, back: 760, dmg: 0.8, over: 2.6, overK: 1.8,
       cd4: [2.6, 3.4], wallT: 8, walls: 8, wallR: 46, over4: 1.8, wallC: '#ff8a3a' },
-    crane: { turn: 0.9, jib: 300, near: 110, slamTell: 0.95, slamTell2: 0.75, slamR: 72, slamK: 1, knock: 420, slams: 2, slams2: 3, gap: 0.35,
+    crane: { turR: 12, turn: 0.9, jib: 300, near: 110, slamTell: 0.95, slamTell2: 0.75, slamR: 72, slamK: 1, knock: 420, slams: 2, slams2: 3, gap: 0.35,
       boxTell: 1.3, fly: 0.6, boxR: 78, boxK: 1.3, life: 9, boxMin: 170, edge: 130, jam: 2.4, jamK: 1.6, cd: [1.1, 1.6], foeK: 3 },
     beacon: { len: 560, w: 40, spin: 0.7, spin2: 1.15, k: 0.55, foeK: 0.8, foeTick: 0.3, warm: 1.2, revCd: [7, 10], revBack: [2.5, 4], revTell: 0.8,
       heat: [15, 19], heatT: 3, heatK: 1.7, postCd: 12, postFirst: 4, postTell: 1.1, posts: 4, postMin: 190, postMax: 330 },

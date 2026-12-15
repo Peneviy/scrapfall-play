@@ -23,7 +23,8 @@ var World = {
     isle: { chance: 0.2, camp: 0.6, depth: 2400, tiers: 4, grow: 0.22 },
     camp: { spawn: 1100, wake: 240, drop: 2000, guards: 3, guardEvery: 3, guardsMax: 4, bossHp: 1.5,
             chest: 6, chestPerMin: 0.5, chestMax: 14,
-            tierHp: 0.3, tierGuard: 1, tierGuardHp: 0.2, tierChest: 0.5, tierMax: 3, buff: 1, card: 3, cardSea: 0.5 },
+            tierHp: 0.3, tierGuard: 1, tierGuardHp: 0.2, tierChest: 0.5, tierMax: 3, buff: 1, card: 3, cardSea: 0.5,
+            chestOff: 90, chestSafe: 1.5 },
     mine: { touch: 2 },
     arena: { R: 640, ring: 470, step: 96, blk: [124, 168], gate: 3, dMin: 1700, dMax: 2400,
              pass: 6, passW: 3, fall: 1.4, rise: 0.7, far: 5200, box: 120, boxW: 52, boxes: 5 },
@@ -654,12 +655,20 @@ var World = {
     Snd.play('aggro');
   },
   campClear: function (c) {
+    var K = this.K.camp, p = Game.player, x = c.x, y = c.y;
     c.st = 3;
     c.list.length = 0;
-    c.crates.push({ x: c.x, y: c.y, r: 17, hp: 60, dead: false, hit: 0, chest: true, loot: 'chest', tier: c.tier || 0, out: c.out, seed: c.seed });
-    FX.ring(c.x, c.y, 10, 120, CFG.col.ally, 0.6, 4);
-    FX.burst(c.x, c.y, 16, '#e8d2a0', 180, 0.6, 3);
-    FX.text(c.x, c.y - 40, I18N.t('campChest'), CFG.col.ally, 16);
+    if (p) {
+      var dx = c.x - p.x, dy = c.y - p.y, dl = Math.sqrt(dx * dx + dy * dy) || 1, sd = (c.seed || 0) % 2 ? 1 : -1;
+      for (var k = 0; k < 2; k++, sd = -sd) {
+        var tx = c.x - dy / dl * K.chestOff * sd, ty = c.y + dx / dl * K.chestOff * sd;
+        if (!this.blocked(tx, ty)) { x = tx; y = ty; break; }
+      }
+    }
+    c.crates.push({ x: x, y: y, r: 17, hp: 60, dead: false, hit: 0, chest: true, loot: 'chest', tier: c.tier || 0, out: c.out, seed: c.seed, safe: Game.time + K.chestSafe });
+    FX.ring(x, y, 10, 120, CFG.col.ally, 0.6, 4);
+    FX.burst(x, y, 16, '#e8d2a0', 180, 0.6, 3);
+    FX.text(x, y - 40, I18N.t('campChest'), CFG.col.ally, 16);
     Snd.play('buy');
   },
   chestOpen: function (c) {
@@ -1160,7 +1169,7 @@ var World = {
   },
 
   hitCrate: function (c, dmg) {
-    if (c.dead) return;
+    if (c.dead || c.safe > Game.time) return;
     c.hp -= dmg;
     c.hit = 0.1;
     if (c.hp > 0) { Snd.play('crate'); return; }
@@ -1186,7 +1195,7 @@ var World = {
   damageArea: function (x, y, rad, dmg, cd) {
     for (var i = 0; i < this.crates.length; i++) {
       var o = this.crates[i];
-      if (o.dead) continue;
+      if (o.dead || o.safe > Game.time) continue;
       var rr = rad + o.r;
       if (U.dist2(x, y, o.x, o.y) > rr * rr) continue;
       if (o.ex) { this.explode(o); continue; }

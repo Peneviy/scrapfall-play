@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.29b',
+  version: '3.29c',
   platform: 'pikabu',
   debug: false,
   xmas: true,
@@ -15,6 +15,7 @@ var CFG = {
     radius: 13,
     pickup: 105,
     iframes: 0.7,
+    shieldT: 30,
     dashCd: 2.2,
     dashTime: 0.16,
     dashSpeed: 780,

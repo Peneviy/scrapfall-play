@@ -213,31 +213,29 @@ var PF = {
     go();
   },
 
+  fixGap: 30, fixMax: 4, fixWin: 900,
   saveErr: function (reason) {
-    if (reason !== 'REVISION_CONFLICT') return;
-    var el = document.getElementById('saveErr'), self = this;
-    var t = function (k, d) { try { return I18N.t(k); } catch (e) { return d; } };
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'saveErr';
-      el.className = 'save-err';
-      el.innerHTML = '<b></b><span></span><button type="button" class="btn"></button>';
-      var btn = el.querySelector('button');
-      btn.onclick = function (e) { e.stopPropagation(); self.reloadSafe(); };
-      el.onclick = function () {
-        el.classList.add('hidden');
-        setTimeout(function () { el.classList.remove('hidden'); }, 15000);
-      };
-      document.body.appendChild(el);
-      setInterval(function () {
-        btn.classList.toggle('hidden', !!(window.Game && Game.running && !Game.over));
-      }, 500);
-    }
-    el.children[0].textContent = t('saveConflictT', 'Прогресс здесь не сохраняется');
-    el.children[1].textContent = t('saveConflict', 'Игра открыта ещё в одной вкладке или на другом устройстве. Закрой лишнюю и нажми Перезагрузить');
-    el.children[2].textContent = t('saveReload', 'Перезагрузить');
-    el.children[2].classList.toggle('hidden', !!(window.Game && Game.running && !Game.over));
-    el.classList.remove('hidden');
+    if (reason !== 'REVISION_CONFLICT' || this.cloudDead) return;
+    this.cloudDead = true;
+    var self = this, hist = [], act = Date.now();
+    var touch = function () { act = Date.now(); };
+    try { window.addEventListener('pointerdown', touch, true); window.addEventListener('keydown', touch, true); } catch (e) {}
+    try { hist = JSON.parse(sessionStorage.getItem('sf_cfix') || '[]') || []; } catch (e) { hist = []; }
+    var now = Date.now();
+    hist = hist.filter(function (t) { return now - t < self.fixWin * 1000; });
+    if (hist.length >= this.fixMax) return;
+    var after = hist.length ? hist[hist.length - 1] + this.fixGap * 1000 : 0;
+    var shown = function (id) { var el = document.getElementById(id); return !!(el && !el.classList.contains('hidden')); };
+    var menuT = 0, timer = setInterval(function () {
+      var idle = !(window.Game && (Game.running || Game.fit)) && !self.adRunning && shown('scrMenu') &&
+        !shown('scrShop') && !shown('scrBuy') && !shown('scrOver') && !shown('scrSettings');
+      menuT = idle ? menuT + 1 : 0;
+      if (menuT < 2 || Date.now() - act < 3000 || Date.now() < after) return;
+      clearInterval(timer);
+      hist.push(Date.now());
+      try { sessionStorage.setItem('sf_cfix', JSON.stringify(hist)); } catch (e) {}
+      self.reloadSafe();
+    }, 1000);
   },
   reloadSafe: function () {
     try {
@@ -675,9 +673,9 @@ var PF = {
         consume: function (token) {
           var go = function () { try { st.consumePurchase(token).catch(function () {}); } catch (e) {} };
           if (!self.pkb.storage) { go(); return; }
+          if (self.cloudDead) return;
           try {
-            self._pkbLastFlush = self.now();
-            self.pkb.storage.flush().then(go).catch(function () {});
+            self.pkb.storage.flush().then(function (r) { if (!(r && r.success === false)) go(); }).catch(function () {});
           } catch (e) {}
         }
       };
@@ -724,23 +722,9 @@ var PF = {
       try { this.gpush.player.set('sf', JSON.stringify(data)); } catch (e) {}
       this._gpSync();
     }
-    if (this.pkb && this.pkb.storage && !this.authCloud) {
+    if (this.pkb && this.pkb.storage && !this.authCloud && !this.cloudDead) {
       try { this.pkb.storage.set('sf', data); } catch (e) {}
-      this._pkbFlush();
     }
-  },
-
-  _pkbFlush: function () {
-    var self = this, gap = 20, t = this.now();
-    var go = function () {
-      self._pkbLastFlush = self.now();
-      try {
-        self.pkb.storage.flush().then(function (r) { if (r && r.success === false) self.saveErr(r.reason); }).catch(function () {});
-      } catch (e) {}
-    };
-    if (t - (this._pkbLastFlush || -gap) >= gap) { go(); return; }
-    if (this._pkbFlushTimer) return;
-    this._pkbFlushTimer = setTimeout(function () { self._pkbFlushTimer = null; go(); }, (gap - (t - this._pkbLastFlush)) * 1000);
   },
 
   _gpSync: function () {

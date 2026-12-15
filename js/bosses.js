@@ -739,6 +739,7 @@ var Bosses = {
   fit: function (e) {
     if (!e.bd) return;
     var F = CFG.boss.floor, s = this.might(), se = Math.exp(this.eLog()), want = 1;
+    if (this.pace > 0 && F.solo[e.bd.id]) s *= F.solo[e.bd.id];
     if (F.f * s > 1) want = Math.min(F.max, F.f * s);
     else if (se < F.lo) want = Math.max(F.min, se / F.lo);
     var again = e.flFit;

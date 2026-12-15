@@ -48,8 +48,8 @@ var Trophy = {
       ru: { n: 'УГОРЬ', d: 'Железный угорь плывёт рядом, бросается на ближайших врагов и кусает всех на пути туда и обратно' },
       en: { n: 'EEL', d: 'An iron eel swims next to you, lunges at nearby enemies and bites everyone on its way there and back' } },
     { id: 'tr_cachalot', boss: 'cachalot', ic: '◎',
-      ru: { n: 'СОНАР', d: 'Раз в 6 секунд пинг метит врагов вокруг: по меченым урон +30% на 3 секунды' },
-      en: { n: 'SONAR', d: 'Every 6 seconds a ping marks enemies around you: marked ones take +30% damage for 3 seconds' } },
+      ru: { n: 'СОНАР', d: 'Раз в 6 секунд от машины расходится волна сонара: кого она прошла, тот помечен, по меченым урон +30% на 2 секунды' },
+      en: { n: 'SONAR', d: 'Every 6 seconds a sonar wave spreads from your car: enemies it passes are marked and take +30% damage for 2 seconds' } },
     { id: 'tr_hermit', boss: 'hermit', ic: '◈',
       ru: { n: 'ПАНЦИРЬ', d: 'Раз в 20 секунд на машине нарастает панцирь: берёт один удар целиком и разлетается осколками по врагам рядом' },
       en: { n: 'SHELL', d: 'Every 20 seconds a shell grows on your car: it takes one hit in full and bursts into shards that hit nearby enemies' } },
@@ -83,7 +83,7 @@ var Trophy = {
     cannon: { cd: 7, n: 6, gap: 0.14, range: 560, sp: 820, r: 50, dmg: 32 },
     abyss: { cd: 8, range: 520, r: 110, tell: 0.6, dmg: 70, frz: 1.2, up: 0.7 },
     eel: { cd: 1.3, range: 340, over: 70, sp: 950, back: 560, swim: 420, w: 14, dmg: 55, orbit: 70, segs: 7, gap: 10 },
-    sonar: { cd: 6, r: 500, t: 3, k: 1.3, sp: 900 },
+    sonar: { cd: 6, r: 750, t: 1.8, k: 1.3, sp: 650, n: 2, gap: 0.4, a2: 0.55 },
     shell: { cd: 20, r: 140, dmg: 60 },
     tail: { k: 1.25 },
     torch: { every: 0.12, step: 18, r: 22, life: 2, burn: 1.5, dmg: 16, max: 20 },
@@ -180,7 +180,7 @@ var Trophy = {
     if (tr.lancer && (s.spear -= dt) <= 0) { s.spear = this.throwSpear(p) ? N.spear.cd : 1; }
     if (tr.warden) this.beam(p, s, dt, k);
     if (tr.cachalot && (s.sonar = (s.sonar === undefined ? 2 : s.sonar) - dt) <= 0) { s.sonar = N.sonar.cd; this.sonar(p); }
-    if (this.sonars.length) this.stepSonar(dt);
+    if (this.sonars.length) this.stepSonar(dt, p);
     if (tr.tanker) this.torchTrail(p, s, dt);
     if (tr.stormer) this.rodStep(p, s, dt, k);
     if (this.zaps.length) this.stepZaps(dt);
@@ -516,19 +516,22 @@ var Trophy = {
   },
 
   sonar: function (p) {
-    this.sonars.push({ x: p.x, y: p.y, r: 0 });
+    var N = this.N.sonar;
+    this.sonars.push({ x: p.x, y: p.y, r: 0, a: 1, d: 0 });
+    for (var i = 1; i < (N.n || 1); i++) this.sonars.push({ x: p.x, y: p.y, r: 0, a: N.a2, d: N.gap * i });
     Snd.play('sonar');
   },
-  stepSonar: function (dt) {
+  stepSonar: function (dt, p) {
     var N = this.N.sonar, list = Game.enemies;
     for (var i = this.sonars.length - 1; i >= 0; i--) {
       var w = this.sonars[i], r0 = w.r;
+      if (w.d > 0) { if ((w.d -= dt) <= 0 && p) { w.x = p.x; w.y = p.y; } continue; }
       w.r = Math.min(N.r, w.r + N.sp * dt);
       for (var j = 0; j < list.length; j++) {
         var o = list[j];
         if (o.dead || o.sub) continue;
         var d2 = U.dist2(w.x, w.y, o.x, o.y);
-        if (d2 >= r0 * r0 && d2 < w.r * w.r) o.sonU = Game.time + N.t;
+        if (d2 >= r0 * r0 && d2 < w.r * w.r) { o.sonU = Game.time + N.t; o.sonA = Game.time; }
       }
       if (w.r >= N.r) this.sonars.splice(i, 1);
     }
@@ -811,17 +814,25 @@ var Trophy = {
       ctx.globalAlpha = 1;
     }
     if (p.tr.cachalot) {
-      ctx.strokeStyle = '#ff5ad1'; ctx.lineWidth = 3;
       for (i = 0; i < this.sonars.length; i++) {
-        var sw = this.sonars[i];
-        ctx.globalAlpha = 0.8 * (1 - sw.r / N.sonar.r);
+        var sw = this.sonars[i], swk = Math.min(1, (1 - sw.r / N.sonar.r) * 2) * sw.a;
+        if (sw.d > 0 || sw.r < 8) continue;
+        ctx.strokeStyle = '#ff5ad1'; ctx.lineWidth = 4; ctx.globalAlpha = 0.55 * swk;
         ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.35 * swk;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, Math.max(1, sw.r - 4), 0, Math.PI * 2); ctx.stroke();
+        if (sw.r > 60) {
+          ctx.strokeStyle = '#ff5ad1'; ctx.lineWidth = 3; ctx.globalAlpha = 0.16 * swk;
+          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r - 30, 0, Math.PI * 2); ctx.stroke();
+        }
       }
-      ctx.globalAlpha = 0.85; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ff5ad1'; ctx.lineWidth = 2;
       for (i = 0; i < Game.enemies.length; i++) {
         var so = Game.enemies[i];
         if (so.dead || !(so.sonU > Game.time)) continue;
-        ctx.beginPath(); ctx.arc(so.x, so.y, so.r + 7, 0, Math.PI * 2); ctx.stroke();
+        var spop = 1 - Math.min(1, (Game.time - (so.sonA || 0)) / 0.25);
+        ctx.globalAlpha = 0.85 + 0.15 * spop;
+        ctx.beginPath(); ctx.arc(so.x, so.y, (so.r + 7) * (1 + 0.7 * spop), 0, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }

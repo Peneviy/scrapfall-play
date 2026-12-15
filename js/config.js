@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.29a',
+  version: '3.29b',
   platform: 'pikabu',
   debug: false,
   xmas: true,
@@ -53,7 +53,8 @@ var CFG = {
       nom: { crusher: 45, driller: 45, sapper: 38, weaver: 60, frostmaw: 60, lancer: 60, warden: 64, hive: 83, titan: 138, phantom: 114,
              flagship: 50, crane: 45, leviathan: 45, beacon: 60, murena: 75,
              cachalot: 60, hermit: 82, squall: 68, tanker: 138, stormer: 114,
-             kraken: 100 } },
+             kraken: 100 },
+      solo: { crane: 3 } },
     took: { scrap: { crusher: 0.99, driller: 0.85, sapper: 0.7, weaver: 1.05, frostmaw: 1, lancer: 0.85, hive: 1.3, warden: 0.92, phantom: 0.83 },
             sea: { flagship: 0.83, hive: 1.6, warden: 1.3 } },
     hit: { scrap: { crusher: 1.4, driller: 1.4, sapper: 1.4, weaver: 1.5, frostmaw: 1.25, lancer: 1.2, hive: 1.5, warden: 0.6 },
@@ -61,7 +62,7 @@ var CFG = {
     lair: { dMin: 650, dMax: 900, r: 320, rise: 1.5, sleepMax: 2,
             hpPerMin: 0.12, hpMax: 0.6, dmgPerMin: 0.06, dmgMax: 0.3, step: 0.05,
             far: 1500, farT: 5, move: 700, moveMax: 900, hunt: 1.25 },
-    arena: { shut: 300, late: 90, lateK: 1.25, lateMax: 1.5, lateRamp: 240 } },
+    arena: { shut: 300, late: 90, lateK: 1.25, lateMax: 1.5, lateRamp: 240, immGap: 1.2 } },
   stage: { first: [{ at: 45, elites: 2, escort: 8 }, { at: 100, elites: 3, escort: 12 }], mid: 0.5 },
   elite: { after: 90, chance: 0.06 },
 

@@ -4201,20 +4201,26 @@ var View3D = {
       }
     }
     if (p.tr.cachalot) {
-      var snc = this.markCol(Bosses.byId('cachalot').trim), SN = Trophy.N.sonar;
+      var snc = this.markCol(Bosses.byId('cachalot').trim), SN = Trophy.N.sonar, snw = this.colWhite || (this.colWhite = Models.color('#ffffff'));
       for (i = 0; i < Trophy.sonars.length; i++) {
-        var sw = Trophy.sonars[i], swk = 1 - sw.r / SN.r;
-        if (sw.r < 8) continue;
-        k = this.rings.put(sw.x, 2.1, sw.y, 0, sw.r, 1, sw.r);
-        this.rings.disc(k, snc, Math.min(0.5, 9 / sw.r), 0, 0, 0.8 * swk);
+        var sw = Trophy.sonars[i], swk = Math.min(1, (1 - sw.r / SN.r) * 2) * sw.a;
+        if (sw.d > 0 || sw.r < 8) continue;
+        k = this.rings.put(sw.x, 2.1, sw.y, 0, sw.r + 5, 1, sw.r + 5);
+        this.rings.disc(k, snc, Math.min(0.5, 8 / (sw.r + 5)), 0, 0, 0.55 * swk);
+        k = this.rings.put(sw.x, 2, sw.y, 0, sw.r, 1, sw.r);
+        this.rings.disc(k, snw, Math.min(0.5, 3 / sw.r), 0, 0, 0.35 * swk);
+        if (sw.r > 60) {
+          k = this.rings.put(sw.x, 1.8, sw.y, 0, sw.r - 30, 1, sw.r - 30);
+          this.rings.disc(k, snc, Math.min(0.5, 5 / (sw.r - 30)), 0, 0, 0.16 * swk);
+        }
       }
       var sl = Game.enemies;
       for (i = 0; i < sl.length; i++) {
         var so = sl[i];
         if (so.dead || !(so.sonU > Game.time)) continue;
-        var sr2 = so.r * 1.35 + 4;
+        var spop = 1 - Math.min(1, (Game.time - (so.sonA || 0)) / 0.25), sr2 = (so.r * 1.35 + 4) * (1 + 0.7 * spop);
         k = this.rings.put(so.x, 1.8, so.y, 0, sr2, 1, sr2);
-        this.rings.disc(k, snc, Math.min(0.5, 4 / sr2), 0, 0, 0.75);
+        this.rings.disc(k, snc, Math.min(0.5, (4 + 3 * spop) / sr2), 0, 0, 0.75 + 0.25 * spop);
       }
     }
     if (p.tr.hermit && p.trs && !(p.trs.hsh > 0)) {

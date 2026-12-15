@@ -2316,7 +2316,11 @@ var Enemies = {
 
   damage: function (e, amount, crit, srcX, srcY, knock, soft) {
     if (e.dead) return;
-    if (e.arena && e.zz) { e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, e.bd.trim, 140); return; }
+    if (e.arena && e.zz) {
+      FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#8d96a0', 140);
+      if (!(Game.time - (e.immT || -1e9) < CFG.boss.arena.immGap)) { e.immT = Game.time; FX.text(e.x, e.y - e.r - 22, I18N.t('bossImmune'), '#b4bcc6', 15); }
+      return;
+    }
     if (e.boss && e.state !== 'fight' && e.bd) Bosses.hit(e);
     if (e.calm) this.provoke(e);
     if (e.inv) { if (e.sub) return; e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#b6e07a', 140); return; }

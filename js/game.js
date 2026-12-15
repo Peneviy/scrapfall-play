@@ -29,7 +29,9 @@ var Game = {
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && self.running && !self.paused) UI.togglePause();
       if (window.Snd && Snd.bgMute) Snd.bgMute(document.hidden);
+      if (document.hidden && Save.dirty) Save.flush(true);
     });
+    window.addEventListener('pagehide', function () { if (Save.dirty) Save.flush(true); });
     this.resize();
   },
 
@@ -1271,7 +1273,7 @@ var Game = {
       }
       if (steps === 5) this.acc = 0;
       if (!this.fit) UI.updateHud();
-    }
+    } else Save.tick();
     var pt1 = ph ? performance.now() : 0;
     if (this.running) {
       if (!live || steps > 0 || this.redraw) this.render();

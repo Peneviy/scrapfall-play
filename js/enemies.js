@@ -2169,7 +2169,7 @@ var Enemies = {
           if (e.shootCd <= 0 && d < 340) { e.shootCd = U.rand(3, 4.5); e.aim = 0.5; }
         }
       } else {
-        var dcy = Spells.ghN ? Spells.decoy(e, d) : null;
+        var dcy = Spells.ghN || Spells.budN ? Spells.decoy(e, d) : null;
         if (dcy) {
           var dcd = Math.hypot(dcy.x - e.x, dcy.y - e.y) || 1;
           e.vx = (dcy.x - e.x) / dcd * sp; e.vy = (dcy.y - e.y) / dcd * sp;
@@ -2368,7 +2368,7 @@ var Enemies = {
     if (e.def.dummy) { e.hp = e.maxHp; return; }
     e.dead = true;
     if (e.def.kt && e.kr && !e.kr.dead) Bosses.krCut(e.kr, e);
-    var mult = Save.mult().loot * Game.player.char.loot;
+    var mult = Save.mult().loot * Game.player.char.loot * (Game.player.st.lootK || 1);
     var coins = e.coins * mult * (e.boss ? CFG.coins.boss : CFG.coins.mob);
     Game.runCoins += coins;
     Game.kills++;
@@ -2382,9 +2382,10 @@ var Enemies = {
     if (pl.st.siphon > 0 && pl.killCount % 20 === 0) {
       pl.heal(pl.st.maxHp * 0.02);
       var sg = Skills.byId('siphon').shGain[Math.min(pl.st.siphon, 3) - 1];
-      if (sg) Player.shAdd(pl, pl.st.maxHp * sg);
+      if (sg) { if (pl.evo.siphon) Player.overfill(pl, pl.st.maxHp * sg); else Player.shAdd(pl, pl.st.maxHp * sg); }
     }
     if (pl.evo.spore && Game.clouds.length) Player.epidemic(e);
+    if (pl.skills.boom) Spells.boomKill(pl, e);
     Game.spawnGem(e.x, e.y, Finale.frenzy() ? e.xp * CFG.finale.xp : e.xp);
     if (e.flagLoot) World.drop(e.x, e.y, U.pick(['rage', 'haste', 'shield', 'heal']));
     if (U.chance(Game.player.st.vamp)) Game.spawnHeal(e.x, e.y);

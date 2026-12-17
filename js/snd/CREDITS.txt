@@ -1,0 +1,41 @@
+orch.mp3 - notes of live orchestral instruments for the KRAKEN fight music
+(js/audio.js: Snd.smpMap, Snd.smpNote). Loaded only on the ZATON map.
+
+Source: VS Chamber Orchestra 2: Community Edition (VSCO 2 CE)
+  by Versilian Studios / Sam Gossner, with Simon Dalzell (Ivy Audio);
+  sample cutting by Elan Hickler (Soundemote).
+  https://github.com/sgossner/VSCO-2-CE
+  http://vis.versilstudios.net/vsco-community.html
+License: Creative Commons Zero v1.0 Universal (CC0 1.0, public domain
+  dedication) - LICENSE file of the repository, checked 2026-12-16.
+  Readme.txt of the set: "You are permitted to use these samples for ANY
+  purpose", credit to Versilian Studios / Sam Gossner and Ivy Audio /
+  Simon Dalzell asked - given here.
+
+Files taken (repository paths, branch master), in the order they lie in orch.mp3:
+  Brass/F Horn/sus/MOHorn_sus_A#1_v2_1.wav    horn, A#2 (VSCO octave names are one lower)
+  Brass/F Horn/sus/MOHorn_sus_D2_v2_1.wav     horn, D3
+  Brass/F Horn/sus/MOHorn_sus_F2_v2_1.wav     horn, F3
+  Brass/F Horn/sus/MOHorn_sus_A2_v2_1.wav     horn, A3
+  Brass/F Horn/sus/MOHorn_sus_C3_v2_1.wav     horn, C4
+  Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav    trombone, F2
+  Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v2_1.wav   trombone, A#2
+  Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav    trombone, D3
+  Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav    trombone, F3
+  Brass/Tenor Trombone/sus/tenortbn_sus_C3_v2_1.wav    trombone, C4
+  Strings/Cello Section/susvib/susvib_E1_v1_1.wav    cellos, E2 (sustain, vibrato, soft)
+  Strings/Cello Section/susvib/susvib_G1_v1_1.wav    cellos, G2
+  Strings/Cello Section/susvib/susvib_B1_v1_1.wav    cellos, B2
+  Strings/Cello Section/susvib/susvib_D2_v1_1.wav    cellos, D3
+  Percussion/BDrumNewhit_v6_rr1_Sum.wav    bass drum, strong
+  Percussion/BDrumNewhit_v4_rr1_Sum.wav    bass drum, medium
+  Percussion/Snare2-HitSN_v5_rr1_Sum.wav, Snare2-HitSN_v5_rr2_Sum.wav   snare
+
+Processing: mono, 22050 Hz, cut from the onset (horns 3.4 s, trombones 3.0 s,
+cellos 3.2 s, drums 0.45-2.2 s) with a fade-out, level evened per
+instrument, 0.12 s of silence between notes, MP3 VBR (LAME -q:a 4):
+51.5 s, 276 KB.
+
+2026-12-17: the short spiccato cello notes were replaced with the long
+sustain notes above (the fight cellos now hold long notes); the double bass
+was taken out of the music, its notes are no longer in orch.mp3.

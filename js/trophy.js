@@ -129,9 +129,9 @@ var Trophy = {
     return out.join(', ');
   },
 
-  offer: function (p, count) {
+  offer: function (p, count, free) {
     var pool = [], out = [];
-    if (p.trN >= this.max) return out;
+    if (!free && p.trN >= this.max + (p.trX | 0)) return out;
     for (var i = 0; i < this.list.length; i++) {
       var t = this.list[i];
       if (p.trKill[t.boss] && !p.tr[t.boss]) pool.push(t);

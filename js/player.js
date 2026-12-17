@@ -26,6 +26,7 @@ var Player = {
       trail: [], trailT: 0,
       discCd: 1, rocketCd: 1.5, domeCd: 3, domeT: 0, domeR: 0, shoveCd: 2,
       torpCd: 1,
+      ovf: 0, ovfT: 0,
       sh: 0, shWait: 0, shHit: 0,
       ramN: 0, ramOn: false, ramHit: null, ramSnd: false, dashQ: 0, dashQT: 0, dashGapT: 0,
       tr: {}, trN: 0, trKill: {}, trs: null,
@@ -51,7 +52,11 @@ var Player = {
       buffs: { rage: 0, haste: 0, shield: 0, shieldT: 0 },
       bf: m.bf || Save.bf(0),
       healK: Nakal.healK(),
-      heal: function (n) { this.hp = Math.min(this.st.maxHp, this.hp + n * this.healK); },
+      heal: function (n) {
+        var h = this.hp + n * this.healK;
+        if (h > this.st.maxHp && this.evo.siphon) Player.overfill(this, h - this.st.maxHp);
+        this.hp = Math.min(this.st.maxHp, h);
+      },
       hurt: function (n, dot) { Player.hurt(this, n, dot); }
     };
     if (World.sea) { p.st.speed *= m.helmSpd || 1; p.st.dashCd *= m.helmDash || 1; }
@@ -98,17 +103,24 @@ var Player = {
   take: function (p, skill) {
     p.skills[skill.id] = (p.skills[skill.id] || 0) + 1;
     skill.apply(p, p.skills[skill.id]);
+    Perk.check(p);
   },
+  need: function (p) { return p.built ? CFG.r2.xp : this.xpFor(p.level); },
 
   SH: { wait: 4, rate: 0.25 },
   TH: { r0: 120, rL: 50, dmg: 40, knock: 90 },
   shCap: function (p) { return p.st.shMax + p.st.shK * p.st.maxHp; },
   shAdd: function (p, n) { var c = this.shCap(p); if (c > 0) p.sh = Math.min(c, p.sh + n); },
+  overfill: function (p, n) {
+    var c = this.shCap(p), O = Spells.N.ovf;
+    if (c > 0 && p.sh < c) { var t = Math.min(c - p.sh, n); p.sh += t; n -= t; }
+    if (n > 0) p.ovf = Math.min(p.ovf + n, O.max * O.thr * p.st.maxHp);
+  },
 
   grantLevel: function (p) {
     p.level++;
     PF.reportLevel(p.level);
-    p.xpNeed = this.xpFor(p.level);
+    p.xpNeed = this.need(p);
     Game.score += CFG.score.perLvl;
     Game.scoreParts.levels += CFG.score.perLvl;
     Game.pendingLevels++;
@@ -121,7 +133,7 @@ var Player = {
       p.xp -= p.xpNeed;
       p.level++;
       PF.reportLevel(p.level);
-      p.xpNeed = this.xpFor(p.level);
+      p.xpNeed = this.need(p);
       Game.score += CFG.score.perLvl;
     Game.scoreParts.levels += CFG.score.perLvl;
       Game.pendingLevels++;
@@ -261,6 +273,7 @@ var Player = {
     this.shrug(p, dt);
     if (p.buffs.rage > 0) p.buffs.rage -= dt;
     if (p.buffs.haste > 0) p.buffs.haste -= dt;
+    if (p.kipT > 0) p.kipT -= dt;
     if (p.buffs.shield > 0 && (p.buffs.shieldT -= dt) <= 0) {
       p.buffs.shield = 0;
       FX.ring(p.x, p.y, p.r + 30, p.r + 6, CFG.col.buff.shield, 0.35, 2);
@@ -374,7 +387,7 @@ var Player = {
 
     p.fireCd -= dt;
     if ((manual || target) && p.fireCd <= 0) {
-      p.fireCd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1) / (p.jamT > 0 ? Enemies.K.cur.jam.k : 1);
+      p.fireCd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1) / (p.jamT > 0 ? Enemies.K.cur.jam.k : 1) * (p.kipT > 0 ? 0.5 : 1);
       this.shoot(p, p.ang);
     }
 

@@ -54,6 +54,12 @@ I18N.add('de', {
     at_dr1: 'sammeln XP in der Nähe', at_dr2: 'jeder 3. Schuss ist ein Fächer aus 3', at_dr3: 'eine Wand zwischen Nachbarn hält Kugeln auf', at_dr4: 'feuern schneller', at_dr5: 'Kugeln durchschlagen einen Gegner',
     at_boats: 'Boote: {n}', at_torp: 'Torpedos: {n}, Schaden {d}, alle {t} s', at_ghost: 'Kopien: {n}, Schaden {k}% von deinem',
     at_disc: 'Sägen pro Wurf: {n}, Schaden {d}', at_rocket: 'Raketen: {n} alle {t} s, Schaden {d}', at_circ: 'ewige Sägen: {n}, Schaden {d}', at_ram: 'Rammschaden: {n}', at_dome: 'Kuppel: {n} s, Radius {r}',
+    at_barra: 'Torpedos: {n} alle {t} s, Bisse: {b} je {k}, Explosion {d}', at_domino: 'Welle alle {t} s, Schaden {d}, Kette bis {n} Treffer je {b}',
+    at_ovf: 'eine Welle je {n}% überschüssiger Heilung: Schaden {d}, Radius {r}',
+    at_boom: 'Chance {c}%, Radius {r}, Schaden {d}', at_salute: 'Chance {c}%, Schaden {d}, Kette bis {n} Explosionen',
+    at_gaff: 'Seil alle {t} s, Schaden {d}, auf dem Weg {w}', at_winch: 'Seile: {n} alle {t} s, Schaden {d}, Aufprall {s}',
+    at_anchor: 'Anker alle {t} s, Radius {r}, Schaden {d}', at_grip: 'Anker alle {t} s, Schaden {d}, Einschlag {s}, zieht im Radius {g}',
+    at_buddy: 'Rammen {d}, Leben {h}% der Maschine, Reparatur {t} s', at_crew: 'Kumpel: {n}, Rammen {d}, Druckwelle {w} alle {k} Rammstöße',
     tag_scatter: '5 Schrotkugeln', tag_rail: 'durchschlägt 3', tag_flak: 'Explosion', raider: 'Raider {n}',
     adWait: 'Werbung verfügbar in {n} s',
     rewardCoins: '+{n} Schrott',
@@ -290,6 +296,10 @@ I18N.add('de', {
     evo_rocket_sea: ['HAGEL', 'Alle 5 Sekunden fliegen 10 Granaten im Bogen, jede auf einen eigenen zähen Gegner, mit 1.5-fachem Schaden'],
     drone: ['Drohnenboot', 'Ein Boot mit Kanone folgt deinem Boot und sammelt XP auf dem Wasser, auf einer Insel stellst du ein Geschütz auf. Stufen bringen mehr Boote und neue Tricks'],
     torpedo: ['TORPEDOS', 'Alle 3 Sekunden läuft ein Torpedo unter Wasser zum nächsten Gegner und explodiert unter ihm, Kleinzeug bleibt stehen. Stufen bringen mehr Torpedos'],
+    boom: ['BENZINTANK', 'Beim getöteten Gegner platzt manchmal der Tank: Die Explosion verletzt alle in der Nähe. Stufen machen es häufiger und breiter'],
+    gaff: ['ENTERHAKEN', 'Alle 6 Sekunden packt ein Seil den zähesten Gegner in der Nähe und reißt ihn zu deiner Maschine: Es trifft alle auf dem Weg, und der Gefangene ist eine Sekunde betäubt. Bosse werden nicht gezogen, aber verletzt und festgehalten'],
+    anchor: ['ANKER', 'Alle 5 Sekunden schwingt ein Anker an der Kette einen vollen Kreis um dein Schiff: Er trifft hart und schleudert Gegner weg. Bosse werden verletzt, aber nicht bewegt. Stufen machen ihn stärker, weiter und häufiger'],
+    buddy: ['KUMPEL', 'Neben dir fährt ein kleines rostiges Auto und rammt Gegner mit vollem Tempo: Es verletzt sie und schleudert sie weg. Die Menge geht auch auf es los. Wird es zerlegt, wird es an deiner Maschine repariert und kommt zurück'],
     ghosts: ['ILLUSIONEN', 'Neben dir fährt eine Energiekopie deines Boots: sie schießt schwächer, zieht Gegner auf sich und kann sterben. Ab Stufe 3 sind es zwei'],
     evo_nova_sea: ['ORKAN', 'Alle 5 Sekunden fliegt ein Gerät in die dichteste Menge und entfacht einen Orkan: er zieht alle zur Mitte und knallt am Ende'],
     evo_burn_sea: ['FATA MORGANA', 'Eine sterbende Kopie explodiert und trifft alle in der Nähe'],
@@ -301,6 +311,13 @@ I18N.add('de', {
     evo_scatter: ['WIRBEL', 'Jeder 3. Schuss fügt einen Ring aus 16 Schrotkugeln in alle Richtungen hinzu'],
     evo_rail: ['SCHIENE', 'Schüsse durchschlagen alle in der Linie, und die Spur verbrennt Gegner noch eine Sekunde'],
     evo_flak: ['STREUSCHUSS', 'Die Explosion verstreut 3 Mini-Ladungen'],
+    evo_torpedo: ['BARRAKUDAS', 'Der Torpedo explodiert nicht sofort: er beißt drei Gegner nacheinander und explodiert beim letzten'],
+    evo_shove: ['DOMINO', 'Ein weggeschleuderter Gegner reißt den mit, in den er kracht: beide werden verletzt, und der Stoß geht weiter'],
+    evo_siphon: ['ÜBERLAUF', 'Heilung über volles Leben und Schild hinaus sammelt sich und schwappt als Schadenswelle um dich herum über. Medkits werden auch bei vollem Leben aufgesammelt'],
+    evo_boom: ['FEUERWERK', 'Wer in einer Explosion stirbt, explodiert ebenfalls: eine Kette von bis zu 8 Explosionen hintereinander, jede schwächer'],
+    evo_gaff: ['SEILWINDE', 'Drei Seile auf verschiedene Ziele, und der herangezogene Gegner kracht auf den Boden: Die Schockwelle verletzt alle ringsum und schleudert sie weg'],
+    evo_anchor: ['TODESGRIFF', 'Nach dem Kreis fällt der Anker mitten in die dichteste Menge, trifft beim Aufschlag und zieht alle in der Nähe zu sich'],
+    evo_buddy: ['TRUPP', 'Du hast zwei Kumpel, und jeder dritte Rammstoß trifft mit einer Druckwelle: Sie verletzt alle ringsum und wirft sie auseinander'],
     tr_crusher: ['SALVE', 'Alle 8 Sekunden ein Ring aus 12 deiner Kugeln'],
     tr_driller: ['BOHRKOPF', 'Vorne am Wagen sitzt ein Bohrer, er bohrt alle an, gegen die du fährst. Treffer am Bohrer zählen nicht, Treffer am Rumpf schon'],
     tr_sapper: ['MINENLEGER', 'Alle 4 Sekunden fällt hinter dir eine Mine, sie zündet, wenn ein Gegner nahe kommt'],
@@ -370,3 +387,27 @@ I18N.add('de', {
     sea_frigate: ['Fregatte']
   }
 });
+
+(function (P) {
+  var ui = {
+    fishTitle: 'Chip', kushTitle: 'JACKPOT', slotTitle: 'Platz', fishBar: 'CHIPS {n}/10', fishBarW: 'CHIPS {n}', kushBan: '{n} Chips',
+    fishNoCap: 'ohne Limit', fishTook: 'genommen: {n}', kushOver: 'über dem Limit', ovFish: 'Chips', perSecU: '/s'
+  }, it = {
+    zakalka: ['HÄRTUNG', 'Schaden aller Waffen +4%'], razgon: ['DREHZAHL', 'Pause zwischen Schüssen -3%'],
+    navodka: ['TIPP', 'Kugel- und Zielreichweite +6%, Kritchance +1%'], razmah: ['SCHWUNG', 'Radius von Explosionen, Ringen, Auren und Wolken +4%'],
+    proshivka: ['FIRMWARE', 'Schaden von Geschützen und Fähigkeiten +5%'], hvatka: ['GRIFF', 'Abklingzeit der Gadgets -3% (bis zur Hälfte)'],
+    zhest: ['BLECH', 'Leben +5%, sofort um so viel repariert'], shkura: ['FELL', 'Erlittener Schaden -2,5% (Panzerung insgesamt bis 50%)'],
+    zaplatki: ['FLICKEN', 'Repariert sich unterwegs: +0,2 Leben pro Sekunde'], krysha: ['SCHUTZ', 'Schild +6 über dem Leben, lädt außerhalb des Kampfes'],
+    forsazh: ['NITRO', 'Tempo +2,5%, Pause zwischen Dashes -3%'], navar: ['PROFIT', 'Schrott von Gegnern +5%, Sammelradius +6%'],
+    bespredel: ['RANDALE', 'Schaden +8%, aber Leben -3%'],
+    w_dmg: ['SCHADEN', 'Schaden aller Waffen +2%'], w_hp: ['LEBEN', 'Leben +2%'], w_rad: ['RADIUS', 'Radius von Explosionen, Ringen, Auren und Wolken +1%'],
+    w_tech: ['FÄHIGKEITEN', 'Schaden von Geschützen und Fähigkeiten +2%'], w_loot: ['SCHROTT', 'Schrott von Gegnern +2%'], w_xp: ['EP', 'EP +2%'],
+    k_tr: ['TROPHÄE', 'Trophäe eines Bosses aus diesem Raid, über dem Limit'], k_evo: ['EVOLUTION', 'Eine Evolution über dem Limit'],
+    k_vysl: ['DIENSTJAHRE', 'Medaillen-Bonus des Fahrzeugs eine Stufe weiter'], k_dubl: ['DOPPEL', 'Nächste 5 Mini-Level: nimm zwei von drei Chips'],
+    k_kip: ['KRAWALL', 'Explosion über den ganzen Bildschirm, Kleinzeug stirbt. 3 s unverwundbar und 10 s doppelte Feuerrate'], k_klad: ['SCHATZ', 'Raid-Schrott +15% und +2000 Punkte'],
+    s_spell: ['+FÄHIGKEITSPLATZ', 'Eine Fähigkeit mehr im Build. Die nächsten Level geben Karten, bis der Platz voll ist'],
+    s_part: ['+TEILEPLATZ', 'Ein Teil mehr im Build. Die nächsten Level geben Karten, bis der Platz voll ist']
+  }, k;
+  for (k in ui) P.ui[k] = ui[k];
+  for (k in it) P.items[k] = it[k];
+})(I18N.packs.de);

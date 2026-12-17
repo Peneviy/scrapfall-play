@@ -46,6 +46,27 @@ var Evo = {
     { id: 'evo_dome', skill: 'dome', ic: '◓',
       ru: { n: 'ЗЕРКАЛО', d: 'Купол отбивает пули обратно, отбитая пуля бьёт втрое сильнее твоей' },
       en: { n: 'MIRROR', d: 'The dome bounces bullets back, a returned bullet hits three times harder than yours' } },
+    { id: 'evo_torpedo', skill: 'torpedo', ic: '↠',
+      ru: { n: 'БАРРАКУДЫ', d: 'Торпеда не рвётся сразу: прокусывает трёх врагов подряд и взрывается на последнем' },
+      en: { n: 'BARRACUDAS', d: 'A torpedo does not blow up right away: it bites through three enemies in a row and explodes on the last one' } },
+    { id: 'evo_shove', skill: 'shove', ic: '⚄',
+      ru: { n: 'ДОМИНО', d: 'Отброшенный враг сбивает того, в кого врезался: ранены оба, и толчок идёт дальше' },
+      en: { n: 'DOMINO', d: 'A thrown enemy knocks down whoever it crashes into: both get hurt, and the shove carries on' } },
+    { id: 'evo_siphon', skill: 'siphon', ic: '❂',
+      ru: { n: 'ЧЕРЕЗ КРАЙ', d: 'Лечение сверх полного здоровья и щита копится и выплёскивается волной урона вокруг. Аптечки берутся и при полном здоровье' },
+      en: { n: 'OVERFLOW', d: 'Healing beyond full health and shield builds up and splashes out as a damage wave around you. Medkits are picked up even at full health' } },
+    { id: 'evo_boom', skill: 'boom', ic: '❉',
+      ru: { n: 'САЛЮТ', d: 'Кто погиб от взрыва, тоже взрывается: цепочка до 8 взрывов подряд, каждый следующий слабее' },
+      en: { n: 'FIREWORKS', d: 'Whoever dies in a blast explodes too: a chain of up to 8 blasts in a row, each one weaker' } },
+    { id: 'evo_gaff', skill: 'gaff', ic: '↬',
+      ru: { n: 'ЛЕБЁДКА', d: 'Тросов три, в разные цели, и притянутый враг бьётся о землю: ударная волна ранит и раскидывает всех вокруг' },
+      en: { n: 'WINCH', d: 'Three cables at different targets, and the pulled enemy slams into the ground: the shockwave hurts and scatters everyone around' } },
+    { id: 'evo_anchor', skill: 'anchor', ic: '⛓',
+      ru: { n: 'МЁРТВЫЙ ХВАТ', d: 'После круга якорь падает в самую гущу врагов, бьёт при падении и подтягивает к себе всех рядом' },
+      en: { n: 'DEATH GRIP', d: 'After the circle the anchor drops into the thickest crowd, hits on impact and drags everyone nearby to itself' } },
+    { id: 'evo_buddy', skill: 'buddy', ic: '⛐',
+      ru: { n: 'БРАТВА', d: 'Братанов двое, и каждый третий таран бьёт ударной волной: ранит и раскидывает всех вокруг' },
+      en: { n: 'CREW', d: 'You get two bros, and every third ram hits with a shockwave: it hurts and scatters everyone around' } },
     { id: 'evo_pistol', gun: 'pistol', ic: '⇉',
       ru: { n: 'ДВУСТВОЛ', d: 'Пушка стреляет парой пуль, каждый 4-й залп прошивает всю линию' },
       en: { n: 'DOUBLE BARREL', d: 'Your gun fires bullets in pairs, every 4th volley pierces the whole line' } },
@@ -74,9 +95,9 @@ var Evo = {
 
   level: function (p, id) { return id === 'turret' ? p.st.turret : (p.skills[id] || 0); },
 
-  offer: function (p, count) {
+  offer: function (p, count, free) {
     var pool = [];
-    if (p.evoN >= this.max) return pool;
+    if (!free && p.evoN >= this.max + (p.evoX | 0)) return pool;
     for (var i = 0; i < this.list.length; i++) {
       var ev = this.list[i], k = this.key(ev);
       if (p.evo[k]) continue;

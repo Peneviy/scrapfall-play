@@ -50,6 +50,12 @@ var FX = {
     this.burst(x, y, 7, '#ffd27d', 240, 0.35, 3);
   },
 
+  boom: function (x, y, r, c) {
+    if (this.blasts.length > 30) this.blasts.shift();
+    this.blasts.push({ x: x, y: y, r: r, c: c, life: 0.36, max: 0.36, pop: false, rk: true, bm: true });
+    this.burst(x, y, 6, c, 220, 0.35, 3);
+  },
+
   bolt: function (x1, y1, x2, y2, color) {
     var pts = [], n = 5;
     for (var i = 0; i <= n; i++) {

@@ -1298,7 +1298,10 @@ var Snd = {
     drumOut: 8,
     stormBpm: [88, 104],
     stormArp: 2.1,
-    stormDark: 0.3
+    stormDark: 0.3,
+    orch: 1,
+    krLen: 110,
+    smp: 1
   },
 
   motifs: [
@@ -1363,6 +1366,8 @@ var Snd = {
   mood: 0,
   hot: false,
   wet: 0,
+  krK: 0,
+  krE: null,
   E1: 41.2,
   mb: null,
   pc: null,
@@ -1430,6 +1435,18 @@ var Snd = {
       return Finale.stormy() ? (st === 'queen' ? 2 : 1) : 0;
     } catch (e) { return 0; }
   },
+  wantKrK: function () {
+    try {
+      var L = Game.enemies, e = this.krE, i;
+      if (!e || e.dead || L.indexOf(e) < 0) {
+        e = this.krE = null;
+        for (i = 0; i < L.length; i++) if (L[i].bd === Bosses.kraken && !L[i].dead) { e = this.krE = L[i]; break; }
+      }
+      if (!e) return 0;
+      var hk = (1 - e.hp / e.maxHp) / 0.85, tk = (Game.time - e.lairT) / this.mus.krLen;
+      return Math.max(0, Math.min(1, Math.max(hk, tk)));
+    } catch (er) { return 0; }
+  },
   wantSea: function () {
     try { return typeof Maps !== 'undefined' && Maps.theme() === 'sea'; } catch (e) { return false; }
   },
@@ -1458,6 +1475,7 @@ var Snd = {
     if (now >= this.tickT) {
       this.ambTick(now);
       this.tickT = now + 0.25;
+      if (!this.smpReq && this.musicOn && this.mus.smp > 0 && this.wantSea()) this.smpLoad();
     }
     if (this.drumOn || this.drumLv > 0) this.drumRun(now);
   },
@@ -1601,6 +1619,13 @@ var Snd = {
     mb.arp = c.createGain();
     mb.arp.gain.value = 1;
     mb.arp.connect(mb.keys);
+    mb.str = c.createGain();
+    mb.str.gain.value = 1;
+    mb.str.connect(mb.drum);
+    var sv = c.createGain();
+    sv.gain.value = 0.35;
+    mb.str.connect(sv);
+    sv.connect(this.musVerb);
     this.arpT = 0; this.arpS = null; this.arpN = null; this.fzLv = 1; this.fzDip = 0; this.fzA = 0; this.fzOn = false;
     var dv = c.createGain();
     dv.gain.value = 0.25;
@@ -2435,6 +2460,7 @@ var Snd = {
     var night = this.mood = this.wantMood();
     this.hot = this.wantHot();
     var wet = this.wet = this.wantWet(), wk = wet ? M.stormDark : 0;
+    this.krK = wet === 2 ? this.wantKrK() : 0;
     var boss = L === 3 && on;
     if (boss !== this.drumOn) {
       this.drumOn = boss;
@@ -2674,7 +2700,7 @@ var Snd = {
       if (this.step16 % 16 === 0) this.bpm = this.wet ? this.stormBpm() : (this.hot ? 118 : 96);
       if (this.musicOn) {
         this.beat(this.step16, this.nextT, this.fzOn ? Math.min(this.drumLv, this.fzLv) : this.drumLv);
-        if (this.wet) this.arpStormStep(this.step16, this.nextT);
+        if (this.wet) { this.arpStormStep(this.step16, this.nextT); this.orchStep(this.step16, this.nextT); }
         else if (this.fzOn) this.arpHotStep(this.step16, this.nextT);
       }
       this.nextT += 60 / this.bpm / 4;
@@ -2734,6 +2760,71 @@ var Snd = {
       self.osc({ t: t, type: 'sawtooth', f0: f * k, dur: dur, vol: vol * (i === 2 ? 0.5 : 1), atk: 0.25,
         lp: 300, lp1: 950, bus: M, verb: 0.6 });
     });
+  },
+
+  ens: function (t, f, dur, vol, o, vib) {
+    var c = this.ctx, n = o.n || 2, det = o.det || 10, atk = o.atk || 0.02, rel = o.rel || 0.1, end = t + Math.max(dur, atk + 0.01), i;
+    var g = c.createGain(), nodes = [g], inp;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol * (o.swell ? 0.55 : 1), t + atk);
+    g.gain.linearRampToValueAtTime(vol, end);
+    g.gain.setTargetAtTime(0, end, rel / 3);
+    if (o.form) {
+      inp = c.createGain();
+      [[700, 5, 1], [1150, 6, 0.55], [0, 0, 0.45]].forEach(function (F) {
+        var fl = c.createBiquadFilter(), fg = c.createGain();
+        if (F[0]) { fl.type = 'bandpass'; fl.frequency.value = F[0]; fl.Q.value = F[1]; } else { fl.type = 'lowpass'; fl.frequency.value = f * 2; }
+        fg.gain.value = F[2];
+        inp.connect(fl); fl.connect(fg); fg.connect(g);
+        nodes.push(fl, fg);
+      });
+      nodes.push(inp);
+    } else {
+      var lp = c.createBiquadFilter(), cap = o.cap || 2400;
+      lp.type = 'lowpass';
+      lp.Q.value = 0.7;
+      lp.frequency.setValueAtTime(Math.min(cap, f * 1.2), t);
+      lp.frequency.linearRampToValueAtTime(Math.min(cap, f * (o.peak || 6)), t + atk);
+      lp.frequency.linearRampToValueAtTime(Math.min(cap, f * (o.cut || 3)), t + atk + (o.fall || 0.15) * 2.5);
+      lp.connect(g);
+      inp = lp;
+      nodes.push(lp);
+    }
+    var stop = end + rel * 1.5, os;
+    for (i = 0; i < n; i++) {
+      os = c.createOscillator();
+      os.type = 'sawtooth';
+      var fi = o.low && i === 0 ? f / 2 : f;
+      os.frequency.value = fi;
+      var h = Math.sin(t * 91.7 + i * 13.1 + f) * 43758.5453, dc = (i - (n - 1) / 2) * det + (h - Math.floor(h) - 0.5) * 6;
+      if (o.scoop) {
+        os.detune.setValueAtTime(dc - o.scoop, t);
+        os.detune.linearRampToValueAtTime(dc, t + 0.07);
+      } else os.detune.value = dc;
+      if (vib && !(o.low && i === 0)) vib.connect(os.detune);
+      os.connect(inp);
+      os.start(t);
+      os.stop(stop);
+    }
+    g.connect(this.mb.str);
+    os.onended = function () { for (var k = 0; k < nodes.length; k++) nodes[k].disconnect(); };
+  },
+
+  vibrato: function (t, dur, hz, cents) {
+    var c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = hz;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(cents, t + 0.6);
+    o.connect(g);
+    o.start(t);
+    o.stop(t + dur);
+    o.onended = function () { g.disconnect(); };
+    return g;
+  },
+
+  snare: function (t, vol, M) {
+    this.burst({ t: t, type: 'bandpass', f0: 1700, q: 0.8, dur: 0.09, vol: vol, bus: M });
+    this.osc({ t: t, type: 'triangle', f0: 210, f1: 160, glide: 0.04, dur: 0.06, vol: vol * 0.8, bus: M });
   },
 
   beat: function (s, t, lv) {
@@ -2821,6 +2912,162 @@ var Snd = {
     this.arpNote(t, f0 * Math.pow(2, st / 12), v, cut, (b % 4 < 2 ? -0.18 : 0.18), dip > 0.5 ? 0.06 : 60 / this.bpm / 2);
   },
 
+  orchCh: [[0, 3, 7], [0, 3, 7], [8, 12, 15], [1, 5, 8]],
+  orchMel: [
+    [[0, 0, 7, 8], [0, 8, 8, 4], [0, 12, 7, 4], [1, 0, 3, 12], [1, 12, 2, 4], [2, 0, 0, 8], [2, 8, 3, 8], [3, 0, 1, 8], [3, 8, 5, 8]],
+    [[0, 0, 3, 6], [0, 6, 7, 6], [0, 12, 8, 4], [1, 0, 7, 16], [2, 0, 8, 8], [2, 8, 7, 4], [2, 12, 3, 4], [3, 0, 5, 8], [3, 8, 1, 8]]
+  ],
+  orchStep: function (s, t) {
+    var M = this.mus, p = this.pc;
+    if (this.wet !== 2 || !(M.orch > 0)) return;
+    var b = s % 16, bar = Math.floor(s / 16), ph = bar % 4, turn = ph === 3, q = 60 / this.bpm / 4;
+    var k = this.krK || 0, cre = 0.6 + 0.4 * k, V = M.orch * Math.min(1, 0.3 + this.drumLv) * cre;
+    var tonic = this.note(this.E1, p.tonic % 12), ch = this.orchCh[ph], i, st, n;
+    var hb = tonic * 4 > 200 ? tonic * 2 : tonic * 4, cb = tonic * 4 > 262 ? tonic * 2 : tonic * 4;
+    var P = function (semi) { return Math.pow(2, semi / 12); };
+
+    var sb = k >= 0.7 ? 8 : 16;
+    st = turn && b >= 12 ? 1 : 0;
+    if (turn ? (b === 0 || b === 12) : b % sb === 0)
+      this.oPlay('vc', t, tonic * 2 * P(st), q * (turn ? (b ? 4 : 12) : sb), 0.05 * V, { atk: 0.3, rel: 0.35, swell: 1 });
+
+    if (b === 0 && bar % 8 === 0) {
+      for (i = 0; i < 3; i++) this.oPlay('tb', t, tonic * 2 * P([0, 7, 12][i]), q * 15, 0.032 * V * (i ? 1.2 : 1), { atk: 0.3, rel: 0.5, swell: 1, pan: i - 1 });
+    }
+    if (k >= 0.35 && (ph === 1 || turn) && b === 8) {
+      n = k >= 0.85 ? 3 : 2;
+      for (i = 0; i < n; i++) this.oPlay('tb', t, tonic * 2 * P(ch[0] + [0, 7, 12][i]), q * 10, 0.034 * V, { atk: 0.45, rel: 0.5, swell: 1, pan: i - 1 });
+    }
+
+    if (k >= 0.25 && k < 0.5 && b === 0 && bar % 8 !== 0) {
+      for (i = 1; i < 3; i++) this.oPlay('hn', t, hb * P(ch[i] - (ch[0] >= 8 ? 12 : 0)), q * 14, 0.028 * V, { atk: 0.35, rel: 0.5, swell: 1, pan: i === 1 ? -1 : 1 });
+    }
+    if (k >= 0.5) {
+      var mel = this.orchMel[Math.floor(bar / 4) % 2];
+      for (i = 0; i < mel.length; i++) {
+        n = mel[i];
+        if (n[0] !== ph || n[1] !== b) continue;
+        var md = q * n[3], mf = hb * P(n[2]);
+        this.oPlay('hn', t, mf, md, 0.034 * V, { atk: 0.18, rel: 0.45, swell: 1, pan: -1, det: -5 });
+        this.oPlay('hn', t + 0.015, mf, md, 0.03 * V, { atk: 0.22, rel: 0.45, swell: 1, pan: 1, det: 6 });
+        if (k >= 0.7 && n[3] >= 8) this.oPlay('tb', t + 0.01, mf > 175 ? mf / 2 : mf, md, 0.026 * V, { atk: 0.25, rel: 0.45, swell: 1, pan: 0 });
+      }
+    }
+
+    if (k >= 0.7) {
+      if (b % 4 === 2) this.oPlay('bd', t, 0, 0.5, 0.28 + 0.2 * k, { hit: 1 });
+      if (b === 4 || b === 12) this.tom(t, 70, 0.24 * cre, this.mb.drum);
+      if (k >= 0.85 && (b === 3 || b === 11)) this.tom(t, 92, 0.14 * cre, this.mb.drum);
+    } else if (k >= 0.35 && (b === 2 || b === 10)) this.tom(t, 70, 0.3 * cre, this.mb.drum);
+    if (b === 0 && ((k >= 0.5 && ph === 0) || (k >= 0.85 && ph === 2))) this.oPlay('bd', t, 0, 1.6, 0.5 * cre, { hit: 0 });
+    if (b >= 12 && (k >= 0.85 || (k >= 0.6 && bar % 2 === 1))) this.oPlay('sn', t, 0, 0.2, (0.02 + 0.008 * (b - 12)) * cre);
+
+    if (k >= 0.5 && b === 0 && bar % 2 === 0) {
+      var cd = q * 30, vb = this.vibrato(t, cd + 1, 4.6, 12);
+      for (i = 0; i < 2; i++) this.ens(t, cb * P([ch[0] - (ch[0] >= 8 ? 12 : 0), ch[2] - (ch[0] >= 8 ? 12 : 0)][i]), cd, 0.04 * V, { n: 1, atk: 0.9, rel: 0.6, form: 1, swell: 1 }, vb);
+    }
+  },
+
+  oPlay: function (role, t, f, dur, vol, o) {
+    o = o || {};
+    if (this.smpBuf && this.mus.smp > 0) return this.smpNote(role, t, f, dur, vol * this.smpVol[role], o);
+    var D = this.mb.drum, fi = f * (o.det ? Math.pow(2, o.det / 1200) : 1);
+    if (role === 'vc') this.ens(t, f, dur, vol * 0.55, { n: 3, det: 12, atk: o.atk, rel: o.rel, peak: 3, cut: 2.5, fall: 0.5, cap: 700, swell: o.swell });
+    else if (role === 'tb') this.ens(t, fi, dur, vol, { n: 1, atk: o.atk, rel: o.rel, peak: 4, cut: 2.4, fall: 0.5, cap: 1300, scoop: 25, swell: o.swell });
+    else if (role === 'hn') this.ens(t, fi, dur, vol, { n: 1, atk: o.atk, rel: o.rel, peak: 3.5, cut: 2.2, fall: 0.5, cap: 1100, scoop: 15, swell: o.swell });
+    else if (role === 'bd' && o.hit) this.taiko(t, vol, D);
+    else if (role === 'bd') {
+      this.osc({ t: t, type: 'sine', f0: 62, f1: 30, glide: 0.5, dur: 1.4, vol: vol, bus: D });
+      this.burst({ t: t, brown: true, type: 'lowpass', f0: 600, f1: 80, dur: 0.5, vol: vol * 0.6, bus: D });
+    } else if (role === 'sn') this.snare(t, vol, D);
+  },
+
+  smpUrl: 'js/snd/orch.mp3',
+  smpMap: {
+    hn: [[0.1, 3.4, 116.44], [3.62, 3.4, 146.14], [7.14, 3.4, 173.92], [10.66, 3.4, 219.91], [14.18, 3.4, 261.48]],
+    tb: [[17.7, 3.0, 87.29], [20.82, 3.0, 116.56], [23.94, 3.0, 146.8], [27.06, 3.0, 174.57], [30.18, 3.0, 261.62]],
+    vc: [[33.3, 3.2, 82.29], [36.62, 3.2, 97.83], [39.94, 3.2, 123.62], [43.26, 3.2, 147.08]],
+    bd: [[46.58, 2.2, 0], [48.9, 1.3, 0]],
+    sn: [[50.32, 0.45, 0], [50.89, 0.45, 0]]
+  },
+  smpVol: { hn: 4, tb: 2.2, vc: 5.6, bd: 3.1, sn: 3 },
+  smpPan: { hn: [-0.45, -0.15, 0.1], tb: [0.1, 0.3, 0.5], vc: [0.2], bd: [0], sn: [-0.1] },
+  smpCut: { hn: 1900, tb: 1600, vc: 1800 },
+
+  smpLoad: function (cb) {
+    var self = this, c = this.ctx;
+    var fin = function (b) { self.smpBuf = b; if (cb) cb(b); };
+    this.smpReq = 1;
+    if (!window.fetch || !c || !window.Promise) return fin(null);
+    fetch(this.smpUrl + '?v=' + ((window.CFG && CFG.version) || 0))
+      .then(function (r) { if (!r.ok) throw new Error('orch ' + r.status); return r.arrayBuffer(); })
+      .then(function (a) {
+        return new Promise(function (ok, no) {
+          var pr = c.decodeAudioData(a, ok, no);
+          if (pr && pr.catch) pr.catch(function () {});
+        });
+      })
+      .then(function (b) { self.smpAt = self.smpFit(b); fin(b); })
+      .catch(function () { fin(null); });
+  },
+  smpAt: 0,
+  smpFit: function (b) {
+    var x = b.getChannelData(0), sr = b.sampleRate, n = Math.min(x.length, Math.floor(sr * 0.6)), i, mx = 0;
+    for (i = 0; i < n; i++) mx = Math.max(mx, Math.abs(x[i]));
+    for (i = 0; i < n; i++) if (Math.abs(x[i]) > mx * 0.03) break;
+    return Math.max(-0.05, Math.min(0.15, i / sr - 0.104));
+  },
+
+  smpBus: function (role, pi) {
+    var mb = this.mb, B = mb.smp || (mb.smp = {}), key = role + pi;
+    if (B[key]) return B[key];
+    var c = this.ctx, g = c.createGain(), out = g, P = this.smpPan[role], cut = this.smpCut[role];
+    if (cut) {
+      var lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = cut;
+      lp.Q.value = 0.5;
+      out.connect(lp);
+      out = lp;
+    }
+    if (c.createStereoPanner) {
+      var sp = c.createStereoPanner();
+      sp.pan.value = P[Math.max(0, Math.min(P.length - 1, pi + 1))];
+      out.connect(sp);
+      out = sp;
+    }
+    out.connect(mb.str);
+    return (B[key] = g);
+  },
+
+  smpNote: function (role, t, f, dur, vol, o) {
+    var L = this.smpMap[role], c = this.ctx, j = o.hit || 0, i, d, best = 1e9;
+    if (f) for (i = 0; i < L.length; i++) { d = Math.abs(Math.log(f / L[i][2])); if (d < best - 1e-3) { best = d; j = i; } }
+    if (o.hit === undefined && L[j + 1] && L[j + 1][2] === L[j][2] && (this.smpRR = (this.smpRR || 0) + 1) % 2) j++;
+    var N = L[j], rate = (f ? f / N[2] : 1) * (o.det ? Math.pow(2, o.det / 1200) : 1);
+    var atk = o.atk || 0.004, rel = o.rel || 0.08, end = t + Math.max(dur, atk + 0.02);
+    var stop = Math.min(end + rel * 1.5, t + N[1] / rate);
+    end = Math.max(t + atk + 0.01, Math.min(end, stop - rel));
+    var src = c.createBufferSource(), g = c.createGain();
+    src.buffer = this.smpBuf;
+    src.playbackRate.value = rate;
+    g.gain.setValueAtTime(0, t);
+    if (o.swell) {
+      g.gain.linearRampToValueAtTime(vol * 0.55, t + atk);
+      g.gain.linearRampToValueAtTime(vol, t + atk + (end - t - atk) * 0.6);
+      g.gain.linearRampToValueAtTime(vol * 0.8, end);
+    } else {
+      g.gain.linearRampToValueAtTime(vol, t + atk);
+      g.gain.setValueAtTime(vol, end);
+    }
+    g.gain.setTargetAtTime(0, end, rel / 3);
+    src.connect(g);
+    g.connect(this.smpBus(role, o.pan || 0));
+    src.start(t, Math.max(0, N[0] + this.smpAt));
+    src.stop(stop);
+    src.onended = function () { g.disconnect(); };
+  },
+
   musicStop: function () {
     this.step16 = 0;
     if (!this.ctx) return;
@@ -2844,3 +3091,73 @@ if (typeof window !== 'undefined' && window.CFG && CFG.platform === 'local' &&
     try { if (e.shiftKey) Snd.likeNext(); else Snd.like(); } catch (er) {}
   });
 }
+
+(function () {
+  if (typeof Snd === 'undefined') return;
+  Snd.gaps.bite = 0.08; Snd.gaps.domino = 0.07; Snd.gaps.overflow = 0.35;
+  Snd.gaps.kaboom = 0.18;
+  Snd.gaps.gaff = 0.3; Snd.gaps.gaffSlam = 0.12;
+  Snd.gaps.anchor = 0.4; Snd.gaps.anchorHit = 0.1; Snd.gaps.anchorDrop = 0.3;
+  Snd.gaps.buddy = 0.3; Snd.gaps.buddyBreak = 0.3;
+  var base = Snd.synth;
+  Snd.synth = function (name, mine, r, now) {
+    switch (name) {
+      case 'bite':
+        this.burst({ type: 'highpass', f0: 2300, dur: 0.03, vol: 0.12 });
+        this.osc({ type: 'square', f0: 260 * r, f1: 120, dur: 0.05, vol: 0.05 });
+        this.osc({ t: now + 0.03, type: 'sine', f0: 220 * r, f1: 560, dur: 0.07, vol: 0.08, glide: 0.05 });
+        return;
+      case 'domino':
+        this.burst({ type: 'bandpass', f0: 1900 * r, q: 4, dur: 0.04, vol: 0.16 });
+        this.osc({ type: 'triangle', f0: 540 * r, f1: 300, dur: 0.07, vol: 0.09 });
+        this.burst({ brown: true, type: 'lowpass', f0: 650, f1: 200, dur: 0.08, vol: 0.12 });
+        return;
+      case 'overflow':
+        this.osc({ type: 'sine', f0: 420 * r, f1: 900, dur: 0.12, vol: 0.1, glide: 0.1 });
+        this.burst({ brown: true, type: 'lowpass', f0: 1400, f1: 220, dur: 0.45, vol: 0.4, shape: this.soft, verb: 0.3 });
+        this.osc({ type: 'sine', f0: 110 * r, f1: 45, dur: 0.35, vol: 0.25 });
+        return;
+      case 'kaboom':
+        this.burst({ brown: true, type: 'lowpass', f0: 1300 * r, f1: 200, dur: 0.12, vol: 0.22 });
+        this.burst({ type: 'bandpass', f0: 2600 * r, q: 2, dur: 0.03, vol: 0.05 });
+        this.osc({ type: 'sine', f0: 130 * r, f1: 50, dur: 0.1, vol: 0.12 });
+        return;
+      case 'gaff':
+        this.burst({ type: 'bandpass', f0: 1400, f1: 4200, q: 3, dur: 0.16, vol: 0.1 });
+        for (var gq = 0; gq < 4; gq++) this.burst({ t: now + 0.06 + gq * 0.035, type: 'bandpass', f0: 3400 * r, q: 6, dur: 0.015, vol: 0.06 });
+        this.osc({ t: now + 0.2, type: 'triangle', f0: 900 * r, f1: 600, dur: 0.06, vol: 0.04 });
+        return;
+      case 'gaffSlam':
+        this.burst({ brown: true, type: 'lowpass', f0: 700 * r, f1: 120, dur: 0.22, vol: 0.32, shape: this.soft });
+        this.osc({ type: 'sine', f0: 90 * r, f1: 40, dur: 0.18, vol: 0.18 });
+        return;
+      case 'anchor':
+        for (var aq = 0; aq < 6; aq++) this.burst({ t: now + aq * (0.06 - aq * 0.006), type: 'bandpass', f0: (2600 - aq * 120) * r, q: 8, dur: 0.02, vol: 0.07 });
+        this.burst({ t: now + 0.05, type: 'bandpass', f0: 500, f1: 1600, q: 1.5, dur: 0.5, vol: 0.08, shape: this.soft });
+        return;
+      case 'anchorHit':
+        this.osc({ type: 'triangle', f0: 240 * r, f1: 130, dur: 0.12, vol: 0.09 });
+        this.burst({ type: 'bandpass', f0: 1100 * r, q: 5, dur: 0.05, vol: 0.09 });
+        this.burst({ brown: true, type: 'lowpass', f0: 600, f1: 150, dur: 0.1, vol: 0.14 });
+        return;
+      case 'anchorDrop':
+        this.burst({ brown: true, type: 'lowpass', f0: 1600 * r, f1: 200, dur: 0.4, vol: 0.34, shape: this.soft, verb: 0.25 });
+        this.osc({ type: 'sine', f0: 85 * r, f1: 35, dur: 0.25, vol: 0.22 });
+        for (var dq = 0; dq < 4; dq++) this.burst({ t: now + 0.12 + dq * 0.05, type: 'bandpass', f0: 2400 * r, q: 8, dur: 0.02, vol: 0.05 });
+        return;
+      case 'buddy':
+        this.burst({ brown: true, type: 'lowpass', f0: 700, f1: 180, dur: 0.07, vol: 0.12 });
+        for (var hq = 0; hq < 2; hq++) {
+          this.osc({ t: now + hq * 0.11, type: 'square', f0: 392 * r, dur: 0.07, vol: 0.035, lp: 1800 });
+          this.osc({ t: now + hq * 0.11, type: 'square', f0: 494 * r, dur: 0.07, vol: 0.03, lp: 1800 });
+        }
+        return;
+      case 'buddyBreak':
+        this.burst({ brown: true, type: 'lowpass', f0: 900 * r, f1: 150, dur: 0.25, vol: 0.26, shape: this.soft });
+        for (var bq = 0; bq < 5; bq++) this.burst({ t: now + bq * 0.035 + (bq % 2) * 0.012, type: 'bandpass', f0: (3200 - bq * 380) * r, q: 9, dur: 0.05, vol: 0.06 });
+        this.osc({ type: 'triangle', f0: 320 * r, f1: 170, dur: 0.22, vol: 0.06 });
+        return;
+    }
+    return base.apply(this, arguments);
+  };
+})();

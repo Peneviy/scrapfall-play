@@ -22,6 +22,7 @@
       var canvas = document.getElementById('game');
       Game.init(canvas);
       Input.init(canvas);
+      Game.pendApply();
       UI.init();
       if (PF.profile) {
         var pt = document.createElement('div');

@@ -54,6 +54,12 @@ I18N.add('tr', {
     at_dr1: 'yakındaki deneyimi toplar', at_dr2: 'her 3. atış 3 mermilik yelpaze', at_dr3: 'komşular arasında mermi tutan duvar', at_dr4: 'daha hızlı ateş eder', at_dr5: 'mermi bir düşmanı deler',
     at_boats: 'tekne: {n}', at_torp: 'torpido: {n}, hasar {d}, {t} sn arayla', at_ghost: 'kopya: {n}, hasar seninkinin %{k} kadarı',
     at_disc: 'atış başına testere: {n}, hasar {d}', at_rocket: 'roket: {n}, her {t} sn, hasar {d}', at_circ: 'kalıcı testere: {n}, hasar {d}', at_ram: 'koçbaşı hasarı: {n}', at_dome: 'kubbe: {n} sn, yarıçap {r}',
+    at_barra: 'torpido: {n}, her {t} sn, ısırık: {b} x {k}, patlama {d}', at_domino: 'her {t} sn dalga, hasar {d}, {n} vuruşa kadar zincir, vuruş {b}',
+    at_ovf: 'her %{n} fazla iyileşmede dalga: hasar {d}, yarıçap {r}',
+    at_boom: '%{c} şans, yarıçap {r}, hasar {d}', at_salute: '%{c} şans, hasar {d}, {n} patlamaya kadar zincir',
+    at_gaff: 'her {t} sn halat, hasar {d}, yolda {w}', at_winch: 'halat: {n}, her {t} sn, hasar {d}, yere çakılma {s}',
+    at_anchor: 'her {t} sn çapa, yarıçap {r}, hasar {d}', at_grip: 'her {t} sn çapa, hasar {d}, düşüş {s}, {g} yarıçapta çeker',
+    at_buddy: 'çarpma {d}, can %{h} (makineden), onarım {t} sn', at_crew: 'kanka: {n}, çarpma {d}, her {k} çarpmada dalga {w}',
     tag_scatter: '5 saçma', tag_rail: '3 deler', tag_flak: 'patlama', raider: 'akıncı {n}',
     adWait: 'Reklam {n} sn sonra hazır',
     rewardCoins: '+{n} hurda',
@@ -290,6 +296,10 @@ I18N.add('tr', {
     evo_rocket_sea: ['DOLU', 'Her 5 saniyede 10 mermi kavis çizerek uçar, her biri kendi dayanıklı düşmanına, hasar 1.5 katı'],
     drone: ['Dron tekne', 'Silahlı bir tekne seni izler ve sudaki deneyimi toplar, adada taret kurulur. Seviyeler daha çok tekne ve yeni numaralar getirir'],
     torpedo: ['TORPİDOLAR', 'Her 3 saniyede bir torpido su altından en yakın düşmana gider ve altında patlar, küçükler olduğu yerde kalır. Seviyeler torpido ekler'],
+    boom: ['BENZİN DEPOSU', 'Öldürülen düşmanın deposu bazen patlar: patlama yakındaki herkese hasar verir. Seviyeler daha sık ve geniş yapar'],
+    gaff: ['ÇENGEL', 'Her 6 saniyede bir halat yakındaki en dayanıklı düşmanı yakalar ve bir hamlede makinene çeker: yoldaki herkese vurur, yakalanan bir saniye sersemler. Bosslar çekilmez ama yaralanır ve tutulur'],
+    anchor: ['ÇAPA', 'Her 5 saniyede bir zincirli çapa geminin etrafında tam bir tur atar: sert vurur ve düşmanları savurur. Bosslar yaralanır ama yerinden oynamaz. Seviyelerle daha güçlü, daha geniş ve daha sık'],
+    buddy: ['KANKA', 'Yanında küçük paslı bir araba gider ve düşmanlara hızla çarpar: yaralar ve savurur. Kalabalık ona da saldırır. Parçalanırsa makinende onarılır ve geri döner'],
     ghosts: ['İLLÜZYONLAR', 'Yanında teknenin enerji kopyası yüzer: daha zayıf ateş eder, düşmanları üstüne çeker ve ölebilir. 3. seviyeden itibaren iki tane'],
     evo_nova_sea: ['SİKLON', 'Her 5 saniyede bir aygıt en kalabalık yere uçar ve bir siklon kaldırır: herkesi merkeze çeker ve sonunda patlar'],
     evo_burn_sea: ['SERAP', 'Ölen kopya patlar ve yakındaki herkese vurur'],
@@ -301,6 +311,13 @@ I18N.add('tr', {
     evo_scatter: ['FIRILDAK', 'Her 3. atış her yöne 16 saçmadan oluşan bir halka ekler'],
     evo_rail: ['RAY', 'Mermi hattaki herkesi deler, izi bir saniye daha düşmanları yakar'],
     evo_flak: ['MİSKET', 'Patlama 3 mini şarj saçar'],
+    evo_torpedo: ['BARAKUDALAR', 'Torpido hemen patlamaz: art arda üç düşmanı ısırır ve sonuncusunda patlar'],
+    evo_shove: ['DOMİNO', 'Savrulan düşman çarptığını devirir: ikisi de yaralanır ve itiş devam eder'],
+    evo_siphon: ['TAŞMA', 'Tam can ve kalkanın üstündeki iyileşme birikir ve etrafına hasar dalgası olarak taşar. Can tamken de ilk yardım kutuları alınır'],
+    evo_boom: ['HAVAİ FİŞEK', 'Patlamada ölen de patlar: art arda 8 patlamaya kadar zincir, her biri daha zayıf'],
+    evo_gaff: ['IRGAT', 'Farklı hedeflere üç halat, çekilen düşman yere çakılır: şok dalgası çevredeki herkesi yaralar ve savurur'],
+    evo_anchor: ['ÖLÜM KISKACI', 'Turdan sonra çapa düşmanların en yoğun yerine düşer, düşerken vurur ve yakındaki herkesi kendine çeker'],
+    evo_buddy: ['EKİP', 'İki kanka olur ve her üçüncü çarpma şok dalgasıyla vurur: etraftaki herkesi yaralar ve savurur'],
     tr_crusher: ['YAYLIM', 'Her 8 saniyede 12 merminden bir halka'],
     tr_driller: ['MATKAP', 'Aracının burnunda bir matkap var, dayandığın herkesi deler. Matkaba gelen darbe sayılmaz, gövdeye gelen sayılır'],
     tr_sapper: ['MAYINCI', 'Her 4 saniyede arkana bir mayın düşer, düşman yaklaşınca patlar'],
@@ -370,3 +387,27 @@ I18N.add('tr', {
     sea_frigate: ['Fırkateyn']
   }
 });
+
+(function (P) {
+  var ui = {
+    fishTitle: 'Fiş', kushTitle: 'VURGUN', slotTitle: 'Yuva', fishBar: 'FİŞLER {n}/10', fishBarW: 'FİŞLER {n}', kushBan: '{n} fiş',
+    fishNoCap: 'sınırsız', fishTook: 'alındı {n}', kushOver: 'sınırın üstünde', ovFish: 'Fişler', perSecU: '/sn'
+  }, it = {
+    zakalka: ['TAVLAMA', 'Tüm silah hasarı +%4'], razgon: ['DEVİR', 'Silah atışları arası süre -%3'],
+    navodka: ['İSABET', 'Mermi ve nişan menzili +%6, kritik şansı +%1'], razmah: ['SAVRULMA', 'Patlama, halka, aura ve bulut yarıçapı +%4'],
+    proshivka: ['YAZILIM', 'Taret ve yetenek hasarı +%5'], hvatka: ['KAVRAYIŞ', 'Alet bekleme süreleri -%3 (en fazla yarıya)'],
+    zhest: ['TENEKE', 'Can +%5, hemen o kadar onarır'], shkura: ['POST', 'Alınan hasar -%2.5 (zırh toplam en çok %50)'],
+    zaplatki: ['YAMALAR', 'Yolda onarım: saniyede +0.2 can'], krysha: ['KORUMA', 'Canın üstüne kalkan +6, savaş dışında dolar'],
+    forsazh: ['NİTRO', 'Hız +%2.5, atılmalar arası süre -%3'], navar: ['KÂR', 'Düşmanlardan hurda +%5, toplama yarıçapı +%6'],
+    bespredel: ['KARGAŞA', 'Hasar +%8 ama can -%3'],
+    w_dmg: ['HASAR', 'Tüm silah hasarı +%2'], w_hp: ['CAN', 'Can +%2'], w_rad: ['YARIÇAP', 'Patlama, halka, aura ve bulut yarıçapı +%1'],
+    w_tech: ['YETENEKLER', 'Taret ve yetenek hasarı +%2'], w_loot: ['HURDA', 'Düşmanlardan hurda +%2'], w_xp: ['TP', 'TP +%2'],
+    k_tr: ['GANİMET', 'Bu akındaki bir bossun ganimeti, sınırın üstünde'], k_evo: ['EVRİM', 'Sınırın üstünde bir evrim'],
+    k_vysl: ['KIDEM', 'Aracın madalya pasifi bir adım daha'], k_dubl: ['ÇİFT', 'Sonraki 5 mini seviye: üç fişten ikisini al'],
+    k_kip: ['ARBEDE', 'Tüm ekranda patlama, ufaklıklar ölür. 3 sn dokunulmazlık ve 10 sn iki kat atış hızı'], k_klad: ['DEFİNE', 'Akın hurdası +%15 ve +2000 puan'],
+    s_spell: ['+YETENEK YUVASI', 'Yapına bir yetenek daha. Yuva dolana kadar sonraki seviyeler kart verir'],
+    s_part: ['+PARÇA YUVASI', 'Yapına bir parça daha. Yuva dolana kadar sonraki seviyeler kart verir']
+  }, k;
+  for (k in ui) P.ui[k] = ui[k];
+  for (k in it) P.items[k] = it[k];
+})(I18N.packs.tr);

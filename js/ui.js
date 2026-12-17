@@ -571,7 +571,7 @@ var UI = {
     var p = Game.player, tk = Skills.taken(p), html = '', kinds = ['spell', 'part'];
     var hl = this.slotMap(p, tk, cards);
     for (var k = 0; k < kinds.length; k++) {
-      var kind = kinds[k], list = tk[kind], n = Skills.slots[kind];
+      var kind = kinds[k], list = tk[kind], n = Skills.cap(p, kind);
       html += '<div class="slot-grp ' + kind + '"><u>' + I18N.t(kind === 'spell' ? 'slotSpells' : 'slotParts') + ' ' + list.length + '/' + n + '</u>';
       for (var i = 0; i < n; i++) {
         var s = list[i], h = hl[kind + i], hc = '';
@@ -610,9 +610,10 @@ var UI = {
       if (idx < 0) {
         if (evo) continue;
         add[kind] = add[kind] || 0;
-        idx = list.length + add[kind] < Skills.slots[kind] ? list.length + add[kind] : list.length;
+        var cap = Skills.cap(p, kind);
+        idx = list.length + add[kind] < cap ? list.length + add[kind] : list.length;
         add[kind]++;
-        if (idx >= Skills.slots[kind]) continue;
+        if (idx >= cap) continue;
       }
       (hl[kind + idx] = hl[kind + idx] || []).push({ c: c, s: s, evo: evo });
     }
@@ -646,7 +647,7 @@ var UI = {
         '<b>' + I18N.name(tr) + '</b><span>' + Trophy.bossName(tr) + '</span><em>' + I18N.desc(tr) +
         (Trophy.stats(tr) ? '<u class="tst">' + Trophy.stats(tr) + '</u>' : '') + '</em></div>';
     }
-    this.el('pauseSkills').innerHTML = html;
+    this.el('pauseSkills').innerHTML = Perk.pause(p) + html;
   },
 
   tipInit: function () {
@@ -772,6 +773,7 @@ var UI = {
       return '<h3>' + I18N.name(p.gun) + '</h3><p>' + I18N.desc(p.gun) + '</p>' +
         '<div class="tip-evo"><h3>★ ' + I18N.name(gev) + '</h3><p>' + I18N.desc(gev) + '</p></div>';
     }
+    if (k[0] === 'f') return Perk.tip(p, k[1]);
     if (k[0] === 't') {
       var tr = Trophy.byBoss(k[1]);
       if (!tr) return '';
@@ -829,15 +831,21 @@ var UI = {
     var p = Game.player;
     if (!p) return;
     if (!(p.mxT <= Game.time && Game.time - p.mxT < 1)) { p.mxT = Game.time; p.maxed = Skills.full(p); }
-    var mx = !!p.maxed;
-    if (this.hudSeen.mx !== mx) {
-      this.hudSeen.mx = mx;
-      this.el('xpFill').parentNode.classList.toggle('maxed', mx);
-      this.el('xpMax').classList.toggle('hidden', !mx);
+    var pb = Perk.bar(p), mx = !pb && !!p.maxed, xc = pb ? pb.cls : mx ? 'maxed' : '';
+    if (this.hudSeen.xc !== xc) {
+      this.hudSeen.xc = xc;
+      var xb = this.el('xpFill').parentNode;
+      xb.classList.toggle('maxed', mx);
+      xb.classList.toggle('fish', !!pb);
+      xb.classList.toggle('white', xc === 'white');
+      xb.classList.toggle('gold', xc === 'gold');
+      this.el('xpMax').classList.toggle('hidden', !xc);
+      this.el('xpMax').classList.toggle('fish', !!pb);
     }
-    this.hudW('xpFill', mx ? 1 : p.xp / p.xpNeed);
+    if (xc) this.hudT('xpMax', pb ? pb.txt : I18N.t('xpMax'));
+    this.hudW('xpFill', pb ? pb.k : mx ? 1 : p.xp / p.xpNeed);
     this.hudT('lvlText', p.level);
-    var xn = Math.min(24, 3 + Math.floor((p.level - 1) / 2));
+    var xn = pb ? pb.xs : Math.min(24, 3 + Math.floor((p.level - 1) / 2));
     if (this.hudSeen.xn !== xn) { this.hudSeen.xn = xn; this.el('xpFill').parentNode.style.setProperty('--xs', (100 / xn) + '%'); }
     this.hudT('timeText', U.time(Game.time));
     this.hudT('coinText', U.num(Game.runCoins));
@@ -1007,7 +1015,17 @@ var UI = {
   },
 
   showLevelUp: function () {
-    var cards = Skills.roll(Game.player, 3);
+    var p = Game.player;
+    if (Perk.on(p)) { this.showMini(p); return; }
+    this.showCards(Skills.roll(p, 3));
+  },
+  lvlKind: function (cls) {
+    var L = this.el('scrLevel');
+    L.classList.remove('evo', 'troph', 'fish', 'white', 'kush', 'slot', 'two');
+    if (cls) L.classList.add.apply(L.classList, cls.split(' '));
+    return L;
+  },
+  showCards: function (cards) {
     if (!cards.length) { this.noCards(Game.player); return; }
     Game.pause(true);
     Input.reset();
@@ -1015,12 +1033,53 @@ var UI = {
     this.mode = 'lvl';
     this.el('lvlNum').textContent = Game.player.level;
     this.el('hud').classList.add('hidden');
-    this.el('scrLevel').classList.remove('evo');
+    this.lvlKind('');
     this.el('scrLevel').classList.remove('hidden');
     this.renderCards(cards);
     var rr = this.el('btnReroll');
     rr.disabled = Game.rerollsLeft <= 0;
     this.syncAdButtons();
+  },
+
+  showMini: function (p) {
+    var nx = Perk.next(p);
+    if (nx.k === 'card') { this.showCards(nx.c); return; }
+    if (!nx.c.length) { this.noCards(p); return; }
+    Game.pause(true);
+    Input.reset();
+    this.mode = 'perk';
+    this.perk = nx;
+    this.perkLeft = nx.two ? 2 : 1;
+    var fish = nx.k === 'fish' || nx.k === 'white';
+    this.lvlKind(nx.k === 'white' ? 'fish white' : nx.k);
+    this.perkTitle();
+    this.el('hud').classList.add('hidden');
+    this.el('scrLevel').classList.remove('hidden');
+    if (nx.k === 'kush') Perk.show(p); else Snd.play('level');
+    this.renderCards(nx.c);
+    if (fish) { this.el('btnReroll').disabled = Game.rerollsLeft <= 0; this.syncAdButtons(); }
+  },
+  perkTitle: function () {
+    var nx = this.perk, R = CFG.r2;
+    this.el('perkWord').textContent = nx.k === 'kush' ? I18N.t('kushTitle') : nx.k === 'slot' ? I18N.t('slotTitle') :
+      nx.two ? I18N.name(Perk.byId('k_dubl')) : I18N.t('fishTitle');
+    this.el('perkNum').textContent = nx.k === 'kush' ? (R.kush.indexOf(nx.n) + 1) + '/' + R.kush.length :
+      nx.k === 'slot' ? (R.slot.indexOf(nx.n) + 1) + '/' + R.slot.length : nx.two ? (3 - this.perkLeft) + '/2' : Game.player.level;
+  },
+  pickPerk: function (c) {
+    var p = Game.player, nx = this.perk;
+    Input.reset();
+    this.cardGlow(c, nx.k === 'kush');
+    Perk.take(p, c);
+    Snd.play('buy');
+    if (--this.perkLeft > 0 && this.cards.length > 1) {
+      nx.c = this.cards.filter(function (x) { return x !== c; });
+      this.perkTitle();
+      this.renderCards(nx.c);
+      return;
+    }
+    this.closeCards();
+    if (nx.k === 'kush') this.banner(I18N.t('kushBan', { n: nx.n }), I18N.name(c));
   },
 
   noCards: function (p) {
@@ -1038,6 +1097,13 @@ var UI = {
     for (var i = 0; i < cards.length; i++) {
       (function (s, n) {
         var div = document.createElement('div');
+        if (self.mode === 'perk') {
+          div.className = 'card ' + Perk.cls(s);
+          div.innerHTML = Perk.card(p, s, n);
+          div.onclick = function () { self.pickPerk(s); };
+          row.appendChild(div);
+          return;
+        }
         if (self.mode === 'evo' && s.boss) {
           div.className = 'card troph';
           div.innerHTML = '<div class="key">' + (n + 1) + '</div>' +
@@ -1102,7 +1168,7 @@ var UI = {
       })(ci);
     }
     this.slotHot(-1);
-    this.el('lvlSlots').innerHTML = this.slotsHtml(cards);
+    this.el('lvlSlots').innerHTML = this.slotsHtml(this.mode === 'perk' ? [] : cards);
   },
 
   showEvo: function () {
@@ -1115,10 +1181,9 @@ var UI = {
     var allTr = true;
     for (var i = 0; i < cards.length; i++) if (!cards[i].boss) allTr = false;
     this.el('evoWord').textContent = I18N.t(allTr ? 'trophyTitle' : 'evoTitle');
-    this.el('evoNum').textContent = allTr ? (p.trN + 1) + '/' + Trophy.max : (p.evoN + 1) + '/' + Evo.max;
+    this.el('evoNum').textContent = allTr ? (p.trN + 1) + '/' + (Trophy.max + (p.trX | 0)) : (p.evoN + 1) + '/' + (Evo.max + (p.evoX | 0));
     this.el('hud').classList.add('hidden');
-    this.el('scrLevel').classList.add('evo');
-    this.el('scrLevel').classList.toggle('troph', allTr);
+    this.lvlKind(allTr ? 'evo troph' : 'evo');
     this.el('scrLevel').classList.remove('hidden');
     this.renderCards(cards);
   },
@@ -1156,6 +1221,7 @@ var UI = {
     if (this.el('scrLevel').classList.contains('hidden')) return;
     if (this.cards && this.cards[n]) {
       if (this.mode === 'evo') this.pickEvo(this.cards[n]);
+      else if (this.mode === 'perk') this.pickPerk(this.cards[n]);
       else this.pickCard(this.cards[n]);
     }
   },
@@ -1168,7 +1234,8 @@ var UI = {
   },
   skipCards: function () {
     var self = this;
-    if (this.mode !== 'lvl' || this.el('scrLevel').classList.contains('hidden')) return;
+    if (this.el('scrLevel').classList.contains('hidden')) return;
+    if (this.mode !== 'lvl' && !(this.mode === 'perk' && this.perkFish())) return;
     var skip = function () {
       Input.reset();
       Snd.play('pop');
@@ -1177,6 +1244,7 @@ var UI = {
     if (Game.skipsFree > 0) { Game.skipsFree--; skip(); return; }
     PF.showRewarded(skip, function (why) { self.adToast(why); });
   },
+  perkFish: function () { return this.perk && (this.perk.k === 'fish' || this.perk.k === 'white'); },
   pickCard: function (skill) {
     Input.reset();
     this.cardGlow(skill, false);
@@ -1235,9 +1303,11 @@ var UI = {
     var self = this;
     if (Game.running && Nakal.has(7)) return;
     if (Game.rerollsLeft <= 0) { this.toast(I18N.t('rerollOut')); Snd.play('deny'); return; }
+    if (this.mode === 'perk' && !this.perkFish()) return;
     PF.showRewarded(function () {
       Game.rerollsLeft--;
-      var rc = Skills.roll(Game.player, 3);
+      var rc = self.mode === 'perk' ? Perk.roll(Game.player, self.cards.length, self.perk.k === 'white') : Skills.roll(Game.player, 3);
+      if (self.mode === 'perk') self.perk.c = rc;
       if (rc.length) self.renderCards(rc);
       self.el('btnReroll').disabled = Game.rerollsLeft <= 0;
     }, function (why) {
@@ -1254,6 +1324,7 @@ var UI = {
     Input.reset();
     this.bannerHide();
     var res = Game.settle();
+    Game.pendSave();
     this.fillOver(res, false);
     this.el('btnRevive').classList.toggle('hidden', Game.reviveLeft <= 0);
     this.el('btnDouble').classList.toggle('hidden', !!Game.doubled);
@@ -1266,6 +1337,7 @@ var UI = {
     Input.reset();
     Game.pause(true);
     var res = Game.settle();
+    Game.pendSave();
     this.fillOver(res, true);
     this.el('scrOver').classList.remove('hidden');
     PF.happyMoment();
@@ -1307,6 +1379,7 @@ var UI = {
     this.el('ovBreak').innerHTML =
       '<div><span>' + I18N.t('breakKills') + '</span><b>' + U.num(sp.kills) + '</b></div>' +
       '<div><span>' + I18N.t('breakLevels') + '</span><b>' + U.num(sp.levels) + '</b></div>' +
+      (Game.player && Game.player.fishN ? '<div class="fsh"><span>' + I18N.t('ovFish') + '</span><b>' + Game.player.fishN + '</b></div>' : '') +
       (sp.bosses ? '<div><span>' + I18N.t('breakBosses') + '</span><b>' + U.num(sp.bosses) + '</b></div>' : '') +
       (sp.win ? '<div class="bw"><span>' + I18N.t('breakWin') + ', ' + I18N.t('winLootX') + '</span><b>' + U.num(sp.win) + '</b></div>' : '') +
       '<div><span>' + I18N.t('breakTime') + '</span><b>' + U.num(sp.time) + '</b></div>' +
@@ -1336,6 +1409,7 @@ var UI = {
       if (Game.doubled) return;
       Game.doubled = true;
       Game.payout *= CFG.ads.lootX;
+      Game.pendSave();
       self.el('ovCoins').textContent = U.num(Game.payout);
       self.el('btnDouble').classList.add('hidden');
       Snd.play('coin');

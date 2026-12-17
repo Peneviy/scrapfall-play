@@ -3572,6 +3572,7 @@ var View3D = {
 
     this.syncTurrets();
     if (Spells.ghosts.length || (this.ghPool && this.ghPool.length)) this.syncGhosts(p);
+    if (Spells.buds.length || (this.budPool && this.budPool.length)) this.syncBuddies(p);
   },
 
   syncTurrets: function () {
@@ -3683,6 +3684,50 @@ var View3D = {
       if (hk > 0.01) {
         var hb1 = this.lines.line(hx, hy, hx + 30 * hk, hy, 4, 34.5);
         this.lines.strip(hb1, gc, 30 * hk, 0, 0, 0.95);
+      }
+    }
+  },
+
+  syncBuddies: function (p) {
+    var B = Spells.buds, pool = this.budPool || (this.budPool = []), N = Spells.N.buddy, t = Game.time, i, q;
+    var mdl = this.budMdl || (this.budMdl = Models.buddy());
+    while (pool.length < B.length) {
+      var g = new THREE.Group(), body = new THREE.Mesh(mdl.geo, this.matLit);
+      body.castShadow = true;
+      g.add(body);
+      if (mdl.glow) g.add(new THREE.Mesh(mdl.glow, this.matGlow));
+      this.scene.add(g);
+      pool.push({ group: g });
+    }
+    var bc = this.markCol(N.c), dust = this.markCol('#8a6c44'), dk = this.markCol('#10242b'), white = Models.color('#ffffff');
+    for (i = 0; i < pool.length; i++) {
+      var b = B[i], v = pool[i];
+      v.group.visible = !!(b && b.on);
+      if (!v.group.visible) continue;
+      var run = b.st === 1, ca = Math.cos(b.hd), sa = Math.sin(b.hd);
+      v.group.position.set(b.x, run ? 0.5 : Math.abs(Math.sin(t * 11 + i * 2)) * 0.4, b.y);
+      v.group.rotation.set(0, -b.hd, run ? 0.09 : Math.sin(t * 9 + i) * 0.025);
+      v.group.scale.setScalar(b.r);
+      var sh = this.shadows.put(b.x, 0.6, b.y, b.hd, b.r * 1.4, 1, b.r * 0.95);
+      this.shadows.disc(sh, null, 0, 1, 1, 0.4);
+      if (b.fl > 0) this.halo(b.x, 9, b.y, b.r * 2.2, white, 0.8);
+      if (run) {
+        for (q = 0; q < 5; q++) {
+          var dq = b.r + 4 + q * 7, ds = 3 + q * 1.4, wob = Math.sin(t * 13 + q * 2.1) * 3;
+          var dm = this.motes.put(b.x - ca * dq - sa * wob, 2 + q * 2.5, b.y - sa * dq + ca * wob, t * 3 + q, ds, ds, ds);
+          this.motes.tint(dm, dust, 0.9 * (1 - q / 6));
+        }
+        for (q = 1; q <= 2; q++) {
+          var dd = this.decals.put(b.x - ca * (b.r + q * 10), 0.55, b.y - sa * (b.r + q * 10), 0, 6 + q * 3, 1, 6 + q * 3);
+          this.decals.disc(dd, dust, 0, 1.4, 1, 0.35 / q);
+        }
+      }
+      var hk = U.clamp(b.hp / b.max, 0, 1), hx = b.x - 12, hy = b.y - b.r - 13;
+      var hb0 = this.lines.line(hx, hy, hx + 24, hy, 4, 26);
+      this.lines.strip(hb0, dk, 24, 0, 0, 0.75);
+      if (hk > 0.01) {
+        var hb1 = this.lines.line(hx, hy, hx + 24 * hk, hy, 4, 26.5);
+        this.lines.strip(hb1, bc, 24 * hk, 0, 0, 0.95);
       }
     }
   },
@@ -4034,7 +4079,7 @@ var View3D = {
       this.gems.tint(k, gem, 1.3);
       this.halo(g.x, y, g.y, g.r * 2.6, gem, 0.45);
     }
-    var full = Game.player && Game.player.hp >= Game.player.st.maxHp;
+    var full = Game.player && Game.player.hp >= Game.player.st.maxHp && !Game.player.evo.siphon;
     for (i = 0; i < Game.heals.length; i++) {
       var h = Game.heals[i];
       if (h.life < 4 && Math.floor(h.life * 6) % 2 === 0) continue;
@@ -4514,14 +4559,26 @@ var View3D = {
     var tcol = this.markCol(S.N.torp.c), foam = this.markCol('#eafaff');
     for (i = 0; i < S.torps.length; i++) {
       var tp = S.torps[i], tca = Math.cos(tp.a), tsa = Math.sin(tp.a), run = U.dist(tp.x0, tp.y0, tp.x, tp.y);
-      var tb = this.debris.put(tp.x, 1.2, tp.y, tp.a, 24, 4, 7);
-      if (tb >= 0) this.debris.tint(tb, dark, 1);
-      var tg = this.glows.put(tp.x, 1.3, tp.y, tp.a, 30, 1, 14);
-      this.glows.disc(tg, tcol, 0, 1.4, 1, 0.55);
-      this.halo(tp.x + tca * 12, 3, tp.y + tsa * 12, 12, tcol, 0.9);
+      var tx0 = tp.b ? tp.x - tca * run : tp.x0, ty0 = tp.b ? tp.y - tsa * run : tp.y0;
+      if (tp.b) {
+        var bcol = this.barCol || (this.barCol = Models.color('#4a6470')), jaw = this.markCol(S.N.barra.c), wig = Math.sin(tp.t * 22) * 0.12;
+        var bb = this.debris.put(tp.x, 1.5, tp.y, tp.a + wig, 30, 4, 6);
+        if (bb >= 0) this.debris.tint(bb, bcol, 1);
+        var bf = this.debris.put(tp.x - tca * 17, 1.5, tp.y - tsa * 17, tp.a - wig * 2.5, 7, 3, 11);
+        if (bf >= 0) this.debris.tint(bf, bcol, 1);
+        var bgl = this.glows.put(tp.x, 1.3, tp.y, tp.a, 38, 1, 14);
+        this.glows.disc(bgl, tcol, 0, 1.4, 1, 0.5);
+        this.halo(tp.x + tca * 15, 3, tp.y + tsa * 15, 10, jaw, 0.95);
+      } else {
+        var tb = this.debris.put(tp.x, 1.2, tp.y, tp.a, 24, 4, 7);
+        if (tb >= 0) this.debris.tint(tb, dark, 1);
+        var tg = this.glows.put(tp.x, 1.3, tp.y, tp.a, 30, 1, 14);
+        this.glows.disc(tg, tcol, 0, 1.4, 1, 0.55);
+        this.halo(tp.x + tca * 12, 3, tp.y + tsa * 12, 12, tcol, 0.9);
+      }
       for (var bq = run - run % 12, bn = 0; bq > 0 && bq > run - 150; bq -= 12, bn++) {
         var bk = Math.round(bq / 12), bw = ((bk * 37) % 7 - 3) * 1.2, ba = 1 - (run - bq) / 150;
-        var bx = tp.x0 + tca * bq - tsa * bw, by = tp.y0 + tsa * bq + tca * bw, br = 3 + (bk % 3) * 1.4;
+        var bx = tx0 + tca * bq - tsa * bw, by = ty0 + tsa * bq + tca * bw, br = 3 + (bk % 3) * 1.4;
         var bd = this.decals.put(bx, 0.55, by, 0, br, 1, br);
         this.decals.disc(bd, foam, 0, 1.3, 1, 0.55 * ba);
         if (bn % 2) continue;
@@ -4564,6 +4621,114 @@ var View3D = {
         var ph2 = (t * 0.6 + mq / 18) % 1, rr2 = R * (1 - ph2 * 0.9), aa2 = mq * 2.4 - ph2 * 6 - w.spin * 0.3;
         var mm = this.motes.put(w.x + Math.cos(aa2) * rr2, w.sea ? 2 : 3 + ph2 * 30, w.y + Math.sin(aa2) * rr2, aa2, 3, 3, 3);
         this.motes.tint(mm, w.sea ? foam : dustL, (w.sea ? 1.2 : 0.8) * fa);
+      }
+    }
+    if (p.evo.shove) {
+      var shc = this.markCol(S.N.shove.c);
+      for (i = 0; i < S.pushes.length; i++) {
+        var dq = S.pushes[i], dk = dq.t / dq.T;
+        if (dq.mine || !(dq.dw || dq.gen) || dk < 0.15) continue;
+        var dsp = Math.hypot(dq.vx, dq.vy) || 1, dl = Math.min(70, dsp * dk * 0.09), dux = dq.vx / dsp, duy = dq.vy / dsp;
+        if (dl < 4) continue;
+        var ds = this.strips.line(dq.o.x - dux * dl, dq.o.y - duy * dl, dq.o.x, dq.o.y, dq.o.r * (dq.gen ? 1.1 : 0.8), 6);
+        this.strips.strip(ds, shc, dl, 0, 1, 0.75 * dk);
+      }
+    }
+    if (p.evo.siphon && p.ovf > 0) {
+      var ocl = this.markCol(S.N.ovf.c), of = U.clamp(p.ovf / (S.N.ovf.thr * p.st.maxHp), 0, 1);
+      var oa = of >= 1 ? 0.65 + 0.3 * Math.sin(t * 14) : 0.25 + 0.5 * of, oR = p.r + 14;
+      var orr = this.rings.put(p.x, 1.7, p.y, 0, oR, 1, oR);
+      this.rings.disc(orr, ocl, Math.min(0.5, (2 + 5 * of) / oR), 0, 0, oa);
+      var og = this.glows.put(p.x, 1.3, p.y, 0, oR * 1.6, 1, oR * 1.6);
+      this.glows.disc(og, ocl, 0, 1.2, 1, 0.3 * of);
+      for (var od = 0, on = Math.ceil(of * 6); od < on; od++) {
+        var oan = t * 2.4 + od * 1.047, oh = 8 + Math.sin(t * 5 + od) * 3;
+        var om = this.motes.put(p.x + Math.cos(oan) * oR, oh, p.y + Math.sin(oan) * oR, oan, 3.4, 3.4, 3.4);
+        this.motes.tint(om, ocl, 1.4);
+      }
+    }
+    if (S.bangs.length) {
+      var bkc = this.markCol('#fff3c4');
+      for (i = 0; i < S.bangs.length; i++) {
+        var bn = S.bangs[i], bf = 0.6 + 0.4 * Math.sin(t * 60 + i);
+        var bm = this.motes.put(bn.x, 10, bn.y, t * 9 + i, 5, 5, 5);
+        this.motes.tint(bm, bkc, 2);
+        this.halo(bn.x, 10, bn.y, 22, bkc, 0.8 * bf);
+      }
+    }
+    if (S.gaffs.length) {
+      var gfc = this.markCol(S.N.gaff.c), gst = this.markCol('#d8dde2'), rope = this.ropeCol || (this.ropeCol = Models.color('#2a3038'));
+      for (i = 0; i < S.gaffs.length; i++) {
+        var gc = S.gaffs[i], gL = U.dist(p.x, p.y, gc.hx, gc.hy), gt = gc.ph === 1 || gc.ph === 2;
+        if (gL < 4) continue;
+        var gl = this.lines.line(p.x, p.y, gc.hx, gc.hy, gt ? 7 : 5, 14);
+        this.lines.strip(gl, rope, gL, 0, 0, 0.9);
+        var gs = this.strips.line(p.x, p.y, gc.hx, gc.hy, gt ? 3.5 : 2.2, 14.5);
+        this.strips.strip(gs, gfc, gL, 0, 0, 1);
+        if (gt) {
+          var gw = this.strips.line(p.x, p.y, gc.hx, gc.hy, 16 + 3 * Math.sin(t * 18), 14.2);
+          this.strips.strip(gw, gfc, gL, 0, 1, 0.35);
+        }
+        var gk = this.spears.put(gc.hx, 14, gc.hy, Math.atan2(gc.hy - p.y, gc.hx - p.x), 6, 6, 6);
+        if (gk >= 0) this.spears.tint(gk, gst, 1.4);
+        this.halo(gc.hx, 14, gc.hy, gt ? 16 : 11, gfc, 0.85);
+      }
+    }
+    if (S.anc && !p.gulp) this.syncAnchor(p, S.anc, S.N.anchor, t);
+  },
+
+  syncAnchor: function (p, o, AN, t) {
+    var acl = this.markCol(AN.c), iron = this.markCol('#3b434c'), steel = this.markCol('#8d969f'), cdk = this.markCol('#262b31');
+    var ax = o.hx, ay = o.hy, ah = o.h, dx = ax - p.x, dy = ay - p.y, dL = Math.sqrt(dx * dx + dy * dy), i;
+    if (dL > 6) {
+      var cL = Math.sqrt(dL * dL + (ah - 12) * (ah - 12));
+      var c0 = this.lines.putSeg(p.x, 12, p.y, ax, ah + 1, ay, 3);
+      this.lines.strip(c0, cdk, cL, 0, 0, 0.95);
+      var c1 = this.lines.putSeg(p.x, 12.3, p.y, ax, ah + 1.3, ay, 6.5);
+      this.lines.strip(c1, steel, cL, 9, 0, 0.95);
+    }
+    var aa = o.ph === 1 ? Math.atan2(o.ty - o.y0, o.tx - o.x0) : (dL > 4 ? Math.atan2(dy, dx) : o.a);
+    var ux = Math.cos(aa), uy = Math.sin(aa), vx = -uy, vy = ux, k;
+    k = this.debris.put(ax, ah, ay, aa, 26, 4.5, 4.5);
+    this.debris.tint(k, iron, 1);
+    k = this.debris.put(ax - ux * 11, ah + 1, ay - uy * 11, aa, 3.5, 3.5, 18);
+    this.debris.tint(k, iron, 1);
+    for (var sg = -1; sg <= 1; sg += 2) {
+      k = this.debris.put(ax + ux * 8 + vx * 6 * sg, ah, ay + uy * 8 + vy * 6 * sg, aa + 2.159 * sg, 14.4, 4, 4);
+      this.debris.tint(k, iron, 1);
+      k = this.debris.put(ax + ux * 3 + vx * 12 * sg, ah, ay + uy * 3 + vy * 12 * sg, aa + 2.159 * sg, 8, 3, 7);
+      this.debris.tint(k, iron, 1.2);
+    }
+    this.halo(ax - ux * 14, ah + 1, ay - uy * 14, 9, acl, 0.9);
+    var sw = this.shadows.put(ax, 0.6, ay, 0, 16, 1, 16);
+    this.shadows.disc(sw, null, 0, 1.2, 1, o.ph === 1 ? 0.45 : 0.3);
+    var wet = o.wet, foam = this.markCol('#eafaff'), dust = this.markCol('#8a6c44');
+    if (o.ph === 0) {
+      var rr = o.r, sb = wet ? this.strips : this.lines;
+      for (i = 0; i < 6; i++) {
+        var s0 = o.a - o.dir * i * 0.18, s1 = o.a - o.dir * (i + 1) * 0.18;
+        var x0 = p.x + Math.cos(s0) * rr, y0 = p.y + Math.sin(s0) * rr, x1 = p.x + Math.cos(s1) * rr, y1 = p.y + Math.sin(s1) * rr;
+        var sl = sb.line(x0, y0, x1, y1, 14 - i * 1.6, wet ? 2 : 4);
+        sb.strip(sl, wet ? foam : dust, rr * 0.18, 0, wet ? 1 : 0, (wet ? 0.6 : 0.45) * (1 - i / 6));
+      }
+      for (i = 0; i < 6; i++) {
+        var ma = o.a - o.dir * i * 0.15, mr = rr + ((i * 13) % 9 - 4), mh = 3 + ((t * 40 + i * 7) % 18);
+        var mm = this.motes.put(p.x + Math.cos(ma) * mr, mh, p.y + Math.sin(ma) * mr, i, 2.4, 2.4, 2.4);
+        this.motes.tint(mm, wet ? foam : dust, wet ? 1.2 : 0.8);
+      }
+      var rg = this.rings.put(p.x, 1.6, p.y, 0, rr, 1, rr);
+      this.rings.disc(rg, acl, Math.min(0.5, 3 / rr), 0, 0, 0.25);
+    } else if (o.ph === 2) {
+      var pk = Math.min(1, o.t / AN.pullT), G = AN.gripR * p.st.radius * (1 - 0.8 * pk);
+      var dd = this.decals.put(ax, 0.55, ay, 0, 30, 1, 30);
+      this.decals.disc(dd, wet ? this.markCol('#0b2f3c') : this.markCol('#5a452a'), 0, 1.6, 1, 0.55);
+      var gr = this.rings.put(ax, 1.7, ay, 0, G, 1, G);
+      this.rings.disc(gr, acl, Math.min(0.5, 4 / G), 0, 0, 0.6 * (1 - pk * 0.5));
+      for (i = 0; i < o.held.length && i < 16; i++) {
+        var e = o.held[i], el = U.dist(e.x, e.y, ax, ay);
+        if (el < 8) continue;
+        var hs = this.strips.line(e.x, e.y, ax, ay, 5, 6);
+        this.strips.strip(hs, acl, el, 0, 1, 0.45);
       }
     }
   },
@@ -4655,7 +4820,7 @@ var View3D = {
       var bl = FX.blasts[i];
       var k = 1 - bl.life / bl.max;
       var grow = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75 * 0.85;
-      var bs = bl.r * (bl.pop ? 0.17 : (bl.rk ? 0.3 : 0.32)) * grow;
+      var bs = bl.r * (bl.pop ? 0.17 : (bl.bm ? 0.2 : (bl.rk ? 0.3 : 0.32))) * grow;
       if (k < 0.4) c0.copy(hot).lerp(Models.color(bl.c), k / 0.4);
       else c0.copy(Models.color(bl.c)).lerp(ember, (k - 0.4) / 0.6);
       var fb = this.fireballs.put(bl.x, bs * 0.45, bl.y, k * 2, bs, bs * 0.85, bs);

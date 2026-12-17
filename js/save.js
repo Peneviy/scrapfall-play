@@ -8,6 +8,7 @@ var Save = {
       v: 1,
       coins: 0,
       runs: 0,
+      runPend: null,
       mid: '',
       pa: 0,
       hintSeen: false,

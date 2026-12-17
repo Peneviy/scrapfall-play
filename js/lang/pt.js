@@ -54,6 +54,12 @@ I18N.add('pt', {
     at_dr1: 'pegam XP por perto', at_dr2: 'cada 3º tiro sai em leque de 3', at_dr3: 'uma parede entre vizinhas segura as balas', at_dr4: 'atiram mais rápido', at_dr5: 'as balas atravessam um inimigo',
     at_boats: 'lanchas: {n}', at_torp: 'torpedos: {n}, dano {d}, a cada {t} s', at_ghost: 'cópias: {n}, dano {k}% do seu',
     at_disc: 'serras por lançamento: {n}, dano {d}', at_rocket: 'foguetes: {n} a cada {t} s, dano {d}', at_circ: 'serras eternas: {n}, dano {d}', at_ram: 'dano do aríete: {n}', at_dome: 'cúpula: {n} s, raio {r}',
+    at_barra: 'torpedos: {n} a cada {t} s, mordidas: {b} de {k}, explosão {d}', at_domino: 'onda a cada {t} s, dano {d}, corrente de até {n} golpes de {b}',
+    at_ovf: 'uma onda a cada {n}% de cura excedente: dano {d}, raio {r}',
+    at_boom: 'chance {c}%, raio {r}, dano {d}', at_salute: 'chance {c}%, dano {d}, corrente de até {n} explosões',
+    at_gaff: 'cabo a cada {t} s, dano {d}, no caminho {w}', at_winch: 'cabos: {n} a cada {t} s, dano {d}, impacto {s}',
+    at_anchor: 'âncora a cada {t} s, raio {r}, dano {d}', at_grip: 'âncora a cada {t} s, dano {d}, queda {s}, puxa no raio {g}',
+    at_buddy: 'investida {d}, vida {h}% da máquina, conserto {t} s', at_crew: 'parças: {n}, investida {d}, onda {w} a cada {k} investidas',
     tag_scatter: '5 chumbos', tag_rail: 'atravessa 3', tag_flak: 'explosão', raider: 'saqueador {n}',
     adWait: 'Anúncio disponível em {n} s',
     rewardCoins: '+{n} de sucata',
@@ -290,6 +296,10 @@ I18N.add('pt', {
     evo_rocket_sea: ['GRANIZO', 'A cada 5 segundos saem 10 projéteis em arco, cada um no seu inimigo resistente, com dano x1.5'],
     drone: ['Lancha drone', 'Uma lancha com canhão segue o seu barco e pega XP na água; numa ilha você coloca uma torreta. Os níveis trazem mais lanchas e truques novos'],
     torpedo: ['TORPEDOS', 'A cada 3 segundos um torpedo corre sob a água até o inimigo mais próximo e explode embaixo dele, os pequenos ficam parados. Os níveis trazem mais torpedos'],
+    boom: ['KABUM', 'Num inimigo abatido às vezes estoura o tanque: a explosão fere todos por perto. Os níveis a deixam mais frequente e ampla'],
+    gaff: ['ARPÉU', 'A cada 6 segundos um cabo fisga o inimigo mais resistente por perto e o puxa de uma vez até a sua máquina: acerta todos no caminho e o fisgado fica atordoado por um segundo. Chefes não são puxados, mas são feridos e segurados'],
+    anchor: ['ÂNCORA', 'A cada 5 segundos uma âncora na corrente dá uma volta completa ao redor do seu barco: bate forte e empurra os inimigos. Chefes são feridos, mas não se movem. Os níveis a deixam mais forte, mais ampla e mais frequente'],
+    buddy: ['PARÇA', 'Um carrinho enferrujado anda ao seu lado e investe contra os inimigos em alta velocidade: fere e empurra. A multidão também vai atrás dele. Se for destruído, é consertado na sua máquina e volta'],
     ghosts: ['ILUSÕES', 'Uma cópia de energia do seu barco navega por perto: atira mais fraco, atrai os inimigos e pode morrer. A partir do nível 3 são duas'],
     evo_nova_sea: ['CICLONE', 'A cada 5 segundos um dispositivo voa para o meio da multidão e levanta um ciclone: puxa todos para o centro e estoura no fim'],
     evo_burn_sea: ['MIRAGEM', 'A cópia que morre explode e atinge todos por perto'],
@@ -301,6 +311,13 @@ I18N.add('pt', {
     evo_scatter: ['TURBILHÃO', 'Cada 3º tiro adiciona um anel de 16 chumbinhos para todos os lados'],
     evo_rail: ['TRILHO', 'O tiro atravessa todos na linha e o rastro queima inimigos por mais um segundo'],
     evo_flak: ['CACHO', 'A explosão espalha 3 minicargas'],
+    evo_torpedo: ['BARRACUDAS', 'O torpedo não explode na hora: morde três inimigos seguidos e explode no último'],
+    evo_shove: ['DOMINÓ', 'Um inimigo arremessado derruba aquele em que bate: os dois se ferem, e o empurrão continua'],
+    evo_siphon: ['TRANSBORDO', 'A cura acima da vida e do escudo cheios se acumula e transborda numa onda de dano ao seu redor. Kits médicos são pegos mesmo com a vida cheia'],
+    evo_boom: ['FOGOS', 'Quem morre numa explosão também explode: uma corrente de até 8 explosões seguidas, cada uma mais fraca'],
+    evo_gaff: ['GUINCHO', 'Três cabos em alvos diferentes, e o inimigo puxado se choca contra o chão: a onda de choque fere e espalha todos ao redor'],
+    evo_anchor: ['PEGADA MORTAL', 'Depois da volta, a âncora cai no grupo mais denso de inimigos, bate na queda e puxa para si todos por perto'],
+    evo_buddy: ['TURMA', 'São dois parças, e cada terceira investida bate com uma onda de choque: fere e espalha todos ao redor'],
     tr_crusher: ['SALVA', 'A cada 8 segundos um anel de 12 das suas balas'],
     tr_driller: ['BROCA', 'Na frente do carro há uma broca que fura todos em quem você encosta. Golpes na broca não contam, golpes no casco sim'],
     tr_sapper: ['MINEIRO', 'A cada 4 segundos uma mina cai atrás de você e explode quando um inimigo chega perto'],
@@ -370,3 +387,27 @@ I18N.add('pt', {
     sea_frigate: ['Fragata']
   }
 });
+
+(function (P) {
+  var ui = {
+    fishTitle: 'Ficha', kushTitle: 'BOLADA', slotTitle: 'Espaço', fishBar: 'FICHAS {n}/10', fishBarW: 'FICHAS {n}', kushBan: '{n} fichas',
+    fishNoCap: 'sem limite', fishTook: 'pegas: {n}', kushOver: 'acima do limite', ovFish: 'Fichas', perSecU: '/s'
+  }, it = {
+    zakalka: ['TÊMPERA', 'Dano de todas as armas +4%'], razgon: ['GIRO', 'Pausa entre tiros -3%'],
+    navodka: ['DICA', 'Alcance das balas e da mira +6%, chance de crítico +1%'], razmah: ['VARREDURA', 'Raio de explosões, anéis, auras e nuvens +4%'],
+    proshivka: ['FIRMWARE', 'Dano de torretas e habilidades +5%'], hvatka: ['PEGADA', 'Recarga dos gadgets -3% (até a metade)'],
+    zhest: ['LATA', 'Vida +5%, e conserta o mesmo na hora'], shkura: ['COURO', 'Dano recebido -2,5% (blindagem total até 50%)'],
+    zaplatki: ['REMENDOS', 'Conserta em movimento: +0,2 de vida por segundo'], krysha: ['PROTEÇÃO', 'Escudo +6 sobre a vida, recarrega fora de combate'],
+    forsazh: ['NITRO', 'Velocidade +2,5%, pausa entre impulsos -3%'], navar: ['LUCRO', 'Sucata dos inimigos +5%, raio de coleta +6%'],
+    bespredel: ['BADERNA', 'Dano +8%, mas vida -3%'],
+    w_dmg: ['DANO', 'Dano de todas as armas +2%'], w_hp: ['VIDA', 'Vida +2%'], w_rad: ['RAIO', 'Raio de explosões, anéis, auras e nuvens +1%'],
+    w_tech: ['HABILIDADES', 'Dano de torretas e habilidades +2%'], w_loot: ['SUCATA', 'Sucata dos inimigos +2%'], w_xp: ['XP', 'XP +2%'],
+    k_tr: ['TROFÉU', 'Troféu de um chefe desta partida, acima do limite'], k_evo: ['EVOLUÇÃO', 'Uma evolução acima do limite'],
+    k_vysl: ['VETERANIA', 'O bônus de medalha do veículo um passo além'], k_dubl: ['DOBRO', 'Próximos 5 mininíveis: pegue duas fichas de três'],
+    k_kip: ['TUMULTO', 'Explosão na tela toda, os pequenos morrem. 3 s de invulnerabilidade e 10 s de cadência dobrada'], k_klad: ['TESOURO', 'Sucata da partida +15% e +2000 pontos'],
+    s_spell: ['+ESPAÇO DE HABILIDADE', 'Mais uma habilidade na sua build. Os próximos níveis dão cartas até preencher o espaço'],
+    s_part: ['+ESPAÇO DE PEÇA', 'Mais uma peça na sua build. Os próximos níveis dão cartas até preencher o espaço']
+  }, k;
+  for (k in ui) P.ui[k] = ui[k];
+  for (k in it) P.items[k] = it[k];
+})(I18N.packs.pt);

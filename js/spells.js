@@ -16,11 +16,31 @@ var Spells = {
     mortar: { fly0: 0.45, flyV: 1100, flyMax: 1.05, lock: 0.3, arc: 230, spread: 0.4, gap: 0.09, c: '#ffd27d' },
     shove: { cd: function (L) { return 8 - 0.75 * (L - 1); }, r: function (L) { return 225 + 30 * L; },
       dmg: function (L) { return 20 * L; }, push: 840, heavyK: 0.45, T: 0.4, life: 0.35, mineK: 0.8, wait: 0.25, c: '#8fdcff' },
+    dom: { dmg: function (L) { return 20 + 12 * L; }, links: 18, frame: 4, q: 40, gen: 4, decay: 0.8, fast: 0.35, stop: 0.3 },
     net: { life: function (L) { return 1 + 0.5 * L; }, w: 14, slow: 0.35, tick: 0.1, gap: 0.2, cap: 36, c: '#b07ef5' },
     drone: { dmg: 14, rk: 18, cd: 0.5, cdFast: 0.36, fanL: 2, fanEvery: 3, fanN: 3, fanA: 0.2, wallL: 3, wallMax: 260, wallW: 10,
       fastL: 4, pierceL: 5, pick: 110, pickHeal: 45, every: 10, life: 20, lifeTech: 30, ring: 92, sp: 1.3, fetch: 240, max: 4 },
     torp: { cd: function (L) { return 3 - 0.3 * (L - 1); }, n: function (L) { return Math.min(5, L); },
       dmg: function (L) { return 56 + 22 * L; }, R: function (L) { return 66 + 8 * L; }, sp: 420, range: 560, over: 60, stun: 0.45, c: '#7fe7ff' },
+    barra: { bites: 3, bite: 0.45, seek: 300, turn: 7, sp: 470, stun: 0.3, c: '#cfe6ee' },
+    ovf: { thr: 0.05, cap: 3, max: 6, gap: 0.5, R: function (L) { return 170 + 30 * L; }, dmg: function (L) { return 50 + 50 * L; },
+      knock: 40, c: '#b07ef5' },
+    boom: { ch: function (L) { return 0.08 + 0.04 * L; }, R: function (L) { return 60 + 10 * L; }, dmg: function (L) { return 20 + 12 * L; },
+      knock: 14, fuse: 0.08, link: 0.1, chain: 8, linkK: 0.4, cap: 40, frame: 6, c: '#ff8a3c',
+      cs: ['#ff5a7a', '#ffd27d', '#7ee08a', '#7fc8ff', '#d08cff'] },
+    gaff: { cd: function (L) { return 6 - 0.75 * (L - 1); }, R: function (L) { return 380 + 20 * L; },
+      dmg: function (L) { return 60 + 60 * L; }, path: function (L) { return 40 + 30 * L; },
+      fly: 2400, reel: 1400, reelT: 0.5, stun: 1, gap: 34, w: 30, pathK: 26, hold: 1, drag: 0.5, wait: 0.4,
+      n: 3, slamR: function (L) { return 120 + 10 * L; }, slam: function (L) { return 40 + 30 * L; }, slamK: 40, c: '#b6f06a' },
+    anchor: { cd: function (L) { return 5 - 0.5 * (L - 1); }, R: function (L) { return 170 + 20 * L; }, dmg: function (L) { return 70 + 40 * L; },
+      T: 0.75, out: 0.12, back: 0.2, w: 32, chK: 0.45, chP: 0.6, push: 620, heavyK: 0.45, tan: 0.6, wait: 0.3, c: '#9fd0e6',
+      fly: 0.32, near: 150, far: 460, cand: 14, landR: 230, land: function (L) { return 60 + 40 * L; }, gripR: 230,
+      pull: 760, pullT: 0.4, slow: 0.6, cap: 40 },
+    buddy: { dmg: function (L) { return 60 + 40 * L; }, hpK: function (L) { return 0.5 + 0.1 * L; }, back: function (L) { return 7 - 0.8 * (L - 1); },
+      cd: function (L) { return 0.5 - 0.08 * (L - 1); }, crashR: function (L) { return 60 + 8 * L; }, crashK: 0.6, r: 11, w: 14, sp0: 140, sp: 680, acc: 3200, runT: 0.7, over: 40,
+      seek: 340, reach: 380, leash: 300, ring: 80, tele: 700, push: 520, heavyK: 0.45, recoil: 0.12, stuck: 1.2, hitCd: 0.8, take: 1, regen: 0.03, look: 0.12,
+      nEvo: 2, every: 3, waveR: function (L) { return 90 + 6 * L; }, waveDmg: function (L) { return 20 + 12 * L; }, wavePush: 330,
+      c: '#d98a4a', dust: '#c9a46a' },
     ghost: { n: function (L) { return L >= 3 ? 2 : 1; }, dmgK: function (L) { return 0.45 + 0.07 * L; }, hpK: 0.5,
       takeK: function (L) { return 2.6 - 0.15 * L; }, back: function (L) { return 7 - 0.6 * L; }, ring: 105, leash: 260,
       dodge: 120, sp: 1.15, r: 16, hitCd: 0.8, boom: 110, boomR: 130, nEvo: 2, c: '#7fe7ff' },
@@ -31,17 +51,30 @@ var Spells = {
   saws: [], rockets: [],
   shells: [], pushes: [], surge: null, nets: [], netNext: 0, netTk: 0,
   walls: [], wallTk: 0, torps: [], ghosts: [], ghN: 0, swirls: [], dHead: 0, px: 0, py: 0,
+  bangs: [], boomG: 0, bangN: 0,
+  gaffs: [],
+  anc: null, ancN: 0,
+  buds: [], budN: 0,
   reset: function () {
     this.saws.length = 0; this.rockets.length = 0;
     this.shells.length = 0; this.pushes.length = 0; this.surge = null; this.nets.length = 0; this.netNext = 0;
     this.walls.length = 0; this.torps.length = 0; this.ghosts.length = 0; this.ghN = 0; this.swirls.length = 0; this.dHead = 0; this.px = this.py = 0;
+    this.bangs.length = 0; this.boomG = 0; this.bangN = 0;
+    this.gaffs.length = 0;
+    this.anc = null; this.ancN = 0;
+    this.buds.length = 0; this.budN = 0;
   },
 
   lv: function (p, id) { return p.skills[id] || 0; },
   on: function (p) {
     return this.saws.length || this.rockets.length || p.domeT > 0 || (p.skills.ram && p.dashT > 0) ||
       this.shells.length || this.nets.length || this.surge || this.walls.length || this.torps.length ||
-      this.ghosts.length || this.swirls.length;
+      this.ghosts.length || this.swirls.length ||
+      (p.evo.shove && this.pushes.length) || (p.evo.siphon && p.ovf > 0) ||
+      (p.skills.boom && (this.bangs.length || FX.blasts.length)) ||
+      this.gaffs.length ||
+      this.anc ||
+      this.buds.length;
   },
 
   update: function (p, dt) {
@@ -68,6 +101,13 @@ var Spells = {
     if (this.surge) this.stepSurge(p, dt, k);
     if (this.pushes.length) this.stepPushes(dt);
     if (this.nets.length) this.stepNets(dt);
+    if (p.evo.siphon && p.ovf > 0) this.overflow(p, dt, mute, k);
+    if (this.bangs.length) this.stepBangs(p, dt, k);
+    if ((L = this.lv(p, 'gaff')) && !mute && (p.gaffCd = (p.gaffCd || 0) - cdt) <= 0) p.gaffCd = this.gaff(p, L) ? this.N.gaff.cd(L) : this.N.gaff.wait;
+    if (this.gaffs.length) this.stepGaffs(p, dt, k);
+    if ((L = this.lv(p, 'anchor')) && World.sea && !mute && (p.ancCd = (p.ancCd || 0) - cdt) <= 0 && !this.anc) p.ancCd = this.anchor(p, L) ? this.N.anchor.cd(L) : this.N.anchor.wait;
+    if (this.anc) this.stepAnchor(p, dt, k);
+    if (!World.sea && (this.lv(p, 'buddy') || this.buds.length)) this.stepBuds(p, dt, mute, k);
   },
 
   throwSaws: function (p, L) {
@@ -267,6 +307,7 @@ var Spells = {
     for (i = 0; i < eb.length && !ok; i++) if (U.dist2(p.x, p.y, eb[i].x, eb[i].y) < R2) ok = true;
     if (!ok) return false;
     this.surge = { x: p.x, y: p.y, r: p.r, R: R, t: 0, L: L, hit: [] };
+    if (p.evo.shove) this.surge.dw = { n: this.N.dom.links, L: L };
     FX.ring(p.x, p.y, p.r, R, N.c, N.life, 7);
     FX.ring(p.x, p.y, p.r, R * 0.8, '#ffffff', N.life * 1.2, 3, true);
     if (World.sea && !World.land(p.x, p.y)) FX.burst(p.x, p.y, 14, '#e8fbff', 260, 0.45, 4);
@@ -286,11 +327,12 @@ var Spells = {
       d2 = U.dist2(W.x, W.y, e.x, e.y);
       if (d2 > (r + e.r * 0.5) * (r + e.r * 0.5)) continue;
       W.hit.push(e);
+      if (W.dw) e.shW = W.dw;
       Enemies.damage(e, dmg, false, W.x, W.y, 0);
       if (e.dead) continue;
-      if (e.boss || e.mini || e.def.nest || e.def.pylon || e.def.dummy || (e.def.ranged && e.aim > 0) || e.fuse > 0 || e.ward > 0 || e.cast || e.lk) continue;
+      if (this.fixed(e)) continue;
       a = Math.atan2(e.y - W.y, e.x - W.x);
-      this.push(e, a, N.push * (e.def.heavy ? N.heavyK : 1), false);
+      this.push(e, a, N.push * (e.def.heavy ? N.heavyK : 1), false, W.dw, 0);
     }
     var eb = Game.ebullets, rr = r * r, q0 = Math.max(0, r0 - 30), rr0 = q0 * q0;
     for (i = 0; i < eb.length; i++) {
@@ -322,13 +364,18 @@ var Spells = {
     if (W.t >= N.life) this.surge = null;
   },
 
-  push: function (o, a, v, mine) {
+  fixed: function (e) {
+    return e.boss || e.mini || e.def.nest || e.def.pylon || e.def.dummy || (e.def.ranged && e.aim > 0) || e.fuse > 0 || e.ward > 0 || e.cast || e.lk;
+  },
+
+  push: function (o, a, v, mine, dw, gen) {
     var P = this.pushes, T = this.N.shove.T;
     for (var i = 0; i < P.length; i++) if (P[i].o === o) { P.splice(i, 1); break; }
-    P.push({ o: o, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: T, T: T, mine: mine });
+    P.push({ o: o, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: T, T: T, mine: mine, dw: dw || null, gen: gen | 0 });
   },
   stepPushes: function (dt) {
     var P = this.pushes;
+    this.domL = this.domQ = 0;
     for (var i = P.length - 1; i >= 0; i--) {
       var q = P[i], o = q.o;
       if ((q.t -= dt) <= 0 || o.dead) { P.splice(i, 1); continue; }
@@ -341,7 +388,45 @@ var Spells = {
       if ((o.def.sea || o.wb) && World.land(nx, ny, o.r * 0.5)) { P.splice(i, 1); continue; }
       o.x = nx; o.y = ny;
       World.resolve(o);
+      if (q.dw && q.dw.n > 0) this.domino(q, o, k);
     }
+    if (this.domHits && this.domHits.length) this.dominoHit();
+  },
+
+  domino: function (q, o, k) {
+    var D = this.N.dom, dw = q.dw;
+    if (k < D.fast || q.gen >= D.gen || this.domQ >= D.q || this.domL >= D.frame) return;
+    this.domQ++;
+    var near = this._near10 || (this._near10 = []);
+    Game.grid.query(o.x, o.y, o.r + 40, near);
+    for (var j = 0; j < near.length; j++) {
+      var e = near[j];
+      if (e === o || e.dead || e.zz || e.shW === dw) continue;
+      var rr = o.r + e.r;
+      if (U.dist2(o.x, o.y, e.x, e.y) > rr * rr) continue;
+      e.shW = dw; dw.n--; this.domL++;
+      var sp = Math.hypot(q.vx, q.vy) || 1, dx = e.x - o.x, dy = e.y - o.y, dl = Math.hypot(dx, dy) || 1;
+      var H = this.domHits || (this.domHits = []);
+      H.push({ a: o, b: e, ang: Math.atan2(q.vy / sp + dy / dl, q.vx / sp + dx / dl), gen: q.gen + 1, dw: dw });
+      q.dw = null; q.vx *= D.stop; q.vy *= D.stop;
+      return;
+    }
+  },
+
+  dominoHit: function () {
+    var H = this.domHits, D = this.N.dom, N = this.N.shove, p = Game.player, k = p.st.dmg * p.st.tech;
+    for (var i = 0; i < H.length; i++) {
+      var h = H[i], a = h.a, b = h.b, dmg = D.dmg(h.dw.L) * k, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      Enemies.damage(b, dmg, false, a.x, a.y, 0);
+      if (!a.dead) Enemies.damage(a, dmg, false, b.x, b.y, 0);
+      FX.spray(mx, my, h.ang, 4, N.c, 220);
+      FX.ring(mx, my, 6, 26 + b.r, '#ffffff', 0.22, 3, true);
+      Snd.play('domino');
+      if (b.dead || this.fixed(b)) continue;
+      this.push(b, h.ang, N.push * Math.pow(D.decay, h.gen) * (b.def.heavy ? N.heavyK : 1), false,
+        h.gen < D.gen && h.dw.n > 0 ? h.dw : null, h.gen);
+    }
+    H.length = 0;
   },
 
   netOk: function () {
@@ -551,6 +636,7 @@ var Spells = {
       var T = U.dist(p.x, p.y, t.x, t.y) / N.sp * 0.8, ax = t.x + (t.vx || 0) * T, ay = t.y + (t.vy || 0) * T;
       var a = U.angleTo(p.x, p.y, ax, ay) + (rep ? (rep % 2 ? 0.14 : -0.14) * Math.ceil(rep / 2) : 0);
       this.torps.push({ x: p.x, y: p.y, x0: p.x, y0: p.y, a: a, tg: t, left: Math.min(N.range, U.dist(p.x, p.y, ax, ay)) + N.over, t: 0, L: L });
+      if (p.evo.torpedo) { var bo = this.torps[this.torps.length - 1]; bo.b = this.N.barra.bites; bo.bit = []; bo.left = N.range + N.over; }
     }
     FX.burst(p.x, p.y, 8, '#e8fbff', 150, 0.4, 3);
     Snd.play('torpGo');
@@ -560,6 +646,7 @@ var Spells = {
   stepTorps: function (p, dt, k) {
     var N = this.N.torp;
     for (var i = this.torps.length - 1; i >= 0; i--) {
+      if (this.torps[i].b) { this.stepBarra(this.torps[i], i, dt, k); continue; }
       var o = this.torps[i], s = N.sp * dt, boom = false;
       o.t += dt;
       var nx = o.x + Math.cos(o.a) * s, ny = o.y + Math.sin(o.a) * s;
@@ -591,6 +678,51 @@ var Spells = {
     FX.ring(x, y, 10, R, N.c, 0.4, 5);
     FX.ring(x, y, 6, R * 0.7, '#ffffff', 0.3, 3, true);
     Snd.play('splash');
+  },
+
+  stepBarra: function (o, i, dt, k) {
+    var B = this.N.barra, s = B.sp * dt, e = o.tg, boom = false;
+    o.t += dt;
+    if (e && (e.dead || e.zz)) e = o.tg = this.barraNext(o.x, o.y, o.bit);
+    if (e) o.a = U.turn(o.a, U.angleTo(o.x, o.y, e.x, e.y), B.turn * dt);
+    var nx = o.x + Math.cos(o.a) * s, ny = o.y + Math.sin(o.a) * s;
+    if (World.land(nx, ny, 2) || World.blocked(nx, ny)) boom = true;
+    else { o.x = nx; o.y = ny; if ((o.left -= s) <= 0) boom = true; }
+    if (!boom && e && U.dist2(o.x, o.y, e.x, e.y) < (e.r + 12) * (e.r + 12)) {
+      o.bit.push(e);
+      this.barraBite(o, e, k);
+      if (--o.b <= 0) boom = true;
+      else if ((e = o.tg = this.barraNext(o.x, o.y, o.bit))) { o.left = B.seek + this.N.torp.over; o.x0 = o.x; o.y0 = o.y; }
+      else boom = true;
+    }
+    if (!boom) return;
+    this.torps.splice(i, 1);
+    this.torpBoom(o.x, o.y, o.L, k);
+  },
+
+  barraNext: function (x, y, bit) {
+    var sk = this._bsk || (this._bsk = []), seek = this.N.barra.seek;
+    sk.length = 0;
+    for (var j = 0; j < bit.length; j++) sk.push(bit[j]);
+    for (var n = 0; n < 4; n++) {
+      var e = Game.nearestEnemy(x, y, seek, sk);
+      if (!e) return null;
+      if (!World.land(e.x, e.y, 0) && this.wetPath(x, y, e.x, e.y)) return e;
+      sk.push(e);
+    }
+    return null;
+  },
+
+  barraBite: function (o, e, k) {
+    var B = this.N.barra, ca = Math.cos(o.a), sa = Math.sin(o.a);
+    Enemies.damage(e, this.N.torp.dmg(o.L) * B.bite * k, false, o.x - ca * 20, o.y - sa * 20, 0);
+    if (!e.dead) {
+      if (e.boss || e.mini || e.elite || e.def.heavy || e.def.nest) e.slowT = Math.max(e.slowT || 0, 0.5);
+      else e.frz = Math.max(e.frz || 0, B.stun);
+    }
+    FX.spray(e.x, e.y, o.a, 5, '#e8fbff', 200);
+    FX.ring(e.x, e.y, 6, e.r + 18, B.c, 0.25, 3, true);
+    Snd.play('bite');
   },
 
   ghostMax: function (p) { return p.st.burn > 0 ? (p.evo.burn ? this.N.ghost.nEvo : this.N.ghost.n(p.st.burn)) : 0; },
@@ -716,11 +848,17 @@ var Spells = {
   },
 
   decoy: function (e, d) {
-    var G = this.ghosts, best = null, bd = d * d * 0.64;
-    for (var i = 0; i < G.length; i++) {
-      var g = G[i];
+    var G = this.ghosts, best = null, bd = d * d * 0.64, i, g, d2;
+    for (i = 0; i < G.length; i++) {
+      g = G[i];
       if (!g.on) continue;
-      var d2 = U.dist2(e.x, e.y, g.x, g.y);
+      d2 = U.dist2(e.x, e.y, g.x, g.y);
+      if (d2 < bd) { bd = d2; best = g; }
+    }
+    for (G = this.buds, i = 0; i < G.length; i++) {
+      g = G[i];
+      if (!g.on) continue;
+      d2 = U.dist2(e.x, e.y, g.x, g.y);
       if (d2 < bd) { bd = d2; best = g; }
     }
     return best;
@@ -909,6 +1047,579 @@ var Spells = {
   dashCd: function (p) { return p.skills.ram ? Math.max(this.N.ram.cdMin, p.st.dashCd) : p.st.dashCd; },
   dashMax: function (p) { return p.skills.ram && p.evo.ram ? 2 : 1; },
 
+  overflow: function (p, dt, mute, k) {
+    var O = this.N.ovf, thr = O.thr * p.st.maxHp;
+    if (p.ovfT > 0) p.ovfT -= dt;
+    if (mute || p.ovfT > 0 || p.ovf < thr) return;
+    var amt = Math.min(p.ovf, O.cap * thr), L = Math.min(3, this.lv(p, 'siphon') || 1);
+    var R = O.R(L) * p.st.radius, dmg = O.dmg(L) * k * amt / thr, near = this._near11 || (this._near11 = []);
+    p.ovf -= amt; p.ovfT = O.gap;
+    Game.grid.query(p.x, p.y, R + 40, near);
+    for (var i = 0; i < near.length; i++) {
+      var e = near[i], rr = R + e.r * 0.5;
+      if (e.dead || e.zz || U.dist2(p.x, p.y, e.x, e.y) > rr * rr) continue;
+      Enemies.damage(e, dmg, false, p.x, p.y, e.boss ? 0 : O.knock);
+    }
+    World.damageArea(p.x, p.y, R, dmg);
+    FX.ring(p.x, p.y, p.r, R, O.c, 0.45, 8);
+    FX.ring(p.x, p.y, p.r, R * 0.7, '#ffffff', 0.35, 3, true);
+    FX.burst(p.x, p.y, 18, '#d9b8ff', 260, 0.5, 4);
+    Snd.play('overflow');
+  },
+
+  boomKill: function (p, e) {
+    var B = this.N.boom, g = this.boomG;
+    if (!p.alive || p.muteT > 0 || this.bangs.length >= B.cap) return;
+    if (e.boss || e.mini || e.def.ship || e.def.kt || e.def.hshell || e.def.decoy) return;
+    if (g) { if (!p.evo.boom || g >= B.chain) return; }
+    else if (Math.random() >= B.ch(p.skills.boom)) return;
+    this.bangs.push({ x: e.x, y: e.y, g: g + 1, t: g ? B.link : B.fuse });
+  },
+
+  stepBangs: function (p, dt, k) {
+    var B = this.N.boom, list = this.bangs, n0 = list.length, keep = 0, n = 0, L = Math.max(1, p.skills.boom || 0), i;
+    for (i = 0; i < n0; i++) {
+      var b = list[i];
+      if ((b.t -= dt) <= 0 && n < B.frame) { n++; this.bang(p, b, L, k); continue; }
+      list[keep++] = b;
+    }
+    for (i = n0; i < list.length; i++) list[keep++] = list[i];
+    list.length = keep;
+  },
+
+  bang: function (p, b, L, k) {
+    var B = this.N.boom, R = B.R(L) * p.st.radius, dmg = B.dmg(L) * k * Math.pow(B.linkK, b.g - 1), near = this._near12 || (this._near12 = []);
+    Game.grid.query(b.x, b.y, R + 40, near);
+    this.boomG = b.g;
+    for (var i = 0; i < near.length; i++) {
+      var e = near[i], rr = R + e.r * 0.5;
+      if (e.dead || e.zz || U.dist2(b.x, b.y, e.x, e.y) > rr * rr) continue;
+      Enemies.damage(e, dmg, false, b.x, b.y, B.knock);
+    }
+    this.boomG = 0;
+    World.damageArea(b.x, b.y, R, dmg);
+    if (Bosses.oils.length) Bosses.oilBlast(b.x, b.y, R);
+    FX.boom(b.x, b.y, R, b.g > 1 ? B.cs[this.bangN++ % B.cs.length] : B.c);
+    Snd.play('kaboom');
+  },
+
+  gaffStay: function (e) {
+    return this.fixed(e) || e.def.kt || e.def.hshell || e.def.lamp || e.def.ship || e.def.roller || e.def.anchor || e.chain || e.krk;
+  },
+  gaffOn: function (e) {
+    for (var i = 0; i < this.gaffs.length; i++) if (this.gaffs[i].e === e) return true;
+    return false;
+  },
+
+  gaffPick: function (p, n, R) {
+    var best = this._gfb || (this._gfb = []), list = Game.enemies, R2 = R * R, A = World.shut, i, j;
+    best.length = 0;
+    if (p.gulp) { if (!p.gulp.dead && !this.gaffOn(p.gulp)) best.push(p.gulp); return best; }
+    var AR2 = A ? A.ring * A.ring : 0, pin = A ? U.dist2(p.x, p.y, A.x, A.y) < AR2 : false;
+    for (i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.dead || e.zz || e.inv || e.sub || e.calm || e.def.decoy) continue;
+      if (best.length >= n && e.hp <= best[n - 1].hp) continue;
+      if (U.dist2(p.x, p.y, e.x, e.y) > R2 || this.gaffOn(e)) continue;
+      if (A && (U.dist2(e.x, e.y, A.x, A.y) < AR2) !== pin) continue;
+      if (World.segBlocked(p.x, p.y, e.x, e.y)) continue;
+      if (best.length < n) best.push(e); else best[n - 1] = e;
+      for (j = best.length - 1; j > 0 && best[j].hp > best[j - 1].hp; j--) { var t = best[j]; best[j] = best[j - 1]; best[j - 1] = t; }
+    }
+    return best;
+  },
+
+  gaff: function (p, L) {
+    var G = this.N.gaff, n = Math.min(p.evo.gaff ? G.n : 1, G.n - this.gaffs.length);
+    if (n <= 0) return false;
+    var tg = this.gaffPick(p, n, G.R(L));
+    if (!tg.length) return false;
+    for (var i = 0; i < tg.length; i++) {
+      var e = tg[i];
+      this.gaffs.push({ e: e, ph: 0, d: 0, a: U.angleTo(p.x, p.y, e.x, e.y), hx: p.x, hy: p.y, t: 0, L: L, hit: [], bx: 0, by: 0 });
+    }
+    FX.spray(p.x, p.y, U.angleTo(p.x, p.y, tg[0].x, tg[0].y), 4, G.c, 260);
+    Snd.play('gaff');
+    return true;
+  },
+
+  gaffAt: function (p, c) {
+    var e = c.e, d = U.dist(p.x, p.y, e.x, e.y) || 1, k = Math.min(e.r * 0.7, d);
+    c.hx = e.x + (p.x - e.x) / d * k; c.hy = e.y + (p.y - e.y) / d * k;
+  },
+  gaffBack: function (p, c) {
+    c.ph = 3; c.d = U.dist(p.x, p.y, c.hx, c.hy); c.a = U.angleTo(p.x, p.y, c.hx, c.hy);
+  },
+
+  stepGaffs: function (p, dt, k) {
+    var G = this.N.gaff, list = this.gaffs;
+    for (var i = list.length - 1; i >= 0; i--) {
+      var c = list[i], e = c.e, gone = e.dead || e.zz || e.sub;
+      c.t += dt;
+      if (c.ph === 0) {
+        if (gone) { this.gaffBack(p, c); continue; }
+        c.d += G.fly * dt; c.a = U.angleTo(p.x, p.y, e.x, e.y);
+        if (c.d < U.dist(p.x, p.y, e.x, e.y) - e.r * 0.7) { c.hx = p.x + Math.cos(c.a) * c.d; c.hy = p.y + Math.sin(c.a) * c.d; continue; }
+        this.gaffCatch(p, c, k);
+        continue;
+      }
+      if (c.ph === 1) { this.gaffReel(p, c, dt, k); continue; }
+      if (c.ph === 2) {
+        if (gone) { this.gaffBack(p, c); continue; }
+        if (e.boss && !p.gulp && !e.krk && !(e.lift > 0)) {
+          var mx = e.x - c.bx, my = e.y - c.by, lim = 900 * dt;
+          if (mx * mx + my * my < lim * lim) { e.x = c.bx + mx * G.drag; e.y = c.by + my * G.drag; }
+        }
+        c.bx = e.x; c.by = e.y;
+        this.gaffAt(p, c);
+        if (c.t >= G.hold) this.gaffBack(p, c);
+        continue;
+      }
+      c.d -= G.fly * 1.2 * dt;
+      if (c.d <= 0) { list.splice(i, 1); continue; }
+      c.hx = p.x + Math.cos(c.a) * c.d; c.hy = p.y + Math.sin(c.a) * c.d;
+    }
+  },
+
+  gaffCatch: function (p, c, k) {
+    var G = this.N.gaff, e = c.e;
+    this.gaffAt(p, c);
+    FX.burst(c.hx, c.hy, 6, G.c, 180, 0.3, 3);
+    c.t = 0;
+    if (this.gaffStay(e)) {
+      Enemies.damage(e, G.dmg(c.L) * k, false, p.x, p.y, 0);
+      if (e.dead) { this.gaffBack(p, c); return; }
+      c.ph = 2; c.bx = e.x; c.by = e.y;
+      if (!e.boss) e.slowT = Math.max(e.slowT || 0, G.hold);
+      return;
+    }
+    c.ph = 1; c.hit.length = 0;
+    e.frz = Math.max(e.frz || 0, 0.1);
+  },
+
+  gaffReel: function (p, c, dt, k) {
+    var G = this.N.gaff, e = c.e;
+    if (e.dead || e.zz) { this.gaffBack(p, c); return; }
+    var dx = p.x - e.x, dy = p.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1, stop = p.r + e.r + G.gap;
+    var mv = G.reel * dt, done = c.t >= G.reelT;
+    if (d - mv <= stop) { mv = Math.max(0, d - stop); done = true; }
+    var nx = e.x + dx / d * mv, ny = e.y + dy / d * mv;
+    if ((e.def.sea || e.wb) && World.land(nx, ny, e.r * 0.5)) done = true;
+    else if (mv > 0) {
+      var ox = e.x, oy = e.y;
+      e.x = nx; e.y = ny;
+      World.resolve(e);
+      if (mv > 2 && U.dist2(ox, oy, e.x, e.y) < mv * mv * 0.09) done = true;
+    }
+    e.frz = Math.max(e.frz || 0, 0.1);
+    this.gaffAt(p, c);
+    var near = this._near13 || (this._near13 = []), pd = G.path(c.L) * k;
+    Game.grid.query(e.x, e.y, e.r + G.w + 40, near);
+    for (var j = 0; j < near.length; j++) {
+      var o = near[j];
+      if (o === e || o.dead || o.zz || c.hit.indexOf(o) >= 0) continue;
+      var rr = e.r + o.r + G.w;
+      if (U.dist2(e.x, e.y, o.x, o.y) > rr * rr) continue;
+      c.hit.push(o);
+      Enemies.damage(o, pd, false, e.x, e.y, G.pathK);
+      FX.spray(o.x, o.y, U.angleTo(e.x, e.y, o.x, o.y), 2, G.c, 160);
+    }
+    if (!done || e.dead) { if (e.dead) this.gaffBack(p, c); return; }
+    e.frz = Math.max(e.frz, G.stun);
+    if (p.evo.gaff) this.gaffSlam(p, c, k);
+    Enemies.damage(e, G.dmg(c.L) * k, false, p.x, p.y, 0);
+    this.gaffBack(p, c);
+  },
+
+  gaffSlam: function (p, c, k) {
+    var G = this.N.gaff, e = c.e, x = e.x, y = e.y, R = G.slamR(c.L) * p.st.radius, dmg = G.slam(c.L) * k;
+    var near = this._near13 || (this._near13 = []);
+    Game.grid.query(x, y, R + 40, near);
+    for (var j = 0; j < near.length; j++) {
+      var o = near[j], rr = R + o.r * 0.5;
+      if (o.dead || o.zz || U.dist2(x, y, o.x, o.y) > rr * rr) continue;
+      Enemies.damage(o, dmg, false, x, y, o === e ? 0 : G.slamK);
+    }
+    World.damageArea(x, y, R, dmg);
+    var wet = World.sea && !World.land(x, y, 0), dc = wet ? '#e8fbff' : '#c9a46a';
+    FX.ring(x, y, e.r, R, dc, 0.4, 6);
+    FX.burst(x, y, 14, wet ? '#e8fbff' : '#9a8460', 240, 0.5, 4);
+    FX.shake(2);
+    Snd.play('gaffSlam');
+  },
+
+  anchor: function (p, L) {
+    var N = this.N.anchor, R = N.R(L) * p.st.radius, reach = R + N.w + 40, best = null, bd = reach * reach;
+    if (p.gulp) best = p.gulp.dead ? null : p.gulp;
+    else {
+      var near = this._near14 || (this._near14 = []);
+      Game.grid.query(p.x, p.y, reach, near);
+      for (var i = 0; i < near.length; i++) {
+        var e = near[i], d2 = U.dist2(p.x, p.y, near[i].x, near[i].y);
+        if (e.dead || e.zz || e.sub || d2 >= bd) continue;
+        bd = d2; best = e;
+      }
+    }
+    if (!best) return false;
+    var dir = this.ancN++ % 2 ? -1 : 1, a0 = U.angleTo(p.x, p.y, best.x, best.y) - dir * 0.6;
+    this.anc = { ph: 0, t: 0, a: a0, a0: a0, dir: dir, R: R, r: 0, L: L, hit: [], hx: p.x, hy: p.y, h: 8,
+      x0: 0, y0: 0, tx: 0, ty: 0, held: [], wet: World.sea && !World.land(p.x, p.y, 0) };
+    Snd.play('anchor');
+    return true;
+  },
+
+  stepAnchor: function (p, dt, k) {
+    var N = this.N.anchor, o = this.anc;
+    o.t += dt;
+    if (o.ph === 0) {
+      var prev = o.a, f = Math.min(1, o.t / N.T);
+      o.a = o.a0 + o.dir * Math.PI * 2 * f;
+      o.r = o.R * Math.min(1, 0.3 + 0.7 * o.t / N.out);
+      o.hx = p.x + Math.cos(o.a) * o.r; o.hy = p.y + Math.sin(o.a) * o.r;
+      o.wet = World.sea && !World.land(o.hx, o.hy, 0);
+      this.ancSweep(p, o, prev, k);
+      if (f < 1) return;
+      if (!p.evo.anchor || p.gulp || !this.ancDrop(p, o)) this.ancBack(o);
+      return;
+    }
+    if (o.ph === 1) {
+      var g = Math.min(1, o.t / N.fly);
+      o.hx = o.x0 + (o.tx - o.x0) * g; o.hy = o.y0 + (o.ty - o.y0) * g; o.h = 8 + Math.sin(g * Math.PI) * 60;
+      if (g >= 1) this.ancLand(p, o, k);
+      return;
+    }
+    if (o.ph === 2) {
+      this.ancPull(o, dt);
+      if (o.t >= N.pullT || (!o.held.length && o.t >= 0.2)) this.ancBack(o);
+      return;
+    }
+    var b = Math.min(1, o.t / N.back);
+    o.hx = o.x0 + (p.x - o.x0) * b; o.hy = o.y0 + (p.y - o.y0) * b; o.h = 8 + (o.h0 - 8) * (1 - b);
+    if (b >= 1) this.anc = null;
+  },
+
+  ancBack: function (o) {
+    o.ph = 3; o.t = 0; o.x0 = o.hx; o.y0 = o.hy; o.h0 = o.h;
+    o.held.length = 0;
+  },
+
+  ancSweep: function (p, o, prev, k) {
+    var N = this.N.anchor, dmg = N.dmg(o.L) * k, e;
+    if (p.gulp) {
+      e = p.gulp;
+      if (!e.dead && o.t >= N.T * 0.5 && o.hit.indexOf(e) < 0) { o.hit.push(e); Enemies.damage(e, dmg, false, p.x, p.y, 0); Snd.play('anchorHit'); }
+      return;
+    }
+    var near = this._near14 || (this._near14 = []), r = o.r, span = Math.abs(o.a - prev), TAU = Math.PI * 2;
+    var A = World.shut, AR2 = A ? A.ring * A.ring : 0, pin = A ? U.dist2(p.x, p.y, A.x, A.y) < AR2 : false;
+    Game.grid.query(p.x, p.y, r + N.w + 40, near);
+    for (var i = 0; i < near.length; i++) {
+      e = near[i];
+      if (e.dead || e.zz || e.sub || o.hit.indexOf(e) >= 0) continue;
+      var dx = e.x - p.x, dy = e.y - p.y, d = Math.sqrt(dx * dx + dy * dy), band = N.w + e.r, ch = d < r - band;
+      if (!ch && Math.abs(d - r) > band) continue;
+      var tol = ch ? (e.r + 6) / Math.max(d, e.r + 6) : band / Math.max(r, 1), q = ((Math.atan2(dy, dx) - prev) * o.dir + tol) % TAU;
+      if (q < 0) q += TAU;
+      if (q > span + 2 * tol) continue;
+      if (A && (U.dist2(e.x, e.y, A.x, A.y) < AR2) !== pin) continue;
+      if (World.segBlocked(p.x, p.y, e.x, e.y)) continue;
+      o.hit.push(e);
+      this.ancHit(p, o, e, dmg, ch);
+    }
+    World.damageArea(o.hx, o.hy, N.w, dmg, N.T + 0.1);
+  },
+
+  ancHit: function (p, o, e, dmg, ch) {
+    var N = this.N.anchor, ra = Math.atan2(e.y - p.y, e.x - p.x);
+    Enemies.damage(e, ch ? dmg * N.chK : dmg, false, p.x, p.y, 0);
+    FX.spray(e.x, e.y, ra + o.dir * 1.2, ch ? 2 : 4, o.wet ? '#e8fbff' : '#c9a46a', 220);
+    if (!ch) Snd.play('anchorHit');
+    if (e.dead || this.gaffStay(e)) return;
+    this.push(e, ra + o.dir * N.tan, N.push * (ch ? N.chP : 1) * (e.def.heavy ? N.heavyK : 1), false, null, 0);
+  },
+
+  ancDrop: function (p, o) {
+    var N = this.N.anchor, list = Game.enemies, n = list.length, near = this._near15 || (this._near15 = []);
+    var GR = N.gripR * p.st.radius, best = null, bs = 0, step = Math.max(1, Math.floor(n / (N.cand * 3))), tried = 0;
+    var N2 = N.near * N.near, F2 = N.far * N.far, VW = Game.w / Game.scale, VH = Game.h / Game.scale;
+    var A = World.shut, AR2 = A ? A.ring * A.ring : 0, pin = A ? U.dist2(p.x, p.y, A.x, A.y) < AR2 : false;
+    for (var i = 0; i < n && tried < N.cand; i += step) {
+      var e = list[i];
+      if (e.dead || e.zz || e.sub || e.calm) continue;
+      var sdy = e.y - p.y;
+      if (Math.abs(e.x - p.x) > VW * 0.28 || sdy < -VH * 0.45 || sdy > VH * 0.28) continue;
+      var d2 = U.dist2(p.x, p.y, e.x, e.y);
+      if (d2 < N2 || d2 > F2) continue;
+      if (A && (U.dist2(e.x, e.y, A.x, A.y) < AR2) !== pin) continue;
+      if (World.segBlocked(p.x, p.y, e.x, e.y)) continue;
+      tried++;
+      Game.grid.query(e.x, e.y, GR * 0.6, near);
+      var s = near.length + d2 / F2;
+      if (s > bs) { bs = s; best = e; }
+    }
+    if (!best) return false;
+    o.ph = 1; o.t = 0; o.x0 = o.hx; o.y0 = o.hy; o.tx = best.x; o.ty = best.y;
+    return true;
+  },
+
+  gripStay: function (e) {
+    return e.boss || e.mini || e.def.nest || e.def.roller || e.def.pylon || e.def.anchor || e.def.ship || e.def.dummy || e.cast || e.lk || e.calm ||
+      e.def.kt || e.def.hshell || e.def.lamp || e.chain || e.krk;
+  },
+
+  ancLand: function (p, o, k) {
+    var N = this.N.anchor, x = o.tx, y = o.ty, R = N.landR * p.st.radius, G = N.gripR * p.st.radius, dmg = N.land(o.L) * k;
+    var near = this._near15 || (this._near15 = []), A = World.shut, AR2 = A ? A.ring * A.ring : 0, pin = A ? U.dist2(x, y, A.x, A.y) < AR2 : false;
+    o.ph = 2; o.t = 0; o.hx = x; o.hy = y; o.h = 4; o.held.length = 0;
+    o.wet = World.sea && !World.land(x, y, 0);
+    Game.grid.query(x, y, G + 40, near);
+    for (var j = 0; j < near.length; j++) {
+      var e = near[j];
+      if (e.dead || e.zz || e.sub) continue;
+      var d2 = U.dist2(x, y, e.x, e.y), rr = R + e.r * 0.5, gg = G + e.r * 0.5;
+      if (d2 > gg * gg) continue;
+      if (A && (U.dist2(e.x, e.y, A.x, A.y) < AR2) !== pin) continue;
+      if (World.segBlocked(x, y, e.x, e.y)) continue;
+      if (d2 < rr * rr) Enemies.damage(e, dmg, false, x, y, 0);
+      if (e.dead || this.gripStay(e) || o.held.length >= N.cap) continue;
+      o.held.push(e);
+    }
+    World.damageArea(x, y, R, dmg);
+    var dc = o.wet ? '#e8fbff' : '#c9a46a';
+    FX.ring(x, y, 10, R, dc, 0.35, 6);
+    FX.ring(x, y, G, 30, N.c, 0.4, 4, true);
+    FX.burst(x, y, 16, o.wet ? '#e8fbff' : '#9a8460', 260, 0.55, 4);
+    FX.shake(3);
+    Snd.play('anchorDrop');
+  },
+
+  ancPull: function (o, dt) {
+    var N = this.N.anchor, mv = N.pull * dt, H = o.held;
+    for (var i = H.length - 1; i >= 0; i--) {
+      var e = H[i];
+      if (e.dead || e.zz) { H.splice(i, 1); continue; }
+      var dx = o.tx - e.x, dy = o.ty - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1, stop = e.r + 18;
+      if (d <= stop + 1) { e.slowT = Math.max(e.slowT || 0, N.slow); H.splice(i, 1); continue; }
+      var m = Math.min(mv, d - stop), nx = e.x + dx / d * m, ny = e.y + dy / d * m;
+      if ((e.def.sea || e.wb) && World.land(nx, ny, e.r * 0.5)) { e.slowT = Math.max(e.slowT || 0, N.slow); H.splice(i, 1); continue; }
+      var ox = e.x, oy = e.y;
+      e.x = nx; e.y = ny;
+      World.resolve(e);
+      e.frz = Math.max(e.frz || 0, 0.1);
+      if (m > 2 && U.dist2(ox, oy, e.x, e.y) < m * m * 0.09) { e.slowT = Math.max(e.slowT || 0, N.slow); H.splice(i, 1); }
+    }
+  },
+
+  stepBuds: function (p, dt, mute, k) {
+    var N = this.N.buddy, B = this.buds, lv = this.lv(p, 'buddy'), L = Math.max(1, lv), n = 0, i;
+    var want = lv ? (p.evo.buddy ? N.nEvo : 1) : 0, max = p.st.maxHp * N.hpK(L);
+    while (B.length < want) B.push({ on: false, back: 0.6 + B.length * 0.4, x: p.x, y: p.y, vx: 0, vy: 0, r: N.r, hd: this.dHead, hp: 0, max: 1, fl: 0,
+      st: 0, t: 0, cd: 0, tg: null, look: 0, hit: [], n: 0, sp: 0, run: -1 });
+    if (B.length > want) B.length = want;
+    for (i = 0; i < B.length; i++) {
+      var b = B[i];
+      if (!b.on) {
+        if ((b.back -= dt) > 0) continue;
+        b.on = true; b.max = b.hp = max; b.fl = 0;
+        this.budTele(p, b);
+        FX.ring(p.x, p.y, 8, 50, N.c, 0.3, 3);
+      }
+      if (b.max !== max) { b.hp *= max / b.max; b.max = max; }
+      if (b.hp < b.max) b.hp = Math.min(b.max, b.hp + b.max * N.regen * dt);
+      if (b.fl > 0) b.fl -= dt;
+      if (U.dist2(b.x, b.y, p.x, p.y) > N.tele * N.tele || World.blocked(b.x, b.y)) this.budTele(p, b);
+      if (b.st === 1) this.budRun(p, b, dt, L, k);
+      else this.budMove(p, b, i, dt, L, mute);
+      this.budHurt(b);
+      if (b.hp <= 0) { this.budDie(p, b, L); continue; }
+      n++;
+    }
+    this.budN = n;
+  },
+
+  budTele: function (p, b) {
+    b.x = p.x; b.y = p.y; b.vx = b.vy = 0; b.hd = this.dHead; b.st = 0; b.tg = null; b.cd = 0.3; b.run = -1;
+    FX.burst(p.x, p.y, 8, this.N.buddy.dust, 140, 0.4, 3);
+  },
+
+  budMove: function (p, b, i, dt, L, mute) {
+    var N = this.N.buddy, t = Game.time, spd = p.st.speed * 1.35;
+    if (b.cd > 0) b.cd -= dt;
+    if (b.st === 2) {
+      var f = Math.exp(-6 * dt);
+      b.vx *= f; b.vy *= f;
+      if ((b.t -= dt) <= 0) b.st = 0;
+    } else {
+      if (!mute && b.cd <= 0 && (b.look -= dt) <= 0) {
+        b.look = N.look;
+        var e = this.budPick(p, b);
+        if (e) {
+          b.st = 1; b.t = 0; b.tg = e; b.hit.length = 0; b.run = -1;
+          b.sp = Math.max(N.sp0, Math.hypot(b.vx, b.vy));
+          return;
+        }
+      }
+      var off = (i % 2 ? 2.2 : -2.2) + Math.sin(t * 0.9 + i * 2.3) * 0.35, rr = N.ring + Math.sin(t * 1.3 + i * 1.9) * 15;
+      var ax = (p.x + Math.cos(this.dHead + off) * rr - b.x) * 3, ay = (p.y + Math.sin(this.dHead + off) * rr - b.y) * 3;
+      var dl = Math.hypot(b.x - p.x, b.y - p.y) || 1;
+      if (dl > N.leash) { ax += (p.x - b.x) / dl * spd * 3; ay += (p.y - b.y) / dl * spd * 3; }
+      var al = Math.hypot(ax, ay);
+      if (al > spd) { ax = ax / al * spd; ay = ay / al * spd; }
+      var kk = Math.min(1, dt * 5);
+      b.vx += (ax - b.vx) * kk; b.vy += (ay - b.vy) * kk;
+    }
+    var x0 = b.x, y0 = b.y;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    World.resolve(b);
+    this.budOut(b);
+    if (b.st === 0 && b.vx * b.vx + b.vy * b.vy > 200) b.hd = U.turn(b.hd, Math.atan2(b.vy, b.vx), 7 * dt);
+    var far = U.dist2(b.x, b.y, p.x, p.y) > N.leash * N.leash, slow = U.dist2(b.x, b.y, x0, y0) < spd * spd * dt * dt * 0.04;
+    b.stk = far && slow ? (b.stk || 0) + dt : 0;
+    if (b.stk > N.stuck) { b.stk = 0; this.budTele(p, b); }
+  },
+
+  budPick: function (p, b) {
+    var N = this.N.buddy, near = this._near13 || (this._near13 = []), best = null, bs = 1e9, L2 = N.reach * N.reach;
+    Game.grid.query(b.x, b.y, N.seek, near);
+    for (var j = 0; j < near.length; j++) {
+      var e = near[j];
+      if (e.dead || e.zz || e.inv || e.calm || e.sub || e.def.decoy) continue;
+      var dp2 = U.dist2(p.x, p.y, e.x, e.y);
+      if (dp2 > L2) continue;
+      var s = Math.sqrt(U.dist2(b.x, b.y, e.x, e.y)) + Math.sqrt(dp2) * 0.5;
+      if (s >= bs || World.segBlocked(b.x, b.y, e.x, e.y)) continue;
+      bs = s; best = e;
+    }
+    return best;
+  },
+
+  budRun: function (p, b, dt, L, k) {
+    var N = this.N.buddy, e = b.tg, j;
+    b.t += dt;
+    if (b.run < 0 && e && !e.dead && !e.zz) b.hd = U.turn(b.hd, U.angleTo(b.x, b.y, e.x, e.y), 9 * dt);
+    b.sp = Math.min(N.sp, b.sp + N.acc * dt);
+    var ca = Math.cos(b.hd), sa = Math.sin(b.hd);
+    b.vx = ca * b.sp; b.vy = sa * b.sp;
+    var nx = b.x + b.vx * dt, ny = b.y + b.vy * dt;
+    b.x = nx; b.y = ny;
+    World.resolve(b);
+    var wall = Math.abs(b.x - nx) + Math.abs(b.y - ny) > 0.5;
+    if (b.run >= 0) b.run += b.sp * dt;
+    var near = this._near13 || (this._near13 = []), solid = null, first = !b.hit.length;
+    Game.grid.query(b.x, b.y, b.r + N.w + 90, near);
+    for (j = 0; j < near.length; j++) {
+      var o = near[j];
+      if (o.dead || o.zz || o.inv || o.calm || o.sub || o.def.decoy || b.hit.indexOf(o) >= 0) continue;
+      var rr = b.r + o.r + N.w;
+      if (U.dist2(b.x, b.y, o.x, o.y) > rr * rr) continue;
+      b.hit.push(o);
+      if (this.budHit(p, b, o, L, k)) solid = o;
+    }
+    if (first && b.hit.length) {
+      var hx = b.x + ca * b.r, hy = b.y + sa * b.r;
+      b.run = 0; b.n++;
+      this.budCrash(p, b, hx, hy, L, k);
+      FX.burst(hx, hy, 8, N.dust, 180, 0.4, 3);
+      Snd.play('buddy');
+      if (p.evo.buddy && b.n % N.every === 0) this.budWave(p, hx, hy, L, k);
+    }
+    if (solid) { this.budBounce(b, solid, L); return; }
+    this.budOut(b);
+    if (b.run < 0 && (!e || e.dead || e.zz) && !(b.tg = e = this.budPick(p, b))) b.t = N.runT + 1;
+    if (wall || b.t > N.runT || b.run > N.over) {
+      b.st = 2; b.t = N.recoil; b.vx *= 0.35; b.vy *= 0.35; b.tg = null; b.cd = b.run >= 0 ? N.cd(L) : 0.1;
+    }
+  },
+
+  budCrash: function (p, b, x, y, L, k) {
+    var N = this.N.buddy, R = N.crashR(L) * p.st.radius, dmg = N.dmg(L) * N.crashK * k, near = this._near14 || (this._near14 = []);
+    Game.grid.query(x, y, R + 40, near);
+    for (var j = 0; j < near.length; j++) {
+      var e = near[j], rr = R + e.r * 0.5;
+      if (e.dead || e.zz || e.inv || e.calm || e.sub || e.def.decoy || b.hit.indexOf(e) >= 0 || U.dist2(x, y, e.x, e.y) > rr * rr) continue;
+      b.hit.push(e);
+      Enemies.damage(e, dmg, false, x, y, 0);
+      if (!e.dead && !this.gaffStay(e)) this.push(e, U.angleTo(x, y, e.x, e.y), N.wavePush * (e.def.heavy ? N.heavyK : 1), false, null, 0);
+    }
+  },
+
+  budHit: function (p, b, e, L, k) {
+    var N = this.N.buddy, a = b.hd, side = (e.x - b.x) * -Math.sin(a) + (e.y - b.y) * Math.cos(a) >= 0 ? 1 : -1;
+    Enemies.damage(e, N.dmg(L) * k, false, b.x, b.y, 0);
+    FX.spray(e.x, e.y, a + side * 0.7, 3, N.c, 200);
+    var solid = this.gaffStay(e);
+    if (!solid && !e.dead) this.push(e, a + side * 0.5, N.push * (e.def.heavy ? N.heavyK : 1), false, null, 0);
+    return solid;
+  },
+
+  budBounce: function (b, e, L) {
+    var N = this.N.buddy, d = U.dist(b.x, b.y, e.x, e.y) || 1, rr = e.r + b.r + 2;
+    if (d < rr) { b.x = e.x + (b.x - e.x) / d * rr; b.y = e.y + (b.y - e.y) / d * rr; World.resolve(b); }
+    var a = U.angleTo(e.x, e.y, b.x, b.y);
+    b.vx = Math.cos(a) * b.sp * 0.45; b.vy = Math.sin(a) * b.sp * 0.45;
+    b.st = 2; b.t = N.recoil * 1.5; b.tg = null; b.cd = N.cd(L);
+    FX.shake(2);
+  },
+
+  budOut: function (b) {
+    var near = this._near14 || (this._near14 = []);
+    Game.grid.query(b.x, b.y, b.r + 90, near);
+    for (var j = 0; j < near.length; j++) {
+      var e = near[j];
+      if (e.dead || e.sub || !this.gaffStay(e)) continue;
+      var dx = b.x - e.x, dy = b.y - e.y, rr = e.r + b.r, d2 = dx * dx + dy * dy;
+      if (d2 >= rr * rr) continue;
+      var d = Math.sqrt(d2);
+      if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+      b.x = e.x + dx / d * rr; b.y = e.y + dy / d * rr;
+    }
+  },
+
+  budWave: function (p, x, y, L, k) {
+    var N = this.N.buddy, R = N.waveR(L) * p.st.radius, dmg = N.waveDmg(L) * k, near = this._near14 || (this._near14 = []);
+    Game.grid.query(x, y, R + 40, near);
+    for (var j = 0; j < near.length; j++) {
+      var e = near[j], rr = R + e.r * 0.5;
+      if (e.dead || e.zz || U.dist2(x, y, e.x, e.y) > rr * rr) continue;
+      Enemies.damage(e, dmg, false, x, y, 0);
+      if (!e.dead && !this.gaffStay(e)) this.push(e, U.angleTo(x, y, e.x, e.y), N.wavePush * (e.def.heavy ? N.heavyK : 1), false, null, 0);
+    }
+    World.damageArea(x, y, R, dmg);
+    FX.ring(x, y, 10, R, N.c, 0.4, 6);
+    FX.ring(x, y, 6, R * 0.6, '#ffffff', 0.25, 3, true);
+    FX.burst(x, y, 14, N.dust, 240, 0.5, 4);
+    Snd.play('gaffSlam');
+  },
+
+  budHurt: function (b) {
+    var N = this.N.buddy, near = this._near14 || (this._near14 = []), t = Game.time, j;
+    Game.grid.query(b.x, b.y, b.r + 60, near);
+    for (j = 0; j < near.length; j++) {
+      var e = near[j], rr = e.r + b.r;
+      if (e.dead || e.zz || e.def.ranged || e.def.pylon || e.def.larva || e.frz > 0 || e.calm || (e.bdT || 0) > t) continue;
+      if (U.dist2(b.x, b.y, e.x, e.y) > rr * rr) continue;
+      e.bdT = t + N.hitCd;
+      b.hp -= e.dmg * N.take; b.fl = 0.15;
+    }
+    var eb = Game.ebullets;
+    for (j = eb.length - 1; j >= 0; j--) {
+      var q = eb[j], br = (q.r || 4) + b.r;
+      if (U.dist2(b.x, b.y, q.x, q.y) > br * br) continue;
+      b.hp -= q.dmg * N.take; b.fl = 0.15;
+      FX.burst(q.x, q.y, 4, N.c, 120, 0.25, 2);
+      eb.splice(j, 1);
+    }
+  },
+
+  budDie: function (p, b, L) {
+    var N = this.N.buddy;
+    b.on = false; b.back = N.back(L); b.tg = null; b.st = 0;
+    FX.burst(b.x, b.y, 14, N.c, 220, 0.5, 3);
+    FX.burst(b.x, b.y, 8, '#3d3f42', 160, 0.6, 4);
+    FX.ring(b.x, b.y, 6, 50, N.dust, 0.3, 3);
+    Snd.play('buddyBreak');
+  },
+
   draw: function (ctx) {
     var p = Game.player, i;
     if (!p || !this.on(p)) return;
@@ -976,11 +1687,24 @@ var Spells = {
     var TN = this.N.torp;
     for (i = 0; i < this.torps.length; i++) {
       var tp = this.torps[i], ca = Math.cos(tp.a), sa = Math.sin(tp.a), run = U.dist(tp.x0, tp.y0, tp.x, tp.y);
+      var tx0 = tp.b ? tp.x - ca * run : tp.x0, ty0 = tp.b ? tp.y - sa * run : tp.y0;
       ctx.fillStyle = '#e8fbff';
       for (var bq = run - run % 12; bq > 0 && bq > run - 150; bq -= 12) {
         var bk = Math.round(bq / 12), bw = ((bk * 37) % 7 - 3) * 1.2;
         ctx.globalAlpha = 0.6 * (1 - (run - bq) / 150);
-        ctx.beginPath(); ctx.arc(tp.x0 + ca * bq - sa * bw, tp.y0 + sa * bq + ca * bw, 1.6 + (bk % 3) * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(tx0 + ca * bq - sa * bw, ty0 + sa * bq + ca * bw, 1.6 + (bk % 3) * 0.7, 0, Math.PI * 2); ctx.fill();
+      }
+      if (tp.b) {
+        ctx.save(); ctx.translate(tp.x, tp.y); ctx.rotate(tp.a + Math.sin(tp.t * 22) * 0.12);
+        ctx.globalAlpha = 0.85; ctx.fillStyle = '#3c5662';
+        ctx.beginPath(); ctx.ellipse(0, 0, 15, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(-20, -4.5); ctx.lineTo(-20, 4.5); ctx.fill();
+        ctx.fillStyle = this.N.barra.c; ctx.globalAlpha = 0.95;
+        ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(9, -3); ctx.lineTo(9, 3); ctx.fill();
+        ctx.fillStyle = TN.c;
+        for (var bb = 0; bb < tp.b; bb++) { ctx.beginPath(); ctx.arc(4 - bb * 5, 0, 1.4, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+        continue;
       }
       ctx.save(); ctx.translate(tp.x, tp.y); ctx.rotate(tp.a);
       ctx.globalAlpha = 0.7; ctx.fillStyle = '#16232b';
@@ -1030,7 +1754,145 @@ var Spells = {
       ctx.fillStyle = this.N.ghost.c; ctx.fillRect(gh.x - 14, gh.y - p.r - 14, 28 * U.clamp(gh.hp / gh.max, 0, 1), 4);
       ctx.globalAlpha = 1;
     }
+    for (i = 0; i < this.buds.length; i++) if (this.buds[i].on) this.drawBud(ctx, this.buds[i]);
+    if (p.evo.shove) {
+      ctx.strokeStyle = this.N.shove.c; ctx.lineCap = 'round';
+      for (i = 0; i < this.pushes.length; i++) {
+        var dq = this.pushes[i], dk = dq.t / dq.T;
+        if (dq.mine || !(dq.dw || dq.gen) || dk < 0.15) continue;
+        var dsp = Math.hypot(dq.vx, dq.vy) || 1, dl = Math.min(70, dsp * dk * 0.09);
+        ctx.globalAlpha = 0.7 * dk; ctx.lineWidth = dq.o.r * (dq.gen ? 0.9 : 0.6);
+        ctx.beginPath(); ctx.moveTo(dq.o.x, dq.o.y); ctx.lineTo(dq.o.x - dq.vx / dsp * dl, dq.o.y - dq.vy / dsp * dl); ctx.stroke();
+      }
+      ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+    }
+    if (p.evo.siphon && p.ovf > 0) {
+      var of = U.clamp(p.ovf / (this.N.ovf.thr * p.st.maxHp), 0, 1), oR = p.r + 12;
+      ctx.strokeStyle = this.N.ovf.c; ctx.lineWidth = 3;
+      ctx.globalAlpha = of >= 1 ? 0.6 + 0.3 * Math.sin(Game.time * 14) : 0.75;
+      ctx.beginPath(); ctx.arc(p.x, p.y, oR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * of); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    if (p.skills.boom) {
+      var FB = FX.blasts;
+      for (i = 0; i < FB.length; i++) {
+        var fb = FB[i];
+        if (!fb.bm) continue;
+        var fk = 1 - fb.life / fb.max;
+        ctx.globalAlpha = 0.5 * (1 - fk) * (1 - fk);
+        ctx.drawImage(GlowCache.get(fb.c, 48), fb.x - fb.r, fb.y - fb.r, fb.r * 2, fb.r * 2);
+        ctx.globalAlpha = 0.9 * (1 - fk); ctx.strokeStyle = fb.c; ctx.lineWidth = 3 * (1 - fk * 0.6);
+        ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r * (0.75 + 0.25 * Math.min(1, fk * 4)), 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff3c4';
+      for (i = 0; i < this.bangs.length; i++) {
+        var bn = this.bangs[i];
+        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(Game.time * 60 + i);
+        ctx.beginPath(); ctx.arc(bn.x, bn.y, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (this.gaffs.length) {
+      var GF = this.N.gaff;
+      ctx.lineCap = 'round';
+      for (i = 0; i < this.gaffs.length; i++) {
+        var gc = this.gaffs[i], gt = gc.ph === 1 || gc.ph === 2, gx = gc.hx - p.x, gy = gc.hy - p.y, gl = Math.hypot(gx, gy);
+        if (gl < 4) continue;
+        var gca = gx / gl, gsa = gy / gl;
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = '#2a3038'; ctx.lineWidth = gt ? 5 : 3.5;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(gc.hx, gc.hy); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.strokeStyle = GF.c; ctx.lineWidth = gt ? 2.2 : 1.5;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(gc.hx, gc.hy); ctx.stroke();
+        ctx.strokeStyle = '#d8dde2'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(gc.hx - gca * 9 + gsa * 6, gc.hy - gsa * 9 - gca * 6); ctx.lineTo(gc.hx, gc.hy);
+        ctx.lineTo(gc.hx - gca * 9 - gsa * 6, gc.hy - gsa * 9 + gca * 6);
+        ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+    }
+    if (this.anc && !p.gulp) this.drawAnchor(ctx, p, this.anc);
     ctx.restore();
+  },
+
+  drawAnchor: function (ctx, p, o) {
+    var N = this.N.anchor, ax = o.hx, ay = o.hy - (o.h - 8) * 0.5, i;
+    ctx.lineCap = 'round';
+    if (o.ph === 0) {
+      ctx.globalAlpha = 0.2; ctx.strokeStyle = N.c; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, o.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = o.wet ? '#e8fbff' : '#c9a46a';
+      for (i = 0; i < 5; i++) {
+        var s0 = o.a - o.dir * i * 0.2, s1 = o.a - o.dir * (i + 1) * 0.2;
+        ctx.globalAlpha = 0.6 * (1 - i / 5); ctx.lineWidth = 8 - i * 1.3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, o.r, Math.min(s0, s1), Math.max(s0, s1)); ctx.stroke();
+      }
+    } else if (o.ph === 2) {
+      var pk = Math.min(1, o.t / N.pullT), G = N.gripR * p.st.radius * (1 - 0.8 * pk);
+      ctx.globalAlpha = 0.6 * (1 - pk * 0.5); ctx.strokeStyle = N.c; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ax, ay, G, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.45; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (i = 0; i < o.held.length && i < 16; i++) { ctx.moveTo(o.held[i].x, o.held[i].y); ctx.lineTo(ax, ay); }
+      ctx.stroke();
+    }
+    if (o.ph === 1) {
+      ctx.globalAlpha = 0.35; ctx.fillStyle = '#000';
+      ctx.beginPath(); ctx.ellipse(o.hx, o.hy, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    var dx = ax - p.x, dy = ay - p.y, dl = Math.hypot(dx, dy);
+    if (dl > 6) {
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = '#262b31'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ax, ay); ctx.stroke();
+      ctx.strokeStyle = '#8d969f'; ctx.lineWidth = 5; ctx.lineCap = 'butt'; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ax, ay); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineCap = 'round';
+    }
+    var aa = o.ph === 1 ? Math.atan2(o.ty - o.y0, o.tx - o.x0) : (dl > 4 ? Math.atan2(dy, dx) : o.a);
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(aa);
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#3b434c'; ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-13, 0); ctx.lineTo(13, 0);
+    ctx.moveTo(-11, -9); ctx.lineTo(-11, 9);
+    ctx.moveTo(4, -12); ctx.quadraticCurveTo(16, 0, 4, 12);
+    ctx.stroke();
+    ctx.fillStyle = '#3b434c';
+    for (var sg = -1; sg <= 1; sg += 2) { ctx.beginPath(); ctx.moveTo(4, 12 * sg); ctx.lineTo(-3, 10 * sg); ctx.lineTo(5, 5 * sg); ctx.fill(); }
+    ctx.strokeStyle = N.c; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-16, 0, 3.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+  },
+
+  drawBud: function (ctx, b) {
+    var N = this.N.buddy, r = b.r, ca = Math.cos(b.hd), sa = Math.sin(b.hd), q;
+    if (b.st === 1) {
+      ctx.fillStyle = N.dust;
+      for (q = 1; q <= 3; q++) {
+        ctx.globalAlpha = 0.4 * (1 - q / 4);
+        ctx.beginPath(); ctx.arc(b.x - ca * (r + q * 7), b.y - sa * (r + q * 7), 3 + q * 2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.hd);
+    ctx.fillStyle = '#1f1c1a';
+    ctx.fillRect(-r * 0.8, -r * 0.75, r * 0.5, r * 1.5);
+    ctx.fillRect(r * 0.3, -r * 0.75, r * 0.5, r * 1.5);
+    ctx.fillStyle = b.fl > 0 ? '#f0c8a0' : '#8a4a2a';
+    ctx.fillRect(-r * 0.9, -r * 0.55, r * 1.75, r * 1.1);
+    ctx.fillStyle = '#5e3420';
+    ctx.fillRect(-r * 0.55, -r * 0.42, r * 0.65, r * 0.84);
+    ctx.fillStyle = '#a86a3a';
+    ctx.fillRect(r * 0.25, -r * 0.3, r * 0.35, r * 0.3);
+    ctx.fillStyle = '#3d3f42';
+    ctx.fillRect(r * 0.85, -r * 0.65, r * 0.22, r * 1.3);
+    ctx.fillStyle = '#ffd27d';
+    ctx.fillRect(r * 0.72, -r * 0.45, r * 0.12, r * 0.2); ctx.fillRect(r * 0.72, r * 0.25, r * 0.12, r * 0.2);
+    ctx.restore();
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(b.x - 12, b.y - r - 12, 24, 4);
+    ctx.fillStyle = N.c; ctx.fillRect(b.x - 12, b.y - r - 12, 24 * U.clamp(b.hp / b.max, 0, 1), 4);
+    ctx.globalAlpha = 1;
   },
 
   ghostImg: function (p) {

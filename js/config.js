@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.29d',
+  version: '3.31',
   platform: 'pikabu',
   debug: false,
   xmas: true,
@@ -75,7 +75,10 @@ var CFG = {
     delay: 5, frenzy: 150, spawnK: 2, batch: 8, eliteEvery: 12, heavies: 2, xp: 2,
     queen: { hpMul: 1.6, dmgMul: 0.85, dist: 620 }, winLoot: 2,
     hot: { hp: 1.5, dmg: 1.25 },
-    chaos: { ring: 30, elites: 3, every: 12, hp: 0.2, dmg: 0.08 } },
+    chaos: { ring: 30, elites: 3, every: 12, hp: 0.1, dmg: 0.04 } },
+
+  r2: { xp: 20000, gap: 20, kush: [10, 20, 30], slot: [5, 15, 25], white: 30, dubl: 5, vysl: 2,
+    kip: { r: 900, inv: 3, haste: 10 }, klad: { loot: 0.15, score: 2000 }, armorCap: 0.5, gcdMin: 0.5 },
 
   nakal: {
     max: 2, coin: 0.2, startLevel: 0, hp: 0.12, at: { phase: 1, elite: 2 },

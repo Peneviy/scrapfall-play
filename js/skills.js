@@ -178,6 +178,8 @@ var Skills = {
       shK: [0, 0.15, 0.25], shGain: [0, 0.01, 0.02],
       apply: function (p, l) { p.st.siphon += 1; p.st.shK = this.shK[Math.min(l, 3) - 1]; },
       at: function (l) {
+        var p = Game.player, O = Spells.N.ovf, L = Math.min(l + 1, 3);
+        if (p && p.evo && p.evo.siphon) return I18N.t('at_ovf', { n: Math.round(O.thr * 100), d: O.dmg(L), r: O.R(L) });
         if (!l) return I18N.t('at_siphon', { n: 2 });
         return I18N.t('at_siphonSh', { s: Math.round(this.shK[l] * 100), n: Math.round(this.shGain[l] * 100) });
       },
@@ -277,7 +279,11 @@ var Skills = {
         ru: { n: 'ТОЛЧОК', d: 'Раз в 8 секунд от машины расходится волна: отбрасывает врагов и их пули, на воде и мины' },
         en: { n: 'SHOVE', d: 'Every 8 seconds a wave rolls out from your machine: it throws back enemies and their bullets, on water mines too' } },
       apply: function () {},
-      at: function (l) { var N = Spells.N.shove; return I18N.t('at_shove', { t: N.cd(l + 1).toFixed(1), r: N.r(l + 1), d: N.dmg(l + 1) }); },
+      at: function (l) {
+        var N = Spells.N.shove, p = Game.player;
+        if (p && p.evo && p.evo.shove) return I18N.t('at_domino', { t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), n: Spells.N.dom.links, b: Spells.N.dom.dmg(l + 1) });
+        return I18N.t('at_shove', { t: N.cd(l + 1).toFixed(1), r: N.r(l + 1), d: N.dmg(l + 1) });
+      },
     },
     {
       id: 'torpedo', kind: 'spell', only: 'sea', max: 5, w: 7, rar: 'epic', ic: '⇝', col: '#7fe7ff',
@@ -285,7 +291,59 @@ var Skills = {
       ru: { n: 'ТОРПЕДЫ', d: 'Раз в 3 секунды торпеда идёт под водой в ближайшего врага и рвётся под ним, мелочь глохнет. С уровнями торпед больше' },
       en: { n: 'TORPEDOES', d: 'Every 3 seconds a torpedo runs underwater at the nearest enemy and blows up under it, stunning small fry. Levels add torpedoes' },
       apply: function () {},
-      at: function (l) { var N = Spells.N.torp; return I18N.t('at_torp', { n: N.n(l + 1), d: N.dmg(l + 1), t: N.cd(l + 1).toFixed(1) }); },
+      at: function (l) {
+        var N = Spells.N.torp, p = Game.player, B = Spells.N.barra;
+        if (p && p.evo && p.evo.torpedo) return I18N.t('at_barra', { n: N.n(l + 1), t: N.cd(l + 1).toFixed(1), b: B.bites, k: Math.round(N.dmg(l + 1) * B.bite), d: N.dmg(l + 1) });
+        return I18N.t('at_torp', { n: N.n(l + 1), d: N.dmg(l + 1), t: N.cd(l + 1).toFixed(1) });
+      },
+    },
+    {
+      id: 'boom', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '✸', col: '#ff8a3c',
+      syn: ['splash', 'rocket', 'nova'],
+      ru: { n: 'БЕНЗОБАК', d: 'У убитого врага иногда рвётся бак: взрыв ранит всех рядом. С уровнями чаще и шире' },
+      en: { n: 'FUEL TANK', d: 'A killed enemy\'s tank sometimes blows: the blast hurts everyone nearby. Levels make it more frequent and wider' },
+      apply: function () {},
+      at: function (l) {
+        var N = Spells.N.boom, p = Game.player, c = Math.round(N.ch(l + 1) * 100);
+        if (p && p.evo && p.evo.boom) return I18N.t('at_salute', { c: c, d: N.dmg(l + 1), n: N.chain });
+        return I18N.t('at_boom', { c: c, r: N.R(l + 1), d: N.dmg(l + 1) });
+      },
+    },
+    {
+      id: 'gaff', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '↩', col: '#b6f06a',
+      syn: ['shove', 'ram', 'dome'],
+      ru: { n: 'КРЮК', d: 'Раз в 6 секунд трос цепляет самого толстого врага рядом и рывком тащит к машине: всех на пути бьёт, сам он глохнет на секунду. Босса не тащит, но ранит и держит' },
+      en: { n: 'HOOK', d: 'Every 6 seconds a cable grabs the toughest enemy nearby and yanks it to your machine: it hits everyone on the way, and the catch is stunned for a second. Bosses are not dragged, but get hurt and held' },
+      apply: function () {},
+      at: function (l) {
+        var N = Spells.N.gaff, p = Game.player;
+        if (p && p.evo && p.evo.gaff) return I18N.t('at_winch', { n: N.n, t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), s: N.slam(l + 1) });
+        return I18N.t('at_gaff', { t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), w: N.path(l + 1) });
+      },
+    },
+    {
+      id: 'anchor', kind: 'spell', only: 'sea', max: 5, w: 6, rar: 'epic', ic: '⚓', col: '#9fd0e6',
+      syn: ['torpedo', 'shove', 'gaff'],
+      ru: { n: 'ЯКОРЬ', d: 'Раз в 5 секунд якорь на цепи делает полный круг вокруг корабля: бьёт тяжело и отбрасывает. Боссов ранит, но не сдвигает. С уровнями сильнее, шире и чаще' },
+      en: { n: 'ANCHOR', d: 'Every 5 seconds an anchor on a chain swings a full circle around your ship: it hits hard and knocks enemies back. Bosses get hurt but not moved. Levels make it stronger, wider and more frequent' },
+      apply: function () {},
+      at: function (l) {
+        var N = Spells.N.anchor, p = Game.player;
+        if (p && p.evo && p.evo.anchor) return I18N.t('at_grip', { t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), s: N.land(l + 1), g: N.gripR });
+        return I18N.t('at_anchor', { t: N.cd(l + 1).toFixed(1), r: N.R(l + 1), d: N.dmg(l + 1) });
+      },
+    },
+    {
+      id: 'buddy', kind: 'spell', only: 'land', max: 5, w: 6, rar: 'epic', ic: '⛟', col: '#d98a4a',
+      syn: ['ram', 'turret', 'shove'],
+      ru: { n: 'БРАТАН', d: 'Рядом ездит маленькая ржавая тачка и с разгона таранит врагов: ранит и отбрасывает. Толпа бросается и на неё. Разбили - чинится у машины и возвращается' },
+      en: { n: 'BRO', d: 'A small rusty car rides next to you and rams enemies at full speed: it hurts them and knocks them back. The crowd goes after it too. If it gets wrecked, it gets fixed at your machine and comes back' },
+      apply: function () {},
+      at: function (l) {
+        var N = Spells.N.buddy, p = Game.player, hp = Math.round(N.hpK(l + 1) * 100);
+        if (p && p.evo && p.evo.buddy) return I18N.t('at_crew', { n: N.nEvo, d: N.dmg(l + 1), k: N.every, w: N.waveDmg(l + 1) });
+        return I18N.t('at_buddy', { d: N.dmg(l + 1), h: hp, t: N.back(l + 1).toFixed(1) });
+      },
     },
   ],
 
@@ -307,6 +365,7 @@ var Skills = {
 
   slots: { spell: 5, part: 7 },
   kindOf: function (s) { return s.kind === 'spell' ? 'spell' : 'part'; },
+  cap: function (player, kind) { return this.slots[kind] + Perk.slots(player, kind); },
 
   taken: function (player) {
     var out = { spell: [], part: [] };
@@ -320,9 +379,10 @@ var Skills = {
   offer: function (player, s, tk) {
     var lvl = player.skills[s.id] || 0;
     if (lvl >= s.max) return false;
-    if (!lvl && tk[this.kindOf(s)].length >= this.slots[this.kindOf(s)]) return false;
+    if (!lvl && tk[this.kindOf(s)].length >= this.cap(player, this.kindOf(s))) return false;
     if (s.req && !player.skills[s.req]) return false;
     if (s.only === 'sea' && !World.sea) return false;
+    if (s.only === 'land' && World.sea) return false;
     if (s.rar === 'leg' && Game.time < 180) return false;
     return true;
   },

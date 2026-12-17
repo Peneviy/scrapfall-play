@@ -211,6 +211,7 @@ var Game = {
     this.payout = this.runCoins + bonus;
     if (this.won) this.payout = Math.floor(this.payout * CFG.finale.winLoot);
     if (this.doubled) this.payout *= CFG.ads.lootX;
+    if (this.player.klad) this.payout = Math.floor(this.payout * (1 + CFG.r2.klad.loot * this.player.klad));
     this.scoreParts.time = Math.floor(this.time * CFG.score.perSec);
     this.res = {
       score: this.finalScore(), time: this.time,
@@ -220,11 +221,42 @@ var Game = {
     return this.res;
   },
 
-  unsettle: function () { this.settled = false; },
+  unsettle: function () { this.settled = false; this.pendDrop(); },
+
+  pendSave: function () {
+    if (this.fit || this.committed || !this.settled || !this.res) return;
+    var r = this.res, p = this.player;
+    Save.data.runPend = {
+      f: { score: r.score, time: r.time, level: r.level, kills: r.kills, map: r.map, car: p.char.id, kit: Content.kitOf(p) },
+      c: this.payout | 0,
+      r: { score: r.score, time: r.time, level: r.level, kills: r.kills, won: r.won, bosses: r.bosses, nakal: r.nakal, map: r.map },
+      lb: LB.body(r) || null
+    };
+    Save.flush(true);
+  },
+  pendDrop: function () {
+    if (!Save.data || !Save.data.runPend) return;
+    Save.data.runPend = null;
+    Save.flush(true);
+  },
+  pendApply: function () {
+    var P = Save.data && Save.data.runPend;
+    if (!P) return;
+    Save.data.runPend = null;
+    try {
+      if (P.f) Save.finishRun(P.f);
+      if (P.c > 0) Save.addCoins(P.c);
+      if (P.r) Metrics.run(P.r);
+      if (P.lb && !PF.noSave) LB._pend(P.lb);
+      if (P.r && P.r.score > 0) { PF.lbSubmit(P.r.score); PF.reportScore(P.r.score); }
+    } catch (e) {}
+    Save.flush(true);
+  },
 
   commit: function () {
     if (this.fit || this.committed || !this.settled) return;
     this.committed = true;
+    Save.data.runPend = null;
     this.res.coins = this.payout;
     this.res.best = Save.finishRun({
       score: this.res.score, time: this.res.time,
@@ -382,7 +414,7 @@ var Game = {
     } else if (this.pendingEvo > 0 && !this.over) {
       this.pendingEvo--;
       UI.showEvo();
-    } else if (this.pendingLevels > 0 && !this.over) {
+    } else if (this.pendingLevels > 0 && !this.over && Perk.ready(this.player)) {
       this.pendingLevels--;
       UI.showLevelUp();
     }
@@ -449,7 +481,7 @@ var Game = {
       var h = this.heals[i];
       h.life -= dt;
       if (h.life <= 0) { this.heals.splice(i, 1); continue; }
-      if (p.hp >= p.st.maxHp) continue;
+      if (p.hp >= p.st.maxHp && !p.evo.siphon) continue;
       if (p.st.scoop > 0) this.healPull(h, p, dt, p.r + h.r + 6 + p.st.scoop);
       var hd = this.turrets.length && Spells.N.drone.pickHeal > 0 ? Spells.droneNear(h.x, h.y, Spells.N.drone.pickHeal + h.r) : null;
       if (hd) FX.burst(hd.x, hd.y, 6, CFG.col.heal, 120, 0.35, 3);
@@ -472,11 +504,11 @@ var Game = {
       d.bob += dt * 3;
       if (d.life <= 0) { this.drops.splice(i, 1); continue; }
       var crateHeal = d.t === 'heal' && d.crate, hk = d.t === 'heal' ? p.st.scoop : 0;
-      var rr = p.r + d.r + 8;
-      if ((p.st.grab > 0 || crateHeal) && !(d.t === 'heal' && p.hp >= p.st.maxHp)) this.pull(d, p, dt, crateHeal ? 230 : 0, hk);
-      else if (hk > 0 && p.hp < p.st.maxHp) this.healPull(d, p, dt, rr + hk);
+      var rr = p.r + d.r + 8, full = p.hp >= p.st.maxHp && !p.evo.siphon;
+      if ((p.st.grab > 0 || crateHeal) && !(d.t === 'heal' && full)) this.pull(d, p, dt, crateHeal ? 230 : 0, hk);
+      else if (hk > 0 && !full) this.healPull(d, p, dt, rr + hk);
       if (U.dist2(d.x, d.y, p.x, p.y) > rr * rr) continue;
-      if (d.t === 'heal' && p.hp >= p.st.maxHp) {
+      if (d.t === 'heal' && full) {
         if (!(p.fullT > 0)) { p.fullT = 5; FX.text(p.x, p.y - 30, I18N.t('hpFull'), CFG.col.heal, 15); }
         continue;
       }

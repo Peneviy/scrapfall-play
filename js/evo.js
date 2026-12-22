@@ -47,20 +47,26 @@ var Evo = {
       ru: { n: 'ЗЕРКАЛО', d: 'Купол отбивает пули обратно, отбитая пуля бьёт втрое сильнее твоей' },
       en: { n: 'MIRROR', d: 'The dome bounces bullets back, a returned bullet hits three times harder than yours' } },
     { id: 'evo_torpedo', skill: 'torpedo', ic: '↠',
-      ru: { n: 'БАРРАКУДЫ', d: 'Торпеда не рвётся сразу: прокусывает трёх врагов подряд и взрывается на последнем' },
+      ru: { n: 'БАРРАКУДЫ', d: 'Торпеда взрывается не сразу: прокусывает трёх врагов подряд и детонирует на последнем' },
       en: { n: 'BARRACUDAS', d: 'A torpedo does not blow up right away: it bites through three enemies in a row and explodes on the last one' } },
     { id: 'evo_shove', skill: 'shove', ic: '⚄',
       ru: { n: 'ДОМИНО', d: 'Отброшенный враг сбивает того, в кого врезался: ранены оба, и толчок идёт дальше' },
       en: { n: 'DOMINO', d: 'A thrown enemy knocks down whoever it crashes into: both get hurt, and the shove carries on' } },
     { id: 'evo_siphon', skill: 'siphon', ic: '❂',
-      ru: { n: 'ЧЕРЕЗ КРАЙ', d: 'Лечение сверх полного здоровья и щита копится и выплёскивается волной урона вокруг. Аптечки берутся и при полном здоровье' },
-      en: { n: 'OVERFLOW', d: 'Healing beyond full health and shield builds up and splashes out as a damage wave around you. Medkits are picked up even at full health' } },
+      ru: { n: 'ЧЕРЕЗ КРАЙ', d: 'Лишнее лечение становится щитом. Щит сбили - он взрывается: чем больше урона он взял, тем сильнее. Аптечки берутся и при полном здоровье' },
+      en: { n: 'OVERFLOW', d: 'Extra healing turns into a shield. When the shield breaks, it explodes: the more damage it took, the stronger the blast. Medkits are picked up even at full health' } },
     { id: 'evo_boom', skill: 'boom', ic: '❉',
-      ru: { n: 'САЛЮТ', d: 'Кто погиб от взрыва, тоже взрывается: цепочка до 8 взрывов подряд, каждый следующий слабее' },
-      en: { n: 'FIREWORKS', d: 'Whoever dies in a blast explodes too: a chain of up to 8 blasts in a row, each one weaker' } },
+      ru: { n: 'ПОЖАР', d: 'Враги от огня загораются сами и поджигают соседей. Каждая передача вдвое слабее, через пару секунд огонь гаснет' },
+      en: { n: 'WILDFIRE', d: 'Fire sets enemies ablaze, and they ignite their neighbours. Each pass is half as strong, and the flames die out in a few seconds' } },
     { id: 'evo_gaff', skill: 'gaff', ic: '↬',
-      ru: { n: 'ЛЕБЁДКА', d: 'Тросов три, в разные цели, и притянутый враг бьётся о землю: ударная волна ранит и раскидывает всех вокруг' },
-      en: { n: 'WINCH', d: 'Three cables at different targets, and the pulled enemy slams into the ground: the shockwave hurts and scatters everyone around' } },
+      ru: { n: 'ЛЕБЁДКА', d: 'Тросов три, в разные цели. Притянутый бьётся о землю: волна ранит и раскидывает всех вокруг него' },
+      en: { n: 'WINCH', d: 'Three cables at different targets. The catch slams into the ground: the shockwave hurts and scatters everyone around it' } },
+    { id: 'evo_tire', skill: 'tire', ic: '◉',
+      ru: { n: 'ЖЖЁНАЯ РЕЗИНА', d: 'Покрышки горят: бьют сильнее и оставляют за собой полосу огня' },
+      en: { n: 'BURNOUT', d: 'Tires burn: they hit harder and leave a trail of fire behind' } },
+    { id: 'evo_stash', skill: 'stash', ic: '⛁',
+      ru: { n: 'КУБЫШКА', d: 'Копит до трёх зарядов, каждый тяжелее. Рядом босс или элита - в него летят все разом' },
+      en: { n: 'NEST EGG', d: 'Stores up to three charges, each one heavier. When a boss or an elite is near, they all fly at it at once' } },
     { id: 'evo_anchor', skill: 'anchor', ic: '⛓',
       ru: { n: 'МЁРТВЫЙ ХВАТ', d: 'После круга якорь падает в самую гущу врагов, бьёт при падении и подтягивает к себе всех рядом' },
       en: { n: 'DEATH GRIP', d: 'After the circle the anchor drops into the thickest crowd, hits on impact and drags everyone nearby to itself' } },
@@ -117,6 +123,7 @@ var Evo = {
     p.evo[k] = 1;
     p.evoN++;
     if (k === 'turret') for (var i = 0; i < Game.turrets.length; i++) Game.turrets[i].life *= 2;
+    if (k === 'siphon') { p.st.shK = Spells.N.ovf.shK; p.sh = Player.shCap(p); }
     if (k === 'ram') p.dashQ = 1;
     FX.ring(p.x, p.y, 20, 260, '#f2c46a', 0.7, 6);
     FX.burst(p.x, p.y, 24, '#f2c46a', 240, 0.6, 4);

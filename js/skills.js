@@ -19,7 +19,7 @@ var Skills = {
     {
       id: 'splash', max: 3, w: 9, rar: 'rare', ic: '◉', col: '#f0a24a',
       syn: ['nova', 'burn', 'flak'],
-      ru: { n: 'Осколки', d: 'В каждом третьем залпе одна пуля рвётся осколками, с уровнем взрыв шире' },
+      ru: { n: 'Осколки', d: 'В каждом третьем залпе одна пуля взрывается осколками, с уровнем взрыв шире' },
       en: { n: 'Frag rounds', d: 'In every third volley one bullet bursts into shrapnel, the blast grows each level' },
       apply: function (p) { p.st.splash += 1; },
       at: function (l) { return I18N.t('at_splash', { n: CFG.frag.r0 + CFG.frag.rPer * (l + 1) }); },
@@ -173,15 +173,14 @@ var Skills = {
     {
       id: 'siphon', kind: 'spell', def: true, max: 3, w: 3, rar: 'leg', ic: '♡', col: '#b07ef5',
       syn: ['vamp', 'regen'],
-      ru: { n: 'ОТБОР', d: 'Каждое двадцатое убийство лечит 2% здоровья. Со 2-го уровня даёт щит поверх здоровья' },
-      en: { n: 'SIPHON', d: 'Every twentieth kill heals 2% health. From level 2 it also gives a shield on top of health' },
-      shK: [0, 0.15, 0.25], shGain: [0, 0.01, 0.02],
-      apply: function (p, l) { p.st.siphon += 1; p.st.shK = this.shK[Math.min(l, 3) - 1]; },
+      ru: { n: 'ОТБОР', d: 'Каждое двадцатое убийство лечит: сперва 2% здоровья, с уровнями больше' },
+      en: { n: 'SIPHON', d: 'Every twentieth kill heals you: 2% health at first, more with each level' },
+      healP: [0.02, 0.03, 0.04],
+      apply: function (p) { p.st.siphon += 1; },
       at: function (l) {
         var p = Game.player, O = Spells.N.ovf, L = Math.min(l + 1, 3);
-        if (p && p.evo && p.evo.siphon) return I18N.t('at_ovf', { n: Math.round(O.thr * 100), d: O.dmg(L), r: O.R(L) });
-        if (!l) return I18N.t('at_siphon', { n: 2 });
-        return I18N.t('at_siphonSh', { s: Math.round(this.shK[l] * 100), n: Math.round(this.shGain[l] * 100) });
+        if (p && p.evo && p.evo.siphon) return I18N.t('at_ovf', { n: Math.round(O.shK * 100), d: O.dmg(L), r: O.R(L) });
+        return I18N.t('at_siphon', { n: String(this.healP[L - 1] * 100) });
       },
     },
     {
@@ -288,7 +287,7 @@ var Skills = {
     {
       id: 'torpedo', kind: 'spell', only: 'sea', max: 5, w: 7, rar: 'epic', ic: '⇝', col: '#7fe7ff',
       syn: ['rocket', 'chain', 'shove'],
-      ru: { n: 'ТОРПЕДЫ', d: 'Раз в 3 секунды торпеда идёт под водой в ближайшего врага и рвётся под ним, мелочь глохнет. С уровнями торпед больше' },
+      ru: { n: 'ТОРПЕДЫ', d: 'Раз в 3 секунды торпеда идёт под водой к ближайшему врагу и взрывается под ним, мелочь глохнет. С уровнями торпед больше' },
       en: { n: 'TORPEDOES', d: 'Every 3 seconds a torpedo runs underwater at the nearest enemy and blows up under it, stunning small fry. Levels add torpedoes' },
       apply: function () {},
       at: function (l) {
@@ -300,25 +299,80 @@ var Skills = {
     {
       id: 'boom', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '✸', col: '#ff8a3c',
       syn: ['splash', 'rocket', 'nova'],
-      ru: { n: 'БЕНЗОБАК', d: 'У убитого врага иногда рвётся бак: взрыв ранит всех рядом. С уровнями чаще и шире' },
-      en: { n: 'FUEL TANK', d: 'A killed enemy\'s tank sometimes blows: the blast hurts everyone nearby. Levels make it more frequent and wider' },
+      ru: { n: 'БЕНЗОБАК', d: 'Убитый враг иногда взрывается, а на его месте остаётся лужа огня. С уровнями чаще и шире' },
+      en: { n: 'FUEL TANK', d: 'A killed enemy sometimes explodes and leaves a pool of fire behind. Levels make it more frequent and wider' },
       apply: function () {},
       at: function (l) {
         var N = Spells.N.boom, p = Game.player, c = Math.round(N.ch(l + 1) * 100);
-        if (p && p.evo && p.evo.boom) return I18N.t('at_salute', { c: c, d: N.dmg(l + 1), n: N.chain });
-        return I18N.t('at_boom', { c: c, r: N.R(l + 1), d: N.dmg(l + 1) });
+        var f = Math.round(Spells.N.fire.dmg(l + 1) / Spells.N.fire.tick), W = Spells.N.wild;
+        if (p && p.evo && p.evo.boom) return I18N.t('at_wild', { c: c, d: N.dmg(l + 1), f: Math.round(W.dmg(l + 1) / W.tick), n: W.gen });
+        return I18N.t('at_boom', { c: c, d: N.dmg(l + 1), f: f });
+      },
+    },
+    {
+      id: 'bullbar', def: true, only: 'scrap', max: 3, w: 8, rar: 'rare', ic: '≣', col: '#ffd27d',
+      syn: ['ram', 'thorns', 'plate'],
+      ru: { n: 'Кенгурятник', d: 'Столкновение ранит врага, а тебе от него достаётся меньше' },
+      en: { n: 'Bull bar', d: 'Collisions hurt the enemy, and you take less damage from them' },
+      apply: function (p) { p.st.parry += Spells.N.bull.parry; },
+      at: function (l) { var N = Spells.N.bull; return I18N.t('at_bullbar', { d: N.dmg(l + 1), n: Math.round(N.parry * (l + 1) * 100) }); },
+    },
+    {
+      id: 'turbo', only: 'scrap', max: 3, w: 8, rar: 'rare', ic: '⇶', col: '#5fd0ff',
+      syn: ['dash', 'ram', 'rapid'],
+      ru: { n: 'Наддув', d: 'После рывка 3 секунды стреляешь и едешь быстрее' },
+      en: { n: 'Turbo', d: 'For 3 seconds after a dash you shoot and drive faster' },
+      apply: function () {},
+      at: function (l) { var N = Spells.N.turbo; return I18N.t('at_turbo', { n: Math.round(N.rate(l + 1) * 100), s: Math.round(N.sp(l + 1) * 100) }); },
+    },
+    {
+      id: 'sail', only: 'sea', max: 3, w: 8, rar: 'rare', ic: '◭', col: '#bff4ff',
+      syn: ['boots', 'heavy', 'torpedo'],
+      ru: { n: 'Парус', d: 'Двигаешься и маневрируешь - растут урон и ход. Остановка сбрасывает' },
+      en: { n: 'Sail', d: 'Move and maneuver to build up damage and speed. Stopping resets it' },
+      apply: function () {},
+      at: function (l) { var N = Spells.N.sail; return I18N.t('at_sail', { n: Math.round(N.dmg(l + 1) * 100), s: Math.round(N.sp(l + 1) * 100) }); },
+    },
+    {
+      id: 'bilge', def: true, only: 'sea', max: 3, w: 8, rar: 'rare', ic: '≋', col: '#7fe7ff',
+      syn: ['thorns', 'siphon', 'plate'],
+      ru: { n: 'Помпа', d: 'Щит больше, а удар по щиту бьёт обидчика струёй воды: ранит и отбрасывает' },
+      en: { n: 'Pump', d: 'A bigger shield, and a hit on it blasts the attacker with a water jet: damage and knockback' },
+      apply: function (p) { var n = Spells.N.jet.sh; p.st.shMax += n; Player.shAdd(p, n); },
+      at: function (l) { var N = Spells.N.jet; return I18N.t('at_bilge', { n: N.sh * (l + 1), d: N.dmg(l + 1), t: N.cd(l + 1).toFixed(1) }); },
+    },
+    {
+      id: 'stash', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '⛃', col: '#f2c46a',
+      syn: ['boom', 'nova', 'chain'],
+      ru: { n: 'ЗАНАЧКА', d: 'Убийства копят заначку. Набралась - тяжёлый узел лома летит в самую гущу. С уровнями копится быстрее и бьёт сильнее' },
+      en: { n: 'STASH', d: 'Kills fill up your stash. When it is full, a heavy bundle of scrap flies into the thickest crowd. Levels fill it faster and make it hit harder' },
+      apply: function () {},
+      at: function (l) {
+        var N = Spells.N.stash, p = Game.player, ev = p && p.evo && p.evo.stash;
+        return I18N.t(ev ? 'at_egg' : 'at_stash', { n: ev ? Spells.stashNeed(p, l + 1) : N.need(l + 1), d: Math.round(N.dmg(l + 1) * (ev ? N.evoK : 1)), r: N.R(l + 1), q: N.n });
+      },
+    },
+    {
+      id: 'tire', kind: 'spell', only: 'scrap', max: 5, w: 6, rar: 'epic', ic: '◍', col: '#ffb04a',
+      syn: ['boom', 'ram', 'shove'],
+      ru: { n: 'ПОКРЫШКИ', d: 'Раз в 4 секунды по ходу машины катится покрышка: сбивает всех на пути и отскакивает от стен. С уровнями их больше' },
+      en: { n: 'TIRES', d: 'Every 4 seconds a tire rolls out where you are heading: it knocks everyone aside and bounces off walls. Levels add more tires' },
+      apply: function () {},
+      at: function (l) {
+        var N = Spells.N.tire, p = Game.player, ev = p && p.evo && p.evo.tire;
+        return I18N.t(ev ? 'at_burnout' : 'at_tire', { n: N.n(l + 1), t: N.cd(l + 1).toFixed(1), d: Math.round(N.dmg(l + 1) * (ev ? N.evoK : 1)), f: Math.round(N.fire(l + 1) / Spells.N.fire.tick) });
       },
     },
     {
       id: 'gaff', kind: 'spell', max: 5, w: 6, rar: 'epic', ic: '↩', col: '#b6f06a',
       syn: ['shove', 'ram', 'dome'],
-      ru: { n: 'КРЮК', d: 'Раз в 6 секунд трос цепляет самого толстого врага рядом и рывком тащит к машине: всех на пути бьёт, сам он глохнет на секунду. Босса не тащит, но ранит и держит' },
-      en: { n: 'HOOK', d: 'Every 6 seconds a cable grabs the toughest enemy nearby and yanks it to your machine: it hits everyone on the way, and the catch is stunned for a second. Bosses are not dragged, but get hurt and held' },
+      ru: { n: 'КРЮК', d: 'Трос цепляет самого толстого врага рядом, подтаскивает и глушит на 2 секунды. По пути бьёт всех. Боссов только ранит' },
+      en: { n: 'HOOK', d: 'A cable grabs the toughest enemy nearby, drags it closer and stuns it for 2 seconds. It hits everyone on the way. Bosses only take damage' },
       apply: function () {},
       at: function (l) {
         var N = Spells.N.gaff, p = Game.player;
         if (p && p.evo && p.evo.gaff) return I18N.t('at_winch', { n: N.n, t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), s: N.slam(l + 1) });
-        return I18N.t('at_gaff', { t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), w: N.path(l + 1) });
+        return I18N.t('at_gaff', { n: N.n1(l + 1), t: N.cd(l + 1).toFixed(1), d: N.dmg(l + 1), w: N.path(l + 1) });
       },
     },
     {
@@ -334,10 +388,10 @@ var Skills = {
       },
     },
     {
-      id: 'buddy', kind: 'spell', only: 'land', max: 5, w: 6, rar: 'epic', ic: '⛟', col: '#d98a4a',
+      id: 'buddy', kind: 'spell', only: 'scrap', max: 5, w: 6, rar: 'epic', ic: '⛟', col: '#f5821f',
       syn: ['ram', 'turret', 'shove'],
-      ru: { n: 'БРАТАН', d: 'Рядом ездит маленькая ржавая тачка и с разгона таранит врагов: ранит и отбрасывает. Толпа бросается и на неё. Разбили - чинится у машины и возвращается' },
-      en: { n: 'BRO', d: 'A small rusty car rides next to you and rams enemies at full speed: it hurts them and knocks them back. The crowd goes after it too. If it gets wrecked, it gets fixed at your machine and comes back' },
+      ru: { n: 'БРАТАН', d: 'Рядом гоняет маленькая тачка с буром на носу и с разгона таранит врагов: ранит и отбрасывает. Толпа бросается и на неё. Разбили - починится и вернётся' },
+      en: { n: 'BRO', d: 'A small car with a drill on its nose races next to you and rams enemies at full speed: it hurts them and knocks them back. The crowd goes after it too. If it gets wrecked, it gets fixed and comes back' },
       apply: function () {},
       at: function (l) {
         var N = Spells.N.buddy, p = Game.player, hp = Math.round(N.hpK(l + 1) * 100);
@@ -381,8 +435,7 @@ var Skills = {
     if (lvl >= s.max) return false;
     if (!lvl && tk[this.kindOf(s)].length >= this.cap(player, this.kindOf(s))) return false;
     if (s.req && !player.skills[s.req]) return false;
-    if (s.only === 'sea' && !World.sea) return false;
-    if (s.only === 'land' && World.sea) return false;
+    if (!Maps.fits(s.only)) return false;
     if (s.rar === 'leg' && Game.time < 180) return false;
     return true;
   },

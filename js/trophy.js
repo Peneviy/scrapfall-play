@@ -9,7 +9,7 @@ var Trophy = {
       ru: { n: 'БУР', d: 'Бур на носу сверлит всех, в кого упираешься. По буру урон не проходит, по корпусу проходит' },
       en: { n: 'DRILL', d: 'A drill on your nose grinds down everyone you push into. Hits on the drill do nothing, hits on the hull still hurt' } },
     { id: 'tr_sapper', boss: 'sapper', ic: '⊛',
-      ru: { n: 'МИНЁР', d: 'Раз в 4 секунды за кормой остаётся мина. Рвётся, когда враг рядом' },
+      ru: { n: 'МИНЁР', d: 'Раз в 4 секунды за кормой остаётся мина. Взрывается, когда враг рядом' },
       en: { n: 'MINER', d: 'Every 4 seconds a mine drops behind you and blows when an enemy comes close' } },
     { id: 'tr_weaver', boss: 'weaver', ic: '⋈',
       ru: { n: 'ОПОРЫ', d: 'Раз в 15 секунд по бокам появляются две опоры, нить между ними режет врагов' },
@@ -39,7 +39,7 @@ var Trophy = {
       ru: { n: 'СТОРОЖ', d: 'Раз в 12 секунд рядом встаёт столб-прожектор и 8 секунд крутит цепи по врагам' },
       en: { n: 'WATCHMAN', d: 'Every 12 seconds a searchlight post stands next to you and swings its chains at enemies for 8 seconds' } },
     { id: 'tr_flagship', boss: 'flagship', ic: '✷',
-      ru: { n: 'КАНОНАДА', d: 'Раз в 7 секунд 6 ядер по одному летят в случайных врагов рядом и рвутся' },
+      ru: { n: 'КАНОНАДА', d: 'Раз в 7 секунд 6 ядер по одному летят в случайных врагов рядом и взрываются' },
       en: { n: 'CANNONADE', d: 'Every 7 seconds 6 cannonballs fly one by one at random enemies nearby and burst' } },
     { id: 'tr_leviathan', boss: 'leviathan', ic: '⇑',
       ru: { n: 'ПУЧИНА', d: 'Раз в 8 секунд там, где врагов гуще всего, снизу бьёт столб: урон и оглушение' },
@@ -64,7 +64,10 @@ var Trophy = {
       en: { n: 'LIGHTNING ROD', d: 'Stand still for a second - your car charges up and every 3 seconds zaps all enemies around it' } },
     { id: 'tr_kraken', boss: 'kraken', ic: '∿',
       ru: { n: 'ЩУПАЛЬЦЕ', d: 'Раз в 10 секунд рядом с машиной встаёт твоё щупальце и 5 секунд хлещет врагов вокруг' },
-      en: { n: 'TENTACLE', d: 'Every 10 seconds your own tentacle rises next to the car and lashes nearby enemies for 5 seconds' } }
+      en: { n: 'TENTACLE', d: 'Every 10 seconds your own tentacle rises next to the car and lashes nearby enemies for 5 seconds' } },
+    { id: 'tr_queen', boss: 'queen', ic: '⛆',
+      ru: { n: 'ЛОМОПАД', d: 'Раз в 9 секунд на самую густую толпу рядом сыплется лом: пять кусков, каждый бьёт по площади' },
+      en: { n: 'SCRAPFALL', d: 'Every 9 seconds scrap rains down on the thickest crowd nearby: five chunks, each one hits an area' } }
   ],
 
   N: {
@@ -88,15 +91,17 @@ var Trophy = {
     tail: { k: 1.25 },
     torch: { every: 0.12, step: 18, r: 22, life: 2, burn: 1.5, dmg: 16, max: 20 },
     rod: { still: 1, cd: 3, r: 150, dmg: 80, v: 30 },
-    tent: { cd: 10, life: 5, off: 80, len: 240, w: 46, rise: 0.4, tell: 0.35, gap: 0.5, dmg: 90, boss: 0.6, knock: 24, first: 3 }
+    tent: { cd: 10, life: 5, off: 80, len: 240, w: 46, rise: 0.4, tell: 0.35, gap: 0.5, dmg: 90, boss: 0.6, knock: 24, first: 3 },
+    rain: { cd: 9, first: 2.5, n: 5, range: 430, cand: 22, tell: 0.7, step: 0.12, r: 85, dmg: 85, knock: 24, lie: 0.7 }
   },
 
-  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [], sonars: [], zaps: [], tents: [],
+  mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [], sonars: [], zaps: [], tents: [], scraps: [],
   chillN: 0,
+  rainN: 0,
   reset: function () {
     this.mines.length = 0; this.posts.length = 0; this.spears.length = 0;
     this.drones.length = 0; this.chills.length = 0; this.drops.length = 0; this.watch.length = 0;
-    this.shells.length = 0; this.pits.length = 0; this.eels.length = 0; this.sonars.length = 0; this.zaps.length = 0; this.tents.length = 0;
+    this.shells.length = 0; this.pits.length = 0; this.eels.length = 0; this.sonars.length = 0; this.zaps.length = 0; this.tents.length = 0; this.scraps.length = 0;
   },
 
   byBoss: function (b) {
@@ -116,7 +121,7 @@ var Trophy = {
     beacon: [['dps', 'watch'], ['r', 'watch']], flagship: [['dmg', 'cannon'], ['r', 'cannon']],
     leviathan: [['dmg', 'abyss'], ['r', 'abyss'], ['stun', 'abyss']], murena: [['dmg', 'eel']],
     hermit: [['dmg', 'shell'], ['r', 'shell']], tanker: [['burn', 'torch']], stormer: [['dmg', 'rod'], ['r', 'rod']],
-    kraken: [['dmg', 'tent'], ['len', 'tent']]
+    kraken: [['dmg', 'tent'], ['len', 'tent']], queen: [['dmg', 'rain'], ['r', 'rain']]
   },
   stats: function (t) {
     var S = t && this.ST[t.boss], out = [], i;
@@ -206,6 +211,8 @@ var Trophy = {
     if (this.zaps.length) this.stepZaps(dt);
     if (tr.kraken && (s.tent = (s.tent === undefined ? N.tent.first : s.tent) - dt) <= 0) { s.tent = N.tent.cd; this.raiseTent(p, s); }
     if (this.tents.length) this.stepTents(dt, k);
+    if (tr.queen && (s.rain = (s.rain === undefined ? N.rain.first : s.rain) - dt) <= 0) s.rain = this.scrapRain(p) ? N.rain.cd : 0.5;
+    if (this.scraps.length) this.stepScraps(dt, k);
     if (tr.hermit && s.hsh > 0) s.hsh -= dt;
     if (tr.crane && (s.cargo -= dt) <= 0) s.cargo = this.dropCargo(p) ? N.cargo.cd : 1;
     if (tr.beacon && (s.watch -= dt) <= 0) { s.watch = N.watch.cd; this.plantWatch(p, s); }
@@ -398,6 +405,59 @@ var Trophy = {
       FX.ring(o.x, o.y, 10, N.r + 20, c, 0.35, 4);
       FX.burst(o.x, o.y, 14, '#c9b08a', 200, 0.6, 5);
       FX.shake(3);
+      Snd.play('rockLand');
+    }
+  },
+  scrapRain: function (p) {
+    var N = this.N.rain, list = Game.enemies, pool = this._rp || (this._rp = []), near = this._near || (this._near = []), i, j, q;
+    pool.length = 0;
+    for (i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.dead || e.zz || e.inv || e.sub || e.calm || U.dist2(p.x, p.y, e.x, e.y) > N.range * N.range) continue;
+      pool.push(e);
+    }
+    if (!pool.length) return false;
+    var st = Math.max(1, pool.length / N.cand), id = ++this.rainN;
+    var cut = this.scraps.length, sep = N.r * 1.1;
+    for (q = 0; q < N.n; q++) {
+      var best = null, bs = -1;
+      for (i = 0; i < pool.length; i += st) {
+        var c = pool[Math.floor(i)], sc = 0;
+        for (j = cut; j < this.scraps.length; j++) if (U.dist2(c.x, c.y, this.scraps[j].x, this.scraps[j].y) < sep * sep) break;
+        if (j < this.scraps.length) continue;
+        Game.grid.query(c.x, c.y, N.r, near);
+        for (j = 0; j < near.length; j++) {
+          var o = near[j];
+          if (o.dead || o.zz || U.dist2(c.x, c.y, o.x, o.y) > N.r * N.r) continue;
+          sc += (o.boss ? 3 : 1) * (o.rnN === id ? 0.5 : 1);
+        }
+        if (sc > bs) { bs = sc; best = c; }
+      }
+      var ra = Math.random() * 6.28, x = best ? best.x + U.rand(-14, 14) : p.x + Math.cos(ra) * 180, y = best ? best.y + U.rand(-14, 14) : p.y + Math.sin(ra) * 180;
+      Game.grid.query(x, y, N.r, near);
+      for (j = 0; j < near.length; j++) if (U.dist2(x, y, near[j].x, near[j].y) < N.r * N.r) near[j].rnN = id;
+      this.scraps.push({ x: x, y: y, t: N.tell + q * N.step, T: N.tell + q * N.step, st: 0, i: q });
+    }
+    Snd.play('rockThrow');
+    return true;
+  },
+  stepScraps: function (dt, k) {
+    var N = this.N.rain, near = this._near || (this._near = []);
+    for (var i = this.scraps.length - 1; i >= 0; i--) {
+      var o = this.scraps[i];
+      if ((o.t -= dt) > 0) continue;
+      if (o.st) { this.scraps.splice(i, 1); continue; }
+      o.st = 1; o.t = N.lie;
+      Game.grid.query(o.x, o.y, N.r + 40, near);
+      for (var j = 0; j < near.length; j++) {
+        var e = near[j], rr = N.r + e.r * 0.6;
+        if (e.dead || e.zz || U.dist2(o.x, o.y, e.x, e.y) > rr * rr) continue;
+        Enemies.damage(e, N.dmg * k, false, o.x, o.y, e.boss ? 0 : N.knock);
+      }
+      World.damageArea(o.x, o.y, N.r, N.dmg * k);
+      FX.ring(o.x, o.y, 10, N.r, '#ffcf4a', 0.35, 5);
+      FX.burst(o.x, o.y, 10, '#b8a88c', 230, 0.5, 5);
+      if (!o.i) FX.shake(3);
       Snd.play('rockLand');
     }
   },
@@ -947,6 +1007,18 @@ var Trophy = {
       ctx.beginPath(); ctx.arc(dr.x, dr.y, N.cargo.r, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#000'; ctx.globalAlpha = 0.2 + 0.3 * dk;
       ctx.fillRect(dr.x - 30 * dk, dr.y - 14 * dk, 60 * dk, 28 * dk);
+    }
+    for (i = 0; i < this.scraps.length; i++) {
+      var sp = this.scraps[i], sk = sp.st ? 1 : 1 - sp.t / sp.T, sz = sp.st ? 13 : 5 + 10 * sk;
+      if (!sp.st) {
+        ctx.strokeStyle = '#ffcf4a'; ctx.lineWidth = 3; ctx.globalAlpha = 0.35 + 0.5 * sk;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, N.rain.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, N.rain.r * (1 - sk), 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = sp.st ? Math.min(1, sp.t / 0.3) : 1;
+      ctx.save(); ctx.translate(sp.x, sp.y - (sp.st ? 0 : 120 * (1 - sk))); ctx.rotate(sp.i * 1.3 + (sp.st ? 0 : Game.time * 6));
+      ctx.fillStyle = sp.i % 2 ? '#9a8a70' : '#8a5a3a'; ctx.fillRect(-sz, -sz * 0.7, sz * 2, sz * 1.4);
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
     for (i = 0; i < this.watch.length; i++) {

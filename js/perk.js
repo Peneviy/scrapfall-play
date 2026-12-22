@@ -128,8 +128,7 @@ var Perk = {
       for (var j = 0; j < Skills.list.length && !ok; j++) {
         var s = Skills.list[j];
         if (Skills.kindOf(s) !== sl.kind || p.skills[s.id]) continue;
-        if (s.only === 'sea' && !World.sea) continue;
-        if (s.only === 'land' && World.sea) continue;
+        if (!Maps.fits(s.only)) continue;
         if (s.req && !p.skills[s.req]) continue;
         ok = true;
       }

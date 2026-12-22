@@ -684,7 +684,8 @@ var Game = {
       ctx.fillRect(this.cam.x - hw, this.cam.y - hh, hw * 2, hh * 2);
     }
     if (Finale.sw.length || Finale.bolt) Finale.stormDraw(ctx);
-    if (Bosses.oils.length) Bosses.oilDraw(ctx);
+    if (Bosses.oils.length) Bosses.oilDraw(ctx, Bosses.oils);
+    if (Spells.fires.length) Bosses.oilDraw(ctx, Spells.fires);
     if (Bosses.zaps.length || Bosses.mats.length) Bosses.stormFloor(ctx);
     this.drawClouds(ctx);
     this.drawDrops(ctx);

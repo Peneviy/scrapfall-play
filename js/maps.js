@@ -54,6 +54,8 @@ var Maps = {
   cur: function () { return (window.Game && Game.running && this.run) ? this.run : this.sel(); },
   def: function () { return this.byId(this.cur()) || CFG.maps.list[0]; },
 
+  fits: function (only) { return !only || [].concat(only).indexOf(this.cur()) >= 0; },
+
   k: function (key) { var v = this.def()[key]; return v > 0 ? v : 1; },
   theme: function () { return this.def().theme || 'scrap'; },
 

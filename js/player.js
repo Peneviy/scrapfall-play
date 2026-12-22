@@ -112,9 +112,7 @@ var Player = {
   shCap: function (p) { return p.st.shMax + p.st.shK * p.st.maxHp; },
   shAdd: function (p, n) { var c = this.shCap(p); if (c > 0) p.sh = Math.min(c, p.sh + n); },
   overfill: function (p, n) {
-    var c = this.shCap(p), O = Spells.N.ovf;
-    if (c > 0 && p.sh < c) { var t = Math.min(c - p.sh, n); p.sh += t; n -= t; }
-    if (n > 0) p.ovf = Math.min(p.ovf + n, O.max * O.thr * p.st.maxHp);
+    this.shAdd(p, n * Spells.N.ovf.gain);
   },
 
   grantLevel: function (p) {
@@ -190,9 +188,9 @@ var Player = {
     p.shWait = this.SH.wait;
     if (p.sh > 0) {
       var ab = Math.min(p.sh, dmg);
-      p.sh -= ab; dmg -= ab; p.shHit = 0.35;
+      p.sh -= ab; dmg -= ab; p.shHit = 0.35; if (p.evo.siphon) p.ovf += ab; if (p.skills.bilge) Spells.jet(p);
       if (p.sh <= 0.01) {
-        p.sh = 0;
+        p.sh = 0; if (p.evo.siphon) Spells.overflow(p);
         FX.burst(p.x, p.y, 10, CFG.col.shield, 200, 0.4, 3);
         FX.ring(p.x, p.y, p.r, p.r + 50, CFG.col.shield, 0.35, 4);
         Snd.play('snap');
@@ -282,9 +280,9 @@ var Player = {
     if (p.shHit > 0) p.shHit -= dt;
     var shc = this.shCap(p);
     if (p.sh > shc) p.sh = shc;
-    else if (p.sh < shc) {
+    else if (p.sh < (p.evo.siphon ? p.st.shMax : shc)) {
       if (p.shWait > 0) p.shWait -= dt;
-      else p.sh = Math.min(shc, p.sh + shc * this.SH.rate * dt);
+      else p.sh = Math.min(p.st.shMax, p.sh + p.st.shMax * this.SH.rate * dt);
     }
     if (p.fireT > 0) {
       p.fireT -= dt;

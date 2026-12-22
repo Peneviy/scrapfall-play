@@ -320,7 +320,7 @@ var Bosses = {
     {
       id: 'sapper', shape: 3, hpMul: 0.9, dmgMul: 1.1, speed: 58, r: 40,
       body: '#5a4a2c', trim: '#ffd27d',
-      ru: { n: 'ПОДРЫВНИК', d: 'Сыплет минами, а мины рвутся цепью' },
+      ru: { n: 'ПОДРЫВНИК', d: 'Сыплет минами, а мины взрываются цепью' },
       en: { n: 'SAPPER', d: 'Scatters mines that blow up in a chain' },
       ai: function (e, dt, d) {
         Bosses.approach(e, d, 380, 1, -0.9);
@@ -3117,12 +3117,12 @@ var Bosses = {
     if (o.fade > 0) return o.b >= o.burnT ? 0.6 * o.fade / o.fT : 0;
     return Math.min(1, o.b / 0.15, (o.burnT - o.b) / 0.6);
   },
-  oilDraw: function (ctx) {
-    var L = this.oils, t = Game.time, i;
+  oilDraw: function (ctx, L) {
+    var t = Game.time, i;
     ctx.save();
     ctx.lineJoin = 'round';
     for (i = 0; i < L.length; i++) {
-      var o = L[i], al = o.fade > 0 ? o.fade / o.fT : 1, ht = this.oilHeat(o);
+      var o = L[i], al = (o.fade > 0 ? o.fade / o.fT : 1) * (o.src ? 0.6 : 1), ht = this.oilHeat(o);
       this.oilPath(ctx, o, 1, 0, 0);
       ctx.globalAlpha = (o.own ? 0.6 : 0.88) * al;
       ctx.fillStyle = o.own ? '#2c2116' : this.K.tanker.oil;

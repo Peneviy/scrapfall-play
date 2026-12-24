@@ -103,6 +103,7 @@ var Tracks = {
   },
 
   ready: function () { return !!(window.Snd && Snd.mb && Snd.ctx && Snd.pc); },
+  score: function () { return this.ready() && typeof Score !== 'undefined' ? Score.now(Snd) : null; },
   cur: function () { return this.ready() ? this.rec(Snd.pc) : null; },
   time: function () {
     if (!this.ready()) return null;
@@ -112,7 +113,7 @@ var Tracks = {
   },
 
   onStart: function (p) {
-    if (this.nav) return;
+    if (this.nav || (Snd.scK && !p.rep)) return;
     var r = this.rec(p), h = this.hist;
     if (!this.same(h[h.length - 1], r)) h.push(r);
     if (h.length > this.maxHist) h.shift();
@@ -126,6 +127,8 @@ var Tracks = {
     return true;
   },
 
+  pause0: function () { if (Snd.musPaused) Snd.musPause(false); },
+
   play: function (r, quiet) {
     if (!this.ready() || !r) return false;
     if (Snd.musPaused) Snd.musPause(false);
@@ -135,6 +138,7 @@ var Tracks = {
   },
   next: function () {
     if (!this.ready()) return false;
+    if (this.score()) { this.pause0(); return Score.skip(Snd, 1); }
     var h = this.hist;
     if (this.pos >= 0 && this.pos < h.length - 1) { this.pos++; return this.play(h[this.pos], true); }
     this.pos = -1;
@@ -144,6 +148,7 @@ var Tracks = {
   },
   prev: function () {
     if (!this.ready()) return false;
+    if (this.score()) { this.pause0(); return Score.skip(Snd, -1); }
     var h = this.hist, i = this.pos >= 0 ? this.pos : h.length - 1, tm = this.time();
     if (i < 0) return false;
     if (tm && tm.t < 6 && i > 0) i--;
@@ -175,9 +180,9 @@ var Tracks = {
   },
 
   copy: function () {
-    var r = this.cur(), tm = this.time();
+    var r = this.cur(), tm = this.time(), sc = this.score();
     if (!r) { UI.toast(I18N.t('mpWait')); return; }
-    var text = this.name(r) + ', ' + U.time(tm ? tm.t : 0) + ', ' + this.code(r);
+    var text = sc ? sc.name + ', ' + U.time(sc.t) : this.name(r) + ', ' + U.time(tm ? tm.t : 0) + ', ' + this.code(r);
     var done = function () { UI.toast(I18N.t('mpCopied')); };
     try { navigator.clipboard.writeText(text).then(done, function () { UI.toast(text); }); } catch (e) { UI.toast(text); }
   },
@@ -235,14 +240,15 @@ var Tracks = {
   },
 
   sync: function (force) {
-    var r = this.cur(), tm = this.time(), i;
-    var name = r ? this.name(r) : '- - -', key = r ? this.key(r) + I18N.lang : '';
+    var sc = this.score(), r = sc ? null : this.cur(), tm = sc || this.time(), i;
+    var name = sc ? sc.name : r ? this.name(r) : '- - -', key = sc ? sc.id + I18N.lang : r ? this.key(r) + I18N.lang : '';
     for (i = 0; i < this.bars.length; i++) {
       var B = this.bars[i];
       if (!B.el.offsetParent) continue;
       B.name.textContent = name;
       B.time.textContent = tm ? U.time(tm.t) + ' / ' + U.time(tm.d) : '';
       B.fav.classList.toggle('on', this.isFav(r));
+      B.fav.classList.toggle('hidden', !!sc);
       var held = this.paused();
       if (B.held !== held) { B.held = held; B.pp.innerHTML = held ? this.ICON.go : this.ICON.pause; B.pp.classList.toggle('on', held); }
       if (B.list && !B.list.classList.contains('hidden') && (force || B.shown !== key + this.hist.length)) {

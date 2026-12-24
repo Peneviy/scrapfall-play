@@ -1,0 +1,14 @@
+newyear.mp3 - notes for the New Year tracks of the SVALKA map (js/score-ny.js,
+engine js/score.js). Loaded only during the event and only on that map.
+
+Strings (st) and horns (hn): the cellos and horns of orch.mp3 in this folder -
+VS Chamber Orchestra 2: Community Edition (VSCO 2 CE), Versilian Studios /
+Sam Gossner, Simon Dalzell (Ivy Audio), CC0 1.0 - see CREDITS.txt. Stretched
+and shifted in pitch with rubberband, level evened.
+Felt piano (pn), celesta (ce), glockenspiel (gl), sleigh bells (sb) and the
+distant pipe (pb): synthesized from partials in tools/score-kit.py, no
+recordings used. Nothing was downloaded for this file.
+
+Built by: python -I tools/score-kit.py newyear <work folder>
+(notes to build - tools/kit-newyear.json). Mono, 32000 Hz, MP3 VBR
+(LAME -q:a 5): 134.8 s, 582 KB.

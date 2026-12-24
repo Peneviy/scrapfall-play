@@ -1368,6 +1368,8 @@ var Snd = {
   wet: 0,
   krK: 0,
   krE: null,
+  sc: null,
+  scK: 0,
   E1: 41.2,
   mb: null,
   pc: null,
@@ -1473,6 +1475,7 @@ var Snd = {
     var now = this.ctx.currentTime;
     if (!this.mb) this.musBuild();
     if (now >= this.tickT) {
+      if (typeof Score !== 'undefined') Score.tick(this, now);
       this.ambTick(now);
       this.tickT = now + 0.25;
       if (!this.smpReq && this.musicOn && this.mus.smp > 0 && this.wantSea()) this.smpLoad();
@@ -2453,7 +2456,7 @@ var Snd = {
   },
 
   ambTick: function (now) {
-    var mb = this.mb, p = this.pc, M = this.mus, on = this.musicOn;
+    var mb = this.mb, p = this.pc, M = this.mus, sc = this.scK > 0, on = this.musicOn;
     var dt = Math.min(1, Math.max(0, now - this.tickLast));
     this.tickLast = now;
     var L = this.layer = this.wantLayer();
@@ -2474,7 +2477,7 @@ var Snd = {
     this.drumLv = boss ? Math.min(1, this.drumLv + dt / M.drumIn) : Math.max(0, this.drumLv - dt / M.drumOut);
 
     var dip = this.fzDip || 0;
-    this.aim(mb.bus.gain, on ? M.vol * (boss ? M.bossAmb : 1) * (1 - 0.55 * dip) : 0, now, dip > 0 ? 1.5 : 2.5, 'bus');
+    this.aim(mb.bus.gain, on && !sc ? M.vol * (boss ? M.bossAmb : 1) * (1 - 0.55 * dip) : 0, now, dip > 0 ? 1.5 : 2.5, 'bus');
     this.aim(mb.lp.frequency, p.cut * p.cutMul * p.arcCut * M.cut * (L >= 2 ? 1.3 : 1) * (1 - M.night * night) * (1 - 0.45 * dip) * (1 - wk), now, 3, 'cut');
     this.aim(mb.dg.gain, M.drone * (1 + 0.2 * night) * (1 + 2 * wk), now, 2, 'drone');
     this.aim(mb.dlp.frequency, 170 + (L >= 2 ? 40 : 0) - 40 * night - 100 * wk, now, 2, 'dlp');
@@ -2497,11 +2500,11 @@ var Snd = {
     var q = this.mq, cm = Math.pow(p.cutMul * p.arcCut * (L >= 2 ? 1.3 : 1) * (1 - M.night * night), 0.5 * (M.follow || 0));
     while (q.length && q[0].t < now + 0.6) {
       var n = q.shift();
-      if (n.t < now - 0.05 || !on || this.drumLv >= 0.5) continue;
+      if (n.t < now - 0.05 || !on || sc || this.drumLv >= 0.5) continue;
       this.melNote(n.t, n.f, n.v * (L === 0 ? 0.9 : 1), n.d, n.tone, n.pan, n.tail, cm);
       if (this.mlog) this.mlog.push(n);
     }
-    this.arpRun(now, L, on);
+    this.arpRun(now, L, on && !sc);
     this.fzTick(now, this.hot);
     if (this.fzOn && M.arpHot > 0 && M.arp > 0) {
       var q8 = 60 / (this.bpm || 118);
@@ -2515,7 +2518,7 @@ var Snd = {
       mb.dR.delayTime.setTargetAtTime(Math.min(0.98, p.beat * this.echoK(p, 1)), now, 0.5);
     }
 
-    var hw = (L === 2 && on) ? 1 : 0;
+    var hw = (L === 2 && on && !sc) ? 1 : 0;
     this.heartLv += Math.max(-dt / 6, Math.min(dt / 6, hw - this.heartLv));
     if (this.heartT < now) this.heartT = now + 0.2;
     if (this.heartLv > 0.05 && now + 0.4 >= this.heartT) {
@@ -3071,6 +3074,7 @@ var Snd = {
   musicStop: function () {
     this.step16 = 0;
     if (!this.ctx) return;
+    if (typeof Score !== 'undefined') Score.newRun(this);
     var now = this.ctx.currentTime, p = this.pc;
     this.nextT = now + 0.05;
     if (p && this.mb && now > p.t0 + 30 && p.k < p.plan.length - 2) {

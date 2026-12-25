@@ -103,7 +103,7 @@ var Fit = {
   },
 
   held: function () {
-    return !!(document.hidden || View3D.lost || PF.adRunning || PF.pausedByPf);
+    return !!(document.hidden || View3D.lost || PF.adRunning || PF.pausedByPf || PF.hold);
   },
 
   step: function (dt) {
@@ -224,7 +224,7 @@ var Fit = {
         var id = this.getAttribute('data-id');
         Snd.play('pick');
         if (Maps.open(id)) { if (id !== Maps.sel()) Maps.pick(id); }
-        else UI.toast(I18N.t('mapNeed', { n: Maps.name(Maps.byId(id).need) }));
+        else UI.toast(Maps.needText(id));
         if (id !== Game.fit.map) self.enter(id);
         else self.renderTop();
       };

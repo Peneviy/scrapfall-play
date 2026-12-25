@@ -15,7 +15,7 @@ var World = {
   nPosts: 0,
   arenas: [],
   shut: null,
-  falling: [],
+  falling: [], sunk: [], rising: [], tide: null,
   seen: {},
   K: {
     post: { fish: 0.25, town1: 0.5, town: 0.3, base: 0.6, hulk: 0.2, yard: 138, yardT: 16 },
@@ -46,9 +46,9 @@ var World = {
     this.nPosts = 0;
     this.arenas.length = 0;
     this.shut = null;
-    this.falling.length = 0;
+    this.falling.length = 0; this.sunk.length = 0; this.rising.length = 0; this.tide = null;
     this.seen = {};
-    this.sea = (theme || (window.Maps ? Maps.theme() : 'scrap')) === 'sea';
+    this.sea = (theme || (window.Maps ? Maps.theme() : 'scrap')) === 'sea'; this.forest = (theme || (window.Maps ? Maps.theme() : 'scrap')) === 'forest'; this.pools.length = 0; if (window.Forest) { this.bridges.length = 0; Forest.reset(); }
   },
 
   rng: function (cx, cy) {
@@ -76,7 +76,7 @@ var World = {
     if (c) return c;
 
     c = { walls: [], crates: [], isles: [], camp: null, post: null };
-    if (this.sea) this.fillSea(c, cx, cy);
+    if (this.sea || this.forest) this[this.sea ? 'fillSea' : 'fillForest'](c, cx, cy);
     else if (!(cx === 0 && cy === 0)) {
       var r = this.rng(cx, cy);
       if (r() < 0.55) {
@@ -230,7 +230,7 @@ var World = {
     return d;
   },
 
-  campCard: function (c) {
+  campCard: function (c) { if (c.fb) return c.fb === 2;
     if ((c.tier || 0) < this.K.camp.card) return false;
     return !c.out || c.seed % 2 === 0;
   },
@@ -590,7 +590,7 @@ var World = {
   isleAt: function (x, y) {
     var b = this.block, cx0 = Math.floor(x / b), cy0 = Math.floor(y / b);
     for (var cx = cx0 - 1; cx <= cx0 + 1; cx++) {
-      for (var cy = cy0 - 1; cy <= cy0 + 1; cy++) if (this.inIsles(this.chunk(cx, cy).isles, x, y, 0)) return true;
+      for (var cy = cy0 - 1; cy <= cy0 + 1; cy++) { var ch = this.chunk(cx, cy); if (this.inIsles((ch.kr || ch).isles, x, y, 0)) return true; }
     }
     return false;
   },
@@ -608,7 +608,7 @@ var World = {
           c.list.length = 0; c.st = 0;
           continue;
         }
-        var hit = d2 < K.wake * K.wake;
+        var hit = d2 < (c.wk || K.wake) * (c.wk || K.wake);
         for (j = 0; j < c.list.length && !hit; j++) hit = c.list[j].dead || c.list[j].hp < c.list[j].maxHp;
         if (hit) this.campWake(c);
       } else if (c.st === 2) {
@@ -621,7 +621,7 @@ var World = {
   campLead: [['brute'], ['brute', 'charger'], ['shellback', 'splitter', 'charger'], ['shellback', 'splitter', 'brute'], ['shellback', 'splitter']],
   leadHp: { brute: 1, charger: 2, shellback: 0.3, splitter: 1.2 },
   campGuard: ['grunt', 'grunt', 'spitter', 'runner', 'spitter', 'charger', 'brute'],
-  campSpawn: function (c) {
+  campSpawn: function (c) { if (c.fb) return Forest.baseSpawn(c);
     var K = this.K.camp, T = c.tier || 0, seed = c.seed || 0, i, e;
     c.list.length = 0;
     var pool = this.campLead[Math.min(T, this.campLead.length - 1)], lead = pool[seed % pool.length];
@@ -647,14 +647,14 @@ var World = {
     for (i = 0; i < c.list.length; i++) { c.list[i].zz = true; c.list[i].camp = c; }
     c.st = c.list.length ? 1 : 0;
   },
-  campWake: function (c) {
+  campWake: function (c) { if (c.fb) return Forest.baseWake(c);
     c.st = 2;
     for (var i = 0; i < c.list.length; i++) c.list[i].zz = false;
     FX.text(c.x, c.y - 44, I18N.t((c.tier || 0) >= 2 ? 'campWake2' : 'campWake'), CFG.col.debuff, 16);
     FX.ring(c.x, c.y, 20, 150, CFG.col.debuff, 0.5, 3);
     Snd.play('aggro');
   },
-  campClear: function (c) {
+  campClear: function (c) { if (c.fb) Forest.bst.clear++;
     var K = this.K.camp, p = Game.player, x = c.x, y = c.y;
     c.st = 3;
     c.list.length = 0;
@@ -665,13 +665,13 @@ var World = {
         if (!this.blocked(tx, ty)) { x = tx; y = ty; break; }
       }
     }
-    c.crates.push({ x: x, y: y, r: 17, hp: 60, dead: false, hit: 0, chest: true, loot: 'chest', tier: c.tier || 0, out: c.out, seed: c.seed, safe: Game.time + K.chestSafe });
+    c.crates.push({ x: x, y: y, r: 17, hp: 60, dead: false, hit: 0, chest: true, loot: 'chest', tier: c.tier || 0, out: c.out, seed: c.seed, safe: Game.time + K.chestSafe, fb: c.fb });
     FX.ring(x, y, 10, 120, CFG.col.ally, 0.6, 4);
     FX.burst(x, y, 16, '#e8d2a0', 180, 0.6, 3);
     FX.text(x, y - 40, I18N.t('campChest'), CFG.col.ally, 16);
     Snd.play('buy');
   },
-  chestOpen: function (c) {
+  chestOpen: function (c) { if (c.fb) return Forest.chest(c);
     var K = this.K.camp, T = c.tier || 0, i;
     c.dead = true;
     for (i = 0; i < this.camps.length; i++) if (this.camps[i].crates.indexOf(c) >= 0) this.camps[i].st = 4;
@@ -790,40 +790,30 @@ var World = {
     return a;
   },
 
-  lagoon: function (px, py) {
-    var KK = Bosses.K.kraken, ring = KK.ring, Rx = ring + 200, K = this.K.arena, s = null, i, pass;
-    var a0 = Math.random() * Math.PI * 2, D = [400, 320, 480];
-    for (pass = 0; pass < 3 && !s; pass++) {
-      for (i = 0; i < 36 && !s; i++) {
-        var ang = a0 + (i % 12) / 12 * Math.PI * 2, d = D[Math.floor(i / 12)];
-        var x = px + Math.cos(ang) * d, y = py + Math.sin(ang) * d;
-        if (pass < 2 ? this.arenaClear(x, y, Rx, pass === 1) : !this.arenaHit(x, y, Rx)) s = { x: x, y: y };
-      }
+  deepSea: function (px, py) {
+    var KK = Bosses.K.kraken, a0 = Math.random() * Math.PI * 2, best = null, bs = -1, i, j;
+    for (i = 0; i < 12; i++) {
+      var g = a0 + i / 12 * Math.PI * 2, x = px + Math.cos(g) * KK.off, y = py + Math.sin(g) * KK.off, s = 1e12;
+      for (j = 0; j < this.arenas.length; j++) s = Math.min(s, U.dist2(x, y, this.arenas[j].x, this.arenas[j].y));
+      if (s > bs) { bs = s; best = { x: x, y: y }; }
     }
-    if (!s) s = { x: px + Math.cos(a0) * D[0], y: py + Math.sin(a0) * D[0] };
-    var r = this.rng(KK.seed, Math.floor(Math.random() * 1e6));
-    var a = { x: s.x, y: s.y, R: ring + 120, Rx: Rx, ring: ring, id: 'kraken', look: 'reef', gateA: Math.atan2(py - s.y, px - s.x), st: 1,
-      t0: Game.time, late: 1, isles: [], walls: [], gate: [], cover: [], boxes: [], props: [], boss: null, rise: KK.reefRise, lagoon: true };
-    var n = Math.round(Math.PI * 2 * ring / K.step), f0 = r() * 6.28, f1 = r() * 6.28;
-    for (i = 0; i < n; i++) {
-      var t = i / n * Math.PI * 2, rr = ring + 40 * (0.6 * Math.sin(t * 3 + f0) + 0.4 * Math.sin(t * 5 + f1));
-      var bs = K.blk[0] + r() * (K.blk[1] - K.blk[0]), bx = s.x + Math.cos(t) * rr, by = s.y + Math.sin(t) * rr;
-      a.gate.push({ x: bx - bs / 2, y: by - bs / 2, w: bs, h: bs, kind: 'gate', look: 'reef', up: 0, ang: t });
-    }
+    var a = { x: best.x, y: best.y, R: KK.flow[1], Rx: KK.sweep, ring: KK.ring, id: 'kraken', look: 'open', open: true, gateA: 0, st: 1,
+      t0: Game.time, late: 1, isles: [], walls: [], gate: [], cover: [], boxes: [], props: [], boss: null };
     this.arenas.push(a);
-    this.shut = a;
-    for (var key in this.chunks) {
-      var kk = key.split(':');
-      this.arenaStrip(this.chunks[key], +kk[0], +kk[1]);
-    }
+    Bosses.krFlood(a);
     return a;
   },
-  arenaHit: function (x, y, Rx) {
-    for (var i = 0; i < this.arenas.length; i++) {
-      var o = this.arenas[i], rr = Rx + o.Rx + 60;
-      if (U.dist2(x, y, o.x, o.y) < rr * rr) return true;
-    }
-    return false;
+  sinkT: 1.5,
+  sinkK: function (t0, up) {
+    var f = U.clamp((Game.time - t0) / this.sinkT, 0, 1);
+    f = f * f * (3 - 2 * f);
+    return up ? f : 1 - f;
+  },
+  riseK: function (q) {
+    if (q.kt === undefined) return 1;
+    var k = this.sinkK(q.kt, true);
+    if (k >= 1) delete q.kt;
+    return k;
   },
 
   gridIsles: function (a, A) {
@@ -978,7 +968,7 @@ var World = {
     var b = this.block, ox = cx * b, oy = cy * b, i, j;
     for (i = 0; i < this.arenas.length; i++) {
       var a = this.arenas[i], R = a.Rx;
-      if (a.x + R < ox || a.x - R > ox + b || a.y + R < oy || a.y - R > oy + b) continue;
+      if (a.x + R < ox || a.x - R > ox + b || a.y + R < oy || a.y - R > oy + b) continue; if (a.open) { Bosses.krUnder(c); continue; }
       for (j = c.walls.length - 1; j >= 0; j--) {
         var w = c.walls[j], qx = U.clamp(a.x, w.x, w.x + w.w), qy = U.clamp(a.y, w.y, w.y + w.h);
         if (U.dist2(qx, qy, a.x, a.y) < R * R) c.walls.splice(j, 1);
@@ -1011,13 +1001,13 @@ var World = {
   arenaAt: function (x, y, pad) {
     for (var i = 0; i < this.arenas.length; i++) {
       var a = this.arenas[i], rr = a.Rx + pad;
-      if (U.dist2(x, y, a.x, a.y) < rr * rr && this.inIsles(a.isles, x, y, pad)) return a;
+      if (U.dist2(x, y, a.x, a.y) < rr * rr && this.inIsles((a.kr || a).isles, x, y, pad)) return a;
     }
     return null;
   },
   outside: function (pt) {
     var a = this.shut;
-    if (!a) return pt;
+    if (!a) return Bosses.krE ? Bosses.krIn(pt) : pt;
     var dx = pt.x - a.x, dy = pt.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, R = a.ring + 160;
     if (d < R) { pt.x = a.x + dx / d * R; pt.y = a.y + dy / d * R; }
     return pt;
@@ -1035,7 +1025,7 @@ var World = {
     this.falling.push(w);
     FX.burst(w.x + w.w / 2, w.y + w.h / 2, 12, '#c9b08a', 200, 0.8, 6);
   },
-  arenaBreak: function (a) {
+  arenaBreak: function (a) { if (a.open) return Bosses.krDry(a);
     var K = this.K.arena, i, step = Math.PI * 2 / K.pass, hw = K.passW / 2 * K.step / a.ring;
     a.st = 2;
     if (this.shut === a) this.shut = null;
@@ -1053,7 +1043,7 @@ var World = {
   refresh: function (x, y, radius) {
     this.near.length = 0;
     this.crates.length = 0;
-    this.isles.length = 0;
+    this.isles.length = 0; this.pools.length = 0; if (this.forest) this.bridges.length = 0;
     this.isleSets.length = 0;
     this.camps.length = 0;
     this.lights.length = 0;
@@ -1065,13 +1055,13 @@ var World = {
         var c = this.chunk(cx, cy);
         for (var i = 0; i < c.walls.length; i++) this.near.push(c.walls[i]);
         for (var j = 0; j < c.crates.length; j++) if (!c.crates[j].dead) this.crates.push(c.crates[j]);
-        for (var q = 0; q < c.isles.length; q++) this.isles.push(c.isles[q]);
+        for (var q = 0; q < c.isles.length; q++) this.isles.push(c.isles[q]); if (c.pools) for (var pq = 0; pq < c.pools.length; pq++) this.pools.push(c.pools[pq]); if (c.bridges) for (pq = 0; pq < c.bridges.length; pq++) this.bridges.push(c.bridges[pq]);
         if (c.isles.length) this.isleSets.push(c.isles);
         if (c.camp) this.camps.push(c.camp);
         if (c.post) for (var li = 0; li < c.post.lights.length; li++) this.lights.push(c.post.lights[li]);
       }
     }
-    if (this.arenas.length) this.arenaNear(x, y, radius);
+    if (this.arenas.length) this.arenaNear(x, y, radius); if (this.forest && (Forest.logs.length || Forest.wrecks.length || Forest.tp || Forest.hy || Forest.moSolid())) Forest.nearLogs();
     if (this.nChunks > 220) {
       var keys = Object.keys(this.chunks);
       for (var k = 0; k < keys.length; k++) {
@@ -1131,7 +1121,7 @@ var World = {
   blockingWall: function (o, pad) {
     pad = pad || 6;
     for (var i = 0; i < this.near.length; i++) {
-      var w = this.near[i];
+      var w = this.near[i]; if (w.rw) { if (Forest.barkGap(o, w) < pad) return w; continue; }
       var cx = U.clamp(o.x, w.x, w.x + w.w);
       var cy = U.clamp(o.y, w.y, w.y + w.h);
       var dx = o.x - cx, dy = o.y - cy;
@@ -1143,7 +1133,7 @@ var World = {
   resolve: function (o) {
     var rr = o.r + 1;
     for (var i = 0; i < this.near.length; i++) {
-      var w = this.near[i];
+      var w = this.near[i]; if (w.rw) { Forest.pushBark(o, w); continue; }
       if (o.x + rr < w.x || o.x - rr > w.x + w.w || o.y + rr < w.y || o.y - rr > w.y + w.h) continue;
       var cx = U.clamp(o.x, w.x, w.x + w.w);
       var cy = U.clamp(o.y, w.y, w.y + w.h);
@@ -1271,20 +1261,36 @@ var World = {
     rod: ['#5f5c56', '#e8c22a', '#16161a']
   },
 
+  tideK: function () {
+    var q = this.tide, k = q ? this.sinkK(q.t0, q.up) : 1;
+    if (q && q.up && k >= 1) this.tide = null;
+    return k;
+  },
+
   draw: function (ctx) {
-    var i;
+    var i; if (this.forest) Forest.drawWater(ctx); if (this.forest && this.camps.length) Forest.drawBases(ctx);
     for (i = 0; i < this.isles.length; i++) {
       var q = this.isles[i];
       ctx.fillStyle = '#b8a070';
-      ctx.beginPath(); ctx.arc(q.x, q.y, q.r + 10, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(q.x, q.y, (q.r + 10) * this.riseK(q), 0, Math.PI * 2); ctx.fill();
     }
     for (i = 0; i < this.isles.length; i++) {
       q = this.isles[i];
       ctx.fillStyle = '#e2cf9c';
-      ctx.beginPath(); ctx.arc(q.x, q.y, q.r - 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(0, q.r * this.riseK(q) - 4), 0, Math.PI * 2); ctx.fill();
     }
+    for (i = 0; i < this.sunk.length; i++) {
+      var sk = this.sinkK(this.sunk[i].t0), ss = this.sunk[i].s, sj;
+      for (sj = 0; sj < ss.length; sj++) {
+        ctx.globalAlpha = 0.5 * sk; ctx.fillStyle = '#e8fbff';
+        ctx.beginPath(); ctx.arc(ss[sj].x, ss[sj].y, ss[sj].r * sk + 16, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = '#b8a070';
+      for (sj = 0; sj < ss.length; sj++) { ctx.beginPath(); ctx.arc(ss[sj].x, ss[sj].y, ss[sj].r * sk, 0, Math.PI * 2); ctx.fill(); }
+    }
+    if (Bosses.krE && Bosses.krE.arena) Bosses.krFlow2d(ctx, Bosses.krE.arena);
     for (i = 0; i < this.near.length; i++) {
-      var w = this.near[i], pc = this.postCol[w.kind];
+      var w = this.near[i], pc = this.postCol[w.kind]; if (w.rw) { Forest.drawBark(ctx, w, pc); continue; } if (w.kind === 'tproot') continue;
       ctx.fillStyle = 'rgba(0,0,0,.45)';
       ctx.fillRect(w.x + 6, w.y + 8, w.w, w.h);
       ctx.fillStyle = pc ? pc[0] : '#26404b';
@@ -1306,7 +1312,7 @@ var World = {
         ctx.beginPath(); ctx.arc(rcx, rcy - 6, 4, 0, Math.PI * 2); ctx.fill();
       }
     }
-    var tm = Game.time || 0;
+    var tm = Game.time || 0; if (this.forest && this.camps.length) Forest.drawBaseLights(ctx);
     for (i = 0; i < this.lights.length; i++) {
       var l = this.lights[i];
       if (l.k === 'mast') {
@@ -1336,7 +1342,7 @@ var World = {
         continue;
       }
       var med = c.loot === 'heal';
-      if (c.chest) GlowCache.draw(ctx, 'rgba(255,210,125,.5)', c.x, c.y, c.r * 2.8, 0.6 + 0.4 * Math.sin(Game.time * 5));
+      if (c.chest) GlowCache.draw(ctx, c.fb === 2 ? 'rgba(95,240,224,.5)' : 'rgba(255,210,125,.5)', c.x, c.y, c.r * 2.8, 0.6 + 0.4 * Math.sin(Game.time * 5));
       if (med) GlowCache.draw(ctx, 'rgba(126,224,138,.45)', c.x, c.y, c.r * 2.6, 0.55 + 0.45 * Math.sin(Game.time * 5));
       ctx.save();
       ctx.translate(c.x, c.y);

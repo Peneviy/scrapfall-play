@@ -14,6 +14,7 @@ var Snd = {
   adMuted: false,
   pfMuted: false,
   bgMuted: false,
+  apiMuted: false,
   strings: {},
 
   init: function () {
@@ -81,6 +82,7 @@ var Snd = {
 
   iosSession: function () {
     var self = this;
+    if (CFG.platform === 'yandex') return;
     try {
       if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
     } catch (e) { this.sesErr = String((e && e.name) || e).slice(0, 40); }
@@ -204,8 +206,13 @@ var Snd = {
     }
   },
 
+  apiMute: function (m) {
+    this.apiMuted = !!m;
+    this.applyMute();
+  },
+
   applyMute: function () {
-    var m = this.adMuted || this.pfMuted || this.bgMuted;
+    var m = this.adMuted || this.pfMuted || this.bgMuted || this.apiMuted;
     this.muted = m;
     if (!this.ctx) return;
     this.master.gain.value = m ? 0 : this.outGain * this.vol;
@@ -1040,9 +1047,9 @@ var Snd = {
         this.burst({ t: now + 0.04, type: 'bandpass', f0: 1600, q: 1.5, dur: 0.08, vol: 0.06 });
         break;
       case 'sonar':
-        this.osc({ type: 'sine', f0: 1480 * r, f1: 1400, dur: 0.55, vol: 0.13, glide: 0.5, verb: 0.6 });
-        this.osc({ type: 'sine', f0: 2960 * r, dur: 0.12, vol: 0.03 });
-        this.osc({ t: now + 0.28, type: 'sine', f0: 1480 * r, f1: 1420, dur: 0.4, vol: 0.04, verb: 0.6 });
+        this.osc({ type: 'sine', f0: 1480 * r, f1: 1400, dur: 0.55, vol: 0.065, glide: 0.5, verb: 0.6 });
+        this.osc({ type: 'sine', f0: 2960 * r, dur: 0.12, vol: 0.015 });
+        this.osc({ t: now + 0.28, type: 'sine', f0: 1480 * r, f1: 1420, dur: 0.4, vol: 0.02, verb: 0.6 });
         break;
       case 'gulp':
         this.osc({ type: 'sine', f0: 180 * r, f1: 55, dur: 0.35, vol: 0.3, glide: 0.3 });
@@ -1370,6 +1377,7 @@ var Snd = {
   krE: null,
   sc: null,
   scK: 0,
+  scB: 0,
   E1: 41.2,
   mb: null,
   pc: null,
@@ -1474,6 +1482,7 @@ var Snd = {
   musicRun: function () {
     var now = this.ctx.currentTime;
     if (!this.mb) this.musBuild();
+    if (typeof Score !== 'undefined' && Score.boss) Score.boss.run(this, now);
     if (now >= this.tickT) {
       if (typeof Score !== 'undefined') Score.tick(this, now);
       this.ambTick(now);
@@ -2456,7 +2465,7 @@ var Snd = {
   },
 
   ambTick: function (now) {
-    var mb = this.mb, p = this.pc, M = this.mus, sc = this.scK > 0, on = this.musicOn;
+    var mb = this.mb, p = this.pc, M = this.mus, sc = this.scK > 0 || this.scB > 0, on = this.musicOn;
     var dt = Math.min(1, Math.max(0, now - this.tickLast));
     this.tickLast = now;
     var L = this.layer = this.wantLayer();
@@ -2464,7 +2473,7 @@ var Snd = {
     this.hot = this.wantHot();
     var wet = this.wet = this.wantWet(), wk = wet ? M.stormDark : 0;
     this.krK = wet === 2 ? this.wantKrK() : 0;
-    var boss = L === 3 && on;
+    var boss = L === 3 && on && !this.scB;
     if (boss !== this.drumOn) {
       this.drumOn = boss;
       if (boss && this.drumLv <= 0) { this.step16 = 0; this.nextT = now + 0.1; }
@@ -3099,7 +3108,7 @@ if (typeof window !== 'undefined' && window.CFG && CFG.platform === 'local' &&
 (function () {
   if (typeof Snd === 'undefined') return;
   Snd.gaps.bite = 0.08; Snd.gaps.domino = 0.07; Snd.gaps.overflow = 0.35;
-  Snd.gaps.kaboom = 0.18;
+  Snd.gaps.kaboom = 0.18; Snd.gaps.kotel = 0.22;
   Snd.gaps.gaff = 0.3; Snd.gaps.gaffSlam = 0.12;
   Snd.gaps.anchor = 0.4; Snd.gaps.anchorHit = 0.1; Snd.gaps.anchorDrop = 0.3;
   Snd.gaps.tire = 0.3; Snd.gaps.tireHit = 0.09; Snd.gaps.tireOff = 0.12;
@@ -3128,6 +3137,11 @@ if (typeof window !== 'undefined' && window.CFG && CFG.platform === 'local' &&
         this.burst({ brown: true, type: 'lowpass', f0: 1300 * r, f1: 200, dur: 0.12, vol: 0.22 });
         this.burst({ type: 'bandpass', f0: 2600 * r, q: 2, dur: 0.03, vol: 0.05 });
         this.osc({ type: 'sine', f0: 130 * r, f1: 50, dur: 0.1, vol: 0.12 });
+        return;
+      case 'kotel':
+        this.burst({ brown: true, type: 'lowpass', f0: 900 * r, f1: 180, dur: 0.12, vol: 0.2 });
+        this.osc({ type: 'triangle', f0: 240 * r, f1: 150, dur: 0.12, vol: 0.05 });
+        this.burst({ t: now + 0.03, type: 'highpass', f0: 3200, f1: 5200, dur: 0.38, vol: 0.05 });
         return;
       case 'gaff':
         this.burst({ type: 'bandpass', f0: 1400, f1: 4200, q: 3, dur: 0.16, vol: 0.1 });

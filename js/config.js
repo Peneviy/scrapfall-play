@@ -1,8 +1,9 @@
 var CFG = {
-  version: '3.34',
+  version: '3.50',
   platform: 'pikabu',
   debug: false,
   xmas: true,
+  fest: true,
   metrics: { url: 'https://scrapfall-metrics.peneviy.workers.dev/e', dev: '' },
 
   view: { targetH: 760, targetW: 560, minScale: 0.42, maxScale: 1.35, camLerp: 6, zoomMin: 0.7, zoomMax: 1.2, touchK: 0.86 },
@@ -54,7 +55,8 @@ var CFG = {
       nom: { crusher: 45, driller: 45, sapper: 38, weaver: 60, frostmaw: 60, lancer: 60, warden: 64, hive: 83, titan: 138, phantom: 114,
              flagship: 50, crane: 45, leviathan: 45, beacon: 60, murena: 75,
              cachalot: 60, hermit: 82, squall: 68, tanker: 138, stormer: 114,
-             kraken: 100 },
+             kraken: 100,
+             barricade: 44, altitude: 52, sluice: 52, convoy: 72, teleport: 66, hybrid: 90 },
       solo: { crane: 3 } },
     took: { scrap: { crusher: 0.99, driller: 0.85, sapper: 0.7, weaver: 1.05, frostmaw: 1, lancer: 0.85, hive: 1.3, warden: 0.92, phantom: 0.83 },
             sea: { flagship: 0.83, hive: 1.6, warden: 1.3 } },
@@ -77,8 +79,8 @@ var CFG = {
     hot: { hp: 1.5, dmg: 1.25 },
     chaos: { ring: 30, elites: 3, every: 12, hp: 0.1, dmg: 0.04 } },
 
-  r2: { xp: 20000, gap: 20, kush: [10, 20, 30], slot: [5, 15, 25], white: 30, dubl: 5, vysl: 2,
-    kip: { r: 900, inv: 3, haste: 10 }, klad: { loot: 0.15, score: 2000 }, armorCap: 0.5, gcdMin: 0.5 },
+  r2: { xp: 20000, xpK: 0.012, gap: 20, gapK: 0.012, kush: [10, 20, 30], slot: [5, 15, 25], white: 30, dubl: 5, vysl: 2,
+    kip: { r: 900, inv: 3, haste: 10 }, klad: { loot: 0.15, score: 0.1 }, armorCap: 0.5, gcdMin: 0.5 },
 
   nakal: {
     max: 2, coin: 0.2, startLevel: 0, hp: 0.12, at: { phase: 1, elite: 2 },
@@ -96,9 +98,14 @@ var CFG = {
           ban: ['swarm', 'shellback', 'splitter'], w: { grunt: 0.3, runner: 0.5 }, cnt: 0.67,
           sea: { hp: 1.35, dmg: 1.35, loot: 1.55 },
           add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 },
-          bosses: { 0: 'flagship', 1: 'crane', 2: 'leviathan', 3: 'beacon', 4: 'murena', 5: 'cachalot', 6: 'hermit', 7: 'squall', 8: 'tanker', 9: 'stormer' } } }
+          bosses: { 0: 'flagship', 1: 'crane', 2: 'leviathan', 3: 'beacon', 4: 'murena', 5: 'cachalot', 6: 'hermit', 7: 'squall', 8: 'tanker', 9: 'stormer' } } },
+      { id: 'forest', theme: 'forest', need: 'sea', hp: 1.5, dmg: 1.4, coin: 1.5, score: 1.5,
+        sp: { from: 0.6, fromBoss: 1, plateau: 1.5, opening: { grunt: 3, runner: 3, spitter: 2, patrol: 1 },
+          ban: ['swarm', 'splitter'], w: { grunt: 0.4, runner: 0.5 }, cnt: 0.6,
+          add: { probe: 1.2, patrol: 2, bunker: 0.9, howitzer: 0.9, recon: 1.2, barrier: 0.7, amphibian: 1.2, pontoon: 0.8, courier: 0.9, spotter: 0.6, bayonet: 0.8, airdrop: 0.5 },
+          bosses: { 0: 'barricade', 1: 'altitude', 2: 'sluice', 3: 'convoy', 4: 'teleport' } } }
     ],
-    soon: 5
+    soon: ['canyon', 'arena']
   },
 
   shop: {

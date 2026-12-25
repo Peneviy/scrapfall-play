@@ -7,8 +7,11 @@ Sam Gossner, Simon Dalzell (Ivy Audio), CC0 1.0 - see CREDITS.txt. Stretched
 and shifted in pitch with rubberband, level evened.
 Felt piano (pn), celesta (ce), glockenspiel (gl), sleigh bells (sb) and the
 distant pipe (pb): synthesized from partials in tools/score-kit.py, no
-recordings used. Nothing was downloaded for this file.
+recordings used.
+Harp (ha, 8 notes, B1-A4), 2026-12-25: live recordings of VSCO 2 CE (CC0 1.0),
+Strings/Harp/KSHarp_{B1,F2,A2,E3,G3,B3,F4,A4}_mf.wav, tuned by resampling, pluck
+softened (tools/score-live.py) - see CREDITS.txt.
 
-Built by: python -I tools/score-kit.py newyear <work folder>
+Built by: python -I tools/score-kit-forest.py newyear <work folder>
 (notes to build - tools/kit-newyear.json). Mono, 32000 Hz, MP3 VBR
-(LAME -q:a 5): 134.8 s, 582 KB.
+(LAME -q:a 5): 155.2 s, 672 KB.

@@ -3,74 +3,93 @@ var Trophy = {
   col: '#d77bff',
   list: [
     { id: 'tr_crusher', boss: 'crusher', ic: '✹',
-      ru: { n: 'ЗАЛП', d: 'Раз в 8 секунд от машины расходится кольцо из 12 твоих пуль' },
-      en: { n: 'SALVO', d: 'Every 8 seconds a ring of 12 of your bullets' } },
+      ru: { n: 'ЗАЛП', d: 'От машины во все стороны расходится кольцо её пуль' },
+      en: { n: 'SALVO', d: 'A ring of the car\'s bullets spreads in all directions' } },
     { id: 'tr_driller', boss: 'driller', ic: '➤',
-      ru: { n: 'БУР', d: 'Бур на носу сверлит всех, в кого упираешься. По буру урон не проходит, по корпусу проходит' },
-      en: { n: 'DRILL', d: 'A drill on your nose grinds down everyone you push into. Hits on the drill do nothing, hits on the hull still hurt' } },
+      ru: { n: 'БУР', d: 'Бур на носу ранит врагов, в которых упёрлась машина. Удары в бур её не ранят' },
+      en: { n: 'DRILL', d: 'A drill on the nose damages enemies the car pushes into. Hits on the drill do not hurt the car' } },
     { id: 'tr_sapper', boss: 'sapper', ic: '⊛',
-      ru: { n: 'МИНЁР', d: 'Раз в 4 секунды за кормой остаётся мина. Взрывается, когда враг рядом' },
-      en: { n: 'MINER', d: 'Every 4 seconds a mine drops behind you and blows when an enemy comes close' } },
+      ru: { n: 'МИНЁР', d: 'Машина оставляет за кормой мину. Враг подъехал - мина взрывается и ранит всех вокруг' },
+      en: { n: 'MINER', d: 'The car drops a mine behind. When an enemy comes close, it explodes and damages everyone around' } },
     { id: 'tr_weaver', boss: 'weaver', ic: '⋈',
-      ru: { n: 'ОПОРЫ', d: 'Раз в 15 секунд по бокам появляются две опоры, нить между ними режет врагов' },
-      en: { n: 'PYLONS', d: 'Every 15 seconds two pylons appear at your sides, the thread between them cuts enemies' } },
+      ru: { n: 'ОПОРЫ', d: 'По бокам машины встают две опоры, нить между ними ранит врагов' },
+      en: { n: 'PYLONS', d: 'Two pylons rise at the car\'s sides, the thread between them damages enemies' } },
     { id: 'tr_frostmaw', boss: 'frostmaw', ic: '✻',
-      ru: { n: 'СТУЖА', d: 'Раз в 7 секунд волна холода замораживает врагов вокруг на секунду, а крупных тормозит' },
-      en: { n: 'CHILL', d: 'Every 7 seconds a cold wave freezes enemies around you for a second and slows the big ones' } },
+      ru: { n: 'СТУЖА', d: 'От машины идёт волна холода: ранит и замораживает врагов вокруг, крупных только замедляет' },
+      en: { n: 'CHILL', d: 'A wave of cold spreads from the car: it damages and freezes enemies around, big ones are only slowed' } },
     { id: 'tr_lancer', boss: 'lancer', ic: '↟',
-      ru: { n: 'КОПЬЁ', d: 'Раз в 6 секунд в самого толстого врага летит копьё и втыкается стеной' },
-      en: { n: 'SPEAR', d: 'Every 6 seconds a spear at the toughest enemy, it sticks in as a wall' } },
+      ru: { n: 'КОПЬЁ', d: 'Копьё летит в самого крепкого врага, ранит всех на пути и встаёт стеной, она не пускает врагов' },
+      en: { n: 'SPEAR', d: 'A spear flies at the toughest enemy, damages everyone in its path and stands as a wall that blocks enemies' } },
     { id: 'tr_warden', boss: 'warden', ic: '⊹',
-      ru: { n: 'ЛУЧ', d: 'Вокруг машины медленно крутится короткий луч' },
-      en: { n: 'BEAM', d: 'A short beam slowly sweeps around you' } },
+      ru: { n: 'ЛУЧ', d: 'Вокруг машины медленно крутится луч и ранит врагов' },
+      en: { n: 'BEAM', d: 'A beam slowly sweeps around the car and damages enemies' } },
     { id: 'tr_hive', boss: 'hive', ic: '⁂',
-      ru: { n: 'РОЙ', d: '6 дронов-ос летают за тобой и жалят ближайших врагов' },
-      en: { n: 'SWARM', d: '6 wasp drones follow you and sting nearby enemies' } },
+      ru: { n: 'РОЙ', d: 'Дроны-осы летают за машиной и жалят ближайших врагов' },
+      en: { n: 'SWARM', d: 'Wasp drones follow the car and sting the nearest enemies' } },
     { id: 'tr_titan', boss: 'titan', ic: '◉',
-      ru: { n: 'УДАР', d: 'Каждый 3-й рывок кончается ударной волной' },
-      en: { n: 'SLAM', d: 'Every 3rd dash ends in a shockwave' } },
+      ru: { n: 'УДАР', d: 'Каждый 3-й рывок кончается ударной волной, она ранит и отбрасывает врагов вокруг' },
+      en: { n: 'SLAM', d: 'Every 3rd dash ends with a shockwave that damages and knocks back enemies around' } },
     { id: 'tr_phantom', boss: 'phantom', ic: '◐',
-      ru: { n: 'ТЕНЬ', d: 'Рывок становится длиннее, в конце выпускает веер пуль и даёт миг неуязвимости' },
-      en: { n: 'SHADOW', d: 'Your dash goes farther, ends with a fan of bullets and grants a moment of invulnerability' } },
+      ru: { n: 'ТЕНЬ', d: 'Рывок длиннее. В конце машина выпускает веер пуль и на миг становится неуязвимой' },
+      en: { n: 'SHADOW', d: 'The dash is longer. At its end the car fires a fan of bullets and is invulnerable for a moment' } },
     { id: 'tr_crane', boss: 'crane', ic: '▣',
-      ru: { n: 'ГРУЗ', d: 'Раз в 7 секунд на самого крепкого врага рядом падает контейнер' },
-      en: { n: 'CARGO', d: 'Every 7 seconds a container drops on the toughest enemy nearby' } },
+      ru: { n: 'ГРУЗ', d: 'На самого крепкого врага рядом падает контейнер, ранит и отбрасывает всех вокруг' },
+      en: { n: 'CARGO', d: 'A container drops on the toughest enemy nearby, damages and knocks back everyone around' } },
     { id: 'tr_beacon', boss: 'beacon', ic: '✦',
-      ru: { n: 'СТОРОЖ', d: 'Раз в 12 секунд рядом встаёт столб-прожектор и 8 секунд крутит цепи по врагам' },
-      en: { n: 'WATCHMAN', d: 'Every 12 seconds a searchlight post stands next to you and swings its chains at enemies for 8 seconds' } },
+      ru: { n: 'СТОРОЖ', d: 'Рядом с машиной встаёт столб-прожектор и крутит цепи, они ранят врагов вокруг' },
+      en: { n: 'WATCHMAN', d: 'A searchlight post rises by the car and spins chains that damage enemies around' } },
     { id: 'tr_flagship', boss: 'flagship', ic: '✷',
-      ru: { n: 'КАНОНАДА', d: 'Раз в 7 секунд 6 ядер по одному летят в случайных врагов рядом и взрываются' },
-      en: { n: 'CANNONADE', d: 'Every 7 seconds 6 cannonballs fly one by one at random enemies nearby and burst' } },
+      ru: { n: 'КАНОНАДА', d: 'Машина бьёт ядрами по случайным врагам рядом, ядро взрывается и ранит всех вокруг' },
+      en: { n: 'CANNONADE', d: 'The car fires cannonballs at random enemies nearby, each explodes and damages everyone around' } },
     { id: 'tr_leviathan', boss: 'leviathan', ic: '⇑',
-      ru: { n: 'ПУЧИНА', d: 'Раз в 8 секунд там, где врагов гуще всего, снизу бьёт столб: урон и оглушение' },
-      en: { n: 'ABYSS', d: 'Every 8 seconds a column bursts up where enemies are thickest: damage and stun' } },
+      ru: { n: 'ПУЧИНА', d: 'Под гущей врагов бьёт столб воды: ранит всех, мелочь глушит, крупных замедляет' },
+      en: { n: 'ABYSS', d: 'A column of water erupts under the thick of enemies: damages everyone, stuns small ones, slows big ones' } },
     { id: 'tr_murena', boss: 'murena', ic: '§',
-      ru: { n: 'УГОРЬ', d: 'Железный угорь плывёт рядом, бросается на ближайших врагов и кусает всех на пути туда и обратно' },
-      en: { n: 'EEL', d: 'An iron eel swims next to you, lunges at nearby enemies and bites everyone on its way there and back' } },
+      ru: { n: 'УГОРЬ', d: 'Железный угорь плывёт рядом с машиной, бросается на ближайшего врага и кусает всех на пути' },
+      en: { n: 'EEL', d: 'An iron eel swims by the car, lunges at the nearest enemy and bites everyone on its way' } },
     { id: 'tr_cachalot', boss: 'cachalot', ic: '◎',
-      ru: { n: 'СОНАР', d: 'Раз в 6 секунд от машины расходится волна сонара: кого она прошла, тот помечен, по меченым урон +30% на 2 секунды' },
-      en: { n: 'SONAR', d: 'Every 6 seconds a sonar wave spreads from your car: enemies it passes are marked and take +30% damage for 2 seconds' } },
+      ru: { n: 'СОНАР', d: 'От машины расходится волна сонара и метит врагов. Меченый враг получает больше урона' },
+      en: { n: 'SONAR', d: 'A sonar wave spreads from the car and marks enemies. A marked enemy takes more damage' } },
     { id: 'tr_hermit', boss: 'hermit', ic: '◈',
-      ru: { n: 'ПАНЦИРЬ', d: 'Раз в 20 секунд на машине нарастает панцирь: берёт один удар целиком и разлетается осколками по врагам рядом' },
-      en: { n: 'SHELL', d: 'Every 20 seconds a shell grows on your car: it takes one hit in full and bursts into shards that hit nearby enemies' } },
+      ru: { n: 'ПАНЦИРЬ', d: 'Панцирь берёт на себя один удар по машине и разлетается осколками, они ранят врагов рядом. Потом нарастает снова' },
+      en: { n: 'SHELL', d: 'A shell takes one hit for the car and bursts into shards that damage enemies nearby. Then it grows back' } },
     { id: 'tr_squall', boss: 'squall', ic: '⇶',
-      ru: { n: 'ПОПУТНЫЙ', d: 'Попутный ветер: на воде твои пули летят на 25% дальше и быстрее' },
-      en: { n: 'TAILWIND', d: 'A tailwind: on water your bullets fly 25% farther and faster' } },
+      ru: { n: 'ПОПУТНЫЙ', d: 'Пока машина на воде, её пули летят дальше и быстрее' },
+      en: { n: 'TAILWIND', d: 'While the car is on water, its bullets fly farther and faster' } },
     { id: 'tr_tanker', boss: 'tanker', ic: '♨',
-      ru: { n: 'ФАКЕЛ', d: 'Машина оставляет за собой горючий след на 2 секунды: твои взрывы его поджигают, огонь бежит по следу и жжёт врагов' },
-      en: { n: 'FLARE', d: 'Your car leaves a flammable trail that lasts 2 seconds: your explosions ignite it, and the fire runs along the trail burning enemies' } },
+      ru: { n: 'ФАКЕЛ', d: 'Машина оставляет горючий след. Её взрывы поджигают его, огонь бежит по следу и жжёт врагов' },
+      en: { n: 'FLARE', d: 'The car leaves a trail of fuel. Its explosions ignite it, the fire runs along the trail and burns enemies' } },
     { id: 'tr_stormer', boss: 'stormer', ic: '⚡',
-      ru: { n: 'ГРОМООТВОД', d: 'Постой на месте секунду - машина заряжается и раз в 3 секунды бьёт разрядом всех врагов вокруг' },
-      en: { n: 'LIGHTNING ROD', d: 'Stand still for a second - your car charges up and every 3 seconds zaps all enemies around it' } },
+      ru: { n: 'ГРОМООТВОД', d: 'Машина постояла секунду на месте - она заряжена и бьёт разрядом всех врагов вокруг, пока не тронется' },
+      en: { n: 'LIGHTNING ROD', d: 'After a second of standing still the car charges up and zaps all enemies around until it moves' } },
     { id: 'tr_kraken', boss: 'kraken', ic: '∿',
-      ru: { n: 'ЩУПАЛЬЦЕ', d: 'Раз в 10 секунд рядом с машиной встаёт твоё щупальце и 5 секунд хлещет врагов вокруг' },
-      en: { n: 'TENTACLE', d: 'Every 10 seconds your own tentacle rises next to the car and lashes nearby enemies for 5 seconds' } },
+      ru: { n: 'ЩУПАЛЬЦЕ', d: 'Рядом с машиной встаёт щупальце и хлещет врагов вокруг: ранит и отбрасывает' },
+      en: { n: 'TENTACLE', d: 'A tentacle rises by the car and lashes enemies around: damages and knocks them back' } },
     { id: 'tr_queen', boss: 'queen', ic: '⛆',
-      ru: { n: 'ЛОМОПАД', d: 'Раз в 9 секунд на самую густую толпу рядом сыплется лом: пять кусков, каждый бьёт по площади' },
-      en: { n: 'SCRAPFALL', d: 'Every 9 seconds scrap rains down on the thickest crowd nearby: five chunks, each one hits an area' } }
+      ru: { n: 'ЛОМОПАД', d: 'На самую густую толпу рядом сыплются куски лома, каждый ранит и отбрасывает всех под ним' },
+      en: { n: 'SCRAPFALL', d: 'Chunks of scrap rain on the thickest crowd nearby, each damages and knocks back everyone under it' } },
+    { id: 'tr_barricade', boss: 'barricade', ic: '⊟',
+      ru: { n: 'ШЛАГБАУМ', d: 'На самую густую толпу рядом падает ствол, ранит и отбрасывает всех на полосе' },
+      en: { n: 'CHECKPOINT', d: 'A tree trunk falls on the thickest crowd nearby, damages and knocks back everyone in the strip' } },
+    { id: 'tr_altitude', boss: 'altitude', ic: 'ψ',
+      ru: { n: 'ТРИАДА', d: 'Каждый 6-й выстрел второй пушки бросает перья в разных врагов, сначала в летящих' },
+      en: { n: 'TRIAD', d: 'Every 6th shot of the second gun throws feathers at different enemies, flyers first' } },
+    { id: 'tr_sluice', boss: 'sluice', ic: '≈',
+      ru: { n: 'НАТИСК', d: 'Рывок пускает волну, она наносит урон и откидывает всех врагов на пути' },
+      en: { n: 'SURGE', d: 'The dash sends out a wave that deals damage and throws back all enemies in its path' } },
+    { id: 'tr_convoy', boss: 'convoy', ic: '⊞',
+      ru: { n: 'ЭШЕЛОН', d: 'За машиной едет вагон и пускает дорожку ракет по самой густой толпе: ракеты ранят и отбрасывают врагов' },
+      en: { n: 'ECHELON', d: 'A wagon follows the car and fires a track of rockets at the thickest crowd: they damage and knock back enemies' } },
+    { id: 'tr_teleport', boss: 'teleport', ic: '∞',
+      ru: { n: 'ПАРАДОКС', d: 'Рывок оставляет на старте ворота. Враг, который в них влетел, получает урон и вылетает далеко от машины' },
+      en: { n: 'PARADOX', d: 'The dash leaves a gate where it started. An enemy that runs into it takes damage and comes out far from the car' } },
+    { id: 'tr_hybrid', boss: 'hybrid', ic: '♣',
+      ru: { n: 'ПРИМАНКА', d: 'Рядом с толпой вырастает дерево с маячком: враги бьют его, а не машину' },
+      en: { n: 'DECOY', d: 'A tree with a beacon grows next to a crowd: enemies attack it instead of the car' } }
   ],
 
   N: {
+    decoy: { cd: 20, first: 6, life: 5, range: 480, near: 170, min: 3, off: 70, pull: 440, r: 26 },
     salvo: { cd: 8, n: 12, pow: 1 },
     drill: { dmg: 70, tick: 0.2, len: 40, w: 17, knock: 10, boss: 0.5 },
     mine: { cd: 4, arm: 0.5, life: 8, trig: 46, r: 105, dmg: 80, cap: 6 },
@@ -92,7 +111,12 @@ var Trophy = {
     torch: { every: 0.12, step: 18, r: 22, life: 2, burn: 1.5, dmg: 16, max: 20 },
     rod: { still: 1, cd: 3, r: 150, dmg: 80, v: 30 },
     tent: { cd: 10, life: 5, off: 80, len: 240, w: 46, rise: 0.4, tell: 0.35, gap: 0.5, dmg: 90, boss: 0.6, knock: 24, first: 3 },
-    rain: { cd: 9, first: 2.5, n: 5, range: 430, cand: 22, tell: 0.7, step: 0.12, r: 85, dmg: 85, knock: 24, lie: 0.7 }
+    rain: { cd: 9, first: 2.5, n: 5, range: 430, cand: 22, tell: 0.7, step: 0.12, r: 85, dmg: 85, knock: 24, lie: 0.7 },
+    bar: { cd: 9, first: 3, range: 480, cand: 18, len: 420, w: 70, tell: 0.7, dmg: 150, boss: 0.6, knock: 30, lie: 1.4 },
+    triad: { every: 6, n: 3, range: 420, dmg: 14 },
+    surge: { sp: 520, len: 460, half: 70, band: 40, dmg: 70, boss: 0.6, knock: 60 },
+    echelon: { cd: 6, first: 3, n: 4, step: 85, range: 480, cand: 18, gap: 0.2, tell: 0.75, r: 60, dmg: 80, boss: 0.6, knock: 20, lag: 62, wr: 15 },
+    paradox: { t: 3, r: 46, dmg: 60, boss: 0.6, far: [430, 560], max: 14 }
   },
 
   mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [], sonars: [], zaps: [], tents: [], scraps: [],
@@ -115,23 +139,41 @@ var Trophy = {
   bossName: function (t) { return I18N.name(Bosses.byId(t.boss)); },
 
   ST: {
-    driller: [['dps', 'drill']], sapper: [['dmg', 'mine'], ['r', 'mine']], weaver: [['dps', 'post']],
-    frostmaw: [['dmg', 'chill'], ['r', 'chill']], lancer: [['dmg', 'spear']], warden: [['dps', 'beam'], ['len', 'beam']],
-    hive: [['dmg', 'drone']], titan: [['dmg', 'slam'], ['r', 'slam']], crane: [['dmg', 'cargo'], ['r', 'cargo']],
-    beacon: [['dps', 'watch'], ['r', 'watch']], flagship: [['dmg', 'cannon'], ['r', 'cannon']],
-    leviathan: [['dmg', 'abyss'], ['r', 'abyss'], ['stun', 'abyss']], murena: [['dmg', 'eel']],
-    hermit: [['dmg', 'shell'], ['r', 'shell']], tanker: [['burn', 'torch']], stormer: [['dmg', 'rod'], ['r', 'rod']],
-    kraken: [['dmg', 'tent'], ['len', 'tent']], queen: [['dmg', 'rain'], ['r', 'rain']]
+    crusher: function (N) { N = N.salvo; return [['n', N.n, 'shots2'], ['cd', N.cd]]; },
+    driller: function (N) { N = N.drill; return [['dps', N.dmg / N.tick]]; },
+    sapper: function (N) { N = N.mine; return [['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
+    weaver: function (N) { N = N.post; return [['dps', N.dmg / N.tick], ['t', N.life, 'postT'], ['cd', N.cd]]; },
+    frostmaw: function (N) { N = N.chill; return [['dmg', N.dmg], ['hold', N.frz, 'frz'], ['r', N.r], ['cd', N.cd]]; },
+    lancer: function (N) { N = N.spear; return [['dmg', N.dmg], ['t', N.wall, 'wallT'], ['cd', N.cd]]; },
+    warden: function (N) { N = N.beam; return [['dps', N.dmg / N.tick], ['len', N.len]]; },
+    hive: function (N) { N = N.drone; return [['n', N.n, 'wasps'], ['dmg', N.dmg], ['rng', N.range]]; },
+    titan: function (N) { N = N.slam; return [['dmg', N.dmg], ['r', N.r]]; },
+    phantom: function (N) { N = N.shade; return [['sp', (N.dash - 1) * 100, 'dashL'], ['n', N.n, 'shots2'], ['t', N.inv, 'inv']]; },
+    crane: function (N) { N = N.cargo; return [['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
+    beacon: function (N) { N = N.watch; return [['dps', N.dmg / N.tick], ['r', N.r], ['t', N.life, 'postT'], ['cd', N.cd]]; },
+    flagship: function (N) { N = N.cannon; return [['n', N.n, 'balls'], ['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
+    leviathan: function (N) { N = N.abyss; return [['dmg', N.dmg], ['stun', N.frz], ['r', N.r], ['cd', N.cd]]; },
+    murena: function (N) { N = N.eel; return [['dmg', N.dmg], ['rng', N.range], ['cd', N.cd]]; },
+    cachalot: function (N) { N = N.sonar; return [['dmgP', (N.k - 1) * 100, 'mark'], ['t', N.t, 'markT'], ['r', N.r], ['cd', N.cd]]; },
+    hermit: function (N) { N = N.shell; return [['dmg', N.dmg, 'boomDmg'], ['r', N.r, 'boomR'], ['cd', N.cd]]; },
+    squall: function (N) { return [['rngP', (N.tail.k - 1) * 100, 'flyP']]; },
+    tanker: function (N) { N = N.torch; return [['dps', Math.round(N.dmg / Bosses.K.tanker.tick)], ['t', N.life, 'trailT']]; },
+    stormer: function (N) { N = N.rod; return [['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
+    kraken: function (N) { N = N.tent; return [['dmg', N.dmg], ['len', N.len], ['t', N.life, 'postT'], ['cd', N.cd]]; },
+    queen: function (N) { N = N.rain; return [['n', N.n, 'chunks'], ['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
+    barricade: function (N) { N = N.bar; return [['dmg', N.dmg], ['len', N.len], ['cd', N.cd]]; },
+    altitude: function (N) { N = N.triad; return [['n', N.n, 'feathers'], ['dmg', N.dmg]]; },
+    sluice: function (N) { N = N.surge; return [['dmg', N.dmg], ['len', N.len]]; },
+    convoy: function (N) { N = N.echelon; return [['n', N.n, 'rk'], ['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
+    teleport: function (N) { N = N.paradox; return [['dmg', N.dmg], ['t', N.t, 'gateT']]; },
+    hybrid: function (N) { N = N.decoy; return [['t', N.life, 'treeT'], ['r', N.pull, 'lure'], ['cd', N.cd]]; }
   },
-  stats: function (t) {
-    var S = t && this.ST[t.boss], out = [], i;
-    if (!S) return '';
-    for (i = 0; i < S.length; i++) {
-      var k = S[i][0], N = this.N[S[i][1]];
-      var v = k === 'dps' ? Math.round(N.dmg / N.tick) : k === 'burn' ? Math.round(N.dmg / Bosses.K.tanker.tick) : k === 'r' ? N.r : k === 'len' ? N.len : k === 'stun' ? N.frz : N.dmg;
-      out.push(I18N.t('ts_' + (k === 'burn' ? 'dps' : k), { n: v }));
-    }
-    return out.join(', ');
+  nums: function (t) {
+    var f = t && this.ST[t.boss], N = this.N;
+    if (!f) return [];
+    if (typeof f === 'function') return f(N);
+    return f.map(function (e) { var q = N[e[1]] || {}; return [e[0], e[0] === 'dps' ? q.dmg / q.tick : q[e[0]], e[2]]; })
+      .filter(function (e) { return typeof e[1] === 'number'; });
   },
 
   offer: function (p, count, free) {
@@ -213,6 +255,12 @@ var Trophy = {
     if (this.tents.length) this.stepTents(dt, k);
     if (tr.queen && (s.rain = (s.rain === undefined ? N.rain.first : s.rain) - dt) <= 0) s.rain = this.scrapRain(p) ? N.rain.cd : 0.5;
     if (this.scraps.length) this.stepScraps(dt, k);
+    if (tr.barricade && World.forest && (s.bar = (s.bar === undefined ? N.bar.first : s.bar) - dt) <= 0) s.bar = Forest.trFell(p) ? N.bar.cd : 0.5;
+    if (tr.altitude && World.forest && p.g2) { if (s.tri === undefined) s.tri = p.g2.n; if (p.g2.n - s.tri >= N.triad.every) { s.tri += N.triad.every; Forest.trTriad(p); } }
+    if (tr.sluice && World.forest) { if (p.dashT > 0) { if (!s.srg) { s.srg = 1; Forest.trSurge(p); } } else s.srg = 0; }
+    if (tr.teleport && World.forest) { if (p.dashT > 0) { if (!s.pdx) { s.pdx = 1; Forest.trPx(p); } } else s.pdx = 0; }
+    if (tr.hybrid && World.forest && (s.dcy = (s.dcy === undefined ? N.decoy.first : s.dcy) - dt) <= 0) s.dcy = Forest.trDecoy(p) ? N.decoy.cd : 0.5;
+    if (World.forest) Forest.moTrStep(p, s, dt, k); if (tr.convoy && World.forest) Forest.trEch(p, s, dt);
     if (tr.hermit && s.hsh > 0) s.hsh -= dt;
     if (tr.crane && (s.cargo -= dt) <= 0) s.cargo = this.dropCargo(p) ? N.cargo.cd : 1;
     if (tr.beacon && (s.watch -= dt) <= 0) { s.watch = N.watch.cd; this.plantWatch(p, s); }
@@ -284,7 +332,7 @@ var Trophy = {
     if (tr.phantom) {
       var S = this.N.shade, tg = Game.nearestEnemy(p.x, p.y, 420);
       var a0 = tg ? U.angleTo(p.x, p.y, tg.x, tg.y) : p.dashAng;
-      for (var j = 0; j < S.n; j++) Player.bullet(p, a0 + (j / (S.n - 1) - 0.5) * S.fan, S.pow, 0, false);
+      for (var j = 0; j < S.n; j++) Player.bullet(p, a0 + (j / (S.n - 1) - 0.5) * S.fan, S.pow, 0, false).ten = Bosses.byId('phantom').trim;
       p.inv = Math.max(p.inv, S.inv);
       FX.burst(p.x, p.y, 14, Bosses.byId('phantom').trim, 200, 0.4, 3);
     }
@@ -1086,3 +1134,4 @@ var Trophy = {
 };
 
 Bosses.on('kill', function (e) { var p = Game.player; if (p && e.bd) p.trKill[e.bd.id] = 1; });
+Forest.moTrophies();

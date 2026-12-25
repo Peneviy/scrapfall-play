@@ -22,8 +22,18 @@ var Input = {
   clear: function () {
     this.keys = {};
     this.move.x = this.move.y = 0;
+    var s = this.stick;
+    if (s.active) this.held = { id: s.id, ox: s.ox, oy: s.oy, x: s.x, y: s.y };
     this.stick.active = false;
     this.stick.id = -1;
+  },
+
+  held: null,
+  heldAt: function (id) { return this.held && this.held.id === id ? this.held : null; },
+  grab: function () {
+    var h = this.held, s = this.stick;
+    this.held = null;
+    s.active = true; s.id = h.id; s.ox = h.ox; s.oy = h.oy; s.x = h.x; s.y = h.y;
   },
 
   reset: function () {
@@ -84,8 +94,8 @@ var Input = {
 
     window.addEventListener('focus', function () { self.clear(); });
     window.addEventListener('blur', function () { self.clear(); });
-    document.addEventListener('visibilitychange', function () { self.clear(); });
-    window.addEventListener('pagehide', function () { self.clear(); });
+    document.addEventListener('visibilitychange', function () { self.clear(); if (document.hidden) self.held = null; });
+    window.addEventListener('pagehide', function () { self.clear(); self.held = null; });
 
     canvas.addEventListener('mousemove', function (e) { self.mouse.x = e.clientX; self.mouse.y = e.clientY; });
     canvas.addEventListener('mousedown', function () { self.mouse.down = true; });
@@ -118,6 +128,13 @@ var Input = {
     this.markTouch();
     document.getElementById('dashBtn').classList.remove('hidden');
     if (first) Game.resize();
+    var h = this.held, on = false, ti;
+    for (ti = 0; h && ti < e.touches.length; ti++) if (e.touches[ti].identifier === h.id) on = true;
+    if (h && !on) this.held = null;
+    if (Game.running && Game.paused && !this.held) {
+      var ht = e.changedTouches[0];
+      this.held = { id: ht.identifier, ox: ht.clientX, oy: ht.clientY, x: ht.clientX, y: ht.clientY };
+    }
     if (!Game.running || Game.paused) return;
     e.preventDefault();
     var now = performance.now();
@@ -146,6 +163,10 @@ var Input = {
   },
 
   onTouchMove: function (e) {
+    for (var j = 0; this.held && j < e.changedTouches.length; j++) {
+      var hm = this.heldAt(e.changedTouches[j].identifier);
+      if (hm) { hm.x = e.changedTouches[j].clientX; hm.y = e.changedTouches[j].clientY; }
+    }
     if (!this.stick.active) return;
     e.preventDefault();
     for (var i = 0; i < e.changedTouches.length; i++) {
@@ -163,6 +184,7 @@ var Input = {
 
   onTouchEnd: function (e) {
     for (var i = 0; i < e.changedTouches.length; i++) {
+      if (this.heldAt(e.changedTouches[i].identifier)) this.held = null;
       if (e.changedTouches[i].identifier === this.pinch.id) { this.pinch.id = -1; Save.flush(false); continue; }
       if (e.changedTouches[i].identifier === this.stick.id) {
         if (this.pinch.id >= 0) { this.pinch.id = -1; Save.flush(false); }
@@ -195,6 +217,7 @@ var Input = {
     if (this.keys['KeyA'] || this.keys['ArrowLeft']) mx -= 1;
     if (this.keys['KeyD'] || this.keys['ArrowRight']) mx += 1;
 
+    if (this.held && !this.stick.active) this.grab();
     if (this.stick.active) {
       var dx = this.stick.x - this.stick.ox, dy = this.stick.y - this.stick.oy;
       var len = Math.sqrt(dx * dx + dy * dy);

@@ -11,7 +11,8 @@
       ce: [[109.6, 2.4, 659.255, 1], [112.1, 2.4, 932.328, 1], [114.6, 2.4, 1318.51, 1], [117.1, 2.4, 1975.53, 1]],
       gl: [[119.6, 2, 783.991, 1], [121.7, 2, 1108.73, 1]],
       sb: [[123.8, 0.5, 0, 1], [124.4, 0.5, 0, 1], [125, 0.5, 0, 1], [125.6, 0.5, 0, 1]],
-      pb: [[126.2, 4.2, 220, 1], [130.5, 4.2, 293.665, 1]]
+      pb: [[126.2, 4.2, 220, 1], [130.5, 4.2, 293.665, 1]],
+      ha: [[134.8, 2.6, 61.735, 1], [137.5, 2.6, 87.307, 1], [140.2, 2.6, 110, 1], [142.9, 2.6, 164.814, 1], [145.6, 2.6, 195.998, 1], [148.3, 2.6, 246.942, 1], [151, 2, 349.228, 1], [153.1, 2, 440, 1]]
     },
     tracks: {}
   };
@@ -38,11 +39,11 @@
     function hand(S, bar, L, v, full) {
       L.forEach(function (c, i) {
         var b = (bar + i) * 4, a = c[1], z = c[2] ? c[2][1] : a;
-        S.add(b, 'pn', c[0], c[2] ? 2 : 3.9, v * 1.25);
-        if (c[2]) S.add(b + 2, 'pn', c[2][0], 1.95, v * 1.1);
+        S.add(b, 'ha', c[0], c[2] ? 2 : 3.9, v * 1.25);
+        if (c[2]) S.add(b + 2, 'ha', c[2][0], 1.95, v * 1.1);
         (full ? [[0.5, a[0]], [1, a[1]], [1.5, a[2]], [2, z[1]], [2.5, z[0]], [3, z[2]], [3.5, z[1]]]
           : [[1, a[1]], [2.5, z[0]], [3, z[1]], [3.5, z[2]]]).forEach(function (x, j) {
-          S.add(b + x[0], 'pn', x[1], (x[0] < 2 && c[2] ? 2 : 4) - x[0] + 0.2, v * (x[0] % 1 ? 0.6 : 0.72));
+          S.add(b + x[0], 'ha', x[1], (x[0] < 2 && c[2] ? 2 : 4) - x[0] + 0.2, v * (x[0] % 1 ? 0.6 : 0.72));
         });
       });
     }
@@ -58,16 +59,16 @@
     function bells(S, bar, n, v) { for (var i = 0; i < n * 2; i++) S.add(bar * 4 + i * 2 + 1, 'sb', i % 4, 1, v * (i % 2 ? 1 : 0.75)); }
 
     X.tracks.nyWindow = {
-      name: 'WINDOW IN THE SNOW', bpm: 84, mt: 4, tonic: 3, minor: false, form: ['in', 'A', 'A1', 'B', 'C', 'A2', 'out'], from: 1,
+      name: 'WINDOW IN THE SNOW', bpm: 84, mt: 4, tonic: 3, minor: false, form: ['in', 'A', 'A1', 'B', 'C', 'A2', 'out'], from: 1, vol: 1.1, mix: { pn: 0.74, ha: 1.12 },
       make: function (S, name, pass) {
         var alt = pass % 2;
         if (name === 'in') {
-          S.bars = 2;
+          S.bars = 2; S.v = 1.3;
           hand(S, 0, [[43, [55, 59, 62]], [43, [55, 57, 62]]], 0.3);
           S.mel('pn', 0, '-:2 G5:1 D6:1 | A5:1.5 G5:0.5 D5:2', 0.42, { nb: 1, leg: 0.6 });
           S.add(0, 'st', 55, 8, 0.2, { a: 1.6, e: 0.9, two: 1 });
         } else if (name === 'A') {
-          S.bars = 8;
+          S.bars = 8; S.v = 1.15;
           hand(S, 0, A, 0.36);
           S.mel('pn', 0, T1, 0.74, { nb: 1, leg: 0.4 });
           if (alt) S.mel('ce', 0, T1, 0.24, { up: 12 });
@@ -82,8 +83,8 @@
         } else if (name === 'B') {
           S.bars = 8;
           B.forEach(function (c, i) {
-            S.add(i * 4, 'pn', c[0], 3.9, 0.4);
-            c[1].slice(0, 2).forEach(function (m, j) { S.add(i * 4 + 1 + j * 0.03, 'pn', m, 2.6, 0.22); });
+            S.add(i * 4, 'ha', c[0], 3.9, 0.4);
+            c[1].slice(0, 2).forEach(function (m, j) { S.add(i * 4 + 1 + j * 0.03, 'ha', m, 2.6, 0.22); });
           });
           S.mel('st', 0, MB, 0.76, { leg: 0.15, a: 0.18, e: 0.5, two: 1 });
           pads(S, 0, B, 0.15);
@@ -91,7 +92,7 @@
           S.mel(alt ? 'ce' : 'pn', 0, '-:1.5 E5:0.5 B5:1 -:1 | -:3 B5:1 | -:1.5 G5:0.5 B5:1 -:1 | -:3 G5:1 | -:3 C6:1 | -:1.5 E5:0.5 G5:0.5 B5:0.5 -:1 | -:3 C6:1 | -:2 D#5:0.5 F#5:0.5 B5:1', 0.4, { nb: 1, leg: 0.8 });
           S.slow[7] = 1.08;
         } else if (name === 'C') {
-          S.bars = 8;
+          S.bars = 8; S.v = 0.95;
           hand(S, 0, C, 0.42, 1);
           S.mel('pn', 0, MC, 0.8, { nb: 1, leg: 0.3 });
           S.mel('st', 0, MC, 0.62, { leg: 0.12, a: 0.14, e: 0.45, two: 1, up: -12 });
@@ -102,7 +103,7 @@
           bells(S, 0, 8, 0.5);
           S.slow[6] = 1.03; S.slow[7] = 1.12;
         } else if (name === 'A2') {
-          S.bars = 8;
+          S.bars = 8; S.v = 1.08;
           hand(S, 0, Z, 0.3);
           S.mel('pn', 0, T2, 0.66, { nb: 1, leg: 0.5 });
           S.mel('ce', 0, T2, 0.3, { nb: 1, up: 12, leg: 0.3 });
@@ -111,7 +112,7 @@
           bells(S, 0, 7, 0.34);
           S.slow[6] = 1.05; S.slow[7] = 1.08;
         } else {
-          S.bars = 2;
+          S.bars = 2; S.v = 1.25;
           hand(S, 0, [[36, [55, 59, 64]], [43, [55, 59, 62]]], 0.28);
           S.mel('ce', 0, '-:1 E6:1 D6:1 B5:1 | A5:1 G5:3', 0.36, { nb: 1, leg: 0.5 });
           S.add(0, 'st', 55, 8, 0.24, { a: 0.8, e: 1.2, two: 1 });
@@ -135,7 +136,7 @@
       L.forEach(function (c, i) {
         var b = (bar + i) * 6, top = c[4] || c[3];
         (thin ? [c[0], c[1], c[2]] : [c[0], c[1], c[2], top, c[2], c[1]]).forEach(function (m, j) {
-          S.add(b + j, 'pn', m, thin || !j ? 5.8 - j : Math.min(3.2, 6.1 - j), v * (j === 0 ? 1.2 : j === 3 ? 0.8 : 0.66));
+          S.add(b + j, 'ha', m, thin || !j ? 5.8 - j : Math.min(3.2, 6.1 - j), v * (j === 0 ? 1.2 : j === 3 ? 0.8 : 0.66));
         });
       });
     }
@@ -158,16 +159,16 @@
     var DM = [74, 77, 79, 81, 84, 86], DD = [74, 78, 81, 83, 86, 88];
 
     X.tracks.nyLights = {
-      name: 'LIGHTS BEYOND THE WASTELAND', bpm: 138, mt: 6, tonic: 10, minor: true, form: ['in', 'A', 'A1', 'B', 'C', 'out'], from: 1,
+      name: 'LIGHTS BEYOND THE WASTELAND', bpm: 138, mt: 6, tonic: 10, minor: true, form: ['in', 'A', 'A1', 'B', 'C', 'out'], from: 1, vol: 1.1, mix: { pn: 0.85, ha: 1.1 },
       make: function (S, name, pass) {
         var alt = pass % 2;
         if (name === 'in') {
-          S.bars = 2;
+          S.bars = 2; S.v = 1.35;
           rock(S, 0, [[38, 45, 53, 57], [38, 45, 52, 57]], 0.32, 1);
           pipe(S, [[0, 62, 3], [1, 57, 4]], 0.5);
           S.add(0, 'st', 50, 12, 0.18, { a: 1.6, e: 0.9, two: 1 });
         } else if (name === 'A') {
-          S.bars = 8;
+          S.bars = 8; S.v = 1.25;
           rock(S, 0, A, 0.36, 1);
           S.mel('pn', 0, MA, 0.78, { nb: 1, leg: 0.7 });
           pipe(S, [[2, 57, 4], [5, 62, 3], [7, 57, 3]], 0.42);
@@ -175,7 +176,7 @@
           if (alt) S.mel('st', 0, CA, 0.34, { leg: 0.3, a: 0.5, e: 0.7, two: 1 });
           S.slow[7] = 1.05;
         } else if (name === 'A1') {
-          S.bars = 8;
+          S.bars = 8; S.v = 1.1;
           rock(S, 0, A, 0.34);
           S.mel('pn', 0, MA, 0.76, { nb: 1, leg: 0.7 });
           S.mel('ce', 0, MA, 0.22, { nb: 1, up: 12, leg: 0.5 });
@@ -204,7 +205,7 @@
           for (var i = 0; i < 16; i++) S.add(i * 3, 'sb', i % 4, 1, i % 2 ? 0.3 : 0.44);
           S.slow[7] = 1.12;
         } else {
-          S.bars = 4;
+          S.bars = 4; S.v = 1.25;
           rock(S, 0, [[38, 45, 54, 57], [38, 46, 55, 58], [38, 45, 54, 57], [38, 45, 54, 57]], 0.3, 1);
           S.mel('pn', 0, 'F#5:5 E5:1 | D5:3 Bb4:3 | A4:6 | -:6', 0.6, { nb: 1, leg: 0.9 });
           S.add(0, 'st', 50, 12, 0.24, { a: 0.8, e: 0.9, two: 1 });

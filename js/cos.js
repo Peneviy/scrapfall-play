@@ -139,7 +139,12 @@ var Cos = {
       for (i = 0; i < R.length; i++) m = Math.max(m, R[i].prestige | 0);
       return m;
     } },
-    bosses5: { of: 5, vars: function () { return { m: Maps.name('scrap') }; }, n: function () { return Bosses.defeated(); } }
+    bosses5: { of: 5, vars: function () { return { m: Maps.name('scrap') }; }, n: function () { return Bosses.defeated(); } },
+    forest5: { of: 5, vars: function () { return { m: Maps.name('forest') }; }, n: function () {
+      var L = Bosses.forest || [], n = 0, i;
+      for (i = 0; i < L.length; i++) if (!L[i].fin && Save.data.bosses[L[i].id]) n++;
+      return n;
+    } }
   },
 
   recs: function () {

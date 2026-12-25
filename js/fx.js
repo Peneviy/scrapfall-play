@@ -50,9 +50,9 @@ var FX = {
     this.burst(x, y, 7, '#ffd27d', 240, 0.35, 3);
   },
 
-  boom: function (x, y, r, c) {
+  boom: function (x, y, r, c, st) {
     if (this.blasts.length > 30) this.blasts.shift();
-    this.blasts.push({ x: x, y: y, r: r, c: c, life: 0.36, max: 0.36, pop: false, rk: true, bm: true });
+    this.blasts.push({ x: x, y: y, r: r, c: c, life: 0.36, max: 0.36, pop: false, rk: true, bm: true, st: !!st });
     this.burst(x, y, 6, c, 220, 0.35, 3);
   },
 
@@ -108,6 +108,12 @@ var FX = {
   ring: function (x, y, r0, r1, color, life, width, flat) {
     this.rings.push({ x: x, y: y, r: r0, r1: r1, life: life || 0.35, max: life || 0.35, c: color, w: width || 3, flat: !!flat });
   },
+  halo: function (o, r1, color, life, width) {
+    for (var i = this.rings.length - 1; i >= 0; i--) if (this.rings[i].o === o) this.rings.splice(i, 1);
+    this.ring(o.x, o.y, o.r, r1, color, life, width);
+    this.rings[this.rings.length - 1].o = o;
+  },
+  ringA: function (r) { var k = r.life / r.max; return r.o ? Math.min(1, k * 1.8) : k; },
 
   slash: function (o, a, span, r, dir, color) {
     if (this.slashes.length > 6) this.slashes.shift();
@@ -163,7 +169,7 @@ var FX = {
       r.life -= dt;
       if (r.life <= 0) { this.rings.splice(i, 1); continue; }
       var k = 1 - r.life / r.max;
-      r.r = U.lerp(r.r, r.r1, Math.min(1, dt * 12));
+      if (r.o) { r.x = r.o.x; r.y = r.o.y; } else r.r = U.lerp(r.r, r.r1, Math.min(1, dt * 12));
       r.cur = U.lerp(r.r, r.r1, k);
     }
     for (i = this.texts.length - 1; i >= 0; i--) {
@@ -218,7 +224,7 @@ var FX = {
     for (i = 0; i < this.rings.length; i++) {
       var r = this.rings[i];
       var k = 1 - r.life / r.max;
-      ctx.globalAlpha = 1 - k;
+      ctx.globalAlpha = this.ringA(r);
       ctx.strokeStyle = r.c;
       ctx.lineWidth = r.w * (1 - k * 0.6);
       ctx.beginPath();

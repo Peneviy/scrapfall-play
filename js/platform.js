@@ -23,6 +23,8 @@ var PF = {
   onAdsOff: null,
   muteAudio: false,
   onMuteAudio: null,
+  hold: false,
+  onHold: null,
   net: null,
   _netWait: null,
   noFill: 0,
@@ -43,25 +45,20 @@ var PF = {
 
     if (this.kind === 'yandex') {
       if (typeof YaGames === 'undefined') { fallback(); return; }
-      YaGames.init({ adv: { onAdvClose: function () {} } }).then(function (sdk) {
+      YaGames.init().then(function (sdk) {
+        self.kind = 'yandex';
         self.ysdk = sdk;
         try { self.lang = I18N.pick(sdk.environment.i18n.lang); } catch (e) { self.lang = 'en'; }
         self.ready = true;
-        sdk.getPlayer({ scopes: false }).then(function (p) {
-          self.player = p;
-          try {
-            self.authorized = p.getMode() !== 'lite';
-            self.playerName = p.getName() || '';
-            self.playerPhoto = p.getPhoto ? p.getPhoto('small') : '';
-          } catch (e) {}
-        }).catch(function () {});
-        sdk.getLeaderboards().then(function (lb) { self.lb = lb; }).catch(function () {});
+        self._yaEvents(sdk);
+        self._yaPlayer();
+        self._yaBoards(sdk);
         done();
       }).catch(fallback);
       return;
     }
 
-    if (this.kind === 'friend') {
+    if (this.kind === 'friend' || this.kind === 'itch') {
       this.adsOff = 'free';
       fallback();
       return;
@@ -175,6 +172,84 @@ var PF = {
     fallback();
   },
 
+  _yaPlayer: function () {
+    var self = this;
+    this._yaP = this.ysdk.getPlayer().then(function (p) {
+      self.player = p;
+      try {
+        self.authorized = p.isAuthorized ? !!p.isAuthorized() : p.getMode() !== 'lite';
+        self.playerName = p.getName() || '';
+        self.playerPhoto = p.getPhoto ? p.getPhoto('small') : '';
+      } catch (e) {}
+      return p;
+    });
+    this._yaP.catch(function () {});
+    return this._yaP;
+  },
+
+  _yaBoards: function (sdk) {
+    var self = this, L = sdk.leaderboards;
+    if (L && L.setScore && L.getEntries) {
+      this.lb = {
+        set: function (name, n) { return L.setScore(name, n); },
+        top: function (name, o) { return L.getEntries(name, o); }
+      };
+      return;
+    }
+    if (!sdk.getLeaderboards) return;
+    try {
+      sdk.getLeaderboards().then(function (old) {
+        self.lb = {
+          set: function (name, n) { return old.setLeaderboardScore(name, n); },
+          top: function (name, o) { return old.getLeaderboardEntries(name, o); }
+        };
+      }).catch(function () {});
+    } catch (e) {}
+  },
+
+  _yaEvents: function (sdk) {
+    var self = this;
+    if (!sdk.on) return;
+    try {
+      sdk.on('game_api_pause', function () { self.setHold(true); });
+      sdk.on('game_api_resume', function () { self.setHold(false); });
+      var ev = (sdk.EVENTS || {}).ACCOUNT_SELECTION_DIALOG_CLOSED;
+      if (ev) sdk.on(ev, function () { self._yaRelog(); });
+    } catch (e) {}
+  },
+
+  _yaRelog: function (cb) {
+    var self = this;
+    this.cloudWait = true;
+    this._yaPlayer().then(function (p) { return p.getData(['sf']); }).then(function (r) {
+      self.cloudWait = false;
+      self._yaMiss = 0;
+      if (r && r.sf) self._joinCloud(r.sf); else Save.flush(true);
+      if (cb) cb();
+    }).catch(function () { self._yaRetry(); if (cb) cb(); });
+  },
+  _yaRetry: function () {
+    var self = this;
+    this._yaMiss = (this._yaMiss || 0) + 1;
+    if (this._yaMiss > 5) return;
+    setTimeout(function () { self._yaRelog(); }, 20000);
+  },
+
+  setHold: function (on) {
+    on = !!on;
+    if (on === this.hold) return;
+    this.hold = on;
+    if (this.onHold) this.onHold(on);
+    if (!on || this.adRunning) return;
+    var self = this, t0 = Date.now();
+    var h = function () {
+      if (self.hold && Date.now() - t0 < 1500) return;
+      window.removeEventListener('pointerdown', h, true);
+      self.setHold(false);
+    };
+    window.addEventListener('pointerdown', h, true);
+  },
+
   isFull: function (w, h) {
     try { if (window.matchMedia('(display-mode: fullscreen)').matches) return true; } catch (e) {}
     var sw = window.screen ? screen.width : 0, sh = window.screen ? screen.height : 0;
@@ -199,16 +274,25 @@ var PF = {
     var self = this, c = null, d = window.Save && Save.data;
     try { c = this.pkb.storage.get('sf') || null; if (typeof c === 'string') c = JSON.parse(c); } catch (e) { c = null; }
     if (!c || typeof c !== 'object' || !d || (c.mid && c.mid === d.mid)) return;
+    this._joinCloud(c);
+  },
+
+  _joinCloud: function (c) {
+    var self = this;
     this.authCloud = c;
     var go = function () {
-      if (window.Game && Game.running) { setTimeout(go, 1000); return; }
+      var wait = !!(window.Game && Game.running && Game.hold);
+      if (window.Game && Game.running && !wait) { setTimeout(go, 1000); return; }
       var j = Save.merge(Save.join(self.authCloud, Save.data, true)), k;
       self.authCloud = null;
       for (k in Save.data) delete Save.data[k];
       for (k in j) Save.data[k] = j[k];
       if (window.Metrics) Metrics.adopt();
       Save.flush(true);
-      try { if (window.UI && UI.refreshMenu) UI.refreshMenu(); } catch (e) {}
+      try {
+        if (wait && Save.data.runs) { Game.quit(); UI.show('scrMenu'); }
+        if (window.UI && UI.refreshMenu) UI.refreshMenu();
+      } catch (e) {}
     };
     go();
   },
@@ -344,7 +428,10 @@ var PF = {
 
   loadingDone: function () {
     try {
-      if (this.ysdk && this.ysdk.features && this.ysdk.features.LoadingAPI) this.ysdk.features.LoadingAPI.ready();
+      if (this.ysdk && !this._yaReady && this.ysdk.features && this.ysdk.features.LoadingAPI) {
+        this._yaReady = true;
+        this.ysdk.features.LoadingAPI.ready();
+      }
       if (this.cg) this.cg.game.loadingStop();
       if (this.gpush) this.gpush.gameStart();
       if (this.pkb) this.pkb.gameStarted();
@@ -392,17 +479,30 @@ var PF = {
 
   _guard: function (fn, sec) {
     var done = false;
-    var timer = setTimeout(function () {
+    var fire = function () {
       if (done) return;
       done = true;
       fn(true);
-    }, sec * 1000);
-    return function (fromTimeout) {
+    };
+    var timer = setTimeout(fire, sec * 1000);
+    var pass = function (fromTimeout) {
       if (done) return false;
       done = true;
       clearTimeout(timer);
       return true;
     };
+    pass.more = function (s) {
+      if (done) return false;
+      clearTimeout(timer);
+      timer = setTimeout(fire, s * 1000);
+      return true;
+    };
+    return pass;
+  },
+
+  _yaOpen: function (pass, finish) {
+    if (pass.more(240)) this._backInGame(finish);
+    else this.setHold(true);
   },
 
   _adStart: function (lateMute) {
@@ -415,6 +515,7 @@ var PF = {
   },
   _adEnd: function () {
     this.adRunning = false;
+    if (this.ysdk) this.setHold(false);
     this._sound(true);
     this.refocus();
     if (this.onAdEnd) this.onAdEnd();
@@ -466,8 +567,9 @@ var PF = {
       try {
         this.ysdk.adv.showFullscreenAdv({
           callbacks: {
-            onClose: function (wasShown) { finish(wasShown); },
-            onError: function () { finish(false); }
+            onOpen: function () { self._yaOpen(pass, function () { finish(true); }); },
+            onClose: function (wasShown) { finish(wasShown); self.setHold(false); },
+            onError: function () { finish(false); self.setHold(false); }
           }
         });
       } catch (e) { finish(false); }
@@ -538,10 +640,10 @@ var PF = {
       try {
         this.ysdk.adv.showRewardedVideo({
           callbacks: {
-            onOpen: function () { shown = true; },
+            onOpen: function () { shown = true; self._yaOpen(pass, finish); },
             onRewarded: function () { rewarded = true; },
-            onClose: finish,
-            onError: function () { rewarded = false; finish(); }
+            onClose: function () { finish(); self.setHold(false); },
+            onError: function () { if (!shown) rewarded = false; finish(); self.setHold(false); }
           }
         });
       } catch (e) { rewarded = false; finish(); }
@@ -702,16 +804,14 @@ var PF = {
     return null;
   },
 
-  profile: (function () { try { var m = /[?&]profile=(new|mid|pro)\b/.exec(location.search); return m ? m[1] : null; } catch (e) { return null; } })(),
+  profile: (function () { try { var m = /[?&]profile=(new|easy|mid|strong|max|pro)\b/.exec(location.search); return m ? m[1] : null; } catch (e) { return null; } })(),
   noSave: (function () { try { return /[?&](nosave=1|profile=)/.test(location.search); } catch (e) { return false; } })(),
 
   save: function (data) {
     if (this.noSave) return;
     if (this.pkb) data.pa = this.authorized ? 1 : 0;
     try { localStorage.setItem('scrapfall_save', JSON.stringify(data)); } catch (e) {}
-    if (this.player && this.player.setData) {
-      try { this.player.setData({ sf: data }, false); } catch (e) {}
-    }
+    if (this.player && this.player.setData && !this.cloudWait && !this.authCloud) this._yaSync(data);
     if (this.cg && this.cg.data) {
       try { this.cg.data.setItem('scrapfall_save', JSON.stringify(data)); } catch (e) {}
     }
@@ -725,6 +825,25 @@ var PF = {
     if (this.pkb && this.pkb.storage && !this.authCloud && !this.cloudDead) {
       try { this.pkb.storage.set('sf', data); } catch (e) {}
     }
+  },
+
+  _yaSync: function (data, now) {
+    var self = this, gap = 4, t = this.now(), left = gap - (t - (this._yaLast === undefined ? -gap : this._yaLast));
+    if (!now && left > 0) {
+      this._yaTail = data;
+      if (!this._yaT) this._yaT = setTimeout(function () { self._yaT = 0; if (self._yaTail) self._yaSync(self._yaTail); }, left * 1000);
+      return;
+    }
+    clearTimeout(this._yaT); this._yaT = 0;
+    this._yaTail = null;
+    this._yaLast = t;
+    try {
+      var pr = this.player.setData({ sf: data }, !!now);
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
+  },
+  leave: function () {
+    if (this._yaTail && this.player && !this.noSave) this._yaSync(this._yaTail, true);
   },
 
   _gpSync: function () {
@@ -776,11 +895,16 @@ var PF = {
       }).catch(function () { if (gpPass()) cb(local); });
       return;
     }
-    if (this.player && this.player.getData) {
-      this.player.getData(['sf']).then(function (res) {
+    if (this.ysdk && this._yaP) {
+      this.cloudWait = true;
+      var yaPass = this._guard(function () { cb(local); }, 4);
+      this._yaP.then(function (p) { return p.getData(['sf']); }).then(function (res) {
         var cloud = res && res.sf ? res.sf : null;
-        cb(self.pickSave(cloud, local));
-      }).catch(function () { cb(local); });
+        self.cloudWait = false;
+        if (yaPass()) cb(Save.join(cloud, local));
+        else if (cloud) self._joinCloud(cloud);
+        else Save.flush(true);
+      }).catch(function () { if (yaPass()) cb(local); self._yaRetry(); });
       return;
     }
     cb(local);
@@ -803,14 +927,20 @@ var PF = {
 
   lbSubmit: function (score) {
     if (!this.lb || !this.authorized || this.noSave) return;
-    try { this.lb.setLeaderboardScore(CFG.lb.name, Math.floor(score)); } catch (e) {}
+    var top = Number(score) || 0, L = CFG.maps.list;
+    try { for (var i = 0; i < L.length; i++) top = Math.max(top, Maps.rec(L[i].id).best.score || 0); } catch (e) {}
+    if (!(top > 0)) return;
+    try {
+      var pr = this.lb.set(CFG.lb.name, Math.floor(top));
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) {}
   },
 
   lbLoad: function (cb) {
     if (!this.lb) { cb(null); return; }
     try {
-      this.lb.getLeaderboardEntries(CFG.lb.name, {
-        quantityTop: CFG.lb.top, includeUser: true, quantityAround: 3
+      this.lb.top(CFG.lb.name, {
+        quantityTop: CFG.lb.top, includeUser: !!this.authorized, quantityAround: 3
       }).then(function (res) { cb(res); }).catch(function () { cb(null); });
     } catch (e) { cb(null); }
   },
@@ -820,12 +950,10 @@ var PF = {
     var self = this;
     try {
       this.ysdk.auth.openAuthDialog().then(function () {
-        self.authorized = true;
-        self.ysdk.getPlayer({ scopes: false }).then(function (p) {
-          self.player = p;
-          try { self.playerName = p.getName() || ''; self.playerPhoto = p.getPhoto ? p.getPhoto('small') : ''; } catch (e) {}
-          cb(true);
-        }).catch(function () { cb(true); });
+        self._yaRelog(function () {
+          self.lbSubmit(0);
+          cb(self.authorized);
+        });
       }).catch(function () { cb(false); });
     } catch (e) { cb(false); }
   },

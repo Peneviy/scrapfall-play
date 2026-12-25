@@ -1,6 +1,8 @@
 var Score = {
   sets: {},
-  XF: 8,
+  WAIT: 9,
+  REST: 4.6,
+  GAP: 1.8,
   IN: 3,
   OUT: 5,
   HOLD: 2.5,
@@ -9,11 +11,12 @@ var Score = {
   inst: {
     st: { v: 0.68, send: 0.5, pan: 0, long: 1 },
     hn: { v: 0.88, send: 0.5, pan: 0.25, long: 1 },
-    pn: { v: 1, send: 0.24, pan: -0.08, lp: [700, 5200] },
+    pn: { v: 0.64, send: 0.27, pan: -0.08, lp: [450, 2600], a: 0.014 },
     ce: { v: 0.78, send: 0.42, pan: 0.22, lp: [1800, 9000] },
     gl: { v: 0.7, send: 0.6, pan: -0.35 },
     mb: { v: 0.55, send: 0.4, pan: -0.25 },
     hp: { v: 0.62, send: 0.4, pan: -0.3, lp: [900, 5000] },
+    ha: { v: 0.8, send: 0.42, pan: -0.28, lp: [1200, 5200], a: 0.004 },
     pz: { v: 0.95, send: 0.34, pan: 0.15, lp: [900, 4200] },
     sb: { v: 0.56, send: 0.3, pan: 0.4 },
     pb: { v: 0.6, send: 0.85, pan: 0.45, lp: [500, 2600] }
@@ -27,7 +30,7 @@ var Score = {
 
   sec: function (mt, bars, rnd) {
     var F = this, S = {
-      mt: mt, bars: bars, ev: [], slow: {}, rnd: rnd,
+      mt: mt, bars: bars, ev: [], slow: {}, rnd: rnd, v: 1,
       add: function (b, r, m, d, v, o) { S.ev.push({ b: b, r: r, m: m, d: d, v: v, o: o || S.none }); },
       none: {},
       pad: function (L, v, o) {
@@ -48,7 +51,8 @@ var Score = {
           var b = 0;
           tk.trim().split(/\s+/).forEach(function (w) {
             var p = w.split(':'), d = +p[1];
-            if (p[0] !== '-') {
+            if (p[0] === '~') { if (last) last.d += d; }
+            else if (p[0] !== '-') {
               var m = F.midi(p[0]) + (o.up || 0), ph = ((i % 8) + b / mt) / 8;
               var k = 0.84 + 0.16 * Math.sin(Math.PI * Math.min(1, ph * 1.15)) + (m - 72) * 0.006 + (b === 0 ? 0.04 : 0);
               if (o.nb && last && Math.abs(last.m - m) < 3) last.d = Math.min(last.d, (bar + i) * mt + b - last.b);
@@ -88,7 +92,7 @@ var Score = {
   };
 
   F.fight = function (S) {
-    if (S.wantLayer() === 3) return true;
+    if (S.scB || S.wantLayer() === 3) return true;
     try { return !S.scWant && !!window.Finale && Finale.stage === 'queen'; } catch (e) { return false; }
   };
 
@@ -166,9 +170,10 @@ var Score = {
     var c = S.ctx, m = S.sc, P = m.live[mood], set = F.sets[S.scSet];
     var tr = { id: P.id, T: set.tracks[P.id], set: set, buf: S.scBuf, at: S.scAt, mood: mood, solo: set.lists[mood].length < 2,
       x: x || 0, bus: {}, i: P.i, pass: P.pass, t0: t0 || now + 0.12, q: null, qi: 0 };
+    tr.g = tr.T.vol || 1;
     m.bus.gain.setValueAtTime(set.vol, now);
     tr.dry = c.createGain(); tr.wet = c.createGain();
-    tr.dry.gain.value = tr.wet.gain.value = Math.sin(tr.x * Math.PI / 2);
+    tr.dry.gain.value = tr.wet.gain.value = tr.g * Math.sin(tr.x * Math.PI / 2);
     tr.dry.connect(m.bus);
     tr.wet.connect(m.verb);
     m.tr.push(tr);
@@ -207,9 +212,10 @@ var Score = {
       var k = Math.min(sec.bars - 1, Math.floor(b / T.mt + 1e-6)), f = b / T.mt - k;
       return at[k] + f * (at[k + 1] - at[k]);
     };
-    tr.q = sec.ev.map(function (e) { return { t: tm(e.b), d: tm(e.b + e.d) - tm(e.b), r: e.r, m: e.m, v: e.v, o: e.o }; });
+    tr.q = sec.ev.map(function (e) { return { t: tm(e.b), d: tm(e.b + e.d) - tm(e.b), r: e.r, m: e.m, v: e.v * sec.v, o: e.o }; });
     tr.q.sort(function (a, b) { return a.t - b.t; });
     tr.qi = 0;
+    tr.b = at;
     tr.len = at[sec.bars];
     tr.off = F.durs(T)[tr.i];
     tr.i++;
@@ -219,10 +225,10 @@ var Score = {
   };
 
   F.bus = function (S, tr, r, pan) {
-    var key = r + Math.round(pan * 10), c = S.ctx, I = F.inst[r];
+    var key = r + Math.round(pan * 10), c = S.ctx, I = F.inst[r], M = tr.T && tr.T.mix;
     if (tr.bus[key]) return tr.bus[key];
     var g = c.createGain(), out = g, s = c.createGain();
-    g.gain.value = I.v;
+    g.gain.value = I.v * (M && M[r] || 1);
     if (c.createStereoPanner) {
       out = c.createStereoPanner();
       out.pan.value = pan;
@@ -254,7 +260,7 @@ var Score = {
   };
 
   F.voice = function (S, tr, n, t, v, pan, alt, det) {
-    var c = S.ctx, I = F.inst[n.r], L = tr.set.map[n.r], o = n.o, f = 440 * Math.pow(2, (n.m - 69) / 12), i, j = 0, d, best = 1e9;
+    var c = S.ctx, I = F.inst[n.r], R = I.as || n.r, L = tr.set.map[R], o = n.o, f = 440 * Math.pow(2, (n.m - 69) / 12), i, j = 0, d, best = 1e9;
     if (n.r === 'sb') { j = n.m % L.length; f = 0; } else {
       for (i = 0; i < L.length; i++) { d = Math.abs(Math.log(f / L[i][2])); if (d < best - 1e-4) { best = d; j = i; } }
       if (alt && L.length > 1) j = j + (L[j + 1] && (f >= L[j][2] || !j) ? 1 : -1);
@@ -280,8 +286,8 @@ var Score = {
       src.start(t, off, len);
       src.stop(t + D + e + 0.02);
     } else {
-      var rel = n.r === 'pn' ? 0.28 : 0.4, end = Math.max(0.12, n.d), full = len / rate;
-      g.gain.setValueAtTime(v, t);
+      var rel = R === 'pn' ? 0.28 : 0.4, end = Math.max(0.12, n.d), full = len / rate;
+      if (I.a) { g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + I.a); } else g.gain.setValueAtTime(v, t);
       if (end < full - 0.05 && n.r !== 'sb') { g.gain.setValueAtTime(v, t + end); g.gain.setTargetAtTime(0, t + end, rel / 3); }
       if (I.lp) {
         lp = c.createBiquadFilter();
@@ -321,19 +327,28 @@ var Score = {
       m.R = F.rng(S.scSeed || Date.now());
       m.R(); m.R();
     }
+    var fight = F.fight(S), go = '', at = 0, was = m.on;
+    set = F.sets[S.scSet];
     if (W) {
       var bw = -1, nb = '';
       for (b in W.w) if (W.w[b] > bw) { bw = W.w[b]; nb = b; }
-      if (nb !== m.cur && (!m.cur || bw > (W.w[m.cur] || 0) + 0.12)) { m.cur = nb; m.enter = true; }
+      if (nb !== m.cur && (!m.cur || bw > (W.w[m.cur] || 0) + 0.12)) go = nb;
+      if (was && !go) was.cut = 0;
+      if (was && go && !fight && set.lists[go]) {
+        if (was.t0 > now + 0.65) { at = was.t0; F.close(S, was); }
+        else {
+          if (!was.cut) was.cut = F.phrase(was, now);
+          if (was.cut && now + 0.6 >= was.cut) { at = was.cut + F.REST; F.finish(S, was); } else go = '';
+        }
+      }
+      if (go) { m.cur = go; m.enter = true; }
     }
-    set = F.sets[S.scSet];
     var P = null;
     if (W && S.scBuf && set.lists[m.cur]) {
       P = m.live[m.cur];
       if (!P || (P.last && !P.tr) || (m.enter && !(P.tr && P.tr.x > 0))) P = F.turn(S, m.cur, 1);
       m.enter = false;
     }
-    var fight = F.fight(S);
     if (fight) m.fT = now;
     if (fight && !m.fight && S.scK && m.on && S.pc) {
       var T = m.on.T;
@@ -344,14 +359,15 @@ var Score = {
     m.fight = fight;
     var on = !!P && now - m.fT > F.HOLD, alone = true, i;
     for (i = 0; i < m.tr.length; i++) if (m.tr[i].x > 0.05 && !(P && m.tr[i] === P.tr)) alone = false;
-    if (on && !P.tr) F.open(S, m.cur, now);
+    if (on && !P.tr) F.open(S, m.cur, now, at ? 1 : 0, at);
     m.on = on ? P.tr : null;
     m.tr.slice().forEach(function (tr) {
       var to = on && !tr.drop && (tr === P.tr || tr.done) ? 1 : 0;
-      var sec = to ? (alone ? F.IN : F.XF) : (tr.fo || (on ? F.XF : F.OUT)), x = Math.max(0, Math.min(1, tr.x + (to ? dt : -dt) / sec));
+      var x = Math.max(0, Math.min(1, tr.x + (to ? dt / F.IN : -dt / (tr.fo || F.OUT))));
       if (x !== tr.x) {
         tr.x = x;
-        var y = Math.sin(x * Math.PI / 2);
+        if (tr.done) return;
+        var y = tr.g * Math.sin(x * Math.PI / 2);
         [tr.dry.gain, tr.wet.gain].forEach(function (p) {
           p.cancelScheduledValues(now);
           p.setTargetAtTime(y, now, 0.12);
@@ -365,11 +381,29 @@ var Score = {
     if (!W && !m.tr.length) m.cur = '';
   };
 
+  F.phrase = function (tr, now) {
+    var e = tr.b.length - 1, n, k, x = 0;
+    for (n = 4; n > 1 && (!x || x > now + F.WAIT); n -= 2) {
+      for (x = 0, k = n; k < e + n && !x; k += n) if (tr.t0 + tr.b[Math.min(k, e)] > now + 0.7) x = tr.t0 + tr.b[Math.min(k, e)];
+    }
+    return x;
+  };
+  F.finish = function (S, tr) {
+    var T = tr.T, M = tr.set.map, r = T.end || (M.ha ? 'ha' : M.hp ? 'hp' : 'pn'), t = tr.cut, P = S.sc.live[tr.mood];
+    var m = 36 + (T.tonic + 4) % 12;
+    [0, 7, 12, T.minor ? 15 : 16, 19, 24].forEach(function (d, i) { F.note(S, tr, { r: r, m: m + d, v: [0.5, 0.34, 0.36, 0.34, 0.3, 0.34][i], d: 3.4, o: {} }, t + i * 0.11); });
+    [12, 19].forEach(function (d) { F.note(S, tr, { r: 'st', m: m + d, v: 0.24, d: 1.4, o: { a: 0.3, e: 1.4, two: 1 } }, t); });
+    [tr.dry.gain, tr.wet.gain].forEach(function (p) { p.setTargetAtTime(0, t + 0.9, 0.5); });
+    tr.done = t + 5;
+    if (P && P.tr === tr) { P.tr = null; P.last = true; }
+  };
+
   F.run = function (S, tr, now) {
-    var m = S.sc, next = tr.q[tr.qi] ? tr.q[tr.qi].t : tr.len;
-    if (tr.t0 + next < now - 0.3) tr.t0 = now + 0.1 - next;
+    var m = S.sc, next = tr.q[tr.qi] ? tr.q[tr.qi].t : tr.len, z;
+    if (tr.t0 + next < now - 0.3) { z = now + 0.1 - next - tr.t0; tr.t0 += z; if (tr.cut) tr.cut += z; }
+    z = Math.min(now + 0.6, tr.cut ? tr.cut - 0.04 : 1e9);
     for (;;) {
-      while (tr.qi < tr.q.length && tr.t0 + tr.q[tr.qi].t < now + 0.6) {
+      while (tr.qi < tr.q.length && tr.t0 + tr.q[tr.qi].t < z) {
         var n = tr.q[tr.qi++];
         F.note(S, tr, n, Math.max(now + 0.005, tr.t0 + n.t));
       }
@@ -379,7 +413,7 @@ var Score = {
         tr.done = tr.t0 + 5;
         if (tr === m.on) {
           F.turn(S, tr.mood, 1);
-          m.on = F.open(S, tr.mood, now, 1, Math.max(tr.t0, now + 0.05));
+          m.on = F.open(S, tr.mood, now, 1, Math.max(tr.t0, now) + F.GAP);
           F.run(S, m.on, now);
         }
         return;
@@ -389,12 +423,14 @@ var Score = {
   };
 
   F.now = function (S) {
+    if (S.scB) return F.boss.now(S);
     var m = S.sc, tr = m && S.scK ? m.on : null;
     if (!tr) return null;
     var D = F.durs(tr.T), d = D[D.length - 1], t = tr.off + (S.musPaused ? S.musHoldT || 0 : S.ctx.currentTime) - tr.t0;
     return { id: tr.id, name: tr.T.name, t: Math.max(0, Math.min(d, t)), d: d };
   };
   F.skip = function (S, d) {
+    if (S.scB) return false;
     var N = F.now(S), m = S.sc, now;
     if (!N) return false;
     F.turn(S, m.cur, d < 0 && N.t > 6 ? 0 : d);

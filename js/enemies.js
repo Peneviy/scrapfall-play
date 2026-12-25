@@ -127,7 +127,7 @@ var Enemies = {
     for (var k in T) {
       if (Game.time < this.fromT(this.defs[k])) continue;
       if ((T[k] -= dt) > 0) continue;
-      T[k] = K[k].every;
+      T[k] = K[k].every / (World.forest ? Forest.bioFoe(k) : 1);
       if (k === 'link' && this.freeChains() >= (this.seaK() ? K.sea.net.max : K.link.max)) {
         var lp = this.seaK() ? null : this.lockPlan();
         if (lp) this.lockStart(lp, this.farChain());
@@ -158,7 +158,7 @@ var Enemies = {
   cap: function () {
     var m = Game.time / 60, sp = Maps.def().sp;
     var c = Math.min(CFG.scale.capHard, Math.floor(CFG.scale.capBase + CFG.scale.capPerMin * m));
-    if (sp && sp.cnt) c = Math.floor(c * sp.cnt);
+    if (sp && sp.cnt) c = Math.floor(c * sp.cnt * (World.forest ? Forest.bioCrowd() : 1));
     var lk = World.arenas.length ? Bosses.lateK() : 1;
     return lk > 1 ? Math.min(CFG.scale.capHard, Math.floor(c * lk)) : c;
   },
@@ -172,8 +172,8 @@ var Enemies = {
     return !!(sp && sp.ban && sp.ban.indexOf(k) >= 0);
   },
   foeName: function (k) {
-    var s = this.seaK() && this.sea[k];
-    return s ? I18N.foe('sea_' + k, s) : I18N.foe(k, this.defs[k]);
+    var s = this.seaK() && this.sea[k], fc = !s && World.forest && Forest.crowd[k];
+    return s ? I18N.foe('sea_' + k, s) : (fc && fc.ru ? I18N.foe('fc_' + k, fc) : I18N.foe(k, this.defs[k]));
   },
   seaUp: function (e, rec, S) {
     e.sk = rec; e.wet = true;
@@ -202,14 +202,14 @@ var Enemies = {
       var w0 = d.w || (sp && sp.add && sp.add[k]) || 0;
       if (k === 'boss' || !w0 || Game.time < this.fromT(d)) continue;
       if (d.fromBoss && Game.bossIndex < this.fromB(d)) continue;
-      if (d.nest && this.nNest >= K.nests) continue;
+      if (d.nest && this.nNest >= K.nests) continue; if (d.air && Forest.airN() > Forest.K.airMax - (d.fo ? 1 : 2)) continue; if (d.fo && !Forest.may(k)) continue;
       if (d.roller && this.nRoll >= K.roller.max) continue;
       if (d.link && (plain || this.freeChains() >= K.link.max)) continue;
       if (sp && sp.ban && sp.ban.indexOf(k) >= 0) continue;
       if (d.sea && (this.nSea[k] >= K.sea[k].max || (plain && (d.anchor || k === 'pump')))) continue;
       var w = w0;
       if (k === 'grunt' && Game.time > 120) w *= 0.5;
-      if (sp && sp.w && sp.w[k]) w *= sp.w[k];
+      if (sp && sp.w && sp.w[k]) w *= sp.w[k]; if (World.forest) w *= Forest.bioFoe(k);
       pool.push({ w: w, k: k });
     }
     if (!pool.length) return 'grunt';
@@ -219,7 +219,7 @@ var Enemies = {
   },
 
   spawn: function (type, x, y, elite, force) {
-    if (type !== 'boss' && !force && Game.enemies.length >= CFG.scale.capHard) return null;
+    if (type !== 'boss' && (Bosses.krHush(type) || (!force && Game.enemies.length >= CFG.scale.capHard))) return null;
     var d = this.defs[type];
     if (d.sea && World.land(x, y, d.r + 6)) {
       if (!d.alt) return null;
@@ -249,7 +249,7 @@ var Enemies = {
       tautT: 0,
       camp: null, mini: false,
       wet: false, sk: null, tow: null,
-      sub: 0, calm: false
+      sub: 0, calm: false, air: 0, fly: null, hid: 0, hop: 0, toss: 0
     };
     var seaK = type !== 'boss' && this.sea[type] ? this.seaK() : null;
     if (seaK && !World.land(x, y, d.r + 6)) this.seaUp(e, this.sea[type], seaK);
@@ -260,7 +260,7 @@ var Enemies = {
     }
     if (d.caster) { this.nCast[type]++; e.shootCd = U.rand(this.K[type].first[0], this.K[type].first[1]); }
     if (d.roller) this.nRoll++;
-    if (d.nest) this.nNest++;
+    if (d.nest) this.nNest++; if (d.air || d.fo) Forest.born(e);
     if (d.roller) e.shootCd = U.rand(this.K.roller.first[0], this.K.roller.first[1]);
     if (elite) {
       e.hp *= 3.2; e.maxHp = e.hp;
@@ -282,7 +282,7 @@ var Enemies = {
 
   summon: function (type, x, y, elite) {
     var list = Game.enemies;
-    if (list.length < CFG.scale.capHard) return this.spawn(type, x, y, !!elite);
+    if (list.length < CFG.scale.capHard || Bosses.krHush(type)) return this.spawn(type, x, y, !!elite);
     var p = Game.player, far = Game.viewRadius() * 1.05, best = null, bd = far * far;
     for (var i = 0; i < list.length; i++) {
       var o = list[i];
@@ -367,7 +367,7 @@ var Enemies = {
     Game.spawnT -= dt;
     Bosses.tick(dt);
     this.flagTick();
-    if (World.shut) return;
+    if (World.shut || Finale.hush(dt)) return;
     this.extraTick(dt);
     if (this.seaK()) this.seaTick(dt);
     if (Game.spawnT > 0) return;
@@ -376,7 +376,7 @@ var Enemies = {
     var rate = Math.max(CFG.spawn.minInterval, CFG.spawn.interval / (1 + CFG.scale.spawnPerMin * min));
     if (fz) rate /= CFG.finale.spawnK;
     var msp = Maps.def().sp;
-    if (msp && msp.cnt) rate /= msp.cnt;
+    if (msp && msp.cnt) rate /= msp.cnt * (World.forest ? Forest.bioCrowd() : 1);
     var lk = World.arenas.length ? Bosses.lateK() : 1;
     if (lk > 1) rate /= lk;
     Game.spawnT = rate;
@@ -452,7 +452,7 @@ var Enemies = {
     var out = [], defs = this.defs;
     for (var k in defs) {
       var d = defs[k];
-      if (k === 'boss' || d.nest || d.link || d.roller || d.caster || d.sea || Game.time < this.fromT(d)) continue;
+      if (k === 'boss' || d.nest || d.link || d.roller || d.caster || d.sea || ((d.fo || d.air) && !World.forest) || Game.time < this.fromT(d)) continue;
       if (d.fromBoss && Game.bossIndex < this.fromB(d)) continue;
       if (this.banned(k)) continue;
       out.push(k);
@@ -497,7 +497,7 @@ var Enemies = {
       if (sb) { var se = this.spawn(type, sb.x, sb.y, elite); if (se && def.anchor) se.ang = Math.random() * 6.28; }
       return;
     }
-    if (def.caster) {
+    if (def.caster || def.fo) {
       var cb = U.ring(Game.player.x, Game.player.y, this.ringMin(), this.ringMax());
       this.put(type, cb.x, cb.y);
       return;
@@ -639,14 +639,14 @@ var Enemies = {
       return;
     }
     if (c && c.wrap) {
-      var pw = Game.player, wa = c.wA + c.wDir * (i - (m.length - 1) / 2) * this.wrapStep(c);
+      var pw = Forest.see(), wa = c.wA + c.wDir * (i - (m.length - 1) / 2) * this.wrapStep(c);
       var wx = pw.x + Math.cos(wa) * c.wR - e.x, wy = pw.y + Math.sin(wa) * c.wR - e.y, wd = Math.sqrt(wx * wx + wy * wy) || 1;
       var wv = sp * K.wrapSp * U.clamp(wd / 40, 0.15, 1.6);
       e.vx = wx / wd * wv; e.vy = wy / wd * wv;
       return;
     }
     if (!m || i <= 0) {
-      var p = Game.player;
+      var p = Forest.see();
       if (d > 380) { e.vx = dx / d * sp; e.vy = dy / d * sp; return; }
       var a = Math.atan2(e.y - p.y, e.x - p.x) + 0.9;
       var tx = p.x + Math.cos(a) * K.orbit - e.x, ty = p.y + Math.sin(a) * K.orbit - e.y, td = Math.sqrt(tx * tx + ty * ty) || 1;
@@ -659,7 +659,7 @@ var Enemies = {
     e.ang = Math.atan2(fy, fx);
   },
   chainWrap: function (c, dt) {
-    var K = this.K.link, m = c.m, p = Game.player, n = m.length;
+    var K = this.K.link, m = c.m, p = Forest.see(), n = m.length;
     var cx = 0, cy = 0;
     for (var i = 0; i < n; i++) { cx += m[i].x; cy += m[i].y; }
     cx /= n; cy /= n;
@@ -979,7 +979,7 @@ var Enemies = {
         sp = Math.min(sp, e.speed * (e.slowT > 0 ? 0.6 : 1));
         if (e.frz > 0) stop = true;
       }
-      var dx = p.x - lk.x, dy = p.y - lk.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ey = Forest.see(), dx = ey.x - lk.x, dy = ey.y - lk.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (d > lost) {
         var np = World.outside(U.ring(p.x, p.y, this.ringMin(), this.ringMax()));
         lk.x = np.x; lk.y = np.y; lk.a = U.angleTo(np.x, np.y, p.x, p.y);
@@ -1209,7 +1209,7 @@ var Enemies = {
       return;
     }
     if (d < K.flank && d > K.fuseD) {
-      var p = Game.player, tx = p.x + Math.cos(e.rollA) * K.fuseD * 0.7 - e.x, ty = p.y + Math.sin(e.rollA) * K.fuseD * 0.7 - e.y;
+      var p = (World.forest && Forest.lureAt(e)) || Forest.see(), tx = p.x + Math.cos(e.rollA) * K.fuseD * 0.7 - e.x, ty = p.y + Math.sin(e.rollA) * K.fuseD * 0.7 - e.y;
       var td = Math.sqrt(tx * tx + ty * ty) || 1;
       e.vx = tx / td * sp; e.vy = ty / td * sp;
     } else { e.vx = dx / d * sp; e.vy = dy / d * sp; }
@@ -1371,7 +1371,7 @@ var Enemies = {
       this.keepMove(e, d, dx, dy, sp, e.def.keep);
       if ((e.shootCd -= dt) > 0 || d > K.near || !p.alive) return;
       var mv = Input.move, sd = p.st.speed * (p.slowT > 0 ? 0.55 : 1) * K.lead;
-      var a = U.angleTo(e.x, e.y, p.x + mv.x * sd, p.y + mv.y * sd);
+      var ey = Forest.eye, a = ey ? U.angleTo(e.x, e.y, ey.x, ey.y) : U.angleTo(e.x, e.y, p.x + mv.x * sd, p.y + mv.y * sd);
       var len = Bosses.ray(e.x, e.y, a, K.len).d;
       e.cast = 1; e.castT = K.tell; e.castA = e.ang = a; e.castM = len; e.castL = 0;
       e.castX = e.x; e.castY = e.y;
@@ -1427,8 +1427,8 @@ var Enemies = {
     if (!e.cast) {
       this.keepMove(e, d, dx, dy, sp, e.def.keep);
       if ((e.shootCd -= dt) > 0 || d > K.near || !p.alive) return;
-      e.cast = 1; e.castT = K.tell; e.castX = p.x; e.castY = p.y;
-      e.rm = Bosses.mark({ k: 'disc', shrink: true, x: p.x, y: p.y, r: K.r, t: K.tell, c: K.c, o: e });
+      e.cast = 1; e.castT = K.tell; e.castX = Forest.see().x; e.castY = Forest.see().y;
+      e.rm = Bosses.mark({ k: 'disc', shrink: true, x: e.castX, y: e.castY, r: K.r, t: K.tell, c: K.c, o: e });
       if (e.wet) { FX.ring(e.x, e.y, e.r, e.r + 110, K.c, 0.6, 4); FX.ring(e.x, e.y, e.r, e.r + 60, K.c, 0.4, 3); }
       Snd.play('muteTell');
       return;
@@ -1639,7 +1639,7 @@ var Enemies = {
     var K = this.K.sea.dock;
     this.keepMove(e, d, dx, dy, sp, K.keep);
     if (World.land(e.x + e.vx * 0.5, e.y + e.vy * 0.5, e.r + 8)) e.vx = e.vy = 0;
-    if ((e.shootCd -= dt) > 0) return;
+    if ((e.shootCd -= dt) > 0 || Finale.quiet()) return;
     e.shootCd = U.rand(K.cd[0], K.cd[1]);
     var ba = Math.atan2(-dy, -dx), seen = d < Game.viewRadius();
     FX.ring(e.x, e.y, e.r, e.r + 50, e.def.trim, 0.4, 3);
@@ -1991,7 +1991,7 @@ var Enemies = {
     if ((e.shootCd -= dt) > 0 || d > K.keep + 300 || !Game.player.alive) return;
     e.castL = K.guns; e.castT = 0;
   },
-  provoke: function (e) {
+  provoke: function (e) { if (e.def.mb) return Forest.mnProvoke(e);
     var K = this.K.sea.frigate, p = Game.player, th = Math.atan2(e.y - p.y, e.x - p.x);
     e.calm = false; e.aggro = true;
     e.castM = Math.cos(e.castA - th - Math.PI / 2) >= 0 ? 1 : -1;
@@ -2024,7 +2024,7 @@ var Enemies = {
   },
   miniBoss: function () {
     var s = this.ship;
-    return s && !s.dead && !s.calm ? s : null;
+    return s && !s.dead && !s.calm ? s : (World.forest ? Forest.miniB() : null);
   },
   seaChest: function (e) {
     var K = this.K.sea.frigate;
@@ -2038,14 +2038,14 @@ var Enemies = {
   update: function (dt) {
     var p = Game.player, list = Game.enemies, grid = Game.grid;
     grid.clear();
-    for (var i = 0; i < list.length; i++) if (!list[i].sub) grid.insert(list[i]);
+    for (var i = 0; i < list.length; i++) if (!list[i].sub && !list[i].air) grid.insert(list[i]);
     var lost = this.ringMax() * 1.3, offscreen = Game.viewRadius() * 1.1;
     this.chainStep(dt);
     this.lockStep(dt, lost);
     if (this.booms.length) this.boomStep(dt);
     if (this.torps.length) this.torpTick(dt);
     if (this.shv.t > 0) this.shoveTick(dt);
-    if (this.shells.length) this.shellTick(dt);
+    if (this.shells.length) this.shellTick(dt); if (World.forest) Forest.tick(dt);
     if (this.salvo.length) this.salvoTick(dt);
     var sea = World.sea, SEA = this.sea, sk, NS = this.nSea, ship = null;
     if (sea) for (var nk in NS) NS[nk] = 0;
@@ -2073,15 +2073,15 @@ var Enemies = {
       var sp = e.speed;
       if (e.slowT > 0) { e.slowT -= dt; sp *= 0.6; }
 
-      var dx = p.x - e.x, dy = p.y - e.y;
+      var lu = World.forest ? Forest.lureAt(e) : null, ey = lu || Forest.eye || p, dx = ey.x - e.x, dy = ey.y - e.y;
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
-      if (!e.lk) e.ang = Math.atan2(dy, dx);
+      if (!e.lk && !e.krk) e.ang = Math.atan2(dy, dx);
       if (e.elite && !e.aggro && d < 380) { e.aggro = true; Snd.play('aggro'); }
 
-      if (d > lost && !e.boss && !e.def.pylon && !e.chain && !e.lk) {
-        if (e.def.sea || e.def.lamp) { e.dead = true; if (e.rm) e.rm.t = 0; continue; }
+      if (d > lost && !e.boss && !e.def.pylon && !e.def.mb && !e.chain && !e.lk && !(e.def.anchor && Bosses.krE)) {
+        if ((e.def.sea && !Bosses.krE) || e.def.lamp) { e.dead = true; if (e.rm) e.rm.t = 0; continue; }
         var np = World.outside(U.ring(p.x, p.y, this.ringMin(), this.ringMax()));
-        e.x = np.x; e.y = np.y;
+        e.x = np.x; e.y = np.y; if (e.def.ship) e.castA = U.angleTo(np.x, np.y, p.x, p.y);
         if (e.roll || e.cast) {
           if (e.rm) e.rm.t = 0;
           e.rm = null; e.roll = 0; e.cast = 0; e.castL = 0;
@@ -2102,7 +2102,7 @@ var Enemies = {
         this.bossAI(e, dt, d);
       } else if ((e.wet || e.def.sea) && (sk = SEA[e.type]) && sk.step) {
         this[sk.step](e, dt, d, dx, dy, sp);
-      } else if (e.def.lamp) {
+      } else if (e.air) { Forest.fly(e, dt, d, sp); } else if (e.def.fo) { Forest.step(e, dt, d, dx, dy, sp); } else if (e.def.lamp) {
         if (e.owner && e.owner.dead) { e.dead = true; if (e.rm) e.rm.t = 0; FX.burst(e.x, e.y, 10, e.def.trim, 160, 0.4, 3); continue; }
         this.sentryStep(e, dt, d, dx, dy, sp);
       } else if (e.def.pylon) {
@@ -2142,7 +2142,7 @@ var Enemies = {
       } else if (e.def.nest) {
         e.vx = e.vy = 0;
         e.shootCd -= dt;
-        if (e.shootCd <= 0) {
+        if (e.shootCd <= 0 && !Finale.quiet()) {
           e.shootCd = U.rand(3.5, 5);
           FX.ring(e.x, e.y, e.r, e.r + 60, e.def.trim, 0.4, 3);
           FX.burst(e.x, e.y, 8, e.def.trim, 160, 0.4, 3);
@@ -2180,7 +2180,7 @@ var Enemies = {
       }
 
       var gc = grid.cell, qr = e.r * 2.2;
-      var gx1 = e.lk || e.def.nest || e.sub || e.def.anchor || e.def.ship ? -1e9 : Math.floor((e.x + qr) / gc), gy0 = Math.floor((e.y - qr) / gc), gy1 = Math.floor((e.y + qr) / gc);
+      var gx1 = e.lk || e.def.nest || e.sub || e.air || e.def.anchor || e.def.ship ? -1e9 : Math.floor((e.x + qr) / gc), gy0 = Math.floor((e.y - qr) / gc), gy1 = Math.floor((e.y + qr) / gc);
       for (var gx = Math.floor((e.x - qr) / gc); gx <= gx1; gx++) {
         for (var gy = gy0; gy <= gy1; gy++) {
           var bk = grid.bucket(gx, gy);
@@ -2202,15 +2202,15 @@ var Enemies = {
       }
 
       if ((e.def.nest && !e.wet) || e.def.pylon || e.zz || fz || e.cast) e.vx = e.vy = 0;
-      var wasX = e.x, wasY = e.y;
-      e.x += e.vx * dt;
-      e.y += e.vy * dt;
+      var wasX = e.x, wasY = e.y, wk = World.forest ? Forest.wade(e) : 1;
+      e.x += e.vx * dt * wk;
+      e.y += e.vy * dt * wk;
       if ((e.def.sea || (e.wb && !e.dry && !World.land(wasX, wasY, 0))) && World.land(e.x, e.y, e.r * 0.5)) {
         if (!World.land(e.x, wasY, e.r * 0.5)) e.y = wasY;
         else if (!World.land(wasX, e.y, e.r * 0.5)) e.x = wasX;
         else { e.x = wasX; e.y = wasY; }
       }
-      if (!e.boss && !e.lk) {
+      if (!e.boss && !e.lk && !e.air && !e.hop) {
         World.resolve(e);
         var moved = Math.hypot(e.x - wasX, e.y - wasY);
         var want = Math.hypot(e.vx, e.vy) * dt;
@@ -2248,7 +2248,7 @@ var Enemies = {
 
       e.atkCd -= dt;
       var touch = e.r + p.r;
-      if (d < touch && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20) && !e.sub && !e.calm && !e.hs && !e.krk) {
+      if (d < touch && !lu && (ey === p || ey.on()) && e.atkCd <= 0 && !e.def.ranged && !e.zz && !fz && !e.def.pylon && !e.def.larva && !(e.fuse > 0) && e.roll !== 2 && !(e.lift > 20) && !e.sub && !e.calm && !e.hs && !e.krk && !e.air) {
         e.atkCd = 0.8;
         if (e.cur) this.curseHit(p, e.cur);
         if (Player.pk(p) === 'hit' && p.inv <= 0 && p.dashT <= 0) Player.perkRage(p, Player.PK.hitT, Player.PK.hitCd);
@@ -2267,6 +2267,7 @@ var Enemies = {
     var ar = bd.arena && World.sea ? World.arenaMake(bd, p.x, p.y) : null;
     var wb = !!(bd.water && World.sea);
     var pos = ar ? { x: ar.x, y: ar.y } : Bosses.spot(p.x, p.y, L.dMin, L.dMax, undefined, null, wb);
+    if (World.forest && bd.map === 'forest') pos = Forest.lair(pos, p, bd);
     var e = this.spawn('boss', pos.x, pos.y, false);
     e.bd = bd;
     if (wb) e.wb = true;
@@ -2292,7 +2293,7 @@ var Enemies = {
     return e;
   },
 
-  bossAI: function (e, dt, d) { Game.shooter = e; Bosses.step(e, dt, d); Game.shooter = null; },
+  bossAI: function (e, dt, d) { Game.shooter = e; if (Forest.eye) Forest.blind(e, dt, d); else Bosses.step(e, dt, d); Game.shooter = null; },
 
   announceUnlock: function () {
     for (var k in this.defs) {
@@ -2316,6 +2317,7 @@ var Enemies = {
 
   damage: function (e, amount, crit, srcX, srcY, knock, soft) {
     if (e.dead) return;
+    if (e.air && !Forest.aa) return;
     if (e.arena && e.zz) {
       FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#8d96a0', 140);
       if (!(Game.time - (e.immT || -1e9) < CFG.boss.arena.immGap)) { e.immT = Game.time; FX.text(e.x, e.y - e.r - 22, I18N.t('bossImmune'), '#b4bcc6', 15); }
@@ -2323,7 +2325,7 @@ var Enemies = {
     }
     if (e.boss && e.state !== 'fight' && e.bd) Bosses.hit(e);
     if (e.calm) this.provoke(e);
-    if (e.inv) { if (e.sub) return; e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#b6e07a', 140); return; }
+    if (e.inv && !e.hid) { if (e.sub) return; e.flash = 0.04; FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 2, '#b6e07a', 140); return; }
     if (e.def.decoy) { FX.spray(e.x, e.y, U.angleTo(e.x, e.y, srcX, srcY), 1, e.def.trim, 120); return; }
     var open = e.openT > 0 && e.openK > 1;
     if (open) amount *= e.openK;
@@ -2337,6 +2339,7 @@ var Enemies = {
     if (e.oilB > Game.time && !soft) { amount *= Bosses.K.tanker.burnK; open = true; }
     if (e.shield > 0) amount *= 0.45;
     if (e.def.armor) amount *= 1 - e.def.armor;
+    if (e.def.fo === 2) { var fk = Forest.hurtK(e, srcX, srcY); amount *= fk; if (fk > 1) open = true; } if (e.kon) { amount = Forest.konHit(e, amount, srcX, srcY); if (Forest.kGold) open = true; } if (e.tpb || e.def.tpg) { amount = Forest.tpHit(e, amount, srcX, srcY); if (amount < 0) return; if (Forest.kGold) open = true; } if (e.def.mo || e.bd && e.bd.mo) { amount = Forest.moHit(e, amount, srcX, srcY); if (amount < 0) return; if (Forest.kGold) open = true; } if (e.hyb && (amount = Forest.hyHit(e, amount, srcX, srcY)) < 0) return;
     if (e.fuse > 0) amount *= 1 - this.K.beetle.shell;
     if (e.ward > 0) amount *= 1 - this.K.medic.cut;
     if (e.esh > 0 && (amount = this.eliteShield(e, amount)) <= 0) {
@@ -2348,14 +2351,19 @@ var Enemies = {
     var shown = amount;
     if (e.hs) { amount = Bosses.hermHit(e, amount); shown = e.m.hsShow; }
     e.hp -= amount;
-    if (!soft) e.flash = 0.08;
-    if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !e.def.ranged && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk) {
+    if (!soft && !((e.boss || e.def.pylon) && Game.time - e.flAt < 0.35)) { e.flash = 0.08; e.flAt = Game.time; }
+    if (knock && !e.def.heavy && !e.boss && !e.mini && !e.def.nest && !e.def.ranged && !(e.fuse > 0) && !(e.ward > 0) && !e.cast && !e.lk && !(e.def.fo && e.fly.s)) {
       var a = U.angleTo(srcX, srcY, e.x, e.y);
       e.x += Math.cos(a) * knock;
       e.y += Math.sin(a) * knock;
     }
     if (crit || e.boss || e.elite || e.def.heavy) {
-      FX.text(e.x + U.rand(-6, 6), e.y - e.r - 4, Math.round(shown), crit || open ? '#ffd27d' : (e.hs && e.m.sh ? Bosses.K.hermit.txt : '#ffffff'), crit || open ? 17 : 13);
+      var tx = U.rand(-6, 6), hot = crit || open, big = e.boss || e.def.pylon, D = big && (hot ? e.dg : e.dw);
+      if (D && Game.time - D.at < 0.35) { D.v += shown; D.t = Math.round(D.v); }
+      else {
+        FX.text(e.x + tx + (big ? (hot ? 20 : -20) : 0), e.y - e.r - 4, Math.round(shown), hot ? '#ffd27d' : (e.hs && e.m.sh ? Bosses.K.hermit.txt : '#ffffff'), hot ? 17 : 13);
+        if (big) { D = FX.texts[FX.texts.length - 1]; D.v = shown; D.at = Game.time; if (hot) e.dg = D; else e.dw = D; }
+      }
     }
     if (e.def.dummy) e.hp = e.maxHp;
     if (e.hp <= 0) {
@@ -2387,6 +2395,7 @@ var Enemies = {
     if (pl.skills.boom) Spells.boomKill(pl, e); if (pl.skills.stash) Spells.stashAdd(pl, e);
     Game.spawnGem(e.x, e.y, Finale.frenzy() ? e.xp * CFG.finale.xp : e.xp);
     if (e.flagLoot) World.drop(e.x, e.y, U.pick(['rage', 'haste', 'shield', 'heal']));
+    if (e.def.mb) Forest.mnDown(e); else if (e.def.fo > 7) Forest.down(e); if (e.kon && !e.boss) Forest.konDown(e);
     if (U.chance(Game.player.st.vamp)) Game.spawnHeal(e.x, e.y);
 
     if (e.def.beetle && e.fuse > 0) { e.fuse = 0; this.beetleBoom(e, true); }
@@ -2431,8 +2440,9 @@ var Enemies = {
   },
 
   saberOn: function (e) { return !!this.K.saber[e.type] && !e.wet && !e.def.sea; },
+  saberR: 260,
   saberPose: function (e, r, t, L) {
-    var pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < 140 * 140;
+    var pl = Game.player, near = pl && U.dist2(e.x, e.y, pl.x, pl.y) < this.saberR * this.saberR;
     var sw = near ? Math.sin(t * 9 + e.phase) * 1.1 : Math.sin(t * 3 + e.phase) * 0.25;
     var ha = e.ang + Math.PI / 2, ba = e.ang + (near ? 0.2 : 0.55) + sw;
     var ca = Math.cos(ba), sa = Math.sin(ba);
@@ -2580,6 +2590,7 @@ var Enemies = {
     var list = Game.enemies;
     if (this.torps.length) this.drawTorps(ctx);
     if (this.shells.length) this.drawShells(ctx);
+    if (World.forest) Forest.draw(ctx);
     for (var ci = 0; ci < this.chains.length; ci++) {
       var cm = this.chains[ci].m;
       if (this.chains[ci].nm) { this.drawNet(ctx, this.chains[ci]); continue; }
@@ -2609,6 +2620,7 @@ var Enemies = {
       if (d.decoy && e.owner) { Bosses.body(ctx, e, e.owner.bd, e.x, e.y, e.ang, 0.72, true); continue; }
       if (d.dummy) { this.drawDummy(ctx, e); continue; }
       if (e.sub) { this.drawSub(ctx, e); continue; }
+      if (d.tpg || d.hyl) continue; if (d.mb) { Forest.mnDraw1(ctx, e); continue; } if (e.hid) { Forest.drawHid(ctx, e); continue; } if (d.kon) { Forest.drawCar(ctx, e, e.zz); continue; }
       if (d.anchor) this.drawChains(ctx, e);
       else if (e.type === 'pump' && e.castL) this.drawVortex(ctx, e);
 
@@ -2669,14 +2681,15 @@ var Enemies = {
       var blink = (e.fuse > 0 || e.roll === 1 || e.cast === 1) && Math.sin(Game.time * 40) > 0;
       if (e.chain && e.inv) ctx.globalAlpha = 0.6;
       if (e.esp === 3 && Math.sin(Game.time * 9) > 0.4) blink = true;
-      ctx.fillStyle = e.flash > 0 || blink ? (e.esp === 3 && !e.flash ? '#ff3b3b' : '#ffffff') : (e.elite ? (e.esp === 1 ? '#c9a23a' : '#8b4bd6') : (ball ? '#d8492a' : d.body));
+      ctx.fillStyle = e.flash > 0 || blink ? (e.esp === 3 && !e.flash ? '#ff3b3b' : '#ffffff') : (e.elite ? (e.esp === 1 ? '#c9a23a' : '#8b4bd6') : (ball ? '#d8492a' : (World.forest && Forest.crowd[e.type] ? Forest.crowd[e.type].b : d.body)));
       var ica = Game.time - (e.chillAt || -9), bra = Game.time - (e.burnAt || -9);
       if (!(e.flash > 0 || blink)) {
-        if (e.frz > 0 || (ica >= 0 && ica < 1.2)) ctx.fillStyle = '#7fcfee';
+        if ((e.frz > 0 && !(e.skT > Game.time)) || (ica >= 0 && ica < 1.2)) ctx.fillStyle = '#7fcfee';
         else if (bra >= 0 && bra < 0.6) ctx.fillStyle = Math.sin(Game.time * 13 + e.phase) > 0 ? '#ff8a2a' : '#e8452a';
+        else if (e.steamAt && Game.time - e.steamAt < 0.6) ctx.fillStyle = '#dff4ff';
         else if (e.cur) ctx.fillStyle = this.K.cur[e.cur].c;
       }
-      ctx.strokeStyle = d.trim;
+      ctx.strokeStyle = World.forest && Forest.crowd[e.type] ? Forest.crowd[e.type].t : d.trim;
       ctx.lineWidth = e.boss ? 3 : 2;
       ctx.beginPath();
       if (ball) {
@@ -2782,7 +2795,7 @@ var Enemies = {
         ctx.globalAlpha = 1;
       }
 
-      if (((e.boss || e.elite || e.def.heavy) && e.hp < e.maxHp) || e.esh > 0) {
+      if (((e.boss || e.elite || e.def.heavy) && e.hp < e.maxHp) || e.esh > 0 || e.def.fo === 5 && Forest.domeBar(e)) {
         var w = e.r * 2;
         ctx.fillStyle = 'rgba(0,0,0,.6)';
         ctx.fillRect(e.x - w / 2, e.y - e.r - 10, w, 4);
@@ -2809,3 +2822,5 @@ var Enemies = {
   var H = Enemies.K.hooker, S = Enemies.K.sea.harp;
   for (var k in H) if (!(k in S)) S[k] = H[k];
 })();
+Enemies.defs.probe = Forest.probeDef;
+for (var fk6 in Forest.foes) Enemies.defs[fk6] = Forest.foes[fk6];

@@ -13,10 +13,12 @@ var Finale = {
   chaosT: 0,
   chaosN: 0,
   storm: 0, flash: 0, bolt: null, boltT: 0, thT: 0, sw: [], swT: 0, hinted: false,
+  calmT: 0,
+  deep: 0,
   wxr: null,
-  S: { wait: 0.3, lo: 0.7, fin: 1, up: 0.3, down: 0.25, fight: 0.6, fightDown: 0.08, boltFight: 1.6,
+  S: { wait: 0.3, lo: 0.7, fin: 1, up: 0.3, down: 0.25, fight: 0.6, fightDown: 0.08, boltFight: 1.6, deepUp: 0.4,
     every: [8, 2.4], n: [2, 6], d: [700, 300], dJ: 70, r: [62, 110], life: [5, 7],
-    pull: 36, swirl: 0.4, pullFrom: 0.45, eyeFrom: 0.6, hintAt: 0.7,
+    pull: 36, swirl: 0.4, pullFrom: 0.45, eyeFrom: 0.6, hintAt: 0.7, calm: 20, calmGap: 3.5, calmEnd: 6,
     bolt: [7, 14], boltK: 0.5, flashK: 3.5, thunder: [0.3, 1.4], boltD: [420, 760] },
 
   start: function () {
@@ -24,7 +26,7 @@ var Finale = {
     this.eliteT = 0; this.red = 0; this.marks = {};
     this.t0 = 0; this.reps = []; this.repN = 0; this.repWait = 0;
     this.chaosT = 0; this.chaosN = 0;
-    this.storm = 0; this.flash = 0; this.bolt = null; this.boltT = 0; this.thT = 0; this.sw = []; this.swT = 0; this.hinted = false;
+    this.storm = 0; this.deep = 0; this.flash = 0; this.bolt = null; this.boltT = 0; this.thT = 0; this.sw = []; this.swT = 0; this.hinted = false;
     this.wxr = this.rng(Date.now() & 0xffffff);
     Game.endless = false; Game.won = false; Game.pendingWin = false;
     var sd = this.seedNext != null ? this.seedNext : (Date.now() ^ ((Save.data && Save.data.runs) | 0) * 7919);
@@ -47,6 +49,17 @@ var Finale = {
 
   frenzy: function () { return this.stage === 'frenzy'; },
   crowd: function () { return this.stage === 'frenzy' || this.stage === 'endless'; },
+  calm: function () { return this.stage === 'frenzy' && this.stormy() && Game.time >= this.t - this.S.calm; },
+  quiet: function () { return Bosses.krHush('') || this.calm(); },
+  hush: function (dt) {
+    if (!this.calm()) return Bosses.krHush('');
+    if (Game.time < this.t - this.S.calmEnd && (this.calmT -= dt) <= 0) {
+      this.calmT = this.S.calmGap;
+      var k = Enemies.pickType(true);
+      Enemies.spawnAround(Enemies.defs[k].nest ? 'grunt' : k);
+    }
+    return true;
+  },
   chaosLv: function () { return this.stage === 'endless' ? 1 + Math.floor((Game.time - this.chaosT) / CFG.finale.chaos.every) : 0; },
   foeK: function (k) {
     var F = CFG.finale;
@@ -69,7 +82,7 @@ var Finale = {
     var hot = this.stage === 'frenzy' || this.stage === 'queen';
     var redTo = hot ? 1 : (Game.endless ? Math.min(1, 0.2 + 0.1 * this.chaosLv()) : 0);
     this.red = this.red < redTo ? Math.min(redTo, this.red + dt * 0.5) : Math.max(redTo, this.red - dt * 0.35);
-    this.stormStep(dt);
+    this.stormStep(dt); if (World.forest) Forest.alStep(dt);
     if (Game.endless) { this.chaosTick(); return false; }
     if (this.stage === 'bosses') {
       if (Game.bossIndex < Bosses.list.length) return false;
@@ -91,11 +104,11 @@ var Finale = {
     }
     if (this.stage === 'frenzy') {
       this.eliteT -= dt;
-      if (this.eliteT <= 0) { this.eliteT = CFG.finale.eliteEvery / (Nakal.elite() ? CFG.nakal.eliteK : 1); this.elite(null); }
+      if (this.eliteT <= 0 && !this.calm()) { this.eliteT = CFG.finale.eliteEvery / (Nakal.elite() ? CFG.nakal.eliteK : 1); this.elite(null); }
       var alive = this.repAlive();
       if (alive) this.repWait = Game.time + CFG.nakal.repGap;
       else if (this.repN < this.reps.length && Game.time >= Math.max(this.t0 + CFG.nakal.repAt[this.repN], this.repWait)) { this.spawnRep(this.reps[this.repN++]); alive = true; }
-      if (Game.time >= this.t && !alive && this.repN >= this.reps.length) this.spawnFinal();
+      if (Game.time >= this.t && !alive && this.repN >= this.reps.length && (!World.forest || Forest.alReady())) this.spawnFinal();
       return true;
     }
     return true;
@@ -121,7 +134,7 @@ var Finale = {
     this.marks.frenzy = Math.round(Game.time);
     if (six) this.marks.rep = [];
     this.freeze();
-    this.eliteT = 4;
+    this.eliteT = 4; this.calmT = this.S.calmGap;
     Game.stageN++; Game.stageT0 = Game.time; Game.nextBoss = this.t; Game.flags = [];
     var p = Game.player;
     for (var i = 0; i < F.heavies && Enemies.nRoll < Enemies.K.roller.max; i++) {
@@ -130,10 +143,10 @@ var Finale = {
       if (e) e.wave = true;
     }
     var wet = this.stormy();
-    if (wet) { this.flash = 1; this.boltT = 2.5; this.swT = 3; this.hinted = false; }
+    if (wet) { this.flash = 1; this.boltT = 2.5; this.swT = 3; this.hinted = false; } if (World.forest) Forest.alStart();
     FX.shake(14);
     Snd.play(wet ? 'storm' : 'frenzy');
-    UI.banner(I18N.t('frenzyKind'), I18N.t(wet ? 'stormName' : 'frenzyName'));
+    UI.banner(I18N.t('frenzyKind'), I18N.t(wet ? 'stormName' : (World.forest ? 'alertName' : 'frenzyName')));
   },
 
   stormy: function () { return World.sea && Bosses.finals.sea === 'kraken'; },
@@ -148,6 +161,8 @@ var Finale = {
       else if (st === 'queen') to = S.fight;
     }
     this.storm = this.storm < to ? Math.min(to, this.storm + dt * S.up) : Math.max(to, this.storm - dt * (st === 'queen' ? S.fightDown : S.down));
+    var dp = st === 'queen' && to > 0 ? 1 : 0;
+    this.deep = this.deep < dp ? Math.min(dp, this.deep + dt * S.deepUp) : Math.max(dp, this.deep - dt * S.down);
     if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * S.flashK);
     if (this.bolt && (this.bolt.t -= dt) <= 0) this.bolt = null;
     if (this.thT > 0 && (this.thT -= dt) <= 0) Snd.play('stormThunder');
@@ -292,12 +307,12 @@ var Finale = {
   },
   repDead: function () { this.marks.rep.push(-Math.round(Game.time)); },
 
-  spawnFinal: function () { return World.sea && Bosses.finals.sea === 'kraken' ? this.spawnKraken() : this.spawnQueen(); },
+  spawnFinal: function () { return World.sea && Bosses.finals.sea === 'kraken' ? this.spawnKraken() : (World.forest && Bosses.finals.forest === 'hybrid' ? Forest.hySpawn() : this.spawnQueen()); },
   spawnKraken: function () {
     var bd = Bosses.kraken, p = Game.player, i;
     this.stage = 'queen';
     this.marks.queen = Math.round(Game.time);
-    var a = World.lagoon(p.x, p.y);
+    var a = World.deepSea(p.x, p.y);
     var e = Enemies.spawn('boss', a.x, a.y, false);
     e.bd = bd;
     e.r = bd.r * 1.2;
@@ -317,15 +332,7 @@ var Finale = {
     e.idx = -1;
     e.ph = 0; e.m = {}; e.pyl = []; e.twin = null;
     Bosses.krInit(e);
-    var L = Game.enemies, R = a.ring + 60;
-    for (i = 0; i < L.length; i++) {
-      var o = L[i];
-      if (o !== e && !o.dead && !o.boss && !o.kr && U.dist2(o.x, o.y, a.x, a.y) < R * R) World.outside(o);
-    }
-    for (i = 0; i < a.gate.length; i += 2) {
-      var g = a.gate[i];
-      FX.burst(g.x + g.w / 2, g.y + g.h / 2, 8, Bosses.K.kraken.foam, 220, 0.8, 5);
-    }
+    FX.ring(a.x, a.y, 80, Bosses.K.kraken.flow[1], Bosses.K.kraken.foam, World.sinkT, 16, true);
     if (this.stormy()) {
       this.strike(a.x, a.y, 0);
       for (i = 0; i < this.sw.length; i++) { var w = this.sw[i]; w.gx = a.x; w.gy = a.y; w.k = 0; w.T = Math.min(w.T, w.t + 1.6); }
@@ -449,34 +456,34 @@ var Finale = {
       return I18N.t('chaosGoal', { n: this.chaosLv(), t: U.time(Math.max(0, Math.ceil(next - Game.time))) });
     }
     if (this.stage !== 'wait' && this.stage !== 'frenzy') return null;
-    var left = U.time(Math.max(0, Math.ceil(this.t - Game.time))), wet = this.stormy();
-    return I18N.t(this.stage === 'wait' ? (wet ? 'stormSoon' : 'frenzySoon') : (wet ? 'stormLeft' : 'frenzyLeft'), { t: left });
+    var left = U.time(Math.max(0, Math.ceil(this.t - Game.time))), wet = this.stormy(), fo = World.forest;
+    return I18N.t(this.stage === 'wait' ? (wet ? 'stormSoon' : (fo ? 'alertSoon' : 'frenzySoon')) : (wet ? 'stormLeft' : (fo ? 'alertLeft' : 'frenzyLeft')), { t: left });
   },
 
   words: function () {
     var W = {
       ru: { repKind: 'Повтор', frenzyKind: 'Финал', frenzyName: 'ЖАРИШКА', frenzySoon: 'ЖАРИШКА через {t}', frenzyLeft: 'ЖАРИШКА, держись {t}', stormName: 'ШТОРМ', stormSoon: 'ШТОРМ через {t}', stormLeft: 'ШТОРМ, держись {t}', stormHint: 'Из бездны поднимается нечто древнее',
-        queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winSubSea: 'Кракен ушёл на дно', krHint: 'Режь щупальца - голова всплывёт', krUp: 'ВСПЛЫЛ!', krFree: 'СВОБОДА', winNext: 'Дальше', winTake: 'Забрать добычу',
+        queenKind: 'Финал', winTitle: 'ПОБЕДА', winSub: 'Королева лома повержена', winSubSea: 'Кракен ушёл на дно', krHint: 'Режь щупальца - голова всплывёт', krFlow: 'Течение тянет к центру: чем дальше, тем сильнее', krUp: 'ВСПЛЫЛ!', krFree: 'СВОБОДА', winNext: 'Дальше', winTake: 'Забрать добычу',
         winsN: 'Побед: {n}', breakWin: 'Победа', winLootX: 'лом x2', overWon: 'Рейд окончен',
         chaosKind: 'После победы', chaosName: 'ХАОС', chaosUp: 'ХАОС {n}: враги крепче, здоровье {k}%', chaosGoal: 'ХАОС {n}, злее через {t}' },
       en: { repKind: 'Rematch', frenzyKind: 'Finale', frenzyName: 'SCORCHER', frenzySoon: 'SCORCHER in {t}', frenzyLeft: 'SCORCHER, hold on {t}', stormName: 'TEMPEST', stormSoon: 'TEMPEST in {t}', stormLeft: 'TEMPEST, hold on {t}', stormHint: 'Something ancient rises from the abyss',
-        queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winSubSea: 'The Kraken has sunk', krHint: 'Cut the tentacles - the head will surface', krUp: 'SURFACED!', krFree: 'FREE', winNext: 'Keep going', winTake: 'Take the loot',
+        queenKind: 'Finale', winTitle: 'VICTORY', winSub: 'The Scrap Queen has fallen', winSubSea: 'The Kraken has sunk', krHint: 'Cut the tentacles - the head will surface', krFlow: 'The current pulls you to the center: the farther, the stronger', krUp: 'SURFACED!', krFree: 'FREE', winNext: 'Keep going', winTake: 'Take the loot',
         winsN: 'Wins: {n}', breakWin: 'Victory', winLootX: 'scrap x2', overWon: 'Raid over',
         chaosKind: 'After victory', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: enemies tougher, health {k}%', chaosGoal: 'CHAOS {n}, angrier in {t}' },
       tr: { repKind: 'Rövanş', frenzyKind: 'Final', frenzyName: 'KAVURUCU', frenzySoon: 'KAVURUCU {t} sonra', frenzyLeft: 'KAVURUCU, dayan {t}', stormName: 'KASIRGA', stormSoon: 'KASIRGA {t} sonra', stormLeft: 'KASIRGA, dayan {t}', stormHint: 'Derinlerden kadim bir şey yükseliyor',
-        queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winSubSea: 'Kraken dibe battı', krHint: 'Dokunaçları kes - kafa yüzeye çıkacak', krUp: 'YÜZEYDE!', krFree: 'SERBEST', winNext: 'Devam et', winTake: 'Ganimeti al',
+        queenKind: 'Final', winTitle: 'ZAFER', winSub: 'Hurda Kraliçesi düştü', winSubSea: 'Kraken dibe battı', krHint: 'Dokunaçları kes - kafa yüzeye çıkacak', krFlow: 'Akıntı merkeze çekiyor: uzaklaştıkça güçlenir', krUp: 'YÜZEYDE!', krFree: 'SERBEST', winNext: 'Devam et', winTake: 'Ganimeti al',
         winsN: 'Zafer: {n}', breakWin: 'Zafer', winLootX: 'hurda x2', overWon: 'Baskın bitti',
         chaosKind: 'Zaferden sonra', chaosName: 'KAOS', chaosUp: 'KAOS {n}: düşmanlar daha güçlü, can %{k}', chaosGoal: 'KAOS {n}, {t} sonra daha sert' },
       de: { repKind: 'Revanche', frenzyKind: 'Finale', frenzyName: 'GLUTHITZE', frenzySoon: 'GLUTHITZE in {t}', frenzyLeft: 'GLUTHITZE, halte durch {t}', stormName: 'STURM', stormSoon: 'STURM in {t}', stormLeft: 'STURM, halte durch {t}', stormHint: 'Aus der Tiefe erhebt sich etwas Uraltes',
-        queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winSubSea: 'Der Krake ist versunken', krHint: 'Schneide die Tentakel ab - der Kopf taucht auf', krUp: 'AUFGETAUCHT!', krFree: 'FREI', winNext: 'Weiter', winTake: 'Beute nehmen',
+        queenKind: 'Finale', winTitle: 'SIEG', winSub: 'Die Schrottkönigin ist gefallen', winSubSea: 'Der Krake ist versunken', krHint: 'Schneide die Tentakel ab - der Kopf taucht auf', krFlow: 'Die Strömung zieht zur Mitte: je weiter weg, desto stärker', krUp: 'AUFGETAUCHT!', krFree: 'FREI', winNext: 'Weiter', winTake: 'Beute nehmen',
         winsN: 'Siege: {n}', breakWin: 'Sieg', winLootX: 'Schrott x2', overWon: 'Raid vorbei',
         chaosKind: 'Nach dem Sieg', chaosName: 'CHAOS', chaosUp: 'CHAOS {n}: Gegner zäher, Leben {k}%', chaosGoal: 'CHAOS {n}, härter in {t}' },
       es: { repKind: 'Revancha', frenzyKind: 'Final', frenzyName: 'INFIERNO', frenzySoon: 'INFIERNO en {t}', frenzyLeft: 'INFIERNO, aguanta {t}', stormName: 'TEMPORAL', stormSoon: 'TEMPORAL en {t}', stormLeft: 'TEMPORAL, aguanta {t}', stormHint: 'Algo primigenio surge del abismo',
-        queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winSubSea: 'El Kraken se hundió', krHint: 'Corta los tentáculos: la cabeza saldrá a flote', krUp: '¡A FLOTE!', krFree: 'LIBRE', winNext: 'Seguir', winTake: 'Llevar el botín',
+        queenKind: 'Final', winTitle: 'VICTORIA', winSub: 'La Reina Chatarra ha caído', winSubSea: 'El Kraken se hundió', krHint: 'Corta los tentáculos: la cabeza saldrá a flote', krFlow: 'La corriente te arrastra al centro: cuanto más lejos, más fuerte', krUp: '¡A FLOTE!', krFree: 'LIBRE', winNext: 'Seguir', winTake: 'Llevar el botín',
         winsN: 'Victorias: {n}', breakWin: 'Victoria', winLootX: 'chatarra x2', overWon: 'Incursión terminada',
         chaosKind: 'Tras la victoria', chaosName: 'CAOS', chaosUp: 'CAOS {n}: enemigos más duros, vida {k}%', chaosGoal: 'CAOS {n}, más duro en {t}' },
       pt: { repKind: 'Revanche', frenzyKind: 'Final', frenzyName: 'FORNALHA', frenzySoon: 'FORNALHA em {t}', frenzyLeft: 'FORNALHA, aguente {t}', stormName: 'TORMENTA', stormSoon: 'TORMENTA em {t}', stormLeft: 'TORMENTA, aguente {t}', stormHint: 'Algo ancestral emerge do abismo',
-        queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winSubSea: 'O Kraken afundou', krHint: 'Corte os tentáculos: a cabeça vai emergir', krUp: 'EMERGIU!', krFree: 'LIVRE', winNext: 'Continuar', winTake: 'Pegar o saque',
+        queenKind: 'Final', winTitle: 'VITÓRIA', winSub: 'A Rainha da Sucata caiu', winSubSea: 'O Kraken afundou', krHint: 'Corte os tentáculos: a cabeça vai emergir', krFlow: 'A correnteza puxa para o centro: quanto mais longe, mais forte', krUp: 'EMERGIU!', krFree: 'LIVRE', winNext: 'Continuar', winTake: 'Pegar o saque',
         winsN: 'Vitórias: {n}', breakWin: 'Vitória', winLootX: 'sucata x2', overWon: 'Incursão encerrada',
         chaosKind: 'Após a vitória', chaosName: 'CAOS', chaosUp: 'CAOS {n}: inimigos mais duros, vida {k}%', chaosGoal: 'CAOS {n}, mais duro em {t}' }
     };

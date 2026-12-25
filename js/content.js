@@ -3,57 +3,57 @@ var Content = {
   chars: [
     {
       id: 'scav', cost: 0,
-      ru: { n: 'СКАВ', d: 'Обычный мусорщик: ровный во всем, зато находит на 15% больше лома.' },
-      en: { n: 'SCAV', d: 'Plain scavenger: even at everything, but finds 15% more scrap.' },
+      ru: { n: 'СКАВ', d: 'Обычный мусорщик: ровный во всём и находит больше лома' },
+      en: { n: 'SCAV', d: 'A plain scavenger: even at everything and finds more scrap' },
       hp: 1, speed: 1, dmg: 1, rate: 1, pickup: 1, loot: 1.15, armor: 0,
       pk: { on: 'heal' }, nk: ['xp', 0.12]
     },
     {
       id: 'brute', cost: 2500,
-      ru: { n: 'КРУШИТЕЛЬ', d: 'Медленный, но крепкий: толстая броня, урона получает на 20% меньше и держит больше всех.' },
-      en: { n: 'BRUTE', d: 'Slow but tough: thick plating, takes 20% less damage and soaks more than anyone.' },
+      ru: { n: 'КРУШИТЕЛЬ', d: 'Медленный, но крепкий: толстая броня и больше всех здоровья' },
+      en: { n: 'BRUTE', d: 'Slow but tough: thick armor and the most health of all' },
       hp: 1.6, speed: 0.9, dmg: 1, rate: 0.95, pickup: 1, loot: 1, armor: 0.2,
       pk: { on: 'low', dbf: { slow: 2, net: 2, frz: 2, fire: 0.6 } }, nk: ['hp', 0.12]
     },
     {
       id: 'hound', cost: 4000,
-      ru: { n: 'ГОНЧАЯ', d: 'Быстрая, но хрупкая: ходит заметно быстрее и чаще делает рывок, зато здоровья мало.' },
-      en: { n: 'HOUND', d: 'Fast but fragile: moves much faster and dashes more often, but has little health.' },
+      ru: { n: 'ГОНЧАЯ', d: 'Быстрая, но хрупкая: рывок перезаряжается быстрее, зато здоровья мало' },
+      en: { n: 'HOUND', d: 'Fast but fragile: the dash recharges faster, but health is low' },
       hp: 0.85, speed: 1.2, dmg: 1, rate: 1, pickup: 1.1, loot: 1, armor: 0, dash: 0.7,
       pk: { on: 'dash', dbf: { slow: 0.6, net: 0.6 } }, nk: ['dash', 0.12]
     },
     {
       id: 'ranger', cost: 6000,
-      ru: { n: 'СТРЕЛОК', d: 'Дальний бой: бьёт сильнее, и пули летят на 30% дальше. Здоровья мало, промахов не прощают.' },
-      en: { n: 'RANGER', d: 'Long range: hits harder and bullets fly 30% farther. Paper thin, mistakes are expensive.' },
+      ru: { n: 'СТРЕЛОК', d: 'Дальний бой: бьёт сильнее и дальше, но здоровья мало' },
+      en: { n: 'RANGER', d: 'Long range: hits harder and farther, but health is low' },
       hp: 0.75, speed: 1.05, dmg: 1.35, rate: 0.9, pickup: 1.15, loot: 1, armor: 0, range: 1.3,
       pk: { dbf: { jam: 2, acid: 2, mute: 0.6 } }, nk: ['dmg', 0.1]
     },
     {
       id: 'blade', cost: 0, ach: 'queen1',
-      ru: { n: 'РУБАКА', d: 'Ближний бой: клинки на бортах режут каждого, кто коснётся машины, а удары вплотную по ней на 30% слабее.' },
-      en: { n: 'SLASHER', d: 'Close combat: blades on the hull cut anyone who touches the machine, and contact hits on it are 30% weaker.' },
+      ru: { n: 'РУБАКА', d: 'Ближний бой: клинки на бортах ранят каждого, кто коснулся машины, а удары вплотную ранят её на 30% слабее' },
+      en: { n: 'SLASHER', d: 'Close combat: blades on the hull damage everyone who touches the car, and contact hits on it are 30% weaker' },
       hp: 1.1, speed: 1.05, dmg: 1, rate: 1, pickup: 1, loot: 1, armor: 0, blade: true, parry: 0.3,
       pk: { on: 'hit', dbf: { acid: 0.6 } }, nk: ['blade', 0.25]
     },
     {
       id: 'rigger', cost: 12000,
-      ru: { n: 'ТЕХНИК', d: 'Турели и дроны: стартует с турелью, турели служат дольше, а ветка Турелей учит новое на уровень раньше. Сам стреляет слабее.' },
-      en: { n: 'RIGGER', d: 'Turrets and drones: starts with a turret, turrets last longer, and the Turret branch learns its tricks a level earlier. Own shots are weaker.' },
+      ru: { n: 'ТЕХНИК', d: 'Турели и дроны: рейд начинается с турелью, турели живут дольше и учатся новому на уровень раньше. Урон машины ниже' },
+      en: { n: 'RIGGER', d: 'Turrets and drones: a raid starts with a turret, turrets last longer and learn new tricks a level earlier. The car deals less damage' },
       hp: 1, speed: 1, dmg: 0.85, rate: 1.1, pickup: 1.2, loot: 1, armor: 0, turret: true,
       pk: { dbf: { zap: 2, jam: 2, mute: 0.6 } }, nk: ['tech', 0.1]
     },
     {
       id: 'tinker', cost: 0, ach: 'nakal2',
-      ru: { n: 'МАСТЕР', d: 'Примочки: КОЛЬЦО, ДИСК, РАКЕТЫ, МОРТИРА, КУПОЛ, ТОЛЧОК и ТОРПЕДЫ перезаряжаются на 30% быстрее. Сам стреляет чуть слабее.' },
-      en: { n: 'TINKER', d: 'Gadgets: RING, DISC, ROCKETS, MORTAR, DOME, SHOVE and TORPEDOES recharge 30% faster. Own shots are a bit weaker.' },
+      ru: { n: 'МАСТЕР', d: 'КОЛЬЦО, ДИСК, РАКЕТЫ, КРЮК и большинство других способностей перезаряжаются быстрее. Урон машины чуть ниже' },
+      en: { n: 'TINKER', d: 'RING, DISC, ROCKETS, GAFF and most other abilities recharge faster. The car deals slightly less damage' },
       hp: 1, speed: 1, dmg: 0.95, rate: 1, pickup: 1, loot: 1, armor: 0, gcd: 0.7,
       pk: { dbf: { mute: 2, fire: 2, zap: 0.6 } }, nk: ['gcd', 0.06]
     },
     {
       id: 'aegis', cost: 15000, need: 'sea',
-      ru: { n: 'СФЕРА', d: 'Радиусные умения: взрывы, кольца и ауры на 20% шире, со старта щит 25 поверх здоровья.' },
-      en: { n: 'SPHERE', d: 'Area skills: blasts, rings and auras are 20% wider, and it starts with 25 shield over its health.' },
+      ru: { n: 'СФЕРА', d: 'Взрывы, кольца и ауры шире, рейд начинается со щитом поверх здоровья' },
+      en: { n: 'SPHERE', d: 'Blasts, rings and auras are wider, and a raid starts with a shield over health' },
       hp: 1, speed: 0.95, dmg: 1, rate: 1, pickup: 1, loot: 1, armor: 0, radius: 1.2, shield: 25,
       pk: { on: 'shield', dbf: { jam: 0.6 } }, nk: ['sh', 12]
     }
@@ -62,34 +62,61 @@ var Content = {
   guns: [
     {
       id: 'pistol', cost: 0,
-      ru: { n: 'Резак', d: 'Одиночные, средний темп. Надёжно, как лом.' },
-      en: { n: 'Cutter', d: 'Single shots, steady rate. Reliable as a crowbar.' },
+      ru: { n: 'Резак', d: 'Одиночные выстрелы, средний темп. Надёжно, как лом' },
+      en: { n: 'Cutter', d: 'Single shots, medium rate. Reliable as a crowbar' },
       dmg: 14, cd: 0.3, speed: 620, count: 1, spread: 0.05, pierce: 0, range: 520, size: 4, sfx: 'shot'
     },
     {
       id: 'smg', cost: 1500,
-      ru: { n: 'Трещотка', d: 'Очень быстро, но слабо и разброс большой.' },
-      en: { n: 'Rattler', d: 'Very fast, weak per shot, wide spread.' },
+      ru: { n: 'Трещотка', d: 'Стреляет очень часто, но слабо и с большим разбросом' },
+      en: { n: 'Rattler', d: 'Fires very fast, but weakly and with a wide spread' },
       dmg: 6, cd: 0.13, speed: 700, count: 1, spread: 0.23, pierce: 0, range: 470, size: 3, sfx: 'shot'
     },
     {
       id: 'scatter', cost: 3500,
-      ru: { n: 'Веер', d: 'Пять дробин в конус. В упор рвёт, издалека бесполезен.' },
-      en: { n: 'Fan', d: 'Five pellets in a cone. Brutal up close, useless at range.' },
-      dmg: 7, cd: 0.62, speed: 560, count: 5, spread: 0.42, pierce: 0, range: 330, size: 3.4, sfx: 'shotBig', tag: 'tag_scatter'
+      ru: { n: 'Веер', d: 'Выпускает дробь конусом: в упор рвёт, издалека бесполезен' },
+      en: { n: 'Fan', d: 'Fires pellets in a cone: brutal up close, useless at range' },
+      dmg: 7, cd: 0.62, speed: 560, count: 5, spread: 0.42, pierce: 0, range: 330, size: 3.4, sfx: 'shotBig'
     },
     {
       id: 'rail', cost: 7000,
-      ru: { n: 'Шило', d: 'Медленный прошивающий выстрел. Пробивает три цели насквозь.' },
-      en: { n: 'Awl', d: 'Slow piercing shot. Punches through three targets.' },
-      dmg: 26, cd: 0.78, speed: 1150, count: 1, spread: 0, pierce: 3, range: 760, size: 5, sfx: 'shotBig', tag: 'tag_rail'
+      ru: { n: 'Шило', d: 'Выстрел медленный, но пробивает врагов насквозь' },
+      en: { n: 'Awl', d: 'A slow shot, but it goes through enemies' },
+      dmg: 26, cd: 0.78, speed: 1150, count: 1, spread: 0, pierce: 3, range: 760, size: 5, sfx: 'shotBig'
     },
     {
       id: 'flak', cost: 0, ach: 'bosses5',
-      ru: { n: 'Хлопушка', d: 'Осколочный заряд, взрывается при попадании.' },
-      en: { n: 'Popper', d: 'Frag charge, explodes on contact.' },
-      dmg: 13, cd: 0.7, speed: 470, count: 1, spread: 0.06, pierce: 0, range: 500, size: 6, splash: 78, sfx: 'shotBig', tag: 'tag_flak'
+      ru: { n: 'Хлопушка', d: 'Заряд взрывается при попадании и ранит всех врагов рядом' },
+      en: { n: 'Popper', d: 'The charge explodes on impact and damages all enemies nearby' },
+      dmg: 13, cd: 0.7, speed: 470, count: 1, spread: 0.06, pierce: 0, range: 500, size: 6, splash: 78, sfx: 'shotBig'
     }
+  ],
+
+  guns2: [
+    { id: 'proto', tid: 'g2_proto', cost: 0,
+      ru: { n: 'Прототип', d: 'Две пульки, ничего лишнего. Стоит на корме с завода' },
+      en: { n: 'Prototype', d: 'Two small bullets, nothing extra. Fitted on the stern at the factory' },
+      dmg: 4, cd: 0.33, range: 400, speed: 900, turn: 14, cone: 0.3, ground: 0.7, n: 2, side: 4 },
+    { id: 'burst', tid: 'g2_burst', cost: 12000,
+      ru: { n: 'Очередь', d: 'Стреляет часто, но с разбросом и недалеко' },
+      en: { n: 'Burst', d: 'Fires fast, but spreads and has a short reach' },
+      dmg: 2.2, cd: 0.14, range: 300, speed: 950, turn: 16, cone: 0.35, ground: 0.7, n: 1, spread: 0.1 },
+    { id: 'shrapnel', tid: 'g2_shrapnel', cost: 20000,
+      ru: { n: 'Шрапнель', d: 'Снаряд взрывается в воздухе и ранит всех врагов рядом с целью' },
+      en: { n: 'Shrapnel', d: 'The shell bursts in the air and damages all enemies near the target' },
+      dmg: 15, cd: 1.1, range: 400, speed: 640, turn: 10, cone: 0.25, ground: 0.7, n: 1, splash: 60 },
+    { id: 'radar', tid: 'g2_radar', cost: 30000,
+      ru: { n: 'Радар', d: 'Ракета сама находит цель и облетает стволы деревьев' },
+      en: { n: 'Radar', d: 'The rocket finds its target by itself and flies around tree trunks' },
+      dmg: 16, cd: 1.2, range: 450, speed: 430, turn: 10, cone: 1.2, ground: 0.7, n: 1, home: 6 },
+    { id: 'emitter', tid: 'g2_emitter', cost: 45000,
+      ru: { n: 'Излучатель', d: 'Луч жжёт цель: чем дольше держит её, тем сильнее, до x1.25 за 2 секунды' },
+      en: { n: 'Emitter', d: 'A beam burns the target: the longer it holds it, the stronger, up to x1.25 in 2 seconds' },
+      dmg: 1.45, cd: 0.1, range: 340, turn: 9, cone: 0.15, ground: 0.7, beam: 1, heat: 1.25, heatT: 2 },
+    { id: 'intercept', tid: 'g2_intercept', cost: 0, ach: 'forest5',
+      ru: { n: 'Перехват', d: 'Сеть сажает дрон на землю на 2.5 секунды, там его бьёт и основная пушка' },
+      en: { n: 'Intercept', d: 'A net pins a drone to the ground for 2.5 seconds, where the main gun hits it too' },
+      dmg: 12, cd: 1.5, range: 400, speed: 580, turn: 10, cone: 0.25, ground: 0.7, n: 1, net: 2.5 }
   ],
 
   skins: [
@@ -104,31 +131,56 @@ var Content = {
   ],
 
   upgrades: [
-    { id: 'dmg', ru: { n: 'Бронебой', d: '+5% ко всему урону за каждый уровень' }, en: { n: 'Piercer', d: '+5% to all your damage per level' } },
-    { id: 'hp', ru: { n: 'Пластины', d: '+6% здоровья за уровень' }, en: { n: 'Plating', d: '+6% health per level' } },
-    { id: 'spd', ru: { n: 'Привод', d: '+1.8% скорости хода за уровень' }, en: { n: 'Drive', d: '+1.8% move speed per level' } },
-    { id: 'xp', ru: { n: 'Сканер', d: '+5% опыта: в рейде он копится быстрее' }, en: { n: 'Scanner', d: '+5% XP: it builds up faster in a raid' } },
-    { id: 'loot', ru: { n: 'Магнит', d: '+6% лома за рейд' }, en: { n: 'Magnet', d: '+6% scrap per raid' } },
-    { id: 'cd', ru: { n: 'Затвор', d: '-3% времени между выстрелами' }, en: { n: 'Bolt', d: '-3% time between shots' } },
-    { id: 'radius', ru: { n: 'Резонатор', d: '+4% радиуса взрывов, колец и аур' }, en: { n: 'Resonator', d: '+4% radius of blasts, rings and auras' } },
-    { id: 'tech', ru: { n: 'Балласт', d: '+5% урона умений и трофеев, кроме самой пушки' }, en: { n: 'Ballast', d: '+5% damage from skills and trophies, not the gun itself' } },
-    { id: 'regen', tid: 'up_regen', need: 'sea', ru: { n: 'Ремкомплект', d: '+0.25 здоровья в секунду за уровень: машина чинится сама' }, en: { n: 'Repair kit', d: '+0.25 health per second per level: your machine repairs itself' } },
+    { id: 'dmg', ru: { n: 'Бронебой', d: 'Машина наносит больше урона' }, en: { n: 'Piercer', d: 'The car deals more damage' } },
+    { id: 'hp', ru: { n: 'Пластины', d: 'У машины больше здоровья' }, en: { n: 'Plating', d: 'The car has more health' } },
+    { id: 'spd', ru: { n: 'Привод', d: 'Машина едет быстрее' }, en: { n: 'Drive', d: 'The car drives faster' } },
+    { id: 'xp', ru: { n: 'Сканер', d: 'Машина получает больше опыта' }, en: { n: 'Scanner', d: 'The car gains more XP' } },
+    { id: 'loot', ru: { n: 'Магнит', d: 'За рейд выходит больше лома' }, en: { n: 'Magnet', d: 'A raid pays more scrap' } },
+    { id: 'cd', ru: { n: 'Затвор', d: 'Пушка стреляет чаще' }, en: { n: 'Bolt', d: 'The gun fires faster' } },
+    { id: 'radius', ru: { n: 'Резонатор', d: 'Взрывы, кольца и ауры шире' }, en: { n: 'Resonator', d: 'Blasts, rings and auras are wider' } },
+    { id: 'tech', ru: { n: 'Балласт', d: 'Турели, способности и трофеи наносят больше урона' }, en: { n: 'Ballast', d: 'Turrets, abilities and trophies deal more damage' } },
+    { id: 'regen', tid: 'up_regen', need: 'sea', ru: { n: 'Ремкомплект', d: 'Машина понемногу чинится сама' }, en: { n: 'Repair kit', d: 'The car slowly repairs itself' } },
     { id: 'scoop', tid: 'up_scoop', need: 'sea',
-      ru: { n: 'Невод', d: 'Аптечка сама летит к машине, когда ты совсем рядом: +6 к дальности за уровень' },
-      en: { n: 'Seine', d: 'Medkits fly to you when you are close: +6 reach per level' } },
+      ru: { n: 'Невод', d: 'Машина притягивает аптечки с большего расстояния' },
+      en: { n: 'Seine', d: 'The car pulls in medkits from farther away' } },
     { id: 'shield', tid: 'up_shield', need: 'sea',
-      ru: { n: 'Щит', d: '+4 щита за уровень: берёт удары раньше здоровья и копится вне боя' },
-      en: { n: 'Shield', d: '+4 shield per level: takes hits before your health and refills out of combat' } },
+      ru: { n: 'Щит', d: 'Щит поверх здоровья берёт удары первым и копится вне боя' },
+      en: { n: 'Shield', d: 'A shield over health takes hits first and refills out of combat' } },
     { id: 'charge', tid: 'up_charge', need: 'sea',
-      ru: { n: 'Заряд', d: 'ЯРОСТЬ и РАЗГОН из ящиков горят на 4% дольше и бьют сильнее за уровень, ЩИТ держит +1 удар раз в 5 уровней' },
-      en: { n: 'Charge', d: 'RAGE and HASTE from crates last 4% longer and hit harder per level, SHIELD blocks +1 hit every 5 levels' } },
+      ru: { n: 'Заряд', d: 'ЯРОСТЬ и РАЗГОН из ящиков действуют сильнее и дольше, ЩИТ из ящика держит больше ударов' },
+      en: { n: 'Charge', d: 'RAGE and HASTE from crates are stronger and last longer, SHIELD from a crate blocks more hits' } },
     { id: 'helm', tid: 'up_helm', need: 'sea',
-      ru: { n: 'Манёвр', d: 'На ЗАТОНЕ: +1.2% хода и -2% отката рывка за уровень' },
-      en: { n: 'Helm', d: 'On the BACKWATER: +1.2% speed and -2% dash cooldown per level' } },
+      ru: { n: 'Манёвр', d: 'На ЗАТОНЕ машина плывёт быстрее и рывок перезаряжается быстрее' },
+      en: { n: 'Helm', d: 'On the BACKWATER the car sails faster and the dash recharges faster' } },
     { id: 'hold', tid: 'up_hold', need: 'sea',
-      ru: { n: 'Трюм', d: 'Каждый кусок лома из клада лагеря и морского сундука с шансом 3% за уровень удваивается' },
-      en: { n: 'Hold', d: 'Each piece of scrap from a camp stash or a sea chest has a 3% chance per level to be doubled' } }
+      ru: { n: 'Трюм', d: 'Каждый кусок лома из клада лагеря и морского сундука может удвоиться' },
+      en: { n: 'Hold', d: 'Each piece of scrap from a camp stash or a sea chest may be doubled' } },
+    { id: 'g2dmg', tid: 'up_g2dmg', need: 'forest',
+      ru: { n: 'Порох', d: 'Вторая пушка бьёт сильнее' },
+      en: { n: 'Powder', d: 'The second gun hits harder' } },
+    { id: 'g2cd', tid: 'up_g2cd', need: 'forest',
+      ru: { n: 'Подача', d: 'Вторая пушка стреляет чаще' },
+      en: { n: 'Feed', d: 'The second gun fires faster' } },
+    { id: 'g2rng', tid: 'up_g2rng', need: 'forest',
+      ru: { n: 'Дальномер', d: 'Вторая пушка достаёт дальше и быстрее наводится' },
+      en: { n: 'Rangefinder', d: 'The second gun reaches farther and aims faster' } },
+    { id: 'g2susp', tid: 'up_g2susp', need: 'forest',
+      ru: { n: 'Подвеска', d: 'В ЛЕСУ машина едет быстрее' },
+      en: { n: 'Suspension', d: 'In the FOREST the car drives faster' } },
+    { id: 'g2stash', tid: 'up_g2stash', need: 'forest',
+      ru: { n: 'Схрон', d: 'Сундук базы в ЛЕСУ иногда даёт вторую карту на выбор' },
+      en: { n: 'Stash', d: 'A base chest in the FOREST sometimes gives a second card to pick' } }
   ],
+
+  UPN: { dmg: ['dmgP'], hp: ['hpP'], spd: ['sp'], xp: ['xp'], loot: ['loot', 'lootRun'], cd: ['cdP', 'cdGun'], radius: ['rP'], tech: ['dmgP', 'tech'], regen: ['healS'],
+    scoop: ['grab', 'medR'], shield: ['sh'], hold: ['ch', 'dbl'], g2dmg: ['dmgP', 'g2'], g2cd: ['cdP', 'cdG2'], g2rng: ['rngP'], g2susp: ['sp'], g2stash: ['ch', 'card2'] },
+  upNums: function (id, l) {
+    var K = Save.upK, U1 = this.UPN[id], pc = function (v) { return Math.round(v * l * 1000) / 10; };
+    if (id === 'charge') { var B = Save.bf(l); return [['dmgP', Math.round(B.rage * 100), 'buffR'], ['sp', Math.round((B.t - 1) * 100), 'buffT'], ['n', B.hits, 'shHits']]; }
+    if (id === 'helm') return [['sp', pc(K.helmSpd)], ['cdP', pc(K.helmDash)]];
+    if (!U1) return [];
+    return [[U1[0], id === 'scoop' || id === 'shield' || id === 'regen' ? K[id] * l : pc(K[id]), U1[1]]];
+  },
 
   char: function (id) {
     for (var i = 0; i < this.chars.length; i++) if (this.chars[i].id === id) return this.chars[i];
@@ -137,6 +189,10 @@ var Content = {
   gun: function (id) {
     for (var i = 0; i < this.guns.length; i++) if (this.guns[i].id === id) return this.guns[i];
     return this.guns[0];
+  },
+  gun2: function (id) {
+    for (var i = 0; i < this.guns2.length; i++) if (this.guns2[i].id === id) return this.guns2[i];
+    return this.guns2[0];
   },
   skin: function (id) {
     for (var i = 0; i < this.skins.length; i++) if (this.skins[i].id === id) return this.skins[i];

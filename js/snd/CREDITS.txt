@@ -39,3 +39,67 @@ instrument, 0.12 s of silence between notes, MP3 VBR (LAME -q:a 4):
 2026-12-17: the short spiccato cello notes were replaced with the long
 sustain notes above (the fight cellos now hold long notes); the double bass
 was taken out of the music, its notes are no longer in orch.mp3.
+
+----------------------------------------------------------------------
+forest.mp3 - instrument notes for the FOREST map music (js/score-forest.js).
+Loaded only on the FOREST map.
+
+Live recordings: strings (13 notes, C2-F5) and horns (5 notes, A#2-C4) are
+made from the notes already in orch.mp3 above (VSCO 2 Community Edition,
+Versilian Studios / Sam Gossner, CC0 1.0): the cello section and the F horn,
+stretched and pitched with Rubber Band (ffmpeg), level evened.
+2026-12-25: violas and violins (7 notes, G3-E5), flute (6 notes, C4-A5) and harp
+(12 notes, B1-D6) - live recordings of VSCO 2 Community Edition (Versilian
+Studios / Sam Gossner, CC0 1.0, same source and license as above), files:
+  Strings/Viola Section/susvib/ViolaEns_susvib_{G2,B2,D3}_v1_1.wav
+  Strings/Violin Section/susVib/VlnEns_susVib_{F#3,A3,C4,E4}_v1.wav
+  Woodwinds/Flute/susvib/LDFlute_susvib_{C3,E3,A3,C4,E4,A4}_v1_1.wav
+  Strings/Harp/KSHarp_{B1,F2,A2,E3,G3,B3,F4,A4,C5,E5,G5,D6}_mf.wav
+Tuned by resampling, level evened, harp pluck softened (tools/score-live.py).
+2026-12-25, for RUST AND MAPLE: cello pizzicato (5 notes, C2-D3), shaker (3 hits)
+and hand drums (4 hits) of the same VSCO 2 CE, files:
+  Strings/Cello Section/pizzT/pizzT_{C1,E1,G1,B1,D2}_v2_RR1.wav
+  VSCO 1 Percussion/varWood/Camo's Shaker/shake{2,5,8}.wav
+  VSCO 1 Percussion/drums/other/ethnic/giant/hand/EthnicLargeHand_hit_{mp_1,p_1}.wav
+  VSCO 1 Percussion/drums/other/ethnic/congo/muted/ethnic{High,Low}_hit_mp_1.wav
+Computed, no recordings: felt piano, celesta, glockenspiel, music box, harp,
+pizzicato, sleigh bells - additive synthesis in tools/score-kit.py;
+marimba and nylon guitar - in tools/score-kit-forest.py, which also builds
+the file (notes to build - tools/kit-forest.json).
+
+Processing: mono, 32000 Hz, MP3 VBR (LAME -q:a 5): 334.1 s, 1517 KB.
+
+----------------------------------------------------------------------
+hybrid.mp3 - instrument notes for the FOREST final (js/score-forest-boss.js):
+the SEARCHLIGHTS event and the HYBRID boss. Loaded only on the FOREST map,
+shortly before the event; it plays together with forest.mp3.
+
+For SEARCHLIGHTS: trombones (5 notes, F2-C4), bass drum and snare are made
+from the notes already in orch.mp3 above (VSCO 2 Community Edition).
+Computed, no recordings: grand piano, taiko, toms, rim click - in
+tools/score-kit-hybrid.py, which also builds the file (notes to build -
+tools/kit-hybrid.json).
+
+For the HYBRID fight, 2026-12-25: live recordings of VSCO 2 Community Edition
+(Versilian Studios / Sam Gossner, CC0 1.0 - the same source and license as
+above, checked 2026-12-25 in the LICENSE file of the repository, in the GitHub
+data of the repository and on versilian-studios.com/vsco-community).
+Files taken (repository paths, branch master):
+  Strings/Cello Section/susvib/susvib_{G1,B1,D2,F2,A2,C3,E3}_v3_1.wav   cellos, loud, G2-E4
+  Strings/Cello Section/pizzT/pizzT_{C1,E1,G1,B1}_v2_RR1.wav            cellos, pizzicato
+  Brass/F Horn/sus/MOHorn_sus_{A#1_v3,D2_v4,F2_v3,A2_v3}_1.wav          horn, A#2-A3
+  Brass/Tenor Trombone/sus/tenortbn_sus_{F1,A#1,D2,F2}_v3_1.wav         trombone, F2-F3
+  Brass/OldTrombone/Buzz/Trombone_Buzz_{G1,A1,A#1,F2}_v2_1.wav          trombone, buzzing
+  Brass/Tuba/sus/Tuba3_sus_{A#0,D#1,F1,A#1}_v3_rr1_Mid.wav              tuba, A#1-A#2
+  Percussion/Timpani/Timpani1_Hit_v3_rr2_Sum.wav, Timpani2_Hit_v4_rr2_Sum.wav,
+    Timpani3_Hit_v4_rr1_Sum.wav, Rolls/Timpani2_Roll_v5_rr1_Sum.wav     timpani and roll
+  Percussion/BrakeDrum1_Hammer_v3_Sum.wav, LogDrumLo_MedM_v3_rr2_Sum.wav,
+    LogDrumHi_MedM_v3_rr2_Sum.wav, bassdrum_rub2_v1.wav, bassdrum_rub4_v1.wav,
+    gongHit_f.wav, cymbal-crash1_ff_rr1.wav, susCymb1-cresc-Median_v1.wav
+  VSCO 1 Percussion/drums/bass/bdrum3_fff_1.wav,
+    tenor/tenor_lower/tenor_{fff_1,fff_2}.wav,
+    other/ethnic/giant/mallet/EthnicLargeMallet_hit_{ff_1,ff_2}.wav     large drums
+
+Processing (tools/score-live.py): mono, 32000 Hz, cut to 0.36-3.6 s, tuned by
+resampling, level evened, drums and buzzing trombone saturated, brake drum,
+log drums, gong and cymbal pitched down; MP3 VBR (LAME -q:a 5): 137.3 s, 689 KB.

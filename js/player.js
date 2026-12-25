@@ -105,7 +105,7 @@ var Player = {
     skill.apply(p, p.skills[skill.id]);
     Perk.check(p);
   },
-  need: function (p) { return p.built ? CFG.r2.xp : this.xpFor(p.level); },
+  need: function (p) { return p.built ? Perk.price(p) : this.xpFor(p.level); },
 
   SH: { wait: 4, rate: 0.25 },
   TH: { r0: 120, rL: 50, dmg: 40, knock: 90 },
@@ -167,7 +167,7 @@ var Player = {
 
   hurt: function (p, dmg, dot) {
     if (Game.fit) return;
-    dmg *= Game.easeK();
+    dmg *= Game.easeK(); if (World.forest) dmg *= Forest.coverK(p);
     if (dot) {
       if (!p.alive || p.dashT > 0) return;
       p.hp -= dmg * (1 - p.st.armor);
@@ -320,7 +320,7 @@ var Player = {
       World.touchCrates(p);
       if (!Save.data.set.low) FX.burst(p.x, p.y, 2, Content.skin(p.skin).trail, 40, 0.3, 3);
     } else {
-      var spd = p.st.speed * (p.slowT > 0 ? 0.55 : 1) * (p.netT > 0 ? Enemies.K.sea.net.slow : 1) * (p.zapT > 0 ? Enemies.K.sea.scope.slow : 1);
+      var spd = p.st.speed * (World.forest ? Forest.roverK(p) : 1) * (p.slowT > 0 ? 0.55 : 1) * (p.netT > 0 ? Enemies.K.sea.net.slow : 1) * (p.zapT > 0 ? Enemies.K.sea.scope.slow : 1);
       if (p.oilT > 0) {
         var KO = Bosses.K.tanker, ov = Math.sqrt(p.ovx * p.ovx + p.ovy * p.ovy), ml = Math.sqrt(mv.x * mv.x + mv.y * mv.y);
         var want = ml * spd * KO.slow, oa = ov > 4 ? Math.atan2(p.ovy, p.ovx) : Math.atan2(mv.y, mv.x), na = oa;
@@ -356,7 +356,7 @@ var Player = {
     }
 
     if (p.st.frost > 0) {
-      var fr = (140 + p.st.frost * 60) * p.st.radius;
+      var fr = this.SK.frost.r(p.st.frost) * p.st.radius;
       var near = [];
       Game.grid.query(p.x, p.y, fr, near);
       for (var i = 0; i < near.length; i++) {
@@ -388,17 +388,18 @@ var Player = {
       p.fireCd = p.gun.cd * p.st.rate * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1) / (p.jamT > 0 ? Enemies.K.cur.jam.k : 1) * (p.kipT > 0 ? 0.5 : 1);
       this.shoot(p, p.ang);
     }
+    if (World.forest) Forest.gun2(p, dt);
 
     if (p.st.orbit > 0) {
-      var om = 1;
+      var om = 1, OB = this.SK.orbit;
       if (p.evo.orbit) {
         if (p.millK > 0) {
-          p.millK += dt / 1.2;
-          if (p.millK >= 1) { p.millK = 0; p.millT = 3; }
+          p.millK += dt / OB.fly;
+          if (p.millK >= 1) { p.millK = 0; p.millT = OB.millT; }
         } else if ((p.millT -= dt) <= 0) p.millK = 0.001;
-        if (p.millK > 0) om = 2;
+        if (p.millK > 0) om = OB.millK;
       }
-      p.orbR = 62 + (p.millK > 0 ? 158 * Math.sin(Math.PI * p.millK) : 0);
+      p.orbR = OB.r + (p.millK > 0 ? OB.out * Math.sin(Math.PI * p.millK) : 0);
       p.orbA += dt * (om > 1 ? 4.2 + Math.PI * 2 / 1.2 : 2.6);
       var rad = p.orbR, orr = om > 1 ? 24 : 18;
       for (var k = 0; k < p.st.orbit; k++) {
@@ -410,11 +411,12 @@ var Player = {
           var e = hits[j];
           if (e.dead || (e.orbCd || 0) > Game.time) continue;
           if (U.dist2(ox, oy, e.x, e.y) < (orr + e.r) * (orr + e.r)) {
-            e.orbCd = Game.time + 0.45;
-            Enemies.damage(e, 14 * om * p.st.dmg * p.st.tech, false, p.x, p.y, 16);
+            e.orbCd = Game.time + OB.gap;
+            Enemies.damage(e, OB.dmg * om * p.st.dmg * p.st.tech, false, p.x, p.y, 16);
           }
         }
-        World.damageArea(ox, oy, orr, 14 * om * p.st.dmg * p.st.tech, 0.45);
+        World.damageArea(ox, oy, orr, OB.dmg * om * p.st.dmg * p.st.tech, OB.gap);
+        if (World.forest) Forest.airArea(ox, oy, orr, OB.dmg * om * p.st.dmg * p.st.tech, 0, OB.gap);
       }
     }
 
@@ -424,28 +426,28 @@ var Player = {
       } else if (p.novaCd <= 0 && p.evo.nova) {
         p.novaCd = Spells.swirlCast(p) ? Spells.N.swirl.cd : 0.5;
       } else if (p.novaCd <= 0) {
-        p.novaCd = 6;
-        var nr = (180 + p.st.nova * 70) * p.st.radius;
+        p.novaCd = this.SK.nova.cd;
+        var nr = this.SK.nova.r(p.st.nova) * p.st.radius;
         FX.ring(p.x, p.y, 20, nr, CFG.col.ally, 0.5, 5);
         var hit = [];
         Game.grid.query(p.x, p.y, nr, hit);
         for (var n = 0; n < hit.length; n++) {
           if (hit[n].dead) continue;
           if (U.dist2(p.x, p.y, hit[n].x, hit[n].y) < nr * nr) {
-            Enemies.damage(hit[n], 34 * p.st.nova * p.st.dmg * p.st.tech, false, p.x, p.y, 40);
+            Enemies.damage(hit[n], this.SK.nova.dmg(p.st.nova) * p.st.dmg * p.st.tech, false, p.x, p.y, 40);
           }
         }
-        World.damageArea(p.x, p.y, nr, 34 * p.st.nova * p.st.dmg * p.st.tech);
+        World.damageArea(p.x, p.y, nr, this.SK.nova.dmg(p.st.nova) * p.st.dmg * p.st.tech);
       }
     }
 
     if (!mute && p.evo.chain && p.st.chain > 0 && (p.stormCd -= cdt) <= 0) {
-      p.stormCd = 4;
+      p.stormCd = this.SK.storm.cd;
       this.storm(p);
     }
 
     if (!mute && p.st.spore > 0 && (p.sporeCd -= cdt) <= 0) {
-      p.sporeCd = p.evo.spore ? 7.5 : 5;
+      p.sporeCd = p.evo.spore ? this.SK.spore.evoCd : this.SK.spore.cd;
       this.spores(p);
     }
 
@@ -453,19 +455,19 @@ var Player = {
       if (p.evo.burn) this.exhaust(p, dt);
       p.burnCd -= dt;
       if (p.burnCd <= 0) {
-        p.burnCd = 0.5;
-        var br = (130 + p.st.burn * 45) * p.st.radius;
+        p.burnCd = this.SK.burn.tick;
+        var br = this.SK.burn.r(p.st.burn) * p.st.radius;
         var bh = [];
         Game.grid.query(p.x, p.y, br, bh);
         for (var q = 0; q < bh.length; q++) {
           if (bh[q].dead) continue;
           if (U.dist2(p.x, p.y, bh[q].x, bh[q].y) < br * br) {
             bh[q].burnAt = Game.time;
-            Enemies.damage(bh[q], 11 * p.st.burn * p.st.dmg * p.st.tech, false, p.x, p.y, 0);
+            Enemies.damage(bh[q], this.SK.burn.dmg(p.st.burn) * p.st.dmg * p.st.tech, false, p.x, p.y, 0);
           }
         }
         FX.ring(p.x, p.y, br * 0.75, br, '#ff7a5c', 0.3, 2);
-        World.damageArea(p.x, p.y, br, 11 * p.st.burn * p.st.dmg * p.st.tech);
+        World.damageArea(p.x, p.y, br, this.SK.burn.dmg(p.st.burn) * p.st.dmg * p.st.tech);
         if (p.evo.burn) this.burnTrail(p);
       }
     }
@@ -474,12 +476,14 @@ var Player = {
     if (mute) {
     } else if (p.st.tether > 0 && p.evo.tether) this.web(p, dt);
     else if (p.st.tether > 0) {
-      var tg = this.seeTarget(p.x, p.y, 240 + p.st.tether * 40, 4);
+      Forest.aa = World.forest ? 1 : 0;
+      var tg = this.seeTarget(p.x, p.y, this.SK.tether.R(p.st.tether), 4);
       if (tg) {
         p.tetherTarget = tg;
         tg.slowT = 0.3;
-        Enemies.damage(tg, 26 * p.st.tether * p.st.dmg * p.st.tech * dt, false, p.x, p.y, 0);
+        Enemies.damage(tg, this.SK.tether.dps(p.st.tether) * p.st.dmg * p.st.tech * dt, false, p.x, p.y, 0);
       }
+      Forest.aa = 0;
     }
 
     if (p.st.turret > 0 && !mute) {
@@ -501,6 +505,20 @@ var Player = {
         }
       }
     }
+  },
+
+  trl: 1, SK: {
+    orbit: { dmg: 14, r: 62, gap: 0.45, millT: 3, fly: 1.2, out: 158, millK: 2 },
+    frost: { slow: 40, r: function (L) { return 140 + L * 60; } },
+    nova: { cd: 6, r: function (L) { return 180 + L * 70; }, dmg: function (L) { return 34 * L; } },
+    storm: { cd: 4, n: 6, dmg: function (L) { return 36 * L; } },
+    spore: { cd: 5, evoCd: 7.5, life: 7, tick: 0.5, r: function (L) { return 120 + L * 40; }, dmg: function (L) { return 14 * L; } },
+    burn: { tick: 0.5, trail: 3, r: function (L) { return 130 + L * 45; }, dmg: function (L) { return 11 * L; } },
+    tether: { n: 4, R: function (L) { return 240 + L * 40; }, dps: function (L) { return 26 * L; } },
+    chain: { k: 0.45 },
+    whirl: { n: 16 },
+    cluster: { n: 3, k: 0.45, r: 44 },
+    rail: { life: 1.3, tick: 0.2, k: 0.25, full: 12, fk: 1.25, cap: 72, rico: 48 }
   },
 
   BL: { dmg: 12, lv: 0.06, cd: 0.4, reach: 24, knock: 30, c: '#ff5a7a', swing: 0.13, span: 2.3 },
@@ -546,7 +564,7 @@ var Player = {
       for (var i = 0; i < count; i++) {
         var off = count < 3 ? 0 : (i / (count - 1) - 0.5) * fan * 2;
         var side = count === 2 ? (i ? 5 : -5) : 0;
-        var ba = angles[a].a + off + U.rand(-0.02, 0.02);
+        var ba = angles[a].a + off + U.rand(-0.02, 0.02); this.trl = count * angles.length <= 6 ? 1 : i === count >> 1 ? count : 0;
         if (dbl && a === 0) {
           var b1 = this.bullet(p, ba, angles[a].k, side - 6, a === 0 && i === frag);
           var b2 = this.bullet(p, ba, angles[a].k, side + 6, false);
@@ -555,9 +573,9 @@ var Player = {
       }
     }
     if (g === 'scatter' && p.evo.scatter && n % 3 === 0) {
-      for (var q = 0; q < 16; q++) this.bullet(p, ang + q / 16 * Math.PI * 2 + 0.1, 1, 0, false);
+      for (var q = 0, wn = this.SK.whirl.n; q < wn; q++) this.bullet(p, ang + q / wn * Math.PI * 2 + 0.1, 1, 0, false);
     }
-    FX.spray(p.x + Math.cos(ang) * 18, p.y + Math.sin(ang) * 18, ang, 3, this.flashCol(p), 160);
+    this.trl = 1; FX.spray(p.x + Math.cos(ang) * 18, p.y + Math.sin(ang) * 18, ang, 3, this.flashCol(p), 160);
     Snd.play(p.gun.sfx, true);
   },
 
@@ -571,7 +589,7 @@ var Player = {
   bullet: function (p, ang, power, side, frag) {
     var crit = U.chance(p.st.crit);
     var dmg = p.gun.dmg * p.st.dmg * (crit ? 2 : 1) * (power === undefined ? 1 : power);
-    if (p.buffs.rage > 0) dmg *= 1 + p.bf.rage;
+    if (p.buffs.rage > 0) dmg *= 1 + p.bf.rage; if (World.forest) dmg *= Forest.gunK(p, 0);
     var t = p.target;
     var close = t && !t.dead && U.dist2(p.x, p.y, t.x, t.y) < (p.r + t.r) * (p.r + t.r);
     var off = close ? 0 : 16;
@@ -590,10 +608,7 @@ var Player = {
       hits: [],
       rail: null, cluster: ev && g === 'flak'
     };
-    if (ev && g === 'rail' && Game.rails.length < 12) {
-      b.rail = { x1: b.x, y1: b.y, x2: b.x, y2: b.y, life: 1.3, tick: 0.1, dmg: dmg * 0.25 };
-      Game.rails.push(b.rail);
-    }
+    if (ev && g === 'rail' && this.trl) this.railAdd(b, dmg * this.SK.rail.k * this.trl, this.trl);
     if (p.tr && p.tr.squall && World.sea && !World.land(p.x, p.y, 0)) { b.vx *= Trophy.N.tail.k; b.vy *= Trophy.N.tail.k; }
     Game.bullets.push(b);
     return b;
@@ -618,6 +633,7 @@ var Player = {
         list.splice(i, 1);
         continue;
       }
+      if (World.forest && Forest.blt(b, ox, oy)) { list.splice(i, 1); continue; }
       var cr = World.crates, hitCrate = false;
       for (var q = 0; q < cr.length; q++) {
         if (cr[q].dead) continue;
@@ -639,7 +655,7 @@ var Player = {
       Game.grid.query(b.x, b.y, b.r + 30, near);
       for (var j = 0; j < near.length; j++) {
         var e = near[j];
-        if (e.dead || b.hits.indexOf(e) >= 0) continue;
+        if (e.dead || e.hid || b.hits.indexOf(e) >= 0) continue;
         var rr = e.r + b.r;
         if (U.dist2(b.x, b.y, e.x, e.y) > rr * rr) continue;
 
@@ -650,7 +666,7 @@ var Player = {
         if (b.splash > 0) this.blast(ex, ey, b.splash, b.dmg * 0.6);
         if (b.cluster) this.cluster(ex, ey, b.dmg);
         if (b.frag > 0) { this.blast(ex, ey, b.frag, b.dmg * CFG.frag.dmg); b.frag = 0; }
-        if (b.chain > 0) this.arc(ex, ey, b.chain, b.dmg * 0.45 * Game.player.st.tech, b.hits);
+        if (b.chain > 0) this.arc(ex, ey, b.chain, b.dmg * this.SK.chain.k * Game.player.st.tech, b.hits);
 
         var next = b.ricochet > 0 ? Game.nearestEnemy(b.x, b.y, 260, b.hits) : null;
         if (next) {
@@ -661,14 +677,11 @@ var Player = {
           b.vy = Math.sin(a) * sp;
           b.life = Math.max(b.life, 0.5);
           if (b.rail) {
-            var rd = b.rail.dmg;
+            var rd = b.rail.dmg, rw = b.rail.w;
             b.rail.x2 = b.x; b.rail.y2 = b.y; b.rail = null;
-            if (Game.rails.length < 12) {
-              b.rail = { x1: b.x, y1: b.y, x2: b.x, y2: b.y, life: 1.3, tick: 0.1, dmg: rd };
-              Game.rails.push(b.rail);
-            }
+            if (Game.rails.length < this.SK.rail.rico) this.railAdd(b, rd, rw);
           }
-        } else if (b.pierce > 0) {
+        } else if (b.pierce > 0 && !(e.kon && e.kon.sh)) {
           b.pierce--;
         } else {
           b.dead = true;
@@ -699,6 +712,7 @@ var Player = {
   arc: function (x, y, jumps, dmg, skip) {
     var from = { x: x, y: y };
     var nl = World.sea ? Spells.lv(Game.player, 'chain') : 0, net = nl >= 2 && Spells.netOk();
+    Forest.aa = World.forest ? 1 : 0;
     for (var n = 0; n < jumps; n++) {
       var e = Game.nearestEnemy(from.x, from.y, 170, skip);
       if (!e) break;
@@ -708,13 +722,15 @@ var Player = {
       skip.push(e);
       from = { x: e.x, y: e.y };
     }
+    Forest.aa = 0;
   },
 
   storm: function (p) {
     var list = Game.enemies, R2 = 560 * 560, best = [], keys = [], i, j, e;
+    Forest.aa = World.forest ? 1 : 0;
     for (i = 0; i < list.length; i++) {
       e = list[i];
-      if (e.dead || e.zz || e.inv) continue;
+      if (e.dead || e.zz || e.inv || Forest.hyNo(e)) continue;
       var d2 = U.dist2(p.x, p.y, e.x, e.y);
       if (d2 > R2) continue;
       var key = (e.boss ? 0 : (e.elite ? 1 : 2)) * 1e7 + d2;
@@ -727,8 +743,8 @@ var Player = {
         j--;
       }
     }
-    if (!best.length) return;
-    var dmg = 36 * p.st.chain * p.st.dmg * p.st.tech, near = [];
+    if (!best.length) { Forest.aa = 0; return; }
+    var dmg = this.SK.storm.dmg(p.st.chain) * p.st.dmg * p.st.tech, near = [];
     for (i = 0; i < best.length; i++) {
       e = best[i];
       var x = e.x, y = e.y;
@@ -742,6 +758,7 @@ var Player = {
       }
       World.damageArea(x, y, 50, dmg * 0.5);
     }
+    Forest.aa = 0;
     FX.shake(3);
     Snd.play('splash');
   },
@@ -751,13 +768,13 @@ var Player = {
     var best = null, bn = -1, tried = 0;
     for (var i = (Math.random() * step) | 0; i < n && tried < 16; i += step) {
       var e = list[i];
-      if (e.dead || e.zz || U.dist2(p.x, p.y, e.x, e.y) > 520 * 520) continue;
+      if (e.dead || e.zz || U.dist2(p.x, p.y, e.x, e.y) > 520 * 520 || Forest.hyNo(e)) continue;
       tried++;
       Game.grid.query(e.x, e.y, 90, near);
       if (near.length > bn) { bn = near.length; best = e; }
     }
     if (!best) { p.sporeCd = 1; return; }
-    Game.spawnCloud(best.x, best.y, (120 + p.st.spore * 40) * p.st.radius, 14 * p.st.spore * p.st.dmg, 7, false);
+    Game.spawnCloud(best.x, best.y, this.SK.spore.r(p.st.spore) * p.st.radius, this.SK.spore.dmg(p.st.spore) * p.st.dmg, this.SK.spore.life, false);
   },
 
   epiGens: 7,
@@ -777,7 +794,7 @@ var Player = {
   },
 
   web: function (p, dt) {
-    var ts = p.tethers, R = 240 + p.st.tether * 40, i, e;
+    var ts = p.tethers, R = this.SK.tether.R(p.st.tether), i, e;
     for (i = ts.length - 1; i >= 0; i--) {
       e = ts[i];
       if (e.dead || e.zz || e.inv || U.dist2(p.x, p.y, e.x, e.y) > R * R * 1.3 || World.segBlocked(p.x, p.y, e.x, e.y)) {
@@ -788,12 +805,12 @@ var Player = {
         }
       }
     }
-    while (ts.length < 4) {
+    while (ts.length < this.SK.tether.n) {
       e = this.seeTarget(p.x, p.y, R, 4, ts);
       if (!e) break;
       ts.push(e);
     }
-    var dmg = 26 * p.st.tether * p.st.dmg * p.st.tech * dt;
+    var dmg = this.SK.tether.dps(p.st.tether) * p.st.dmg * p.st.tech * dt;
     for (i = 0; i < ts.length; i++) {
       ts[i].slowT = 0.3;
       Enemies.damage(ts[i], dmg, false, p.x, p.y, 0);
@@ -803,7 +820,7 @@ var Player = {
 
   exhaust: function (p, dt) {
     var tr = p.trail;
-    while (tr.length && tr[0].t <= Game.time - 3) tr.shift();
+    while (tr.length && tr[0].t <= Game.time - this.SK.burn.trail) tr.shift();
     if ((p.trailT -= dt) > 0) return;
     var last = tr[tr.length - 1];
     if (!last || U.dist2(last.x, last.y, p.x, p.y) > 400) { tr.push({ x: p.x, y: p.y, t: Game.time }); p.trailT = 0.1; }
@@ -811,7 +828,7 @@ var Player = {
 
   burnTrail: function (p) {
     var tr = p.trail, seen = this._seen || (this._seen = []), near = this._near || (this._near = []);
-    var dmg = 11 * p.st.burn * p.st.dmg * p.st.tech, R = 34;
+    var dmg = this.SK.burn.dmg(p.st.burn) * p.st.dmg * p.st.tech, R = 34;
     seen.length = 0;
     for (var i = 0; i < tr.length; i++) {
       Game.grid.query(tr[i].x, tr[i].y, R, near);
@@ -829,29 +846,39 @@ var Player = {
 
   cluster: function (x, y, dmg) {
     var list = Game.bomblets;
-    for (var i = 0; i < 3 && list.length < 18; i++) {
+    for (var i = 0, C = this.SK.cluster; i < C.n && list.length < 18; i++) {
       var a = Math.random() * 6.28, sp = U.rand(150, 230);
-      list.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0.35, max: 0.35, dmg: dmg * 0.45 });
+      list.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0.35, max: 0.35, dmg: dmg * C.k });
     }
   },
 
+  railAdd: function (b, dmg, w) {
+    var R = this.SK.rail, L = Game.rails;
+    if (L.length >= R.cap) L.shift();
+    L.push(b.rail = { x1: b.x, y1: b.y, x2: b.x, y2: b.y, life: R.life, tick: 0.1, dmg: dmg, w: w || 1 });
+  },
+  railA: function (L) { return U.clamp(L.life / this.SK.rail.life, 0, 1) * (Game.railK || 1); },
+
   updateEvo: function (dt) {
-    var i, j, list = Game.rails, en = Game.enemies;
+    var i, j, list = Game.rails, en = Game.enemies, RF = this.SK.rail, W = 0;
+    for (i = 0; i < list.length; i++) W += list[i].w;
+    var rk = W > RF.full ? Math.pow(RF.full / W, RF.fk) : 1, vk = Game.railK || 1, v1 = list.length > RF.full ? Math.sqrt(RF.full / list.length) : 1;
+    Game.railK = Math.abs(v1 - vk) < 0.02 ? v1 : vk + (v1 - vk) * Math.min(1, dt * 4);
     for (i = list.length - 1; i >= 0; i--) {
       var L = list[i];
       if ((L.life -= dt) <= 0) { list.splice(i, 1); continue; }
       if ((L.tick -= dt) > 0) continue;
-      L.tick = 0.2;
+      L.tick = this.SK.rail.tick;
       var dx = L.x2 - L.x1, dy = L.y2 - L.y1, len2 = dx * dx + dy * dy || 1;
       for (j = 0; j < en.length; j++) {
         var e = en[j];
         if (e.dead || e.zz) continue;
         var k = U.clamp(((e.x - L.x1) * dx + (e.y - L.y1) * dy) / len2, 0, 1);
         var qx = L.x1 + dx * k - e.x, qy = L.y1 + dy * k - e.y, rr = e.r + 12;
-        if (qx * qx + qy * qy < rr * rr) { e.burnAt = Game.time; Enemies.damage(e, L.dmg, false, e.x, e.y, 0, true); }
+        if (qx * qx + qy * qy < rr * rr) { e.burnAt = Game.time; Enemies.damage(e, L.dmg * rk, false, e.x, e.y, 0, true); }
       }
     }
-    var bl = Game.bomblets, rad = 44 * Game.player.st.radius;
+    var bl = Game.bomblets, rad = this.SK.cluster.r * Game.player.st.radius;
     for (i = bl.length - 1; i >= 0; i--) {
       var b = bl[i];
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -875,6 +902,7 @@ var Player = {
     return null;
   },
   turretTarget: function (t) {
+    if (World.forest) { Forest.aa = 1; var ta = this.seeTarget(t.x, t.y, 420, 4); Forest.aa = 0; return ta; }
     return this.seeTarget(t.x, t.y, 420, 4);
   },
 
@@ -900,6 +928,7 @@ var Player = {
         var rk = t.rk, sp = rk ? 430 : 560, fast = L >= D.fastL ? D.cdFast / D.cd : 1;
         t.cd = (rk ? 0.7 : D.cd) * fast;
         var fan = L >= D.fanL && ++t.n % D.fanEvery === 0 ? D.fanN : 1;
+        if (e.air) { Forest.pew(t.x, t.y, t.ang, (rk ? D.rk : D.dmg) * p.st.dmg * p.st.tech * fan * 0.5, false, e, 30); Snd.play('shot', true); continue; }
         for (var fi = 0; fi < fan; fi++) {
           var fa = t.ang + (fi - (fan - 1) / 2) * D.fanA;
           Game.bullets.push({
@@ -907,7 +936,7 @@ var Player = {
             x: t.x, y: t.y,
             vx: Math.cos(fa) * sp, vy: Math.sin(fa) * sp,
             r: rk ? 5 : 3.5, dmg: (rk ? D.rk : D.dmg) * p.st.dmg * p.st.tech, crit: false, c: CFG.col.tech,
-            pierce: !rk && L >= D.pierceL ? 1 : 0, splash: rk ? 60 * p.st.radius : 0, frag: 0, ricochet: 0, chain: 0,
+            pierce: !rk && L >= D.pierceL ? 1 : 0, splash: rk ? D.rkR * p.st.radius : 0, frag: 0, ricochet: 0, chain: 0,
             life: rk ? 1.05 : 0.8, hits: [],
             rail: null, cluster: false
           });
@@ -918,7 +947,7 @@ var Player = {
   },
 
   draw: function (ctx, p) {
-    if (p.gulp) return;
+    if (p.gulp || Forest.eye) return;
     var sk = Content.skin(p.skin);
 
     ctx.globalAlpha = 0.07;
@@ -930,12 +959,12 @@ var Player = {
     ctx.globalAlpha = 1;
 
     if (p.st.frost > 0) {
-      var fr = (140 + p.st.frost * 60) * p.st.radius;
+      var fr = this.SK.frost.r(p.st.frost) * p.st.radius;
       GlowCache.draw(ctx, 'rgba(110,200,255,.10)', p.x, p.y, fr, 1);
     }
 
     if (p.st.burn > 0 && !World.sea) {
-      var brr = (130 + p.st.burn * 45) * p.st.radius;
+      var brr = this.SK.burn.r(p.st.burn) * p.st.radius;
       GlowCache.draw(ctx, 'rgba(255,122,92,.10)', p.x, p.y, brr, 1);
       ctx.strokeStyle = 'rgba(255,122,92,.35)';
       ctx.lineWidth = 2;
@@ -945,7 +974,7 @@ var Player = {
     }
 
     if (p.st.nova > 0 && !p.evo.nova) {
-      var nr2 = (180 + p.st.nova * 70) * p.st.radius;
+      var nr2 = this.SK.nova.r(p.st.nova) * p.st.radius;
       var k = U.clamp(1 - p.novaCd / 6, 0, 1);
       GlowCache.draw(ctx, 'rgba(255,210,125,.13)', p.x, p.y, nr2, 0.25 + k * 0.75);
       ctx.strokeStyle = 'rgba(255,210,125,' + (0.2 + k * 0.5).toFixed(2) + ')';
@@ -1051,7 +1080,7 @@ var Player = {
     for (var i = 0; i < T.length; i++) {
       var t = T[i];
       ctx.save();
-      ctx.translate(t.x, t.y);
+      ctx.translate(t.x, t.y); if (World.forest) Forest.raft2(ctx, t);
       if (t.boat) {
         ctx.rotate(t.hd);
         var sp2 = Math.hypot(t.vx, t.vy);
@@ -1093,7 +1122,7 @@ var Player = {
     var i, rl = Game.rails;
     ctx.lineWidth = 6;
     for (i = 0; i < rl.length; i++) {
-      ctx.globalAlpha = U.clamp(rl[i].life / 1.3, 0, 1) * 0.7;
+      ctx.globalAlpha = this.railA(rl[i]) * 0.7;
       ctx.strokeStyle = '#ff9a4a';
       ctx.beginPath();
       ctx.moveTo(rl[i].x1, rl[i].y1);
@@ -1117,6 +1146,15 @@ var Player = {
       var b = list[i];
       var isTech = b.c === CFG.col.tech;
       var col = isTech || !own ? (b.c || CFG.col.ally) : (H ? H[Math.round(Cos.shotHue(t, b.x, b.y) / 15)] : own);
+      if (b.ten) {
+        var ta = Math.atan2(b.vy, b.vx), tc = Math.cos(ta) * b.r, ts = Math.sin(ta) * b.r;
+        if (glow) GlowCache.draw(ctx, b.ten, b.x, b.y, b.r * 3, 0.4);
+        ctx.lineCap = 'round'; ctx.strokeStyle = b.ten;
+        ctx.globalAlpha = 0.45; ctx.lineWidth = b.r * 1.1; ctx.beginPath(); ctx.moveTo(b.x - tc * 7, b.y - ts * 7); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = b.r * 1.7; ctx.beginPath(); ctx.moveTo(b.x - tc * 1.8, b.y - ts * 1.8); ctx.lineTo(b.x + tc * 2, b.y + ts * 2); ctx.stroke();
+        ctx.lineCap = 'butt';
+        continue;
+      }
       if (glow) {
         if (isTech || !own) GlowCache.draw(ctx, isTech ? CFG.col.techGlow : CFG.col.allyGlow, b.x, b.y, b.r * 3, 1);
         else GlowCache.draw(ctx, tint.halo || col, b.x, b.y, b.r * 3, tint.halo ? 0.7 : 0.45);

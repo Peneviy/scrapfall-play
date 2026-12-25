@@ -18,7 +18,7 @@ var Spells = {
       dmg: function (L) { return 20 * L; }, push: 840, heavyK: 0.45, T: 0.4, life: 0.35, mineK: 0.8, wait: 0.25, c: '#8fdcff' },
     dom: { dmg: function (L) { return 20 + 12 * L; }, links: 18, frame: 4, q: 40, gen: 4, decay: 0.8, fast: 0.35, stop: 0.3 },
     net: { life: function (L) { return 1 + 0.5 * L; }, w: 14, slow: 0.35, tick: 0.1, gap: 0.2, cap: 36, c: '#b07ef5' },
-    drone: { dmg: 14, rk: 18, cd: 0.5, cdFast: 0.36, fanL: 2, fanEvery: 3, fanN: 3, fanA: 0.2, wallL: 3, wallMax: 260, wallW: 10,
+    drone: { dmg: 14, rk: 18, rkR: 60, cd: 0.5, cdFast: 0.36, fanL: 2, fanEvery: 3, fanN: 3, fanA: 0.2, wallL: 3, wallMax: 260, wallW: 10,
       fastL: 4, pierceL: 5, pick: 110, pickHeal: 45, every: 10, life: 20, lifeTech: 30, ring: 92, sp: 1.3, fetch: 240, max: 4 },
     torp: { cd: function (L) { return 3 - 0.3 * (L - 1); }, n: function (L) { return Math.min(5, L); },
       dmg: function (L) { return 56 + 22 * L; }, R: function (L) { return 66 + 8 * L; }, sp: 420, range: 560, over: 60, stun: 0.45, c: '#7fe7ff' },
@@ -26,7 +26,7 @@ var Spells = {
     ovf: { shK: 0.3, gain: 2, per: 0.1, min: 0.05, cap: 4, gap: 2.5, R: function (L) { return 190 + 30 * L; }, dmg: function (L) { return 130 + 90 * L; },
       knock: 60, c: '#b07ef5' },
     boom: { ch: function (L) { return 0.08 + 0.04 * L; }, R: function (L) { return 60 + 10 * L; }, dmg: function (L) { return 20 + 12 * L; },
-      fR: function (L) { return 27 + 4 * L; }, fT: 2.3, knock: 14, fuse: 0.08, cap: 40, frame: 6, c: '#ff8a3c' },
+      fR: function (L) { return 27 + 4 * L; }, fT: 2.3, knock: 14, fuse: 0.08, cap: 40, frame: 6, c: '#ff8a3c', cSea: '#cfeeff' },
     fire: { tick: 0.25, dmg: function (L) { return 3.5 * L; }, max: 9, join: 0.8, grow: 1.15 },
     wild: { tick: 0.25, dmg: function (L) { return 1.1 * L; }, life: 3, every: 0.6, R: 85, out: 2, half: 0.5, gen: 3, cap: 60, frame: 8, again: 2 },
     gaff: { cd: function (L) { return 6 - 0.8 * (L - 1); }, R: function (L) { return 380 + 20 * L; },
@@ -37,14 +37,15 @@ var Spells = {
     bull: { parry: 0.12, dmg: function (L) { return 50 + 50 * L; }, hit: 0.5, reach: 6, front: 0.75, c: '#ffd27d' },
     turbo: { t: 3, rate: function (L) { return 0.05 + 0.15 * L; }, sp: function (L) { return 0.05 + 0.05 * L; }, c: '#5fd0ff' },
     sail: { dmg: function (L) { return 0.15 * L; }, sp: function (L) { return 0.01 + 0.05 * L; }, up: 4, win: 2, turn: 0.5, hold: 1.5, melt: 3, stop: 0.35, c: '#bff4ff' },
-    jet: { sh: 20, cd: function (L) { return 2 - 0.3 * L; }, dmg: function (L) { return 40 + 40 * L; }, len: 250, w: 26, knock: 120, seek: 320, life: 0.35, c: '#7fe7ff' },
+    jet: { sh: 20, cd: function (L) { return 2 - 0.3 * L; }, dmg: function (L) { return 40 + 40 * L; }, len: 375, w: 26, knock: 120, seek: 390, life: 0.35, c: '#7fe7ff' },
     stash: { need: function (L) { return Math.round((18 - 2 * L) * (World.sea ? 0.75 : 1)); }, evoK: 2.1, need2: 0.75, cd2: 1.6, cd: 2.2, dmg: function (L) { return 120 + 60 * L; }, R: function (L) { return 90 + 8 * L; },
       near: 120, far: 480, fly: 0.55, arc: 150, knock: 34, elite: 3, boss: 10, cand: 14, n: 3, seek: 540, gap: 0.14, c: '#f2c46a' },
     tire: { cd: function (L) { return 4 - 0.5 * (L - 1); }, n: function (L) { return L >= 5 ? 3 : L >= 3 ? 2 : 1; }, off: 0.3, sp: 430, r: 20, life: 3.4,
       dmg: function (L) { return 50 + 28 * L; }, hit: 0.6, knock: 46, evoK: 1.4,
-      step: 40, fR: 28, fT: 1.5, fire: function (L) { return 6 * L; }, max: 44, c: '#ffb04a' },
+      step: 40, fR: 28, fT: 1.5, fire: function (L) { return 6 * L; }, max: 44, c: '#ffb04a',
+      vw: 0.72, va: 0.72 },
     anchor: { cd: function (L) { return 5 - 0.5 * (L - 1); }, R: function (L) { return 170 + 20 * L; }, dmg: function (L) { return 70 + 40 * L; },
-      T: 0.75, out: 0.12, back: 0.2, w: 32, chK: 0.45, chP: 0.6, push: 620, heavyK: 0.45, tan: 0.6, wait: 0.3, c: '#9fd0e6',
+      T: 1, out: 0.16, back: 0.2, k: 1.3, w: 32, chK: 0.45, chP: 0.6, push: 620, heavyK: 0.45, tan: 0.6, wait: 0.3, c: '#9fd0e6',
       fly: 0.32, near: 150, far: 460, cand: 14, landR: 230, land: function (L) { return 60 + 40 * L; }, gripR: 230,
       pull: 760, pullT: 0.4, slow: 0.6, cap: 40 },
     buddy: { dmg: function (L) { return 60 + 40 * L; }, hpK: function (L) { return 0.5 + 0.1 * L; }, back: function (L) { return 7 - 0.8 * (L - 1); },
@@ -130,13 +131,14 @@ var Spells = {
     if ((L = this.lv(p, 'turbo'))) this.stepTurbo(p, L, dt);
     if ((L = this.lv(p, 'sail'))) this.stepSail(p, L, dt);
     for (var ji = this.jets.length - 1; ji >= 0; ji--) if ((this.jets[ji].t -= dt) <= 0) this.jets.splice(ji, 1);
-    if ((L = this.lv(p, 'stash'))) this.stash(p, L, cdt, mute);
+    if ((L = this.lv(p, 'stash'))) this.stash(p, L, cdt, mute, k);
     if (this.sacks.length) this.stepSacks(p, dt, k);
     if ((L = this.lv(p, 'tire')) && !mute && (p.tireCd = (p.tireCd || 0) - cdt) <= 0) { p.tireCd = this.N.tire.cd(L); this.tireGo(p, L); }
     if (this.tires.length) this.stepTires(p, dt, k);
-    if ((L = this.lv(p, 'anchor')) && World.sea && !mute && (p.ancCd = (p.ancCd || 0) - cdt) <= 0 && !this.anc) p.ancCd = this.anchor(p, L) ? this.N.anchor.cd(L) : this.N.anchor.wait;
+    if ((L = this.lv(p, 'anchor')) && World.sea && !mute && (p.ancCd = (p.ancCd || 0) - cdt) <= 0 && (!this.anc || this.anc.ph === 3)) p.ancCd = this.anchor(p, L) ? this.N.anchor.cd(L) : this.N.anchor.wait;
     if (this.anc) this.stepAnchor(p, dt, k);
     if (!World.sea && (this.lv(p, 'buddy') || this.buds.length)) this.stepBuds(p, dt, mute, k);
+    if (World.forest) Forest.skStep(p, dt, cdt, k, mute);
   },
 
   throwSaws: function (p, L) {
@@ -281,6 +283,7 @@ var Spells = {
           var e = near[j], rr = e.r + 6;
           if (!e.dead && !e.zz && U.dist2(r.x, r.y, e.x, e.y) < rr * rr) { boom = true; break; }
         }
+        if (tg && tg.air && U.dist2(r.x, r.y, tg.x, tg.y) < (tg.r + 10) * (tg.r + 10)) boom = true;
       }
       if (!boom) continue;
       this.rockets.splice(i, 1);
@@ -363,6 +366,7 @@ var Spells = {
       a = Math.atan2(e.y - W.y, e.x - W.x);
       this.push(e, a, N.push * (e.def.heavy ? N.heavyK : 1), false, W.dw, 0);
     }
+    if (World.forest) Forest.airArea(W.x, W.y, r, dmg, 1, 0, W.hit);
     var eb = Game.ebullets, rr = r * r, q0 = Math.max(0, r0 - 30), rr0 = q0 * q0;
     for (i = 0; i < eb.length; i++) {
       var b = eb[i];
@@ -975,6 +979,7 @@ var Spells = {
       if (U.dist2(x, y, e.x, e.y) < (R + e.r * 0.5) * (R + e.r * 0.5)) Enemies.damage(e, dmg, false, x, y, 18);
     }
     World.damageArea(x, y, R, dmg);
+    if (World.forest) Forest.airArea(x, y, R, dmg, 1);
     if (Bosses.oils.length) Bosses.oilBlast(x, y, R);
     FX.rocket(x, y, R);
     Snd.play('splash');
@@ -1001,6 +1006,7 @@ var Spells = {
       if (e.dead || e.zz) continue;
       if (U.dist2(p.x, p.y, e.x, e.y) < R * R) Enemies.damage(e, N.dmg(L) * k, false, p.x, p.y, N.knock);
     }
+    if (World.forest) Forest.airArea(p.x, p.y, R, N.dmg(L) * k, 1);
     FX.ring(p.x, p.y, 20, R, p.evo.dome ? '#e8f4ff' : '#7ee0ff', 0.4, 5);
     Snd.play('dome');
   },
@@ -1127,8 +1133,8 @@ var Spells = {
     this.boomG = 0;
     World.damageArea(b.x, b.y, R, dmg);
     if (Bosses.oils.length) Bosses.oilBlast(b.x, b.y, R);
-    FX.boom(b.x, b.y, R, B.c);
-    Snd.play('kaboom');
+    FX.boom(b.x, b.y, R, World.sea ? B.cSea : B.c, World.sea);
+    Snd.play(World.sea ? 'kotel' : 'kaboom');
     this.fireAdd(b.x, b.y, B.fR(L) * p.st.radius, B.fT, 'boom');
   },
 
@@ -1151,6 +1157,20 @@ var Spells = {
       ext: 1 + A[0] + A[1] + A[2] + A[3], b: 0, burnT: T, f: 0, ix: x, iy: y, fade: 0, fT: 0.45, own: true, n: ++this.fireId, src: src };
     L.push(o);
     return o;
+  },
+
+  boilDraw: function (ctx, o) {
+    var t = Game.time, al = o.fade > 0 ? o.fade / o.fT : 1, S = Math.min(o.f, o.r * o.ext), j;
+    ctx.globalAlpha = 0.3 * al; ctx.fillStyle = '#d8f4ff';
+    ctx.beginPath(); ctx.arc(o.x, o.y, S, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 0.7 * al; ctx.strokeStyle = '#f2fcff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(o.x, o.y, S, 0, 6.283); ctx.stroke();
+    for (j = 0; j < 7; j++) {
+      var q = (t * 1.5 + j * 0.37 + o.n * 0.13) % 1, a = j * 2.4 + o.n + Math.floor(t * 1.5 + j * 0.37 + o.n * 0.13) * 1.7, d = S * (0.2 + 0.65 * ((j * 0.41 + 0.2) % 1));
+      ctx.globalAlpha = al * (1 - q);
+      ctx.beginPath(); ctx.arc(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 1.5 + 5 * q, 0, 6.283); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   },
 
   stepFires: function (p, dt, k) {
@@ -1180,6 +1200,7 @@ var Spells = {
     this.fireHit(p, 'boom', this.N.fire.dmg(Math.max(1, p.skills.boom || 0)) * k, p.evo.boom);
     this.boomG = 0;
   },
+  scorch: function (e) { if (World.sea) e.steamAt = Game.time; else e.burnAt = Game.time; },
   fireHit: function (p, src, dmg, wild) {
     var L = this.fires, near = this._near12 || (this._near12 = []), n = this.fireN, i, j;
     for (i = 0; i < L.length; i++) {
@@ -1190,7 +1211,7 @@ var Spells = {
         var e = near[j], rr = Math.min(o.f, o.r * 1.05) + e.r * 0.5;
         if (e.dead || e.zz || e.sub || e.calm || e.def.decoy || e.fireN === n || U.dist2(o.x, o.y, e.x, e.y) > rr * rr) continue;
         e.fireN = n;
-        e.burnAt = Game.time;
+        this.scorch(e);
         Enemies.damage(e, dmg, false, e.x, e.y, 0, true);
         if (wild) this.ignite(e, 0);
       }
@@ -1219,7 +1240,7 @@ var Spells = {
     for (i = 0; i < n0; i++) {
       var w = L[i], e = w.e;
       if (!e.dead) {
-        e.burnAt = Game.time;
+        this.scorch(e);
         this.boomG = 1;
         if (e.fireN !== this.fireN || !this.fires.length) Enemies.damage(e, dmg * Math.pow(W.half, w.g), false, e.x, e.y, 0, true);
         this.boomG = 0;
@@ -1248,7 +1269,7 @@ var Spells = {
       if (d < W.R && d < bd) { bd = d; best = o; }
     }
     if (!best || !this.ignite(best, g)) return false;
-    best.burnAt = Game.time;
+    this.scorch(best);
     best.wf.fx = e.x; best.wf.fy = e.y; best.wf.ft = Game.time;
     return true;
   },
@@ -1513,7 +1534,7 @@ var Spells = {
         if (d > A.ring - o.r) { o.x = A.x - dx / d * (A.ring - o.r); o.y = A.y - dy / d * (A.ring - o.r); this.tireOff(o, dx / d, dy / d); }
       }
       if ((o.ct -= dt) <= 0) { o.ct = 0.1; World.damageArea(o.x, o.y, o.r, dmg, N.hit); }
-      if (o.evo && (o.fd += N.sp * dt) >= N.step) { o.fd = 0; this.fireAdd(o.x, o.y, N.fR * p.st.radius, N.fT, 'tire'); }
+      if (o.evo && (o.fd += N.sp * dt) >= N.step) { o.fd = 0; this.fireAdd(o.x, o.y, N.fR * p.st.radius, N.fT, 'tire').a = o.a; }
       Game.grid.query(o.x, o.y, o.r + 50, near);
       var ca = Math.cos(o.a), sa = Math.sin(o.a);
       for (var j = 0; j < near.length; j++) {
@@ -1539,7 +1560,7 @@ var Spells = {
     p.stN = (p.stN || 0) + (e.boss ? N.boss : (e.elite || e.mini ? N.elite : 1));
   },
   stashNeed: function (p, L) { return Math.round(this.N.stash.need(L) * (p.evo.stash ? this.N.stash.need2 : 1)); },
-  stash: function (p, L, cdt, mute) {
+  stash: function (p, L, cdt, mute, k) {
     var N = this.N.stash, need = this.stashNeed(p, L), evo = p.evo.stash, i;
     if (p.stCd > 0) p.stCd -= cdt;
     if (evo) while (p.stN >= need && (p.stQ | 0) < N.n) { p.stN -= need; p.stQ = (p.stQ | 0) + 1; FX.ring(p.x, p.y, p.r, p.r + 26, N.c, 0.3, 3); }
@@ -1548,8 +1569,17 @@ var Spells = {
     if (evo && p.stQ > 0) {
       var b = this.stashBig(p);
       if (b) {
-        for (i = 0; i < p.stQ; i++) this.sackThrow(p, b.x, b.y, L, i * N.gap, b);
-        p.stQ = 0; p.stCd = N.cd;
+        var left = b.hp, used = [b], R = N.R(L) * p.st.radius, q = b;
+        for (i = 0; i < p.stQ; i++) {
+          if (i && !b.boss && left <= 0) {
+            q = this.stashBig(p, used) || this.dense(p, N.near, N.far, R, N.cand, used);
+            if (!q) break;
+            used.push(q);
+          }
+          left -= N.dmg(L) * N.evoK * k;
+          this.sackThrow(p, q.x, q.y, L, i * N.gap, q);
+        }
+        p.stQ -= i; p.stCd = N.cd;
         return;
       }
     }
@@ -1559,17 +1589,17 @@ var Spells = {
     p.stN = 0; p.stCd = evo ? N.cd2 : N.cd;
     this.sackThrow(p, e.x, e.y, L, 0, null);
   },
-  stashBig: function (p) {
+  stashBig: function (p, skip) {
     var N = this.N.stash, list = Game.enemies, best = null, bd = N.seek * N.seek;
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
-      if (!(e.boss ? e.state === 'fight' : e.elite || e.mini) || e.dead || e.zz || e.inv || e.sub || e.calm) continue;
+      if (!(e.boss ? e.state === 'fight' : e.elite || e.mini) || e.dead || e.zz || e.inv || e.sub || e.calm || (skip && skip.indexOf(e) >= 0)) continue;
       var d = U.dist2(p.x, p.y, e.x, e.y);
       if (d < bd) { bd = d; best = e; }
     }
     return best;
   },
-  dense: function (p, n0, n1, R, cand) {
+  dense: function (p, n0, n1, R, cand, skip) {
     var list = Game.enemies, n = list.length, near = this._near16 || (this._near16 = []), best = null, bs = 0, tried = 0;
     var step = Math.max(1, Math.floor(n / (cand * 3))), VW = Game.w / Game.scale, VH = Game.h / Game.scale;
     var A = World.shut, AR2 = A ? A.ring * A.ring : 0, pin = A ? U.dist2(p.x, p.y, A.x, A.y) < AR2 : false;
@@ -1578,6 +1608,7 @@ var Spells = {
       if (e.dead || e.zz || e.sub || e.inv || e.calm || e.def.decoy || d2 < n0 * n0 || d2 > n1 * n1) continue;
       if (Math.abs(e.x - p.x) > VW * 0.5 || Math.abs(sdy) > VH * 0.5) continue;
       if (A && (U.dist2(e.x, e.y, A.x, A.y) < AR2) !== pin) continue;
+      if (skip && skip.some(function (o) { return U.dist2(e.x, e.y, o.x, o.y) < R * R; })) continue;
       tried++;
       Game.grid.query(e.x, e.y, R * 0.8, near);
       var s = near.length + d2 / (n1 * n1);
@@ -1589,13 +1620,24 @@ var Spells = {
     this.sacks.push({ x0: p.x, y0: p.y, tx: x, ty: y, x: p.x, y: p.y, h: 0, k: 0, t: -wait, L: L, R: this.N.stash.R(L) * p.st.radius, e: e, m: p.evo.stash ? this.N.stash.evoK : 1 });
     if (!wait) Snd.play('stash');
   },
+  sackNear: function (o) {
+    var near = this._near16 || (this._near16 = []), best = null, bd = 1e12;
+    Game.grid.query(o.tx, o.ty, 260, near);
+    for (var i = 0; i < near.length; i++) {
+      var e = near[i], d = U.dist2(o.tx, o.ty, e.x, e.y);
+      if (!e.dead && !e.zz && !e.sub && !e.inv && !e.calm && d < bd) { bd = d; best = e; }
+    }
+    o.re = 1;
+    return best;
+  },
   stepSacks: function (p, dt, k) {
     var N = this.N.stash, S = this.sacks, near = this._near16 || (this._near16 = []);
     for (var i = S.length - 1; i >= 0; i--) {
       var o = S[i];
       o.t += dt;
+      if (o.e && o.e.dead && o.k < 0.6) o.e = this.sackNear(o);
       if (o.t < 0) { o.x0 = p.x; o.y0 = p.y; continue; }
-      if (o.e && !o.e.dead && !o.e.sub) { o.tx = o.e.x; o.ty = o.e.y; }
+      if (o.e && !o.e.dead && !o.e.sub) { var hm = o.re ? Math.min(1, dt * 9) : 1; o.tx += (o.e.x - o.tx) * hm; o.ty += (o.e.y - o.ty) * hm; }
       o.k = Math.min(1, o.t / N.fly);
       o.x = U.lerp(o.x0, o.tx, o.k); o.y = U.lerp(o.y0, o.ty, o.k); o.h = 4 * N.arc * o.k * (1 - o.k);
       if (o.k < 1) continue;
@@ -2138,21 +2180,24 @@ var Spells = {
       ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
     }
     if (p.evo.siphon && p.sh > 0) {
-      var of = U.clamp(p.sh / Player.shCap(p), 0, 1), oR = p.r + 12;
-      ctx.strokeStyle = this.N.ovf.c; ctx.lineWidth = 3;
-      ctx.globalAlpha = of >= 0.98 ? 0.6 + 0.3 * Math.sin(Game.time * 14) : 0.75;
-      ctx.beginPath(); ctx.arc(p.x, p.y, oR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * of); ctx.stroke();
+      var of = U.clamp(p.sh / Player.shCap(p), 0, 1) * 5, oR = p.r + 13;
+      ctx.strokeStyle = p.shHit > 0 ? '#ffffff' : this.N.ovf.c; ctx.lineWidth = 5;
+      for (i = 0; i < 5 && of > i; i++) {
+        var oan = -Game.time * 0.7 + i * 1.2566;
+        ctx.globalAlpha = 0.85 * Math.min(1, of - i);
+        ctx.beginPath(); ctx.arc(p.x, p.y, oR, oan - 0.44, oan + 0.44); ctx.stroke();
+      }
       ctx.globalAlpha = 1;
     }
     for (i = 0; i < this.wild.length; i++) {
       var wf = this.wild[i], we = wf.e;
       if (we.dead) continue;
-      ctx.fillStyle = '#ffb03a'; ctx.globalAlpha = 0.9 - wf.g * 0.15;
+      ctx.fillStyle = World.sea ? '#eaf8ff' : '#ffb03a'; ctx.globalAlpha = 0.9 - wf.g * 0.15;
       var wh = (9 + 3 * Math.sin(Game.time * 17 + i)) * (1 - wf.g * 0.15);
       ctx.beginPath(); ctx.moveTo(we.x - 5, we.y - we.r * 0.4); ctx.lineTo(we.x, we.y - we.r * 0.4 - wh); ctx.lineTo(we.x + 5, we.y - we.r * 0.4); ctx.fill();
       var wp = wf.ft ? 1 - (Game.time - wf.ft) / 0.3 : 0;
       if (wp > 0) {
-        ctx.strokeStyle = '#ff7a1c'; ctx.lineWidth = 4; ctx.globalAlpha = wp;
+        ctx.strokeStyle = World.sea ? '#cfeeff' : '#ff7a1c'; ctx.lineWidth = 4; ctx.globalAlpha = wp;
         ctx.beginPath(); ctx.moveTo(wf.fx, wf.fy); ctx.quadraticCurveTo((wf.fx + we.x) / 2, (wf.fy + we.y) / 2 - 22, we.x, we.y); ctx.stroke();
       }
     }
@@ -2196,7 +2241,7 @@ var Spells = {
     for (i = 0; i < this.tires.length; i++) {
       var ti = this.tires[i], tr0 = ti.r;
       ctx.save(); ctx.translate(ti.x, ti.y); ctx.rotate(ti.a);
-      ctx.globalAlpha = 0.35; ctx.fillStyle = ti.evo ? '#ff7a1e' : '#2b2622'; ctx.fillRect(-tr0 - 46, -5, 46, 10);
+      var tN = this.N.tire; ctx.globalAlpha = 0.35 * tN.va; ctx.fillStyle = ti.evo ? '#ff7a1e' : '#2b2622'; ctx.fillRect(-tr0 - 46, -5 * tN.vw, 46, 10 * tN.vw);
       ctx.globalAlpha = 1;
       ctx.fillStyle = ti.evo ? '#ff8a2a' : this.N.tire.c; ctx.fillRect(-tr0 - 3, -11, tr0 * 2 + 6, 22);
       ctx.fillStyle = '#23262b'; ctx.fillRect(-tr0, -8, tr0 * 2, 16);
@@ -2279,18 +2324,18 @@ var Spells = {
     }
     if (o.ph === 1) {
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#000';
-      ctx.beginPath(); ctx.ellipse(o.hx, o.hy, 12, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(o.hx, o.hy, 12 * N.k, 7 * N.k, 0, 0, Math.PI * 2); ctx.fill();
     }
     var dx = ax - p.x, dy = ay - p.y, dl = Math.hypot(dx, dy);
     if (dl > 6) {
-      ctx.globalAlpha = 0.95; ctx.strokeStyle = '#262b31'; ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = '#262b31'; ctx.lineWidth = 3 * N.k;
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ax, ay); ctx.stroke();
-      ctx.strokeStyle = '#8d969f'; ctx.lineWidth = 5; ctx.lineCap = 'butt'; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#8d969f'; ctx.lineWidth = 5 * N.k; ctx.lineCap = 'butt'; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ax, ay); ctx.stroke();
       ctx.setLineDash([]); ctx.lineCap = 'round';
     }
     var aa = o.ph === 1 ? Math.atan2(o.ty - o.y0, o.tx - o.x0) : (dl > 4 ? Math.atan2(dy, dx) : o.a);
-    ctx.save(); ctx.translate(ax, ay); ctx.rotate(aa);
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(aa); ctx.scale(N.k, N.k);
     ctx.globalAlpha = 1; ctx.strokeStyle = '#3b434c'; ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.moveTo(-13, 0); ctx.lineTo(13, 0);

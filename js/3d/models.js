@@ -133,6 +133,8 @@ var Models = {
     var top = M.shade(body, 1.6);
     var HALF = Math.PI / 2;
     var boat = hull === 'boat';
+    if ((d.air || d.fo) && window.Forest) return Forest.V.model(type, d);
+    if (hull === 'forest' && window.Forest) return Forest.V.crowdM(type, d);
     if (boat && window.Enemies && (Enemies.sea[type] || type === 'roller')) return this.seaFoe(type, d);
     var afloat = { grunt: 1, runner: 1, brute: 1, charger: 1, hooker: 1, spitter: 1, shellback: 1, splitter: 1, medic: 1, muter: 1 };
     var ks = boat && afloat[type] ? 0.8 : 1;
@@ -624,6 +626,7 @@ var Models = {
   },
 
   xmas: function () {
+    if (CFG.fest === false) return false;
     var d = new Date(), m = d.getMonth();
     return m === 11 || (m === 0 && d.getDate() <= 15);
   },
@@ -1291,6 +1294,8 @@ var Models = {
   },
 
   boss: function (bd) {
+    if (bd.map === 'forest' && window.Forest) return Forest.V.bossM(bd);
+    if (bd.id === 'queen') return this.queenM();
     var M = this, B = M.B, C = M.C, K = M.K, S = M.S, O = M.O, T = M.T;
     var body = bd.body, trim = bd.trim, dark = M.DARK, metal = M.METAL, steel = M.STEEL;
     var HALF = Math.PI / 2;
@@ -1392,25 +1397,6 @@ var Models = {
         add(K(0.3, 0.9, 4), body, -1.1, 1.3, 0, 0, 0, HALF);
         add(B(0.1, 0.14, 0.8), trim, 0.95, 1.35, 0, 0, 0, 0, 1, 1, 1, g);
         add(T(0.6, 0.05, 4, 12), trim, -0.2, 1.3, 0, HALF, 0, 0, 1, 1, 1, g);
-      } else if (bd.id === 'queen') {
-        add(C(0.9, 1.35, 1.1, 8), body, 0, 0.55, 0);
-        for (var q = 0; q < 8; q++) {
-          var qa = q / 8 * Math.PI * 2 + 0.2;
-          add(B(0.55, 0.9, 0.08), q % 2 ? dark : metal, Math.cos(qa) * 1.2, 0.5, Math.sin(qa) * 1.2, 0, -qa + HALF, 0.28);
-        }
-        add(C(0.7, 0.9, 0.7, 8), dark, 0, 1.45, 0);
-        add(B(1.0, 0.7, 0.9), body, 0.1, 2.05, 0);
-        add(C(0.62, 0.55, 0.22, 8), '#c9a24a', 0, 2.55, 0);
-        for (var qc = 0; qc < 7; qc++) {
-          var ca = qc / 7 * Math.PI * 2;
-          add(K(0.1, qc % 2 ? 0.45 : 0.7, 4), trim, Math.cos(ca) * 0.55, 2.9 + (qc % 2 ? 0 : 0.12), Math.sin(ca) * 0.55, 0, 0, 0, 1, 1, 1, g);
-        }
-        add(S(0.16, 6, 4), trim, 0.62, 2.15, 0, 0, 0, 0, 1, 1, 1, g);
-        for (var qs = -1; qs <= 1; qs += 2) {
-          add(B(1.2, 0.22, 0.22), metal, 0.55, 1.75, qs * 0.75, 0, qs * 0.35, -0.25);
-          add(K(0.18, 0.7, 4), steel, 1.2, 1.55, qs * 0.95, 0, 0, -HALF - 0.3);
-          add(B(0.12, 0.12, 0.6), trim, 0.95, 1.65, qs * 0.85, 0, 0, 0, 1, 1, 1, g);
-        }
       } else if (bd.id === 'crane') {
         for (var cx = -1; cx <= 1; cx += 2) {
           for (var cz = -1; cz <= 1; cz += 2) {
@@ -1740,7 +1726,7 @@ var Models = {
     });
 
     var back = { crusher: 1.62, driller: 1.22, weaver: 1.95, frostmaw: 1.62, hive: 1.4, warden: 1.5,
-      sapper: 1.1, lancer: 1.3, titan: 2.3, phantom: 1.62, queen: 2.0 }[bd.id] || 1.6;
+      sapper: 1.1, lancer: 1.3, titan: 2.3, phantom: 1.62 }[bd.id] || 1.6;
     var menace = this.build(function (add) {
       for (var i = 0; i < 5; i++) {
         var x = -0.95 + i * 0.32;
@@ -1750,7 +1736,7 @@ var Models = {
       add(S(0.09, 5, 4), '#ff3b2e', 0.78, back - 0.28, 0.24, 0, 0, 0, 1, 1, 1, 'glow');
       add(S(0.09, 5, 4), '#ff3b2e', 0.78, back - 0.28, -0.24, 0, 0, 0, 1, 1, 1, 'glow');
     });
-    if (bd.id !== 'phantom' && bd.id !== 'hive' && bd.id !== 'queen' && bd.id !== 'crane' && bd.id !== 'beacon' && bd.id !== 'hermit' && !bd.water) {
+    if (bd.id !== 'phantom' && bd.id !== 'hive' && bd.id !== 'crane' && bd.id !== 'beacon' && bd.id !== 'hermit' && !bd.water) {
       main = { geo: THREE.mergeGeometries([main.geo, menace.geo]), glow: main.glow ? THREE.mergeGeometries([main.glow, menace.glow]) : menace.glow };
     }
 
@@ -1775,16 +1761,6 @@ var Models = {
         add(T(1.15, 0.05, 3, 18), trim, 0, 0, 0, HALF, 0, 0, 1, 1, 1, 'glow');
       });
       spin.at = [0, 0.4, 0];
-      spin.axis = 'y';
-    } else if (bd.id === 'queen') {
-      spin = this.build(function (add) {
-        add(T(1.55, 0.05, 3, 20), trim, 0, 0, 0, HALF, 0, 0, 1, 1, 1, 'glow');
-        for (var i = 0; i < 6; i++) {
-          var a = i / 6 * Math.PI * 2;
-          add(B(0.22, 0.16, 0.3), metal, Math.cos(a) * 1.55, 0, Math.sin(a) * 1.55, 0.4, a, 0.3);
-        }
-      });
-      spin.at = [0, 1.1, 0];
       spin.axis = 'y';
     } else if (bd.id === 'crane') {
       spin = this.build(function (add) {
@@ -2160,7 +2136,7 @@ var Models = {
       var np = 2 + Math.floor(r() * 3);
       for (i = 0; i < np; i++) {
         j = r() < 0.5 ? 1 : -1;
-        bx(7 + r() * 9, 6 + r() * 8, 0.9, i ? pick(irons) : pick(tarps), bu + (r() - 0.5) * (bl - 14), y0 + 4 + r() * (hb - 11), bv + j * (bd / 2 + 0.9), 0, 0, (r() - 0.5) * 0.2);
+        bx(7 + r() * 9, 6 + r() * 8, 0.9, i ? pick(irons) : pick(tarps), bu + (r() - 0.5) * (bl - 14), y0 + 4 + r() * (hb - 11), bv + j * (bd / 2 + 1 + i * 0.22), 0, 0, (r() - 0.5) * 0.2);
       }
       var dOff = (r() - 0.5) * (dv ? bl : bd) * 0.3;
       for (j = -1; j <= 1; j += 2) {
@@ -2201,7 +2177,7 @@ var Models = {
         var nq = 1 + Math.floor(r() * 2);
         for (var q = 0; q < nq; q++) {
           var s = (r() - 0.5) * sl * 0.5;
-          bx(7 + r() * 9, 0.6, 6 + r() * 7, r() < 0.4 ? pick(tarps) : pick(irons), bu + (r() - 0.5) * w2 * 0.6, yc - s * st + 1.4 * ct, vc + s * ct + 1.4 * st, t, (r() - 0.5) * 0.3);
+          bx(7 + r() * 9, 0.6, 6 + r() * 7, r() < 0.4 ? pick(tarps) : pick(irons), bu + (r() - 0.5) * w2 * 0.6, yc - s * st + (1.4 + q * 0.4) * ct, vc + s * ct + (1.4 + q * 0.4) * st, t, (r() - 0.5) * 0.3);
         }
       };
       if (r() < 0.65) {
@@ -2251,7 +2227,7 @@ var Models = {
           for (su = u0; su < u0 + seg - 0.5; su += 11) {
             var sw = Math.min(11, u0 + seg - su), hh = 27 + r() * 6;
             bx(sw - 0.7, hh, 9, pick(slabs), su + sw / 2, hh / 2, (r() - 0.5) * 1.2, r() < 0.12 ? (r() - 0.5) * 0.25 : 0, (r() - 0.5) * 0.04);
-            if (r() < 0.25) bx(sw * 0.5, 6 + r() * 10, 9.4, '#5a4a3a', su + sw / 2, 8 + r() * 10, 0);
+            if (r() < 0.25) bx(sw * 0.5, 6 + r() * 10, 10.6, '#5a4a3a', su + sw / 2, 8 + r() * 10, 0);
           }
         } else {
           for (su = u0 + 2; su <= u0 + seg - 1; su += 16) at(C(1.2, 1.5, 31, 5), '#3d3f42', su, 15.5, 0);
@@ -2342,7 +2318,7 @@ var Models = {
       bx(30, 3, 30, '#6b4f33', 0, tw + 1.5, 0);
       for (j = -1; j <= 1; j += 2) {
         bx(30, 9, 1.2, pick(sheets), 0, tw + 7.5, j * 14.4);
-        bx(1.2, 9, 30, pick(sheets), j * 14.4, tw + 7.5, 0);
+        bx(1.2, 9, 27.4, pick(sheets), j * 14.4, tw + 7.5, 0);
         for (i = 0; i < 2; i++) bx(1.4, 14, 1.4, lg, j * 13, tw + 10, (i ? 1 : -1) * 13);
       }
       for (i = 0; i < 4; i++) {
@@ -2409,7 +2385,7 @@ var Models = {
       var hl = L * 0.72, bwl = L * 0.24, hc2 = -bow * L * 0.1;
       var yy = function (u, y) { return y - u * pch; };
       bx(hl, 30, D, rs[0], hc2, yy(hc2, 9), 0, list, 0, pch);
-      bx(hl + 0.6, 3, D + 0.8, '#8a3a2a', hc2, yy(hc2, 1.5), 0, list, 0, pch);
+      bx(hl + 2, 3, D + 2.4, '#8a3a2a', hc2, yy(hc2, 1.5), 0, list, 0, pch);
       bx(hl + 0.4, 1.6, D + 0.6, rs[2], hc2, yy(hc2, 23.5), 0, list, 0, pch);
       var bu2 = hc2 + bow * (hl / 2 + bwl / 3);
       add(TRI, rs[0], ax ? bu2 : 0, yy(bu2, 9), ax ? 0 : bu2, 0, ax ? (bow > 0 ? HP : -HP) : (bow > 0 ? 0 : Math.PI), 0, D / 1.732, 30, bwl / 1.5);
@@ -2421,7 +2397,7 @@ var Models = {
       }
       var sc = hc2 - bow * (hl / 2 - L * 0.11);
       bx(L * 0.17, 20, D * 0.72, '#a8a294', sc, yy(sc, 34.5), 0, list, 0, pch);
-      bx(L * 0.175, 3, D * 0.74, '#1c1a18', sc, yy(sc, 40), 0, list, 0, pch);
+      bx(L * 0.17 + 1.2, 3, D * 0.72 + 1.8, '#1c1a18', sc, yy(sc, 40), 0, list, 0, pch);
       bx(L * 0.19, 2, D * 0.8, '#6e6a64', sc, yy(sc, 45.5), 0, list, 0, pch);
       bx(2.4, 13, D * 0.73, '#8a4a2a', sc + bow * 5, yy(sc, 32), 0, list, 0, pch);
       var fu = sc - bow * L * 0.03;

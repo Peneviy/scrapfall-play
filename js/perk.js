@@ -1,51 +1,51 @@
 var Perk = {
   blue: [
     { id: 'zakalka', ic: '■', max: 10, atk: 1, fx: [['dmg', 0.04]],
-      ru: { n: 'ЗАКАЛКА', d: 'Урон всего оружия +4%' }, en: { n: 'TEMPER', d: 'All weapon damage +4%' } },
+      ru: { n: 'ЗАКАЛКА', d: 'Машина наносит на 4% больше урона' }, en: { n: 'TEMPER', d: 'The car deals 4% more damage' } },
     { id: 'razgon', ic: '▶▶', max: 10, atk: 1, fx: [['rate', -0.03, 'x']],
-      ru: { n: 'РАЗГОН', d: 'Пауза между выстрелами пушки -3%' }, en: { n: 'SPIN-UP', d: 'Time between gun shots -3%' } },
+      ru: { n: 'РАЗГОН', d: 'Пауза между выстрелами пушки короче на 3%' }, en: { n: 'SPIN-UP', d: 'The pause between gun shots is 3% shorter' } },
     { id: 'navodka', ic: '✖', max: 10, atk: 1, fx: [['range', 0.06], ['crit', 0.01, '+']],
-      ru: { n: 'НАВОДКА', d: 'Дальность пуль и прицела +6%, шанс крита +1%' }, en: { n: 'TIP-OFF', d: 'Bullet and aim range +6%, crit chance +1%' } },
+      ru: { n: 'НАВОДКА', d: 'Пули и прицел достают на 6% дальше, шанс крита выше на 1%' }, en: { n: 'TIP-OFF', d: 'Bullets and aim reach 6% farther, crit chance is 1% higher' } },
     { id: 'razmah', ic: '◎', max: 10, atk: 1, fx: [['radius', 0.04]],
-      ru: { n: 'РАЗМАХ', d: 'Радиус взрывов, колец, аур и облаков +4%' }, en: { n: 'SWEEP', d: 'Radius of blasts, rings, auras and clouds +4%' } },
+      ru: { n: 'РАЗМАХ', d: 'Взрывы, кольца, ауры и облака шире на 4%' }, en: { n: 'SWEEP', d: 'Blasts, rings, auras and clouds are 4% wider' } },
     { id: 'proshivka', ic: '▣', max: 10, atk: 1, fx: [['tech', 0.05]],
-      ru: { n: 'ПРОШИВКА', d: 'Урон турелей и умений +5%' }, en: { n: 'FIRMWARE', d: 'Turret and ability damage +5%' } },
+      ru: { n: 'ПРОШИВКА', d: 'Турели, способности и трофеи наносят на 5% больше урона' }, en: { n: 'FIRMWARE', d: 'Turrets, abilities and trophies deal 5% more damage' } },
     { id: 'hvatka', ic: '⊚', max: 10, atk: 1, fx: [['gcd', -0.03, 'gcd']],
-      ru: { n: 'ХВАТКА', d: 'Откат примочек -3% (не меньше половины)' }, en: { n: 'GRIP', d: 'Gadget cooldowns -3% (down to half)' } },
+      ru: { n: 'ХВАТКА', d: 'Большинство способностей перезаряжается на 3% быстрее' }, en: { n: 'GRIP', d: 'Most abilities recharge 3% faster' } },
     { id: 'zhest', ic: '⬟', max: 10, fx: [['maxHp', 0.05, 'hp']],
-      ru: { n: 'ЖЕСТЬ', d: 'Здоровье +5%, и сразу чинит на столько же' }, en: { n: 'TIN', d: 'Health +5%, repaired by as much right away' } },
+      ru: { n: 'ЖЕСТЬ', d: 'Здоровья у машины на 5% больше, и она сразу чинится на столько же' }, en: { n: 'TIN', d: 'The car has 5% more health and is repaired by as much right away' } },
     { id: 'shkura', ic: '⛉', max: 8, fx: [['armor', 0.025, 'arm']],
-      ru: { n: 'ШКУРА', d: 'Урон по машине -2.5% (броня всего до 50%)' }, en: { n: 'HIDE', d: 'Damage taken -2.5% (armor up to 50% in total)' } },
+      ru: { n: 'ШКУРА', d: 'Машина получает на 2.5% меньше урона' }, en: { n: 'HIDE', d: 'The car takes 2.5% less damage' } },
     { id: 'zaplatki', ic: '✚', max: 10, fx: [['regen', 0.2, '+']],
-      ru: { n: 'ЗАПЛАТКИ', d: 'Машина чинится на ходу: +0.2 здоровья в секунду' }, en: { n: 'PATCHES', d: 'Repairs on the move: +0.2 health per second' } },
+      ru: { n: 'ЗАПЛАТКИ', d: 'Машина чинится сама, по 0.2 здоровья в секунду' }, en: { n: 'PATCHES', d: 'The car repairs itself, 0.2 health per second' } },
     { id: 'krysha', ic: '◓', max: 10, fx: [['shMax', 6, 'sh']],
-      ru: { n: 'КРЫША', d: 'Щит +6 поверх здоровья, копится вне боя' }, en: { n: 'PROTECTION', d: 'Shield +6 over health, refills out of combat' } },
+      ru: { n: 'КРЫША', d: 'Щит машины больше на 6. Он берёт удары раньше здоровья и копится вне боя' }, en: { n: 'PROTECTION', d: 'The car gets 6 more shield. It takes hits before health and refills out of combat' } },
     { id: 'forsazh', ic: '▲', max: 8, fx: [['speed', 0.025], ['dashCd', -0.03, 'x']],
-      ru: { n: 'ФОРСАЖ', d: 'Ход +2.5%, пауза между рывками -3%' }, en: { n: 'NITRO', d: 'Speed +2.5%, time between dashes -3%' } },
+      ru: { n: 'ФОРСАЖ', d: 'Машина едет на 2.5% быстрее, рывок перезаряжается на 3% быстрее' }, en: { n: 'OVERDRIVE', d: 'The car drives 2.5% faster, the dash recharges 3% faster' } },
     { id: 'navar', ic: '⌘', max: 10, fx: [['lootK', 0.05], ['pickup', 0.06]],
-      ru: { n: 'НАВАР', d: 'Лом с врагов +5%, радиус подбора +6%' }, en: { n: 'PROFIT', d: 'Scrap from enemies +5%, pickup radius +6%' } },
+      ru: { n: 'НАВАР', d: 'С врагов падает на 5% больше лома, машина подбирает на 6% дальше' }, en: { n: 'PROFIT', d: 'Enemies drop 5% more scrap, the car picks up from 6% farther' } },
     { id: 'bespredel', ic: '✹', max: 5, atk: 1, fx: [['dmg', 0.08], ['maxHp', -0.03, 'hp']],
-      ru: { n: 'БЕСПРЕДЕЛ', d: 'Урон +8%, но здоровье -3%' }, en: { n: 'MAYHEM', d: 'Damage +8%, but health -3%' } }
+      ru: { n: 'БЕСПРЕДЕЛ', d: 'Машина наносит на 8% больше урона, но здоровья у неё на 3% меньше' }, en: { n: 'MAYHEM', d: 'The car deals 8% more damage but has 3% less health' } }
   ],
   white: [
-    { id: 'w_dmg', ic: '■', atk: 1, fx: [['dmg', 0.02]], ru: { n: 'УРОН', d: 'Урон всего оружия +2%' }, en: { n: 'DAMAGE', d: 'All weapon damage +2%' } },
-    { id: 'w_hp', ic: '⬟', fx: [['maxHp', 0.02, 'hp']], ru: { n: 'ЗДОРОВЬЕ', d: 'Здоровье +2%' }, en: { n: 'HEALTH', d: 'Health +2%' } },
-    { id: 'w_rad', ic: '◎', atk: 1, fx: [['radius', 0.01]], ru: { n: 'РАДИУС', d: 'Радиус взрывов, колец, аур и облаков +1%' }, en: { n: 'RADIUS', d: 'Radius of blasts, rings, auras and clouds +1%' } },
-    { id: 'w_tech', ic: '▣', atk: 1, fx: [['tech', 0.02]], ru: { n: 'УМЕНИЯ', d: 'Урон турелей и умений +2%' }, en: { n: 'ABILITIES', d: 'Turret and ability damage +2%' } },
-    { id: 'w_loot', ic: '⌘', fx: [['lootK', 0.02]], ru: { n: 'ЛОМ', d: 'Лом с врагов +2%' }, en: { n: 'SCRAP', d: 'Scrap from enemies +2%' } },
-    { id: 'w_xp', ic: '✦', fx: [['xp', 0.02]], ru: { n: 'ОПЫТ', d: 'Опыт +2%' }, en: { n: 'XP', d: 'XP +2%' } }
+    { id: 'w_dmg', ic: '■', atk: 1, fx: [['dmg', 0.02]], ru: { n: 'УРОН', d: 'Машина наносит на 2% больше урона' }, en: { n: 'DAMAGE', d: 'The car deals 2% more damage' } },
+    { id: 'w_hp', ic: '⬟', fx: [['maxHp', 0.02, 'hp']], ru: { n: 'ЗДОРОВЬЕ', d: 'Здоровья у машины на 2% больше, и она сразу чинится на столько же' }, en: { n: 'HEALTH', d: 'The car has 2% more health and is repaired by as much right away' } },
+    { id: 'w_rad', ic: '◎', atk: 1, fx: [['radius', 0.01]], ru: { n: 'РАДИУС', d: 'Взрывы, кольца, ауры и облака шире на 1%' }, en: { n: 'RADIUS', d: 'Blasts, rings, auras and clouds are 1% wider' } },
+    { id: 'w_tech', ic: '▣', atk: 1, fx: [['tech', 0.02]], ru: { n: 'СПОСОБНОСТИ', d: 'Турели, способности и трофеи наносят на 2% больше урона' }, en: { n: 'ABILITIES', d: 'Turrets, abilities and trophies deal 2% more damage' } },
+    { id: 'w_loot', ic: '⌘', fx: [['lootK', 0.02]], ru: { n: 'ЛОМ', d: 'С врагов падает на 2% больше лома' }, en: { n: 'SCRAP', d: 'Enemies drop 2% more scrap' } },
+    { id: 'w_xp', ic: '✦', fx: [['xp', 0.02]], ru: { n: 'ОПЫТ', d: 'Машина получает на 2% больше опыта' }, en: { n: 'XP', d: 'The car gains 2% more XP' } }
   ],
   kush: [
-    { id: 'k_tr', ic: '♛', once: 1, ru: { n: 'ТРОФЕЙ', d: 'Трофей босса этого рейда сверх лимита' }, en: { n: 'TROPHY', d: 'A trophy of a boss from this run, over the limit' } },
-    { id: 'k_evo', ic: '★', once: 1, ru: { n: 'ЭВОЛЮЦИЯ', d: 'Эволюция сверх лимита' }, en: { n: 'EVOLUTION', d: 'An evolution over the limit' } },
-    { id: 'k_vysl', ic: '♜', ru: { n: 'ВЫСЛУГА', d: 'Пассив машины за медаль еще на шаг' }, en: { n: 'SENIORITY', d: 'Your machine\'s medal perk one step further' } },
-    { id: 'k_dubl', ic: '⧉', ru: { n: 'ДУБЛЬ', d: 'Следующие 5 мини-уровней: берешь две фишки из трех' }, en: { n: 'DOUBLE', d: 'Next 5 mini-levels: take two chips out of three' } },
-    { id: 'k_kip', ic: '✺', ru: { n: 'КИПИШ', d: 'Взрыв на весь экран, мелочь гибнет. 3 с неуязвимости и 10 с стрельба вдвое чаще' }, en: { n: 'RUMBLE', d: 'A blast across the screen kills small fry. 3 s of invulnerability and 10 s of double fire rate' } },
-    { id: 'k_klad', ic: '◆', ru: { n: 'КЛАД', d: 'Лом за рейд +15% и +2000 очков' }, en: { n: 'HOARD', d: 'Run scrap +15% and +2000 score' } }
+    { id: 'k_tr', ic: '♛', once: 1, ru: { n: 'ТРОФЕЙ', d: 'Машина получает трофей босса из этого рейда сверх лимита' }, en: { n: 'TROPHY', d: 'The car gets a trophy of a boss from this raid, over the limit' } },
+    { id: 'k_evo', ic: '★', once: 1, ru: { n: 'ЭВОЛЮЦИЯ', d: 'Способность машины получает эволюцию сверх лимита' }, en: { n: 'EVOLUTION', d: 'One of the car\'s abilities evolves, over the limit' } },
+    { id: 'k_vysl', ic: '♜', ru: { n: 'ВЫСЛУГА', d: 'Пассивная способность машины повышается на 1 уровень' }, en: { n: 'SENIORITY', d: 'The car\'s passive ability goes up 1 level' } },
+    { id: 'k_dubl', ic: '⧉', ru: { n: 'ДУБЛЬ', d: 'Следующие 5 мини-уровней дают по две ФИШКИ из трёх' }, en: { n: 'DOUBLE', d: 'The next 5 mini-levels give two chips out of three' } },
+    { id: 'k_kip', ic: '✺', ru: { n: 'КИПИШ', d: 'Срабатывает сразу, один раз: взрыв убивает всю мелочь на экране, машина неуязвима, пушка стреляет вдвое чаще' }, en: { n: 'RUMBLE', d: 'Works right away, one time only: a blast kills all small fry on screen, the car is invulnerable, the gun fires twice as fast' } },
+    { id: 'k_klad', ic: '◆', ru: { n: 'КЛАД', d: 'Лома за рейд на 15% больше, а очков с этого момента на 10% больше' }, en: { n: 'HOARD', d: '15% more scrap for the whole raid and 10% more score from now on' } }
   ],
   slot: [
-    { id: 's_spell', kind: 'spell', ic: '✚', ru: { n: '+СЛОТ УМЕНИЯ', d: 'Еще одно умение в билд. Следующие уровни дают карты, пока слот не собран' }, en: { n: '+ABILITY SLOT', d: 'One more ability in your build. Next levels give cards until the slot is filled' } },
-    { id: 's_part', kind: 'part', ic: '✚', ru: { n: '+СЛОТ ДЕТАЛИ', d: 'Еще одна деталь в билд. Следующие уровни дают карты, пока слот не собран' }, en: { n: '+PART SLOT', d: 'One more part in your build. Next levels give cards until the slot is filled' } }
+    { id: 's_spell', kind: 'spell', ic: '✚', ru: { n: '+СЛОТ СПОСОБНОСТИ', d: 'Машина может взять ещё одну способность. Следующие уровни дают карты, пока слот не собран' }, en: { n: '+ABILITY SLOT', d: 'The car can take one more ability. The next levels give cards until the slot is filled' } },
+    { id: 's_part', kind: 'part', ic: '✚', ru: { n: '+СЛОТ ДЕТАЛИ', d: 'Машина может взять ещё одну деталь. Следующие уровни дают карты, пока слот не собран' }, en: { n: '+PART SLOT', d: 'The car can take one more part. The next levels give cards until the slot is filled' } }
   ],
   col: { fish: '#8fc8f0', white: '#ece4d4', kush: '#ffa64a', slot: '#8fc8f0' },
 
@@ -57,14 +57,15 @@ var Perk = {
   isWhite: function (c) { return c.id.indexOf('w_') === 0; },
 
   on: function (p) { return !!(p && p.built); },
-  ready: function (p) { return !p || !p.built || Game.time - p.lvAt >= CFG.r2.gap; },
+  ready: function (p) { return !p || !p.built || Game.time - p.lvAt >= CFG.r2.gap * (1 + CFG.r2.gapK * p.mini); },
 
   check: function (p) {
     if (p.built || Game.fit || !Skills.full(p)) return;
-    p.built = true; p.builtLv = p.level; p.mini = 0; p.fish = {}; p.fishN = 0; p.kush = [];
+    p.built = true; p.builtLv = p.level; p.mini = 0; p.fish = p.fish || {}; p.fishN = p.fishN | 0; p.kush = [];
     p.slotX = { spell: 0, part: 0 }; p.dubl = 0; p.lvAt = Game.time;
-    p.xpNeed = CFG.r2.xp;
+    p.xpNeed = this.price(p);
   },
+  price: function (p) { var R = CFG.r2; return Math.round(R.xp * (1 + R.xpK * Math.max(0, p.level - p.builtLv))); },
   slots: function (p, kind) { return p && p.slotX ? p.slotX[kind] | 0 : 0; },
 
   next: function (p) {
@@ -100,6 +101,14 @@ var Perk = {
       if (def.length) out[out.length - 1] = U.weighted(def).s;
     }
     return out;
+  },
+
+  isFish: function (c) { return !!(c && c.fx) && (this.blue.indexOf(c) >= 0 || this.white.indexOf(c) >= 0); },
+  fill: function (p, cards) {
+    var n = 3 - cards.length;
+    if (n <= 0 || !cards.length) return cards;
+    if (!p.fish) { p.fish = {}; p.fishN = 0; }
+    return cards.concat(this.roll(p, n, this.on(p) && p.mini > CFG.r2.white));
   },
 
   kushRoll: function (p) {
@@ -171,10 +180,16 @@ var Perk = {
     else if (id === 'k_kip') this.kipish(p);
     else if (id === 'k_klad') {
       p.klad = (p.klad | 0) + 1;
-      Game.score += R.klad.score;
-      Game.scoreParts.levels += R.klad.score;
+      (p.kladAt || (p.kladAt = [])).push(this.scoreNow());
     }
     this.log(p, id);
+  },
+  scoreNow: function () { return Game.score + Game.time * CFG.score.perSec; },
+  kladPts: function (p) {
+    var L = p && p.kladAt, s = 0, i;
+    if (!L) return 0;
+    for (i = 0; i < L.length; i++) s += Math.max(0, this.scoreNow() - L[i]);
+    return s * CFG.r2.klad.score;
   },
   vysl: function (p) {
     var k = p.char.nk, st = p.st;
@@ -221,43 +236,71 @@ var Perk = {
   icCol: function (c) {
     return c.kind ? this.col.slot : c.id.indexOf('k_') === 0 ? this.col.kush : this.isWhite(c) ? this.col.white : this.col.fish;
   },
-  tot: function (e, n) {
-    var k = e[1], v = e[2] || '';
-    if (v === 'x' || v === 'gcd') return '-' + Math.round((1 - Math.pow(1 + k, n)) * 100) + '%';
-    if (e[0] === 'regen') return '+' + Math.round(k * n * 10) / 10 + I18N.t('perSecU');
-    if (v === 'sh') return '+' + Math.round(k * n);
-    var pc = Math.round(k * n * 1000) / 10;
-    return (pc >= 0 ? '+' : '') + pc + '%';
+  FX: { dmg: ['dmgP'], rate: ['cdP', 'cdGun'], range: ['rngP'], crit: ['critP'], radius: ['rP'], tech: ['dmgP', 'tech'], gcd: ['cdP', 'cdGad'],
+    maxHp: ['hpP'], armor: ['arm'], regen: ['healS'], shMax: ['sh'], speed: ['sp'], dashCd: ['cdP', 'cdDash'], lootK: ['loot', 'lootE'], pickup: ['pick'], xp: ['xp'] },
+  nums: function (p, c, n) {
+    var out = [], i, R = CFG.r2;
+    for (i = 0; i < c.fx.length; i++) {
+      var e = c.fx[i], k = e[1], v = e[2] || '', F = this.FX[e[0]];
+      if (v === 'arm') {
+        var a = p.st.armor + k * (n - ((p.fish && p.fish[c.id]) | 0));
+        out.push(['arm', Math.round(Math.max(p.st.armor, Math.min(R.armorCap, a)) * 1000) / 10], ['arm', R.armorCap * 100, 'capArm']);
+        continue;
+      }
+      out.push([F[0], v === 'x' || v === 'gcd' ? Math.round((1 - Math.pow(1 + k, n)) * 100) : v === 'sh' || e[0] === 'regen' ? k * n : Math.round(k * n * 1000) / 10, F[1]]);
+    }
+    return out;
+  },
+  NK: { xp: ['xp'], hp: ['hpP'], dash: ['cdP', 'cdDash'], dmg: ['dmgP'], blade: ['dmgP', 'blades'], tech: ['dmgP', 'tech'], gcd: ['cdP', 'cdGad'], sh: ['sh'] },
+  vyslNums: function (p, n) {
+    var k = p.char.nk, F = k && this.NK[k[0]], t = Nakal.tier(), v;
+    if (!F) return [];
+    if (k[0] === 'sh') v = k[1] * (t + n);
+    else if (k[0] === 'blade') v = k[1] * (t + n) * 100;
+    else if (F[0] === 'cdP') v = (1 - (1 - k[1] * t) * Math.pow(1 - k[1], n)) * 100;
+    else v = ((1 + k[1] * t) * Math.pow(1 + k[1], n) - 1) * 100;
+    return [[F[0], Math.round(v), F[1]]];
+  },
+  kladNums: function (n) { var K = CFG.r2.klad; return [['loot', Math.round(K.loot * 100 * n), 'lootRun'], ['pts', Math.round(K.score * 100 * n), 'ptsRun']]; },
+  rows: function (p, c) {
+    var R = CFG.r2, n = p.fish ? p.fish[c.id] | 0 : 0;
+    if (c.fx) return [this.nums(p, c, n + 1), n || c.id === 'shkura' ? this.nums(p, c, n) : null];
+    if (c.it) return [c.it.boss ? Trophy.nums(c.it) : c.it.nums ? c.it.nums(Evo.level(p, Evo.key(c.it)), p) : [], null];
+    if (c.id === 'k_vysl') { var w = p.vysl | 0; return [this.vyslNums(p, w + 1), w || Nakal.tier() ? this.vyslNums(p, w) : null]; }
+    if (c.id === 'k_dubl') return [[['n', R.dubl, 'mini'], ['n', 2, 'fishes']], null];
+    if (c.id === 'k_kip') return [[['t', R.kip.inv, 'inv'], ['rateX', 2], ['t', R.kip.haste, 'hasteT']], null];
+    if (c.id === 'k_klad') { var m = p.klad | 0; return [this.kladNums(m + 1), m ? this.kladNums(m) : null]; }
+    return [[], null];
   },
   card: function (p, c, i) {
     var col = this.icCol(c), html = '<div class="key">' + (i + 1) + '</div>' +
-      '<div class="ic" style="color:' + col + '">' + Glyph.html(c.ic) + '</div><h3>' + I18N.name(c) + '</h3>';
+      '<div class="ic" style="color:' + col + '">' + Glyph.html(c.ic) + '</div><h3>' + I18N.name(c) + '</h3>', q = this.rows(p, c), num = Nums.html(q[0], q[1]);
     if (c.it) {
       var it = c.it, base = it.boss ? I18N.t('trophyOf', { n: Trophy.bossName(it) }) : Evo.base(p, it);
-      return html + '<p><b class="kit">' + I18N.name(it) + '</b>' + I18N.desc(it) + '</p><div class="stack">' + base + ', ' + I18N.t('kushOver') + '</div>';
+      return html + '<p><b class="kit">' + I18N.name(it) + '</b>' + I18N.desc(it) + '</p><div class="stack">' + base + ', ' + I18N.t('kushOver') + '</div>' + num;
     }
-    if (c.id === 'k_vysl') return html + '<p>' + I18N.desc(c) + ': ' + Player.nkText(p.char, 1) + '</p><div class="stack">' + I18N.name(p.char) + ' ' + ((p.vysl | 0) + 1) + '/' + CFG.r2.vysl + '</div>';
     html += '<p>' + I18N.desc(c) + '</p>';
-    if (!c.fx) return html;
+    if (c.id === 'k_vysl') return html + '<div class="stack">' + I18N.name(p.char) + ' ' + ((p.vysl | 0) + 1) + '/' + CFG.r2.vysl + '</div>' + num;
+    if (!c.fx) return html + num;
     var n = p.fish[c.id] | 0;
-    return html + '<div class="stack">' + (c.max ? n + '/' + c.max : I18N.t('fishNoCap') + (n ? ', ' + n : '')) + '</div>' +
-      (n ? '<div class="next">' + this.tot(c.fx[0], n) + ' -> ' + this.tot(c.fx[0], n + 1) + '</div>' : '');
+    return html + '<div class="stack">' + (c.max ? I18N.t('fishTook', { n: n + '/' + c.max }) : I18N.t('fishNoCap') + (n ? ', ' + n : '')) + '</div>' + num;
   },
   tip: function (p, id) {
     var c = this.byId(id);
     if (!c) return '';
     var html = '<h3 style="color:' + this.icCol(c) + '">' + Glyph.html(c.ic, this.icCol(c)) + ' ' + I18N.name(c) + '</h3><p>' + I18N.desc(c) + '</p>';
     if (c.fx) {
-      var n = p.fish[c.id] | 0, t = [];
-      for (var i = 0; i < c.fx.length; i++) t.push(this.tot(c.fx[i], n));
-      html += '<div class="stack">' + (c.max ? n + '/' + c.max : I18N.t('fishTook', { n: n })) + '</div><div class="next">' + t.join(', ') + '</div>';
-    }
+      var n = p.fish[c.id] | 0;
+      html += '<div class="stack">' + I18N.t('fishTook', { n: n + (c.max ? '/' + c.max : '') }) + '</div>' + Nums.html(this.nums(p, c, n));
+    } else if (id === 'k_vysl') html += Nums.html(this.vyslNums(p, p.vysl | 0));
+    else if (id === 'k_klad') html += Nums.html(this.kladNums(Math.max(1, p.klad | 0)));
+    else html += Nums.html(this.rows(p, c)[0]);
     return html;
   },
   pause: function (p) {
-    if (!this.on(p)) return '';
-    var h = '', L = this.blue.concat(this.white), i, cnt = {};
-    for (i = 0; i < p.kush.length; i++) cnt[p.kush[i]] = (cnt[p.kush[i]] | 0) + 1;
+    if (!p || !p.fish) return '';
+    var h = '', L = this.blue.concat(this.white), i, cnt = {}, ku = p.kush || [];
+    for (i = 0; i < ku.length; i++) cnt[ku[i]] = (cnt[ku[i]] | 0) + 1;
     for (i = 0; i < this.kush.length; i++) {
       var k = this.kush[i];
       if (cnt[k.id]) h += '<i class="pk kush" data-tip="f:' + k.id + '">' + Glyph.html(k.ic, this.col.kush) + (cnt[k.id] > 1 ? '<b>' + cnt[k.id] + '</b>' : '') + '</i>';
@@ -273,7 +316,7 @@ var Perk = {
     var R = CFG.r2, g = p.level - p.builtLv, last = R.kush[R.kush.length - 1], f = p.xp / p.xpNeed;
     if (g >= last) return { cls: 'white', k: f, xs: 100, txt: I18N.t('fishBarW', { n: g }) };
     var m = g % 10;
-    return { cls: m === 9 ? 'gold' : 'fish', k: (m + f) / 10, xs: 10, txt: I18N.t('fishBar', { n: m }) };
+    return { cls: m === 9 ? 'gold' : R.slot.indexOf(g + 1) >= 0 ? 'green' : 'fish', k: (m + f) / 10, xs: 10, txt: I18N.t('fishBar', { n: m }) };
   },
 
   show: function (p) {

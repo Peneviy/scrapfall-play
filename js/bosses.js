@@ -649,7 +649,7 @@ var Bosses = {
     }
   ],
 
-  finals: { scrap: 'queen', sea: 'kraken' },
+  finals: { scrap: 'queen', sea: 'kraken', forest: 'hybrid' },
   wins: function (id) {
     var B = Save.data.bosses || {}, n = B[id] || 0;
     if (id === 'queen') {
@@ -666,7 +666,7 @@ var Bosses = {
 
   byId: function (id) {
     for (var i = 0; i < this.list.length; i++) if (this.list[i].id === id) return this.list[i];
-    for (i = 0; i < this.sea.length; i++) if (this.sea[i].id === id) return this.sea[i];
+    for (i = 0; i < this.sea.length; i++) if (this.sea[i].id === id) return this.sea[i]; for (i = 0; i < this.forest.length; i++) if (this.forest[i].id === id) return this.forest[i];
     if (id === 'queen') return this.queen;
     if (id === 'kraken') return this.kraken;
     return this.list[0];
@@ -758,7 +758,7 @@ var Bosses = {
   },
 
   queen: {
-    id: 'queen', shape: 8, hpMul: 1, dmgMul: 1, speed: 46, r: 56, mdl: 0.7,
+    id: 'queen', shape: 8, hpMul: 1, dmgMul: 1, speed: 46, r: 56, mdl: 0.55,
     body: '#4a2a38', trim: '#ffcf4a',
     ru: { n: 'КОРОЛЕВА ЛОМА', d: 'Берёт приёмы тех, кого ты победил, и обрушивает дождь лома' },
     en: { n: 'SCRAP QUEEN', d: 'Uses the tricks of the bosses you beat and brings down a scrap rain' },
@@ -778,12 +778,12 @@ var Bosses = {
   kraken: {
     id: 'kraken', map: 'sea', shape: 8, hpMul: 0.42, dmgMul: 0.7, speed: 46, r: 64, mdl: 0.62, tier: 4,
     body: '#5a3446', trim: '#ff3b5c',
-    ru: { n: 'КРАКЕН', d: 'Финальный босс. Железный спрут в лагуне из рифа: голова под водой почти не берёт урон - режь щупальца, у каждого своё здоровье. Срезал все - всплывает. Щупальце бьёт по полосе и хватает: вырвись рывками, пока не дотащило до клюва. Вдох тянет водоворотом к пасти, маленькие водовороты тянут и бьют в середине' },
-    en: { n: 'KRAKEN', d: 'Final boss. An iron squid in a reef lagoon: its head stays underwater and barely takes damage - cut the tentacles, each has its own health. Cut them all and it surfaces. A tentacle slams along a lane and grabs: dash to break free before it drags you to the beak. Its inhale pulls you in with a whirlpool; small whirlpools pull and hurt in the middle' },
-    tr: { n: 'KRAKEN', d: 'Final boss. Resif lagününde demir bir ahtapot: başı su altında, neredeyse hasar almaz - dokunaçları kes, her birinin kendi canı var. Hepsini kesince yüzeye çıkar. Dokunaç bir şerit boyunca vurur ve yakalar: gagaya sürüklenmeden atılarak kurtul. Nefesi girdapla seni çeker; küçük girdaplar çeker ve ortada vurur' },
-    de: { n: 'KRAKEN', d: 'Endboss. Ein eiserner Krake in einer Riff-Lagune: Sein Kopf bleibt unter Wasser und nimmt kaum Schaden - schneide die Tentakel ab, jeder hat eigene Lebenspunkte. Sind alle ab, taucht er auf. Ein Tentakel schlägt entlang einer Spur und packt zu: Reiß dich mit Dashes los, bevor er dich zum Schnabel zieht. Sein Einatmen zieht dich mit einem Strudel heran; kleine Strudel ziehen und treffen in der Mitte' },
-    es: { n: 'KRAKEN', d: 'Jefe final. Un calamar de hierro en una laguna de arrecife: su cabeza sigue bajo el agua y apenas recibe daño - corta los tentáculos, cada uno tiene su propia vida. Córtalos todos y sale a la superficie. Un tentáculo golpea a lo largo de un carril y agarra: libérate con impulsos antes de que te arrastre al pico. Su inhalación te atrae con un remolino; los remolinos pequeños atraen y golpean en el centro' },
-    pt: { n: 'KRAKEN', d: 'Chefe final. Uma lula de ferro numa lagoa de recife: a cabeça fica debaixo d\'água e quase não sofre dano - corte os tentáculos, cada um tem sua própria vida. Corte todos e ela emerge. Um tentáculo golpeia ao longo de uma faixa e agarra: liberte-se com impulsos antes que ele te arraste até o bico. A inspiração puxa você num redemoinho; redemoinhos pequenos puxam e ferem no centro' },
+    ru: { n: 'КРАКЕН', d: 'Финальный босс. Железный спрут в открытой воде: чем дальше от него, тем сильнее течение тянет назад. Голова под водой почти не берёт урон - режь щупальца, у каждого своё здоровье. Срезал все - всплывает. Щупальце бьёт по полосе и хватает: вырвись рывками, пока не дотащило до клюва. Вдох тянет водоворотом к пасти, маленькие водовороты тянут и бьют в середине' },
+    en: { n: 'KRAKEN', d: 'Final boss. An iron squid in open water: the farther you go, the harder the current drags you back. Its head stays underwater and barely takes damage - cut the tentacles, each has its own health. Cut them all and it surfaces. A tentacle slams along a lane and grabs: dash to break free before it drags you to the beak. Its inhale pulls you in with a whirlpool; small whirlpools pull and hurt in the middle' },
+    tr: { n: 'KRAKEN', d: 'Final boss. Açık denizde demir bir ahtapot: uzaklaştıkça akıntı seni daha güçlü geri çeker. Başı su altında, neredeyse hasar almaz - dokunaçları kes, her birinin kendi canı var. Hepsini kesince yüzeye çıkar. Dokunaç bir şerit boyunca vurur ve yakalar: gagaya sürüklenmeden atılarak kurtul. Nefesi girdapla seni çeker; küçük girdaplar çeker ve ortada vurur' },
+    de: { n: 'KRAKEN', d: 'Endboss. Ein eiserner Krake auf offener See: Je weiter du fährst, desto stärker zieht dich die Strömung zurück. Sein Kopf bleibt unter Wasser und nimmt kaum Schaden - schneide die Tentakel ab, jeder hat eigene Lebenspunkte. Sind alle ab, taucht er auf. Ein Tentakel schlägt entlang einer Spur und packt zu: Reiß dich mit Dashes los, bevor er dich zum Schnabel zieht. Sein Einatmen zieht dich mit einem Strudel heran; kleine Strudel ziehen und treffen in der Mitte' },
+    es: { n: 'KRAKEN', d: 'Jefe final. Un calamar de hierro en mar abierto: cuanto más te alejas, más fuerte te arrastra la corriente. Su cabeza sigue bajo el agua y apenas recibe daño - corta los tentáculos, cada uno tiene su propia vida. Córtalos todos y sale a la superficie. Un tentáculo golpea a lo largo de un carril y agarra: libérate con impulsos antes de que te arrastre al pico. Su inhalación te atrae con un remolino; los remolinos pequeños atraen y golpean en el centro' },
+    pt: { n: 'KRAKEN', d: 'Chefe final. Uma lula de ferro em mar aberto: quanto mais longe, mais forte a correnteza puxa você de volta. A cabeça fica debaixo d\'água e quase não sofre dano - corte os tentáculos, cada um tem sua própria vida. Corte todos e ela emerge. Um tentáculo golpeia ao longo de uma faixa e agarra: liberte-se com impulsos antes que ele te arraste até o bico. A inspiração puxa você num redemoinho; redemoinhos pequenos puxam e ferem no centro' },
     ai: function (e, dt, d) { Bosses.krStep(e, dt, d); },
     onReset: function (e) { if (e.dead) Bosses.krDrop(e); }
   },
@@ -840,7 +840,7 @@ var Bosses = {
     if (w.length >= Nakal.sleepMax()) this.wake(w[0], true);
     var e = Enemies.spawnBoss(index);
     FX.ring(e.x, e.y, 10, CFG.boss.lair.r, e.bd.trim, 0.9, 4, true);
-    Snd.play('boss');
+    if (!(w.length >= Nakal.sleepMax())) Snd.play('boss'); this.hornT = Game.time;
     if (Game.endless) UI.bossBanner(I18N.name(e.bd), true);
     else UI.banner(I18N.t('bossIn') + ' ' + (index + 1) + '/' + this.list.length, I18N.name(e.bd));
     if (e.arena) setTimeout(function () { if (!e.dead && e.zz) UI.toast(I18N.t('arenaNew')); }, 2400);
@@ -891,7 +891,7 @@ var Bosses = {
     FX.ring(e.anchorX, e.anchorY, L.r, e.r, e.bd.trim, 0.7, 6, true);
     FX.burst(e.x, e.y, 24, e.bd.trim, 240, 0.6, 4);
     FX.shake(10);
-    Snd.play(e.rep ? 'rep' : 'boss');
+    if (!(Math.abs(Game.time - this.hornT) < 2.2)) Snd.play(e.rep ? 'rep' : 'boss');
     var wk = hunt ? 'bossHunt' : 'bossWake';
     if (e.bd.fem && I18N.lang === 'ru') wk += 'F';
     UI.banner(I18N.t(wk), I18N.name(e.bd));
@@ -1056,7 +1056,7 @@ var Bosses = {
           UI.toast(I18N.t('arenaLate', { n: I18N.name(e.bd) }));
         }
       } else if (a.st === 1) {
-        for (j = 0; j < a.gate.length; j++) a.gate[j].up = Math.min(1, a.gate[j].up + dt / (a.rise || KA.rise));
+        for (j = 0; j < a.gate.length; j++) a.gate[j].up = Math.min(1, a.gate[j].up + dt / KA.rise);
         if (!e || e.dead) this.arenaWin(a);
       }
       for (j = a.boxes.length - 1; j >= 0; j--) if ((a.boxes[j].life -= dt) <= 0) W.arenaFall(a.boxes.splice(j, 1)[0]);
@@ -3122,7 +3122,8 @@ var Bosses = {
     ctx.save();
     ctx.lineJoin = 'round';
     for (i = 0; i < L.length; i++) {
-      var o = L[i], al = (o.fade > 0 ? o.fade / o.fT : 1) * (o.src ? 0.6 : 1), ht = this.oilHeat(o);
+      if (World.sea && L[i].src === 'boom') { Spells.boilDraw(ctx, L[i]); continue; }
+      var o = L[i], tv = o.src === 'tire' ? Spells.N.tire : null, al = (o.fade > 0 ? o.fade / o.fT : 1) * (tv ? 0.6 * tv.va : o.src ? 0.6 : 1), ht = this.oilHeat(o); if (tv) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.scale(1, tv.vw); ctx.rotate(-(o.a || 0)); ctx.translate(-o.x, -o.y); }
       this.oilPath(ctx, o, 1, 0, 0);
       ctx.globalAlpha = (o.own ? 0.6 : 0.88) * al;
       ctx.fillStyle = o.own ? '#2c2116' : this.K.tanker.oil;
@@ -3143,7 +3144,7 @@ var Bosses = {
         ctx.globalAlpha = (0.6 + 0.25 * Math.sin(t * 17 + i)) * ht * al; ctx.fillStyle = '#ffe08a';
         ctx.beginPath(); ctx.arc(o.ix, o.iy, o.f * 0.6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-      }
+      } if (tv) ctx.restore();
     }
     ctx.restore();
   },
@@ -3529,7 +3530,7 @@ var Bosses = {
 
   krE: null,
   krW: [],
-  isFin: function (bd) { return bd === this.queen || bd === this.kraken; },
+  isFin: function (bd) { return bd === this.queen || bd === this.kraken || !!(bd && bd.fin); },
   krA: function (e, k) { return e.ang + (k + 0.5) * Math.PI / 4; },
   krRoot: function (e, k, o) {
     var a = this.krA(e, k), rr = e.r * this.K.kraken.root;
@@ -3554,11 +3555,11 @@ var Bosses = {
   },
   krGrow: function (e, k, sec) {
     var K = this.K.kraken, m = e.m, R = this.krRoot(e, k, this.krTmp);
-    var t = Enemies.summon('ktent', R.x, R.y);
+    var t = Enemies.spawn('ktent', R.x, R.y, false, true);
     if (!t) return null;
     t.hp = t.maxHp = e.maxHp * K.tHp;
     t.kr = e; t.owner = e; t.slot = k; t.km = 7; t.kt = sec; t.inv = true;
-    t.pa = R.a; t.pl = 0; t.ph = 0; t.wv = Math.random() * 6.28; t.free = 0; t.tugs = 0; t.r = K.tr;
+    t.wv = Math.random() * 6.28; t.free = 0; t.tugs = 0; t.r = K.tr; this.krBody(e, t);
     m.sl[k].t = t; m.sl[k].cut = 0;
     m.ts.push(t);
     FX.ring(R.x, R.y, 6, 60, K.foam, 0.6, 3, true);
@@ -3596,11 +3597,11 @@ var Bosses = {
     }
     var busy = !!m.inh || this.krBusy(e);
     e.vx = e.vy = 0;
+    this.krTurn(e, p, dt, busy);
     if (!busy) {
-      e.ang = U.turn(e.ang, U.angleTo(e.x, e.y, p.x, p.y), K.turn * dt);
       var want = m.sub ? K.keep[0] : K.keep[1], cx = a ? a.x : e.anchorX, cy = a ? a.y : e.anchorY;
       var aw = U.angleTo(p.x, p.y, e.x, e.y), tx = p.x + Math.cos(aw) * want, ty = p.y + Math.sin(aw) * want;
-      var lim = (a ? a.ring : K.ring) - K.edge, dc = U.dist(tx, ty, cx, cy);
+      var lim = K.swim, dc = U.dist(tx, ty, cx, cy);
       if (dc > lim) { tx = cx + (tx - cx) / dc * lim; ty = cy + (ty - cy) / dc * lim; }
       var dd = U.dist(e.x, e.y, tx, ty);
       if (dd > 24) { e.vx = (tx - e.x) / dd * e.speed; e.vy = (ty - e.y) / dd * e.speed; }
@@ -3608,45 +3609,39 @@ var Bosses = {
     m.ac -= dt; m.gc -= dt;
     if (!m.sub) { m.ic -= dt; m.wc -= dt; if (m.ph === 2) m.xc -= dt; }
     if (busy || m.ac > 0 || !p.alive) return;
-    var T = m.ts, best = null, bd2 = K.reach * K.reach, two = [];
-    for (i = 0; i < T.length; i++) {
-      var t = T[i];
-      if (!this.krIdle(t)) continue;
-      var R = this.krRoot(e, t.slot, this.krTmp), q = U.dist2(R.x, R.y, p.x, p.y);
-      if (q < K.reach * K.reach) two.push(t);
-      if (q < bd2) { bd2 = q; best = t; }
-    }
+    var grab = m.gc <= 0 && !p.krGrab;
+    var P = this.krPick(e, grab ? K.grabTell : K.slamTell);
+    var best = P.best;
+    var two = P.list;
     var ph3 = m.ph === 2;
-    if (!m.sub && m.ic <= 0) this.krInhale(e);
+    if (!m.sub && m.ic <= 0) { if (!this.krFaced(e, p)) return; this.krInhale(e); }
     else if (!m.sub && m.wc <= 0) this.krWhirls(e);
-    else if (best && m.gc <= 0 && !p.krGrab) this.krGrab(e, best);
-    else if (ph3 && m.xc <= 0 && two.length >= 2) this.krScissors(e, two);
-    else if (best) this.krSlam(e, best, true);
+    else if (best && grab) this.krGrab(e, best, P);
+    else if (ph3 && m.xc <= 0 && two.length >= 2) this.krScissors(e, two, P);
+    else if (best) this.krSlam(e, best, true, P);
     else { m.ac = 0.3; return; }
     m.ac = U.rand.apply(U, m.sub ? K.atk : K.atk2);
   },
-  krSlam: function (e, t, snd) {
-    var K = this.K.kraken, p = Game.player, R = this.krRoot(e, t.slot, this.krTmp);
-    t.sa = U.angleTo(R.x, R.y, p.x, p.y);
-    t.sl = U.clamp(U.dist(R.x, R.y, p.x, p.y) + K.slamOver, K.slamLen[0], K.slamLen[1]);
-    t.km = 1; t.kt = K.slamTell; t.hit = false;
-    t.mk = this.mark({ k: 'line', x: R.x, y: R.y, a: t.sa, len: t.sl, w: K.slamW, t: K.slamTell, c: K.c, o: e, edge: true, kr: 1 });
+  krSlam: function (e, t, snd, L) {
+    var K = this.K.kraken; L = L || Game.player;
+    this.krLane(e, t, L.x, L.y, t.wd); t.wd = 1; t.km = 1; t.kt = K.slamTell; t.hit = false;
+    t.mk = this.mark({ k: 'line', x: t.lx, y: t.ly, a: t.sa, len: t.ll, w: K.slamW, t: K.slamTell, c: K.c, o: e, edge: true, kr: 1 });
     if (snd) Snd.play('krTell');
   },
-  krScissors: function (e, list) {
-    var K = this.K.kraken, p = Game.player, a = null, b = null, bs = -1, i, j;
+  krScissors: function (e, list, L) {
+    var K = this.K.kraken, a = null, b = null, bs = -1, i, j;
     for (i = 0; i < list.length; i++) for (j = i + 1; j < list.length; j++) {
-      var A = this.krA(e, list[i].slot), B = this.krA(e, list[j].slot), df = Math.abs(Math.atan2(Math.sin(A - B), Math.cos(A - B)));
+      var A = this.krAim(e, list[i], L.x, L.y).a, B = this.krAim(e, list[j], L.x, L.y).a, df = Math.abs(Math.atan2(Math.sin(A - B), Math.cos(A - B)));
       if (df > bs) { bs = df; a = list[i]; b = list[j]; }
     }
-    this.krSlam(e, a, false); this.krSlam(e, b, false);
+    this.krCross(e, a, b, L.x, L.y); this.krSlam(e, a, false, L); this.krSlam(e, b, false, L);
     e.m.xc = U.rand(K.xCd[0], K.xCd[1]);
     Snd.play('krTell');
   },
-  krGrab: function (e, t) {
-    var K = this.K.kraken, p = Game.player;
-    t.km = 4; t.kt = K.grabTell; t.ax = p.x; t.ay = p.y;
-    t.mk = this.mark({ k: 'disc', x: p.x, y: p.y, r: K.grabR, t: K.grabTell, c: K.c, o: e, kr: 1, shrink: true });
+  krGrab: function (e, t, L) {
+    var K = this.K.kraken; L = L || Game.player;
+    t.km = 4; t.kt = K.grabTell; this.krLoop(e, t, L.x, L.y);
+    t.mk = this.mark({ k: 'disc', x: L.x, y: L.y, r: K.grabR, t: K.grabTell, c: K.c, o: e, kr: 1, shrink: true });
     e.m.gc = U.rand(K.grabCd[0], K.grabCd[1]);
     Snd.play('krGrabTell');
   },
@@ -3713,11 +3708,10 @@ var Bosses = {
   },
   krWhirls: function (e) {
     var K = this.K.kraken, m = e.m, p = Game.player, a = e.arena, n = K.wN[m.ph === 2 ? 1 : 0], i;
-    var cx = a ? a.x : e.x, cy = a ? a.y : e.y, lim = (a ? a.ring : K.ring) - 120;
+    var cx = a ? a.x : e.x, cy = a ? a.y : e.y, lim = K.whirl, L = this.krLead(e, K.wTell);
     for (i = 0; i < n; i++) {
-      var x = p.x, y = p.y;
+      var x = i ? p.x : L.x, y = i ? p.y : L.y;
       if (i) { var wa = Math.random() * 6.28, wd = U.rand(K.wSpread[0], K.wSpread[1]); x += Math.cos(wa) * wd; y += Math.sin(wa) * wd; }
-      else { x += (Input.move.x || 0) * 70; y += (Input.move.y || 0) * 70; }
       var dc = U.dist(x, y, cx, cy);
       if (dc > lim) { x = cx + (x - cx) / dc * lim; y = cy + (y - cy) / dc * lim; }
       var de = U.dist(x, y, e.x, e.y);
@@ -3729,44 +3723,34 @@ var Bosses = {
     m.wc = U.rand.apply(U, m.ph === 2 ? K.wCd3 : K.wCd);
     Snd.play('krSpit');
   },
-  krWant: function (e, t, o) {
-    var K = this.K.kraken, R = this.krRoot(e, t.slot, this.krTmp), p = Game.player, tm = Game.time;
-    o.a = R.a + 0.32 * Math.sin(tm * 0.9 + t.wv); o.l = K.len; o.h = 0;
-    if (t.km === 7) o.l = K.len * U.clamp(1 - t.kt / K.bub, 0, 1);
-    else if (t.km === 1) { o.a = t.sa; o.l = t.sl * 0.85; o.h = U.clamp(1 - t.kt / K.slamTell, 0, 1) * 0.6 + 0.4; }
-    else if (t.km === 3) { o.a = t.sa; o.l = t.sl; o.h = 0; }
-    else if (t.km === 4) { o.a = U.angleTo(R.x, R.y, t.ax, t.ay); o.l = U.dist(R.x, R.y, t.ax, t.ay); o.h = 0.65; }
-    else if (t.km === 5) { o.a = U.angleTo(R.x, R.y, p.x, p.y); o.l = U.dist(R.x, R.y, p.x, p.y); o.h = 0.15; }
-    else if (t.km === 6) o.h = 0.35;
-    return R;
+  krBody2d: function (ctx, t, col, al) {
+    var K = this.K.kraken, X = t.X, Y = t.Y, H = t.H, n = K.seg, up = 0, j;
+    for (j = 4; j <= n; j += 2) up = Math.max(up, H[j]);
+    ctx.lineJoin = 'round'; ctx.globalAlpha = up > 24 ? 0.28 : 0; ctx.strokeStyle = '#000'; ctx.lineWidth = K.w0 * 1.5;
+    for (ctx.beginPath(), j = 1; j <= n; j += 2) ctx.lineTo(X[j], Y[j]);
+    ctx.stroke(); ctx.globalAlpha = al; ctx.strokeStyle = col;
+    for (j = 0; j < n; j++) {
+      ctx.lineWidth = this.krThick((j + 0.5) / n) * 2;
+      ctx.beginPath(); ctx.moveTo(X[j], Y[j] - H[j] * 0.6); ctx.lineTo(X[j + 1], Y[j + 1] - H[j + 1] * 0.6); ctx.stroke();
+    }
+    for (ctx.fillStyle = K.c, j = 2; j <= n; j += 2) { ctx.beginPath(); ctx.arc(X[j], Y[j] - H[j] * 0.6, 3.4 - 1.8 * j / n, 0, Math.PI * 2); ctx.fill(); }
   },
-  krWo: { a: 0, l: 0, h: 0 },
   krTick: function (dt) {
     var e = this.krE, K = this.K.kraken, p = Game.player, i;
     if (!e || e.dead) { if (e) this.krDrop(e); this.krE = null; return; }
-    var m = e.m, T = m.ts, W = this.krWo;
+    var m = e.m, T = m.ts; m.pl = 0;
     if (m.up > 0) m.up -= dt;
     for (i = T.length - 1; i >= 0; i--) {
       var t = T[i];
       if (t.dead) { if (p.krGrab === t) p.krGrab = null; T.splice(i, 1); continue; }
-      var R = this.krWant(e, t, W);
-      if (t.km === 1 && t.kt <= dt) { t.pa = t.sa; t.pl = t.sl; t.ph = 0; }
-      else if (t.km === 5) { t.pa = W.a; t.pl = W.l; }
-      else {
-        var tr = t.km === 1 || t.km === 4 ? 9 : 3.5;
-        t.pa = U.turn(t.pa, W.a, tr * dt);
-        t.pl += (W.l - t.pl) * Math.min(1, dt * (t.km === 7 ? 30 : 6));
-      }
-      t.ph += (W.h - t.ph) * Math.min(1, dt * 6);
-      var hk = t.km === 3 ? 0.62 : 0.55;
-      t.x = R.x + Math.cos(t.pa) * t.pl * hk; t.y = R.y + Math.sin(t.pa) * t.pl * hk;
+      this.krPose(e, t, dt);
       if (t.km === 0 || t.km === 7 || t.km === 6) { if (t.kt > 0 && (t.kt -= dt) <= 0) { if (t.km === 7) { t.inv = false; Snd.play('krGrow'); } t.km = 0; } continue; }
       if ((t.kt -= dt) > 0 && t.km !== 5) continue;
       if (t.km === 1) {
-        var ca = Math.cos(t.sa), sa = Math.sin(t.sa), dx = p.x - R.x, dy = p.y - R.y, al = dx * ca + dy * sa, pp = -dx * sa + dy * ca;
-        if (p.alive && al > -p.r && al < t.sl + p.r * 0.5 && Math.abs(pp) < K.slamW / 2 + p.r * 0.5) p.hurt(e.dmg * K.slamK);
+        var ca = Math.cos(t.sa), sa = Math.sin(t.sa), dx = p.x - t.lx, dy = p.y - t.ly, al = dx * ca + dy * sa, pp = -dx * sa + dy * ca;
+        if (p.alive && al > -p.r * 0.5 && al < t.ll + p.r * 0.5 && Math.abs(pp) < K.slamW / 2 + p.r * 0.5) p.hurt(e.dmg * K.slamK);
         FX.shake(8);
-        for (var f = 0; f < 4; f++) FX.ring(R.x + ca * t.sl * (0.3 + f * 0.22), R.y + sa * t.sl * (0.3 + f * 0.22), 8, 46, K.foam, 0.4, 3, true);
+        for (var f = 0; f < 4; f++) FX.ring(t.lx + ca * t.ll * (0.1 + f * 0.29), t.ly + sa * t.ll * (0.1 + f * 0.29), 8, 40 + f * 6, K.foam, 0.4, 3, true);
         Snd.play('krSlam');
         t.km = 3; t.kt = K.lie;
       } else if (t.km === 3) { t.km = 0; t.kt = 0; }
@@ -3776,7 +3760,7 @@ var Bosses = {
           Player.debuffText(p, 'grab');
           Snd.play('krGrab');
           FX.ring(p.x, p.y, 10, 70, K.c, 0.4, 4);
-        } else { t.km = 3; t.kt = K.miss; t.sa = t.pa; t.sl = t.pl; }
+        } else { t.km = 3; t.kt = K.miss; }
       } else if (t.km === 5) {
         var B = this.krBeak(e, this.krTmp2), bd = U.dist(p.x, p.y, B.x, B.y);
         if (!p.alive || p.krGrab !== t) { this.krLet(t); continue; }
@@ -3811,7 +3795,7 @@ var Bosses = {
       var B2 = this.krBeak(e, this.krTmp2), dx2 = B2.x - p.x, dy2 = B2.y - p.y, d2 = Math.sqrt(dx2 * dx2 + dy2 * dy2) || 1;
       if (p.alive && d2 < K.inR && p.dashT <= 0 && !p.krGrab) {
         var kk = Math.min(1, I.t / 0.5) * (0.55 + 0.45 * (1 - d2 / K.inR));
-        p.x += (dx2 / d2 * K.inPull + dy2 / d2 * K.inSwirl) * kk * dt;
+        m.pl = K.inPull * kk; p.x += (dx2 / d2 * K.inPull + dy2 / d2 * K.inSwirl) * kk * dt;
         p.y += (dy2 / d2 * K.inPull - dx2 / d2 * K.inSwirl) * kk * dt;
         World.resolve(p);
       }
@@ -3841,13 +3825,13 @@ var Bosses = {
       var wx = w.x - p.x, wy = w.y - p.y, wd = Math.sqrt(wx * wx + wy * wy) || 1;
       if (!p.alive || wd > w.r || p.dashT > 0 || p.krGrab) continue;
       var wk = Math.min(1, w.live / 0.4) * (0.4 + 0.6 * (1 - wd / w.r));
-      p.x += (wx / wd * K.wPull + wy / wd * K.wPull * 0.4) * wk * dt;
+      m.pl = Math.max(m.pl, K.wPull * wk); p.x += (wx / wd * K.wPull + wy / wd * K.wPull * 0.4) * wk * dt;
       p.y += (wy / wd * K.wPull - wx / wd * K.wPull * 0.4) * wk * dt;
       World.resolve(p);
       if (wd < K.wCore + p.r * 0.4) {
         if ((w.tk -= dt) <= 0) { w.tk = K.wTick; p.hurt(e.dmg * K.wK, true); FX.burst(p.x, p.y, 5, K.foam, 140, 0.3, 3); Snd.play('splash'); }
       } else w.tk = Math.min(w.tk, 0.1);
-    }
+    } this.krFlow(e, dt);
   },
   krDrop: function (e) {
     var T = e.m && e.m.ts, p = Game.player, K = this.K.kraken;
@@ -3865,9 +3849,7 @@ var Bosses = {
   krDrawFx: function (ctx) {
     var K = this.K.kraken, e = this.krE, t = Game.time, i, j;
     if (!e || e.dead) return;
-    var a = e.arena;
     ctx.save();
-    if (a && a.st === 1) { ctx.globalAlpha = K.dark * 0.6; ctx.fillStyle = '#04141c'; ctx.beginPath(); ctx.arc(a.x, a.y, a.ring + 30, 0, Math.PI * 2); ctx.fill(); }
     var self = this, spiral = function (x, y, R, arms, spin, col, lw, al) { self.spiral2d(ctx, x, y, R, arms, spin, col, lw, al); };
     var I = e.m && e.m.inh;
     if (I) {
@@ -3926,29 +3908,22 @@ var Bosses = {
     for (i = 0; i < 8; i++) {
       var s = m.sl[i], t = s.t && !s.t.dead ? s.t : null, R = this.krRoot(e, i, this.krTmp);
       if (!t) {
-        var sa = R.a + 0.4 * Math.sin(tm * 1.3 + i), sl = s.cut ? K.stub * 0.6 : K.stub;
-        ctx.strokeStyle = bd.body; ctx.lineWidth = K.w0 * 1.4;
+        var sl = s.cut ? K.stub * 0.6 : K.stub, sa = R.a, sx = R.x, sy = R.y;
+        ctx.strokeStyle = bd.body;
         ctx.globalAlpha = e.krSub ? 0.55 : 1;
-        ctx.beginPath(); ctx.moveTo(R.x, R.y); ctx.lineTo(R.x + Math.cos(sa) * sl, R.y + Math.sin(sa) * sl); ctx.stroke();
-        if (s.cut) { ctx.fillStyle = '#ff6a7a'; ctx.beginPath(); ctx.arc(R.x + Math.cos(sa) * sl, R.y + Math.sin(sa) * sl, 6, 0, Math.PI * 2); ctx.fill(); }
+        for (j = 0; j < 3; j++) {
+          sa += (s.cut ? 0.1 : 0.42) * Math.sin(tm * 1.3 + i) + (s.cut ? 0 : (i < 4 ? -0.3 : 0.3));
+          ctx.lineWidth = K.w0 * (s.cut ? 2.5 - 0.3 * j : 2.1 - 0.5 * j);
+          ctx.beginPath(); ctx.moveTo(sx, sy);
+          sx += Math.cos(sa) * sl / 3; sy += Math.sin(sa) * sl / 3;
+          ctx.lineTo(sx, sy); ctx.stroke();
+        }
+        if (s.cut) {
+          ctx.fillStyle = '#ff6a7a'; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.fill();
+        }
         continue;
       }
-      var n = 10, lift = t.ph, px = R.x, py = R.y;
-      ctx.globalAlpha = t.km === 7 ? 0.6 : 1;
-      if (lift > 0.3) {
-        ctx.globalAlpha = 0.25; ctx.strokeStyle = '#000'; ctx.lineWidth = K.w0 * 1.6;
-        ctx.beginPath(); ctx.moveTo(R.x, R.y); ctx.lineTo(R.x + Math.cos(t.pa) * t.pl, R.y + Math.sin(t.pa) * t.pl); ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-      for (j = 1; j <= n; j++) {
-        var f = j / n, wob = (t.km === 0 ? 0.12 : 0.04) * t.pl * Math.sin(f * 5 - tm * 2.2 + t.wv) * f;
-        var x = R.x + Math.cos(t.pa) * t.pl * f - Math.sin(t.pa) * wob, y = R.y + Math.sin(t.pa) * t.pl * f + Math.cos(t.pa) * wob - lift * 60 * Math.sin(f * Math.PI * 0.6);
-        ctx.strokeStyle = t.km === 3 && Math.sin(tm * 12) > 0 ? '#c9707a' : bd.body;
-        ctx.lineWidth = K.w0 * 2 * (1 - 0.7 * f) + 2;
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
-        if (j % 2 === 0) { ctx.fillStyle = K.c; ctx.beginPath(); ctx.arc(x, y, 3 * (1 - 0.5 * f), 0, Math.PI * 2); ctx.fill(); }
-        px = x; py = y;
-      }
+      this.krBody2d(ctx, t, t.flash > 0 ? '#e8a0a8' : (t.km === 3 && Math.sin(tm * 12) > 0 ? '#c9707a' : bd.body), t.km === 7 ? 0.6 : 1);
       if (!t.inv) {
         var w = 46;
         ctx.globalAlpha = 1;
@@ -4050,10 +4025,10 @@ var Bosses = {
       arcFirst: [2, 2.8], arcCd: [4, 5], arcCd2: [4, 5], arcOdd: 0.3, arcLag: 0.12, arcTell: 0.9, arcLive: 0.35, arcW: 40, arcPad: 0.6, arcK: 0.9,
       overN: 3, overT: 2.5, overK: 1.6, mats: 6, matR: 50, matGap: 210, matMin: 170, bolt: 0.05, boltAmp: 0.05, boltN: 32, tipH: 100,
       col: '#9a84ff', hot: '#efe8ff', matC: '#ffd23a', matRim: '#16161a' },
-    kraken: { ring: 700, reefRise: 1.6, seed: 9127, dark: 0.42, keep: [280, 330], edge: 250, turn: 0.8, root: 0.8, beak: 0.95,
+    kraken: { ring: 700, dark: 0.42, keep: [280, 330], turn: 0.8, root: 0.8, beak: 0.95,
       len: 300, stub: 46, tr: 38, w0: 17, n: [4, 2, 4], tHp: 0.08, cut: 0.05, subK: 0.2, aimK: 4, tAim: 2.25,
-      rise: 1.6, upT: 3, upK: 1.5, reFirst: 4, grow: 10, grow3: 6, bub: 1.2, atk: [1.6, 2.2], atk2: [1.3, 1.9], reach: 400,
-      slamTell: 0.9, slamW: 60, slamLen: [220, 400], slamOver: 90, slamK: 1.0, lie: 1.5, lieK: 2,
+      rise: 1.6, upT: 3, upK: 1.5, reFirst: 4, grow: 10, grow3: 6, bub: 1.2, atk: [1.45, 2], atk2: [1.15, 1.7], reach: 400,
+      slamTell: 0.9, slamW: 70, slamLen: [220, 400], slamOver: 90, slamK: 1.0, lie: 1.5, lieK: 2,
       grabFirst: 4, grabCd: [6, 8], grabTell: 0.8, grabR: 50, pull: 90, freeK: 0.04, freeN: 2, tug: 34, beakR: 120, biteK: 1.2, biteKnock: 150, miss: 1, let: 0.8,
       inFirst: 5, inCd: [11, 13], inT: 2.5, inT3: 3.5, inR: 560, inPull: 110, inSwirl: 55, crunchR: 130, crunchK: 1.1, foeK: 2, chew: 2, chewK: 1.5,
       wFirst: 8, wCd: [8, 10], wCd3: [6, 8], wN: [3, 4], wTell: 1.0, wLife: 6, wR: 110, wPull: 80, wCore: 30, wK: 0.25, wTick: 0.5, wSpread: [150, 240],
@@ -4819,6 +4794,10 @@ var Bosses = {
       ctx.fillStyle = bd.trim;
       ctx.beginPath(); ctx.arc(R2 * 0.45, 0, R2 * 0.08, 0, Math.PI * 2); ctx.fill();
     } else {
+      if (bd.id === 'queen') for (var ql = 0; ql < 6; ql++) {
+        var qs = ql % 2 ? 1 : -1, qk = [0.75, 0.1, -0.6][ql >> 1] * e.r;
+        ctx.beginPath(); ctx.moveTo(qk * 0.5, qs * e.r * 0.5); ctx.lineTo(qk * 1.2, qs * e.r * 1.1); ctx.lineTo(qk * 1.8, qs * e.r * 1.45); ctx.stroke();
+      }
       ctx.beginPath();
       var sides = bd.shape;
       for (var i = 0; i < sides; i++) {
@@ -4878,7 +4857,7 @@ var Bosses = {
       ctx.restore();
       ctx.setLineDash([]);
     }
-    if (st === 'sleep') {
+    if (bd.mo && Forest.moDrawE(ctx, e, st)) return; if (mid === 'convoy') { Forest.drawCar(ctx, e, st === 'sleep'); return; } if (mid === 'teleport') { Forest.drawTp(ctx, e); return; } if (mid === 'hybrid') { Forest.drawHy(ctx, e); return; } if (st === 'sleep') {
       if (mid === 'murena') this.murDraw(ctx, e, 0.55);
       this.body(ctx, e, bd, e.x, e.y, e.ang, 0.55);
       ctx.globalAlpha = 0.7;
@@ -4999,3 +4978,5 @@ var Bosses = {
     }
   }
 };
+
+Bosses.forest = Forest.bossDefs;

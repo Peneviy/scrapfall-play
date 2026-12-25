@@ -203,11 +203,11 @@ var View3D = {
     return (this.reachR = Math.min(1400, far));
   },
 
-  resize: function (w, h, dpr) {
+  resize: function (w, h, dpr, only) {
     if (!this.on) return;
     this.w = w; this.h = h;
-    this.renderer.setPixelRatio(Quality.pixelRatio(Quality.level(), dpr));
-    this.renderer.setSize(w, h, false);
+    if (!only) this.renderer.setPixelRatio(Quality.pixelRatio(Quality.level(), dpr));
+    if (!only) this.renderer.setSize(w, h, false);
 
     var cfg = CFG.view3d;
     var cam = this.camera;
@@ -237,6 +237,7 @@ var View3D = {
       sc.near = 10; sc.far = 4000;
       sc.updateProjectionMatrix();
     }
+    if (only) return;
     if (this.halos) this.halos.mesh.geometry.dispose();
     this.rebuildHalos();
   },
@@ -247,27 +248,31 @@ var View3D = {
   },
 
   setTheme: function (theme) {
-    theme = theme === 'sea' ? 'sea' : 'scrap';
+    theme = theme === 'sea' || theme === 'forest' ? theme : 'scrap';
     if (this.theme === theme) return;
     this.theme = theme;
     if (this.on) this.applyTheme();
   },
 
   applyTheme: function () {
-    var th = this.theme === 'sea' ? 'sea' : 'scrap';
+    var th = this.theme === 'sea' || this.theme === 'forest' ? this.theme : 'scrap';
     this.theme = th;
     this.atmosKeys = this.atmosSets[th];
     if (!this.gtex[th]) this.gtex[th] = this.groundTex(th);
+    this.ground.material = th === 'forest' ? Forest.V.gmat : this.gmat0;
     this.ground.material.map = this.gtex[th];
     this.ground.material.needsUpdate = true;
     this.decoKey = '';
     this.decoCache = {};
-    this.dry = false;
+    if (th !== 'forest') this.seaHull = th === 'sea';
+    this.dry = th === 'forest' && !this.seaHull;
+    if (window.Forest && Forest.V.shafts) { for (var si = 0; si < 6; si++) Forest.V.shafts[si].visible = false; Forest.V.clear(); }
     if (th === 'sea') this.foeSet('boat');
+    else if (th === 'forest') this.foeSet('forest');
     if (window.World && !(window.Game && Game.running)) World.reset(th);
   },
 
-  hull: function () { return this.theme === 'sea' && !this.dry ? 'boat' : ''; },
+  hull: function () { return (this.theme === 'sea' || this.theme === 'forest') && !this.dry ? 'boat' : ''; },
 
   buildAtmos: function () {
     var sets = { scrap: [
@@ -287,6 +292,15 @@ var View3D = {
       { t: 0.80, sky: '#46598a', bounce: '#10182a', hemi: 1.0, sun: '#86a2dc', sunI: 0.95, fog: '#0c1626', ground: '#8099c2', sunDir: [0.5, 1, 0.6], dark: 1 },
       { t: 0.91, sky: '#e2b0a6', bounce: '#5a7a8a', hemi: 1.2, sun: '#ffc2a2', sunI: 2.1, fog: '#b4a8b4', ground: '#ecd0c8', sunDir: [0.9, 0.6, 0.35], dark: 0.2 },
       { t: 1.00, sky: '#dcf4ff', bounce: '#5cc0d4', hemi: 1.4, sun: '#fff6e4', sunI: 2.4, fog: '#a4e6f2', ground: [0.6, 1.55, 1.68], sunDir: [-0.6, 1.25, 0.45], dark: 0 }
+    ],
+    forest: [
+      { t: 0.00, sky: '#eef8ea', bounce: '#8fbe54', hemi: 1.5, sun: '#fff0c4', sunI: 2.6, fog: '#cfeab0', ground: '#ffffff', sunDir: [-0.62, 1.2, 0.5], dark: 0 },
+      { t: 0.32, sky: '#eef8ea', bounce: '#8fbe54', hemi: 1.5, sun: '#fff0c4', sunI: 2.6, fog: '#cfeab0', ground: '#ffffff', sunDir: [-0.62, 1.2, 0.5], dark: 0 },
+      { t: 0.46, sky: '#f0cfd0', bounce: '#9a8a48', hemi: 1.35, sun: '#ffb870', sunI: 2.8, fog: '#e8b47a', ground: '#fff0d4', sunDir: [-1, 0.6, 0.3], dark: 0.3 },
+      { t: 0.60, sky: '#4e73b4', bounce: '#12302e', hemi: 1.0, sun: '#8fb4f0', sunI: 1.0, fog: '#10283c', ground: '#86a8c8', sunDir: [0.5, 1.15, 0.5], dark: 1 },
+      { t: 0.80, sky: '#4e73b4', bounce: '#12302e', hemi: 1.0, sun: '#8fb4f0', sunI: 1.0, fog: '#10283c', ground: '#86a8c8', sunDir: [0.5, 1.15, 0.5], dark: 1 },
+      { t: 0.91, sky: '#f0d2c0', bounce: '#8a8a48', hemi: 1.25, sun: '#ffc8a0', sunI: 2.2, fog: '#d8c098', ground: '#f6e8d4', sunDir: [0.9, 0.6, 0.35], dark: 0.2 },
+      { t: 1.00, sky: '#eef8ea', bounce: '#8fbe54', hemi: 1.5, sun: '#fff0c4', sunI: 2.6, fog: '#cfeab0', ground: '#ffffff', sunDir: [-0.62, 1.2, 0.5], dark: 0 }
     ] };
     var col = function (h) { return Array.isArray(h) ? new THREE.Color().setRGB(h[0], h[1], h[2]) : new THREE.Color(h); };
     for (var id in sets) {
@@ -327,8 +341,11 @@ var View3D = {
     this.scene.fog.color.copy(this._fog);
     this.renderer.setClearColor(this._fog, 1);
     this.ground.material.color.copy(a.ground).lerp(b.ground, k);
+    if (this.theme === 'forest') Forest.V.air(this, t);
     var sea = this.theme === 'sea', run = Game.running && window.Finale;
-    var red = run && (!sea || Game.endless) ? Finale.red : 0;
+    var deep = sea && run ? Finale.deep : 0;
+    var red = run && (!sea || Game.endless) ? Finale.red * (this.theme === 'forest' ? (Game.endless ? 1 - Forest.al : 0) : 1) : 0;
+    if (deep > red) red = deep;
     if (red > 0.01) {
       var RS = this._red || (this._red = {
         scrap: { sky: new THREE.Color('#d0583a'), sun: new THREE.Color('#ff6a3a'),
@@ -345,7 +362,7 @@ var View3D = {
       this.ground.material.color.lerp(R.ground, rk * 0.8);
     }
     var dark = this.dark = U.lerp(a.dark, b.dark, k);
-    var sk = sea && run ? Finale.storm : 0, fl = sea && run ? Finale.flash : 0;
+    var stk = sea && run ? Finale.storm : 0, sk = stk * (1 - deep), fl = sea && run ? Finale.flash : 0;
     if (sk > 0.01 || fl > 0.01) {
       var SC = this._storm || (this._storm = { sky: new THREE.Color('#2c3848'), bounce: new THREE.Color('#0c141c'), sun: new THREE.Color('#7a8ca4'),
         fog: new THREE.Color('#101924'), ground: new THREE.Color().setRGB(0.32, 0.52, 0.64), flash: new THREE.Color('#e4ecff') });
@@ -365,15 +382,15 @@ var View3D = {
       this.scene.fog.color.copy(this._fog);
       this.renderer.setClearColor(this._fog, 1);
     }
-    var lit = this.lit = Math.max(dark, 0.6 * sk);
+    var lit = this.lit = Math.max(dark, 0.6 * sk, this.theme === 'forest' ? Forest.V.alAir(this, dark) : 0);
     var glowMode = lit > 0.45 ? THREE.AdditiveBlending : THREE.NormalBlending;
     if (this.glows.mesh.material.blending !== glowMode) this.glows.mesh.material.blending = glowMode;
     this.lamp.intensity = lit * 300;
     this.head.intensity = lit * 1700;
     this.vig.k = 0.22 + lit * 0.3;
-    this.vig.rgb = lit > 0.5 ? '4,6,16' : (sea ? '14,44,66' : '70,40,18');
+    this.vig.rgb = lit > 0.5 ? '4,6,16' : (sea ? '14,44,66' : (this.theme === 'forest' ? Forest.V.vigRgb() : '70,40,18'));
     if (sea && this.gtex.sea) {
-      var ft = performance.now() / 1000, fdt = Math.min(0.1, Math.max(0, ft - (this.seaFt || ft))), fs = 1 + 3 * sk;
+      var ft = performance.now() / 1000, fdt = Math.min(0.1, Math.max(0, ft - (this.seaFt || ft))), fs = 1 + 3 * stk;
       this.seaFt = ft;
       this.seaFx = (this.seaFx + fdt * 0.011 * fs) % 1; this.seaFy = (this.seaFy + fdt * 0.006 * fs) % 1;
       this.gtex.sea.offset.set(this.seaFx, this.seaFy);
@@ -386,6 +403,15 @@ var View3D = {
     c.width = c.height = 512;
     var g = c.getContext('2d');
     var r = World.rng(11, 7);
+    if (theme === 'forest') {
+      Forest.V.paint(g, r, function (fn) { for (var ox = -512; ox <= 512; ox += 512) for (var oy = -512; oy <= 512; oy += 512) fn(ox, oy); });
+      var ft = new THREE.CanvasTexture(c);
+      ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
+      ft.colorSpace = THREE.SRGBColorSpace;
+      ft.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+      ft.repeat.set(7200 / 300, 7200 / 300);
+      return ft;
+    }
     g.fillStyle = sea ? '#2a6f8c' : CFG.view3d.ground;
     g.fillRect(0, 0, 512, 512);
 
@@ -465,6 +491,7 @@ var View3D = {
     var geo = new THREE.PlaneGeometry(size, size);
     geo.rotateX(-Math.PI / 2);
     this.ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
+    this.gmat0 = this.ground.material;
     this.ground.renderOrder = -1;
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
@@ -532,6 +559,7 @@ var View3D = {
       this.props[kinds[i]] = add(new View3D.Batch(M.prop(kinds[i]).geo, this.matTint, 260, true));
       this.props[kinds[i]].mesh.castShadow = true;
     }
+    if (window.Forest) Forest.V.batches(this, add);
 
     var sphere = new THREE.SphereGeometry(1, 8, 6);
     this.shots = add(new View3D.Batch(sphere, this.matFlat, 700, true));
@@ -568,7 +596,7 @@ var View3D = {
     this.postLights = add(new View3D.Batch(new THREE.SphereGeometry(1, 6, 4), this.matFlat, 160, true));
     this.debris = add(new View3D.Batch(new THREE.BoxGeometry(1, 1, 1), this.matFlat, 900, true));
 
-    this.decals = add(View3D.makeDiscs(400, THREE.NormalBlending, 1));
+    this.decals = add(View3D.makeDiscs(1400, THREE.NormalBlending, 1));
     this.shadows = add(View3D.makeDiscs(1600, THREE.NormalBlending, 2));
     this.shadows.k = this.shadowsOn ? 0.55 : 1;
     this.rings = add(View3D.makeDiscs(800, THREE.NormalBlending, 3));
@@ -586,6 +614,7 @@ var View3D = {
     this.matHot = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide });
     this.matRim = rimAlly;
     this.cosMake('oils');
+    this.cosMake('rails');
     var tireM = Models.tireRoll();
     this.tireB = add(new View3D.Batch(tireM.geo, this.matLit, 12, false));
     this.tireG = add(new View3D.Batch(tireM.glow, this.matGlow, 12, false));
@@ -597,11 +626,12 @@ var View3D = {
     var set = {}, self = this, land = this.foeSets[''];
     var add = function (b) { self.batches.push(b); self.scene.add(b.mesh); return b; };
     for (var k in Enemies.defs) {
-      if (k === 'boss' || Enemies.defs[k].decoy || Enemies.defs[k].kt) continue;
-      if (hull && (k === 'swarm' || k === 'larva' || k === 'lamp' || Enemies.defs[k].hshell)) { set[k] = land[k]; continue; }
+      if (k === 'boss' || Enemies.defs[k].decoy || Enemies.defs[k].kt || Enemies.defs[k].kon || Enemies.defs[k].tpg || Enemies.defs[k].hyl || Enemies.defs[k].mb) continue;
+      if (hull === 'forest' && !Forest.crowd[k]) { set[k] = land[k]; continue; }
+      if (hull && (k === 'swarm' || k === 'larva' || k === 'lamp' || Enemies.defs[k].hshell || Enemies.defs[k].air || Enemies.defs[k].fo)) { set[k] = land[k]; continue; }
       if (!hull && Enemies.defs[k].sea) continue;
       var mdl = Models.enemy(k, Enemies.defs[k], hull);
-      var max = Enemies.defs[k].dummy || Enemies.defs[k].hshell ? 4 : (Enemies.defs[k].lamp ? 12 : (Enemies.defs[k].sea ? 24 : CFG.scale.capHard + 20));
+      var max = Enemies.defs[k].dummy || Enemies.defs[k].hshell ? 4 : (Enemies.defs[k].lamp ? 12 : (Enemies.defs[k].sea || Enemies.defs[k].air ? 24 : (Enemies.defs[k].fo ? (Enemies.defs[k].fo === 1 ? 90 : 16) : CFG.scale.capHard + 20)));
       var b = add(new View3D.Batch(mdl.geo, this.matLit, max, true));
       b.mesh.castShadow = true;
       b.mesh.renderOrder = 2;
@@ -685,8 +715,11 @@ var View3D = {
     for (var i = 0; i < this.batches.length; i++) this.batches[i].begin();
 
     this.syncDeco(cx, cy);
+    if (this.theme === 'forest') Forest.V.sync(this, cx, cy);
     this.syncWalls(cx, cy);
     if (World.arenas.length) this.syncArena();
+    if (World.rising.length) this.syncRise();
+    if (World.tide) this.syncTide();
     this.syncIsles();
     this.fadeWalls(dt);
     this.syncCrates();
@@ -746,6 +779,10 @@ var View3D = {
       tur.rotation.y = 0.35;
       g.add(tur);
       g.userData.tur = tur;
+    } else if (kind === 'g2') {
+      var gm = Forest.V.g2m(id);
+      add(g, gm.geo, mat); add(g, gm.glow, glow);
+      g.scale.setScalar(3.2); g.position.y = -0.9;
     } else {
       var bm = Models.boss(Bosses.byId(id));
       add(g, bm.main.geo, mat); add(g, bm.main.glow, glow);
@@ -757,7 +794,7 @@ var View3D = {
         if (id === 'crane') sp.rotation.y = 1.6;
         g.add(sp);
       }
-      if (id === 'flagship' || id === 'leviathan' || id === 'cachalot' || id === 'squall' || id === 'tanker') {
+      if (id === 'flagship' || id === 'leviathan' || id === 'cachalot' || id === 'squall' || id === 'tanker' || id === 'queen') {
         var side = new THREE.Group();
         while (g.children.length) side.add(g.children[0]);
         side.rotation.y = 1.0;
@@ -844,6 +881,7 @@ var View3D = {
       }
       for (var i = 0; i < this.turretPool.length; i++) this.turretPool[i].group.visible = false;
     }
+    if (this.krSea) this.krSea.visible = false;
     var cx = 900 + now * 16, cy = -300 - now * 6;
     World.refresh(cx, cy, this.radius + 400);
     this.camera.position.set(cx + this.off.x, this.off.y, cy + this.off.z);
@@ -858,8 +896,9 @@ var View3D = {
     this.syncAtmos();
     this.forceT = undefined;
     for (i = 0; i < this.batches.length; i++) this.batches[i].begin();
-    this.dry = false;
+    this.dry = this.theme === 'forest' && !this.seaHull;
     this.syncDeco(cx, cy);
+    if (this.theme === 'forest') Forest.V.near(this, cx, cy);
     this.syncWalls(cx, cy);
     this.syncIsles();
     this.syncCrates();
@@ -873,7 +912,8 @@ var View3D = {
     var x0 = Math.floor((cx - 1500) / b), x1 = Math.floor((cx + 1500) / b);
     var y0 = Math.floor((cy - 1300) / b), y1 = Math.floor((cy + 1700) / b);
     var key = x0 + ':' + x1 + ':' + y0 + ':' + y1;
-    if (World.arenas.length !== (this.decoArenaN || 0)) { this.decoArenaN = World.arenas.length; this.decoCache = {}; this.decoKey = null; }
+    var tk = World.tideK(), td = World.tide, tn = td ? (td.up ? 3 : (tk > 0 ? 1 : 2)) : 0;
+    if (World.arenas.length !== (this.decoArenaN || 0) || tn !== (this.tideN || 0)) { this.decoArenaN = World.arenas.length; this.tideN = tn; this.decoCache = {}; this.decoKey = null; }
     if (key === this.decoKey) return;
     this.decoKey = key;
     var list = [];
@@ -895,8 +935,8 @@ var View3D = {
       for (j = 0; j < c.props.length; j++) {
         d = c.props[j];
         var pb = this.props[d.k];
-        var pi = pb.put(d.x, d.up ? d.s * 0.62 : (d.dy || 0), d.y, d.a, d.s, d.s, d.s);
-        if (pi >= 0) pb.tint(pi, d.c, 1);
+        var pi = pb.put(d.x, d.up ? d.s * 0.62 : (d.dy || 0), d.y, d.a, d.s, d.sq || d.s, d.sq || d.s);
+        if (pi >= 0) pb.tint(pi, d.cn && Forest.V.night ? d.cn : d.c, 1);
       }
       for (j = 0; j < c.wires.length; j++) {
         var wr = c.wires[j], wx = Math.cos(Math.atan2(wr[3] - wr[1], wr[2] - wr[0]) + Math.PI / 2) * 11;
@@ -914,7 +954,8 @@ var View3D = {
     var key = cx + ':' + cy;
     if (this.decoCache[key]) return this.decoCache[key];
     var r = World.rng(cx * 31 + 7, cy * 17 + 3);
-    var wc0 = World.chunk(cx, cy), walls = wc0.walls, pst = wc0.post;
+    if (this.theme === 'forest') return (this.decoCache[key] = Forest.V.deco(cx, cy, { stains: [], props: [], wires: [] }, r));
+    var wc0 = World.chunk(cx, cy), wc = wc0.kr || wc0, walls = wc.walls, pst = wc.post;
     var b = World.block, ox = cx * b, oy = cy * b;
     var free = function (x, y, pad) {
       for (var i = 0; i < walls.length; i++) {
@@ -995,7 +1036,7 @@ var View3D = {
       }
     }
     if (sea) {
-      var wc = World.chunk(cx, cy), isl = wc.isles;
+      var isl = wc.isles;
       for (i = 0; i < isl.length; i++) {
         var iq = isl[i], np = 2 + Math.floor(iq.r / 42);
         for (var pj = 0; pj < np; pj++) {
@@ -1028,7 +1069,7 @@ var View3D = {
       }
     }
     if (window.NewYear) NewYear.deco(this, res, cx, cy, ox, oy, b, free);
-    if (World.arenas.length) this.decoArena(res, ox, oy, b, palettes, sizes);
+    if (World.arenas.length || World.tide) this.decoArena(res, ox, oy, b, palettes, sizes);
     this.decoCache[key] = res;
     return res;
   },
@@ -1042,11 +1083,29 @@ var View3D = {
     res.stains = res.stains.filter(keep);
     res.props = res.props.filter(keep);
     for (i = 0; i < A.length; i++) {
-      for (j = 0; j < A[i].props.length; j++) {
-        var q = A[i].props[j];
+      var ap = (A[i].kr || A[i]).props;
+      for (j = 0; j < ap.length; j++) {
+        var q = ap[j];
         if (q.x < ox || q.x >= ox + b || q.y < oy || q.y >= oy + b) continue;
         var pp = pal[q.k === 'rock' ? 'sand' : q.k];
         res.props.push({ k: q.k, x: q.x, y: q.y, a: q.a, s: sz[q.k] * q.s, c: Models.color(pp[Math.floor(q.ci * pp.length)]) });
+      }
+    }
+    var td = World.tide;
+    if (!td) return;
+    var FL = { barrel: 1, barrelDown: 1, plate: 1, drift: 1, buoy: 1 }, Rf = td.a.ring - 60, late = res.late = [];
+    var stay = function (o) { return U.dist2(o.x, o.y, td.a.x, td.a.y) < Rf * Rf; };
+    res.props = res.props.filter(function (o) { if (FL[o.k] && stay(o)) return true; late.push(o); return false; });
+    if (this.tideN === 2) res.stains = res.stains.filter(stay);
+  },
+  syncTide: function () {
+    var k = World.tideK(), i, j;
+    if (!World.tide || k <= 0) return;
+    for (i = 0; i < this.decoList.length; i++) {
+      var L = this.decoList[i].late;
+      for (j = 0; L && j < L.length; j++) {
+        var d = L[j], pb = this.props[d.k], n = pb.put(d.x, (d.up ? d.s * 0.62 : (d.dy || 0)) - (1 - k) * d.s * 4.5, d.y, d.a, d.s, d.sq || d.s, d.sq || d.s);
+        if (n >= 0) pb.tint(n, d.c, 1);
       }
     }
   },
@@ -1056,6 +1115,7 @@ var View3D = {
     var frame = this.frameNo = (this.frameNo || 0) + 1;
     for (i = 0; i < near.length; i++) {
       var w = near[i];
+      if (w.inst) continue;
       if (!w.mesh3) {
         if (built > 0) {
           var dx = Math.max(w.x - cx, 0, cx - w.x - w.w), dy = Math.max(w.y - cy, 0, cy - w.y - w.h);
@@ -1189,22 +1249,6 @@ var View3D = {
         for (wi = 0; wi < 2; wi++) {
           put(TD(), gr[Math.floor(r() * 6)], (r() - 0.5) * long * 0.8, 4, (wi ? -1 : 1) * short * 0.48, r(), r(), r(), 11 + r() * 7, 7 + r() * 4, 11 + r() * 7);
         }
-      } else if (w.kind === 'gate' && w.look === 'reef') {
-        var rc = ['#2f3a3e', '#3c4a4c', '#25302f'], cor = ['#ff6f91', '#ff9a5a', '#e85a7a', '#ffd0a0'];
-        var rH = long * (0.42 + r() * 0.2);
-        put(TD(), rc[0], 0, rH * 0.45, 0, r(), r(), r(), long * 0.52, rH * 0.55, short * 0.52);
-        put(TD(), rc[1], (r() - 0.5) * long * 0.4, rH * 0.25, (r() - 0.5) * short * 0.4, r(), r(), r(), long * 0.34, rH * 0.42, short * 0.34);
-        put(TD(), rc[2], (r() - 0.5) * long * 0.6, rH * 0.12, (r() - 0.5) * short * 0.6, r(), r(), r(), long * 0.24, rH * 0.25, short * 0.24);
-        for (wi = 0; wi < 4; wi++) {
-          var kx2 = (r() - 0.5) * long * 0.55, kz2 = (r() - 0.5) * short * 0.55, kh = 14 + r() * 20, kc2 = cor[Math.floor(r() * 4)], ky = rH * 0.78;
-          put(C(1.3, 2.2, kh, 5), kc2, kx2, ky + kh / 2, kz2, (r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5);
-          put(C(0.9, 1.5, kh * 0.6, 5), kc2, kx2 + 5, ky + kh * 0.55, kz2, 0, 0, -0.7);
-          put(C(0.9, 1.5, kh * 0.55, 5), kc2, kx2 - 4, ky + kh * 0.5, kz2 + 3, 0.7, 0, 0.3);
-        }
-        for (wi = 0; wi < 5; wi++) put(M.tpl('krShell', function () { return M.K(2.6, 4, 5); }), '#d9d2c0', (r() - 0.5) * long * 0.7, rH * (0.3 + r() * 0.5), (r() - 0.5) * short * 0.7, r(), r(), r());
-        if (r() < 0.5) put(B(long * 0.55, 3, short * 0.38), '#8a4a2a', (r() - 0.5) * long * 0.2, rH * 0.7, (r() - 0.5) * short * 0.2, (r() - 0.5) * 0.9, r() * 3, (r() - 0.5) * 0.9);
-        else put(C(2.2, 2.8, rH * 1.4, 6), '#3a2a1e', (r() - 0.5) * long * 0.3, rH * 0.7, (r() - 0.5) * short * 0.3, (r() - 0.5) * 0.8, 0, (r() - 0.5) * 0.8);
-        occ.push([-long / 2, long / 2, rH]);
       } else if (w.kind === 'gate') {
         var gc = ['#5a4a38', '#8a7a64', '#b39a78', '#7a6a52'];
         put(TD(), gc[1], 0, long * 0.3, 0, r(), r(), r(), long * 0.5, long * 0.42, short * 0.5);
@@ -1433,11 +1477,41 @@ var View3D = {
       var f = Math.min(1, w.fall / KA.fall);
       m.position.y = -(m.userData.h + 6) * f * f;
       m.position.x = w.x + w.w / 2 + Math.sin(t * 53 + i) * 3 * (1 - f);
-      for (var e = 0; e < 2; e++) {
-        var fp = (t * 1.8 + e / 2 + i * 0.37) % 1, fa = e * 3.1 + i;
-        var fk = this.motes.put(w.x + w.w / 2 + Math.cos(fa) * w.w * 0.45, 8 + fp * 60, w.y + w.h / 2 + Math.sin(fa) * w.h * 0.45, fp * 3, 10 + fp * 14, 10 + fp * 14, 10 + fp * 14);
-        this.motes.tint(fk, dust, (1 - f) * (1 - fp));
+      this.wallDust(w, i, w.wet ? this.krCols().foam : dust, 1 - f);
+    }
+  },
+  wallDust: function (w, i, col, al) {
+    for (var e = 0; e < 2; e++) {
+      var fp = (Game.time * 1.8 + e / 2 + i * 0.37) % 1, fa = e * 3.1 + i;
+      var fk = this.motes.put(w.x + w.w / 2 + Math.cos(fa) * w.w * 0.45, 8 + fp * 60, w.y + w.h / 2 + Math.sin(fa) * w.h * 0.45, fp * 3, 10 + fp * 14, 10 + fp * 14, 10 + fp * 14);
+      this.motes.tint(fk, col, al * (1 - fp));
+    }
+  },
+
+  isleRise: function (s, k) {
+    var m = s.mesh3, foam = this.krCols().foam, t = Game.time, i, q, a;
+    m.scale.set(Math.max(0.01, k), 1, Math.max(0.01, k));
+    m.position.y = -0.3 * (1 - k);
+    if (k >= 1) return;
+    for (i = 0; i < s.length; i++) {
+      q = s[i];
+      var x = s[0].x + (q.x - s[0].x) * k, y = s[0].y + (q.y - s[0].y) * k, R = q.r * k + 30;
+      a = this.rings.put(x, 1.2, y, 0, R, 1, R);
+      this.rings.disc(a, foam, Math.min(0.5, 14 / R), 0, 0, 0.5 * (1 - k * k));
+      for (var j = 0; j < 8; j++) {
+        var an = j * 0.785 + i + Math.sin(t * 3 + j) * 0.2, up = (t * 1.6 + j * 0.37) % 1;
+        a = this.motes.put(x + Math.cos(an) * R, 3 + up * 26, y + Math.sin(an) * R, up * 3, 5, 5, 5);
+        this.motes.tint(a, foam, 1.2 * (1 - up));
       }
+    }
+  },
+  syncRise: function () {
+    var L = World.rising, foam = this.krCols().foam, i;
+    for (i = L.length - 1; i >= 0; i--) {
+      var w = L[i], m = w.mesh3, k = World.sinkK(w.kt, true);
+      if (m) m.position.y = -(m.userData.h + 6) * (1 - k);
+      if (k >= 1) { delete w.kt; L.splice(i, 1); continue; }
+      this.wallDust(w, i, foam, 1 - k);
     }
   },
 
@@ -1453,6 +1527,14 @@ var View3D = {
         this.isleList.push(s);
       }
       s.frame3 = frame;
+      if (s[0].kt !== undefined) this.isleRise(s, World.riseK(s[0]));
+    }
+    var SK = World.sunk;
+    for (i = SK.length - 1; i >= 0; i--) {
+      var sk = World.sinkK(SK[i].t0);
+      if (sk <= 0.01 || !SK[i].s.mesh3) { SK.splice(i, 1); continue; }
+      SK[i].s.frame3 = frame;
+      this.isleRise(SK[i].s, sk);
     }
     for (i = this.isleList.length - 1; i >= 0; i--) {
       var o = this.isleList[i];
@@ -1510,6 +1592,7 @@ var View3D = {
 
   syncCrates: function () {
     var list = World.crates, white = Models.color('#ffffff');
+    var fo = this.theme === 'forest' && window.Forest && Forest.V.crate ? Forest.V : null;
     var sea = World.sea, t = Game.time || 0;
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
@@ -1517,7 +1600,7 @@ var View3D = {
       var wet = sea && !World.land(c.x, c.y);
       var bob = wet ? Math.sin(t * 2 + c.x * 0.05) * 1.3 - 1 : 0;
       if (c.ex) {
-        var xbb = wet ? this.xmines : this.xbarrels;
+        var xbb = wet ? this.xmines : (fo ? fo.barrel : this.xbarrels);
         var bk = xbb.put(c.x, bob, c.y, spin * 5, 19, 19, 19);
         xbb.tint(bk, white, c.hit > 0 ? 5 : 1);
         var bsd = this.shadows.put(c.x + 3, 0.6, c.y + 4, 0, c.r * 1.3, 1, c.r * 1.3);
@@ -1525,9 +1608,9 @@ var View3D = {
         continue;
       }
       if (c.chest) {
-        var gold = c.sea ? this.markCol('#7dffd0') : (this.goldCol || (this.goldCol = Models.color('#ffd27d')));
+        var gold = c.sea ? this.markCol('#7dffd0') : (c.fb === 2 ? this.markCol('#5ff0e0') : (this.goldCol || (this.goldCol = Models.color('#ffd27d'))));
         var chb = c.sea ? this.seaChests || this.seaChestSet() : this.chests;
-        var ck = chb.put(c.x, c.sea ? bob : 0, c.y, 0.5, 13, 13, 13);
+        var cz = c.mb > 1 ? 18 : 13, ck = chb.put(c.x, c.sea ? bob : 0, c.y, 0.5, cz, cz, cz);
         chb.tint(ck, white, c.hit > 0 ? 5 : 1);
         this.halo(c.x, 30, c.y, 50, gold, 0.5 + 0.3 * Math.sin(t * 4));
         var cg = this.glows.put(c.x, 1, c.y, 0, 70, 1, 70);
@@ -1536,7 +1619,7 @@ var View3D = {
         this.shadows.disc(csd, null, 0, 1.2, 1, 0.45);
         continue;
       }
-      var cb = wet ? this.cratesSea : this.crates;
+      var cb = wet ? this.cratesSea : (fo ? fo.crate : this.crates);
       var k = cb.put(c.x, bob, c.y, spin, c.r, c.r, c.r);
       if (k < 0) break;
       cb.tint(k, white, c.hit > 0 ? 5 : 1);
@@ -1553,20 +1636,22 @@ var View3D = {
   syncEnemies: function () {
     var list = Game.enemies, t = Game.time;
     var white = Models.color('#ffffff'), elite = Models.color('#c48cff'), purple = Models.color('#a24bd6');
-    var boats = this.theme === 'sea' ? this.foeSets.boat : null, lands = this.foeSets[''];
+    var boats = this.theme === 'sea' ? this.foeSets.boat : null, lands = this.theme === 'forest' && this.foeSets.forest || this.foeSets[''];
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
-      if ((e.boss && e.bd) || e.def.decoy || e.def.kt) continue;
+      if ((e.boss && e.bd) || e.def.decoy || e.def.kt || e.def.kon || e.def.tpg || e.def.hyl || e.def.mb) continue;
       var afloat = !!boats && (e.wet || !!e.def.sea);
       if (e.sub) { this.syncSub(e); continue; }
+      if (e.hid) { Forest.V.ghost(this, e, t); continue; }
       var b = (afloat ? boats : lands)[e.boss ? 'brute' : e.type] || lands.grunt;
       var ball = afloat && e.def.roller;
       if (afloat && (e.type === 'swarm' || e.def.roller)) afloat = false;
       var r = e.boss ? e.r * 0.8 : e.r;
       var ph = t * (e.def.heavy ? 7 : 11) + e.phase;
-      var hover = e.type === 'swarm' ? r * 0.5 + Math.sin(ph * 0.7) * r * 0.15 : 0;
+      var hover = e.type === 'swarm' ? r * 0.5 + Math.sin(ph * 0.7) * r * 0.15 + (e.toss > 0 ? e.lift : 0) : (e.air ? Forest.V.alt(e, t) : (e.hop ? e.lift : 0));
       var nest = (e.type === 'nest' && !afloat) || e.type === 'pylon' || e.type === 'comb' || e.type === 'dummy' || !!e.def.hshell;
-      var hop = afloat ? Math.sin(t * 2.3 + e.phase) * r * 0.05 : (nest ? 0 : Math.abs(Math.sin(ph)) * r * 0.1);
+      var gait = this.theme === 'forest' ? Forest.V.gait(e, t) : null;
+      var hop = afloat ? Math.sin(t * 2.3 + e.phase) * r * 0.05 : (gait ? gait.y * r : (nest ? 0 : Math.abs(Math.sin(ph)) * r * 0.1));
       var swell = (nest || e.type === 'nest') && e.shootCd < 0.7 ? Math.min(1, 1 - e.shootCd / 0.7) : 0;
       if (e.def.larva && e.aim > 0) swell = 1 - e.aim / Bosses.K.hive.fuse;
       var blink = false;
@@ -1585,13 +1670,13 @@ var View3D = {
         var jx = e.roll === 1 ? Math.sin(t * 70) * 2.5 : 0;
         k = b.putR(e.x + jx + bmx, ball ? r * (0.58 + Math.sin(t * 2.3 + e.phase) * 0.04) : r * 0.75, e.y + bmy, 0, -e.ang, -e.spin, r);
       } else {
-        k = b.putR(e.x + bmx, hover + hop - sink * r * 1.4, e.y + bmy, afloat ? Math.sin(t * 1.7 + e.phase) * 0.06 : Math.sin(ph) * 0.07, nest ? e.phase : -e.ang,
-          afloat ? Math.cos(t * 1.4 + e.phase) * 0.05 : (nest ? 0 : Math.cos(ph * 2) * 0.03), r);
+        k = b.putR(e.x + bmx, hover + hop - sink * r * 1.4, e.y + bmy, afloat ? Math.sin(t * 1.7 + e.phase) * 0.06 : (gait ? gait.rx : Math.sin(ph) * 0.07), nest ? e.phase : -e.ang,
+          (afloat ? Math.cos(t * 1.4 + e.phase) * 0.05 : (gait ? gait.rz : (nest ? 0 : Math.cos(ph * 2) * 0.03))) + (e.def.fo > 7 ? Forest.V.tilt(e) : 0), r);
       }
       if (k < 0) continue;
       var ica = e.frz > 0 ? 0 : t - (e.chillAt || -9), bra = t - (e.burnAt || -9);
       if (e.flash > 0 || blink || (swell > 0 && e.def.larva && Math.sin(t * 40) > 0)) b.tint(k, white, 6);
-      else if (e.frz > 0 || (ica >= 0 && ica < 1.2)) b.tint(k, this.markCol('#8fe4ff'), e.frz > 0 ? 1.5 : 1.5 - ica * 0.35);
+      else if ((e.frz > 0 && !(e.skT > Game.time)) || (ica >= 0 && ica < 1.2)) b.tint(k, this.markCol('#8fe4ff'), e.frz > 0 ? 1.5 : 1.5 - ica * 0.35);
       else if (bra >= 0 && bra < 0.6) {
         var bc = this._bc || (this._bc = new THREE.Color()), bw = 0.5 + 0.5 * Math.sin(t * 13 + e.phase), bk = 1 - bra / 0.6;
         bc.setRGB(1.5, 0.6 + bw * 0.2, 0.4);
@@ -1600,6 +1685,11 @@ var View3D = {
         this.halo(e.x, r * 2, e.y, r * 1.9, bc, 0.8 * bk);
         var bg = this.glows.put(e.x, 1, e.y, 0, r * 2.1, 1, r * 2.1);
         if (bg >= 0) this.glows.disc(bg, bc, 0, 1.4, 1, 0.55 * bk);
+      }
+      else if (e.steamAt && t - e.steamAt < 0.6) {
+        var sk = 1 - (t - e.steamAt) / 0.6;
+        b.tint(k, this.markCol('#e8f6ff'), 1 + 0.7 * sk);
+        this.halo(e.x, r * 1.6 + 8 * (1 - sk), e.y, r * 1.5, this.markCol('#e8f6ff'), 0.3 * sk);
       }
       else if (e.def.hooker && e.cast >= 2) b.tint(k, this.markCol(e.def.trim), 2.4);
       else if (e.cur) {
@@ -1624,6 +1714,7 @@ var View3D = {
           this.glows.disc(lg, Models.color(e.def.trim), 0, 1.4, 1, 0.8);
         }
       } else b.tint(k, white, 1);
+      if (e.air || e.def.fo) Forest.V.foe(this, e, b, k, r, t);
 
       var s = this.shadows.put(e.x + r * 0.15, 0.6, e.y + r * 0.2, 0, r * 1.25, 1, r * 1.25);
       this.shadows.disc(s, null, 0, 1.1, 1, 0.5);
@@ -1921,11 +2012,24 @@ var View3D = {
     var mat = this.matLit.clone();
     mat.emissive = new THREE.Color(0x000000);
     if (bd.id === 'phantom') { mat.transparent = true; mat.opacity = 0.72; }
-    var g = new THREE.Group();
-    var main = new THREE.Mesh(mdl.main.geo, mat);
+    var g = new THREE.Group(), core = mdl.walk ? mdl.walk.body : mdl.main, legs = null;
+    var main = new THREE.Mesh(core.geo, mat);
     main.castShadow = true;
     g.add(main);
-    if (mdl.main.glow) g.add(new THREE.Mesh(mdl.main.glow, this.matGlow));
+    if (core.glow) g.add(new THREE.Mesh(core.glow, this.matGlow));
+    if (mdl.walk) {
+      legs = [];
+      for (var li = 0; li < mdl.walk.legs.length; li++) {
+        var lm = mdl.walk.legs[li], lg = new THREE.Group(), l0 = new THREE.Mesh(lm.geo, mat);
+        l0.castShadow = true;
+        lg.add(l0);
+        if (lm.glow) lg.add(new THREE.Mesh(lm.glow, this.matGlow));
+        lg.position.set(lm.at[0], lm.at[1], lm.at[2]);
+        lg.userData = { n: lm.n, s: lm.s };
+        g.add(lg);
+        legs.push(lg);
+      }
+    }
     var spin = null;
     if (mdl.spin) {
       spin = new THREE.Group();
@@ -1941,7 +2045,7 @@ var View3D = {
     }
     g.visible = false;
     this.scene.add(g);
-    c = { group: g, mat: mat, spin: spin, ghosts: [] };
+    c = { group: g, mat: mat, spin: spin, ghosts: [], legs: legs };
     if (bd.id === 'hermit') this.hermMesh(c, main);
     if (bd.id === 'squall') this.sqMesh(c);
     if (bd.id === 'stormer') this.stMesh(c);
@@ -1996,6 +2100,43 @@ var View3D = {
       px = x; pz = z; ph = h;
     }
   },
+  krChain: function (t, R, h0, tint, k) {
+    var SB = this.krB || this.krMake(), K = Bosses.K.kraken, X = t.X, Y = t.Y, H = t.H, n = K.seg, l0 = K.len / n, j, i;
+    var ca = Math.cos(R.a), sa = Math.sin(R.a), w = Bosses.krThick(0), CL = this.krCols();
+    var g0 = Math.min(1, t.le[0] / l0 * 1.5);
+    var x = R.x, y = R.y, h = h0, dead = w * 0.3;
+    i = SB.putSide(x - ca * 26, h0 + 3, y - sa * 26, x + ca * 3, Math.max(dead, h0), y + sa * 3, -sa, ca, w * g0);
+    if (i >= 0) SB.tint(i, tint, k);
+    for (j = 0; j < n; j++) {
+      var f = (j + 1) / n, le = t.le[j];
+      w = Bosses.krThick((j + 0.5) / n) * U.clamp(Math.sqrt(l0 / (le || 1)), 0.88, 1.2) * g0;
+      var x1 = X[j + 1], y1 = Y[j + 1], h1 = Math.max(w * 0.3, H[j + 1] + h0 * Math.max(0, 1 - f * 4));
+      var ex = le > 0.5 ? Math.min(w * 0.3, le * 0.4) / le : 0, dx = (x1 - x) * ex, dy = (y1 - y) * ex, dh = (h1 - h) * ex;
+      i = SB.putSide(x - dx, h - dh, y - dy, x1 + dx, h1 + dh, y1 + dy, -Math.sin(t.th[j]), Math.cos(t.th[j]), w);
+      if (i >= 0) SB.tint(i, tint, k);
+      if (h1 > 22 && j % 2) {
+        i = this.lines.line(X[j - 1], Y[j - 1], x1, y1, w * 2.3, 0.9);
+        this.lines.strip(i, CL.deep, U.dist(X[j - 1], Y[j - 1], x1, y1), 0, 1, 0.3 * Math.min(1, h1 / 60));
+      }
+      x = x1; y = y1; h = h1;
+    }
+  },
+  krStub: function (R, h0, i, k) {
+    var SB = this.krB || this.krMake(), K = Bosses.K.kraken, CL = this.krCols(), tm = Game.time, a = R.a, x = R.x, y = R.y, h = Math.max(5, h0), j, q;
+    var ca = Math.cos(a), sa = Math.sin(a), w = Bosses.krThick(0), l = K.stub * 0.22;
+    q = SB.putSide(x - ca * 26, h0 + 3, y - sa * 26, x + ca * 3, h, y + sa * 3, -sa, ca, w);
+    if (q >= 0) SB.tint(q, CL.one, k);
+    for (j = 0; j < 3; j++) {
+      a += 0.09 * Math.sin(tm * 2.1 + i * 1.9 + j); w *= 0.92;
+      var x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l, h1 = h + (j < 1 ? 5 : -1) + Math.sin(tm * 2.7 + i) * 1.2;
+      q = SB.putSide(x, h, y, x1 + Math.cos(a) * 3, h1, y1 + Math.sin(a) * 3, -Math.sin(a), Math.cos(a), w);
+      if (q >= 0) SB.tint(q, CL.one, k);
+      x = x1; y = y1; h = h1;
+    }
+    this.halo(x + Math.cos(a) * 5, h + 2, y + Math.sin(a) * 5, w * 0.95, CL.cut, 0.85);
+    q = this.glows.put(x + Math.cos(a) * 6, 1.4, y + Math.sin(a) * 6, 0, 24, 1, 24);
+    this.glows.disc(q, CL.cut, 0, 1.2, 1, 0.5);
+  },
   krCols: function () {
     var K = Bosses.K.kraken;
     return this.krCol || (this.krCol = { lie: Models.color('#ffb0b8'), red: Models.color(K.c), foam: Models.color(K.foam),
@@ -2033,24 +2174,14 @@ var View3D = {
     for (i = 0; i < 8; i++) {
       var s = m.sl[i], t = s.t && !s.t.dead ? s.t : null, R = Bosses.krRoot(e, i, Bosses.krTmp2), rx = R.x, ry = R.y;
       if (!t) {
-        var sa = R.a + 0.4 * Math.sin(tm * 1.3 + i), sl = s.cut ? K.stub * 0.6 : K.stub;
-        this.krTent(rx, ry, h0, sa, sl, 0, K.w0 * 1.15, 0.05, i, CL.one, sk > 0.5 ? 0.7 : 1);
-        if (s.cut) {
-          var cx = rx + Math.cos(sa) * sl, cy = ry + Math.sin(sa) * sl;
-          k = this.glows.put(cx, 6, cy, 0, 14, 1, 14);
-          this.glows.disc(k, CL.cut, 0, 1.2, 1, 0.7);
-        }
+        if (s.cut) this.krStub(R, h0, i, sk > 0.5 ? 0.8 : 1);
         continue;
       }
       var tint = CL.one, kk = 1;
       if (t.flash > 0) kk = 1.7;
       else if (t.km === 3) { tint = CL.lie; kk = Math.sin(tm * 12) > 0 ? 1.25 : 0.95; }
       else if (t.km === 1 || t.km === 4) kk = 1.1 + 0.25 * Math.sin(tm * 24);
-      this.krTent(rx, ry, h0, t.pa, Math.max(8, t.pl), t.ph, K.w0, t.km === 0 ? 0.12 : 0.04, t.wv, 12, tint, kk);
-      if (t.ph > 0.3) {
-        k = this.lines.line(rx, ry, rx + Math.cos(t.pa) * t.pl, ry + Math.sin(t.pa) * t.pl, K.w0 * 2.4, 0.9);
-        this.lines.strip(k, CL.deep, t.pl, 0, 1, 0.3 * t.ph);
-      }
+      this.krChain(t, R, h0, tint, kk);
       if (t.km === 7) {
         for (j = 0; j < 3; j++) {
           k = this.motes.put(rx + (Math.random() - 0.5) * 50, 2 + Math.random() * 14, ry + (Math.random() - 0.5) * 50, tm * 5 + j, 3.5, 3.5, 3.5);
@@ -2059,6 +2190,72 @@ var View3D = {
       }
     }
   },
+  krSeaMake: function () {
+    var K = Bosses.K.kraken, geo = new THREE.RingGeometry(K.flow[0] - 70, K.sweep + 400, 96, 1), CL = this.krCols();
+    geo.rotateX(-Math.PI / 2);
+    var m = this.krSea = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+      uniforms: { uT: { value: 0 }, uA: { value: 0 }, uQ: { value: 1 }, uR: { value: new THREE.Vector2(K.flow[0], K.flow[1]) }, uV: { value: new THREE.Vector2(K.V0, K.flowV) },
+        uN: { value: new THREE.Vector2(K.lane[0], K.lane[1]) }, uFoam: { value: CL.foam.clone() }, uDeep: { value: CL.deep.clone() } },
+      vertexShader: 'varying vec2 vP;\nvoid main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: [
+        'uniform float uT;',
+        'uniform float uA;',
+        'uniform float uQ;',
+        'uniform vec2 uR;',
+        'uniform vec2 uV;',
+        'uniform vec2 uN;',
+        'uniform vec3 uFoam;',
+        'uniform vec3 uDeep;',
+        'varying vec2 vP;',
+        'float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+        'float n(vec2 p, float per) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = mod(i.x, per), b = mod(i.x + 1.0, per);',
+        '  return mix(mix(h(vec2(a, i.y)), h(vec2(b, i.y)), f.x), mix(h(vec2(a, i.y + 1.0)), h(vec2(b, i.y + 1.0)), f.x), f.y); }',
+        'float tr(float r) {',
+        '  float w = uR.y - uR.x, x = (r - uR.x) / w, q = sqrt(uV.y / uV.x), c = w / sqrt(uV.x * uV.y);',
+        '  if (x <= 0.0) return x * w / uV.x;',
+        '  return x < 1.0 ? c * atan(x * q) : c * atan(q) + (x - 1.0) * w / (uV.x + uV.y);',
+        '}',
+        'float streaks(float a, float r, float u, float N, float f, float w, float dens, float sd) {',
+        '  float l = a * N, id = mod(floor(l), N), rn = h(vec2(id, sd)), c = u * f + rn * 7.0, ci = floor(c), s = fract(c);',
+        '  float on = step(h(vec2(id * 1.7 + sd, ci)), dens), jt = h(vec2(ci + sd, id)), len = 0.5 + 0.45 * jt;',
+        '  float wob = 0.08 * sin(r * 0.013 + id * 2.1 + uT * 0.9) + 0.04 * sin(r * 0.034 - id * 1.3 - uT * 1.4);',
+        '  float px = abs(fract(l) - 0.5 - (jt - 0.5) * 0.3 - wob) * 6.28318 * r / N;',
+        '  float ww = w * (0.55 + 0.45 * jt) * smoothstep(0.0, 0.16, s) * (1.0 - smoothstep(0.2, len, s)) + 0.01;',
+        '  float br = uQ > 0.5 ? 0.62 + 0.38 * smoothstep(0.25, 0.6, n(vec2(l * 5.0, u * f * 7.0), N * 5.0)) : 1.0;',
+        '  return on * (1.0 - smoothstep(ww * 0.4, ww, px)) * br;',
+        '}',
+        'void main() {',
+        '  float r = length(vP), x = clamp((r - uR.x) / (uR.y - uR.x), 0.0, 1.0), u = tr(r) + uT;',
+        '  float a = atan(vP.y, vP.x) / 6.28318 + 0.5;',
+        '  float rip = uQ > 0.5 ? n(vec2(a * 220.0, u * 2.6), 220.0) * 0.6 + n(vec2(a * 520.0, u * 4.5), 520.0) * 0.4 : 0.5;',
+        '  float dk = smoothstep(0.0, 1.0, x) * 0.78 * (0.82 + 0.3 * rip);',
+        '  float s = streaks(a, r, u, uN.x, uN.y, 8.0 + 4.0 * x, 0.4 + 0.42 * x, 1.0) * (0.42 + 0.4 * x);',
+        '  if (uQ > 0.5) s = max(s, streaks(a + 0.0037, r, u, floor(uN.x * 1.7), uN.y * 1.5, 5.0 + 2.0 * x, 0.35 + 0.4 * x, 5.0) * (0.22 + 0.36 * x));',
+        '  s = max(s, smoothstep(0.66, 0.92, rip) * 0.1 * x);',
+        '  s *= smoothstep(uR.x - 40.0, uR.x + 60.0, r);',
+        '  float al = s + dk * (1.0 - s);',
+        '  gl_FragColor = vec4(mix(uDeep, uFoam, s / max(0.001, al)), al * uA);',
+        '  #include <colorspace_fragment>',
+        '}'
+      ].join('\n'),
+      transparent: true, depthWrite: false
+    }));
+    m.renderOrder = 1.5; m.frustumCulled = false;
+    this.scene.add(m);
+    return m;
+  },
+  syncKrSea: function (a) {
+    var m = this.krSea || (a ? this.krSeaMake() : null);
+    if (!m) return;
+    var u = m.material.uniforms, t = Game.time, D = m.userData;
+    if (a) {
+      m.position.set(a.x, 0.56, a.y);
+      D.t1 = t; D.t0 = a.t0; D.a = u.uA.value = Math.min(1, (t - a.t0) / 1.2);
+    } else u.uA.value = D.a * (t < D.t1 ? 0 : Math.max(0, 1 - (t - D.t1) / 1.2));
+    u.uT.value = t - D.t0;
+    u.uQ.value = Save.data.set.low || Quality.level() === 0 ? 0 : 1;
+    m.visible = u.uA.value > 0.01;
+  },
   syncKrFx: function () {
     var K = Bosses.K.kraken, e = Bosses.krE, tm = Game.time, i, j, k, CL = this.krCols();
     if (!e || e.dead) return;
@@ -2066,7 +2263,13 @@ var View3D = {
     var a = e.arena;
     if (a) {
       k = this.decals.put(a.x, 0.5, a.y, 0, a.ring + 60, 1, a.ring + 60);
-      this.decals.disc(k, CL.deep, 0, 0.35, 1, K.dark);
+      this.decals.disc(k, CL.deep, 0, 0.6, 1, K.dark);
+    }
+    this.syncKrSea(a && a.open ? a : null);
+    if (a && a.open) for (j = 0; j < (Save.data.set.low ? 10 : 22); j++) {
+      var ft = 1 - ((tm - a.t0) * 0.36 + j * 0.618) % 1, fr = Bosses.krR(ft * Bosses.krT(1500)), fa0 = j * 2.4 + 0.7, fk = Math.min(1, (fr - a.ring) / 40) * Math.min(1, (tm - a.t0) / 1.2);
+      k = this.debris.put(a.x + Math.cos(fa0) * fr, 2.5 + Math.sin(tm * 3 + j), a.y + Math.sin(fa0) * fr, j * 1.3 + tm * (j % 2 ? 1.1 : -0.8), (22 + j % 4 * 6) * fk, 5 * fk, (9 + j % 3 * 5) * fk);
+      this.debris.tint(k, this.krJunk || (this.krJunk = Models.color('#7a6248')), 0.9);
     }
     var I = e.m && e.m.inh;
     if (I) {
@@ -2228,15 +2431,17 @@ var View3D = {
       if (e.flash > 0) c.mat.emissive.setScalar(e.inv ? 0.12 : 0.4);
       else if (ow === 'heat') c.mat.emissive.setRGB(0.55 + 0.2 * Math.sin(Game.time * 9), 0.16, 0.02);
       else if (e.inv) c.mat.emissive.copy(this.colInv || (this.colInv = Models.color('#b6e07a'))).multiplyScalar(0.18 + 0.06 * Math.sin(Game.time * 5));
-      else if (e.qs) c.mat.emissive.copy(Models.color(bd.trim)).multiplyScalar(0.3 + 0.2 * Math.sin(Game.time * 14));
+      else if (e.qs) c.mat.emissive.copy(Models.color(bd.trim)).multiplyScalar(0.13 + 0.1 * Math.sin(Game.time * 14));
       else if (e.aim > 0 || e.shield > 0 || rise) c.mat.emissive.copy(Models.color(bd.trim)).multiplyScalar(0.22 + 0.14 * Math.sin(Game.time * 20));
       else if (zz) c.mat.emissive.copy(Models.color(bd.trim)).multiplyScalar(0.06 + 0.05 * Math.sin(Game.time * 1.7 + e.phase));
       else c.mat.emissive.setScalar(0);
       if (zz || rise || st === 'return') this.lair(e, rise ? e.riseT / CFG.boss.lair.rise : 1, st !== 'return');
+      if (c.legs) this.queenStep(e, c, g, ms, dt);
       if (bd.water) this.syncWet(e, c, g, ms, dt);
       if (c.herm) this.syncHermit(e, c, g, ms);
       if (c.st) this.syncStormer(e, c);
       if (bd.id === 'kraken') this.syncKraken(e, c, g, ms);
+      if (bd.map === 'forest') Forest.V.bossFx(this, e, c, g, ms, dt);
 
       if (c.spin) {
         var ax = c.spin.userData.axis;
@@ -2295,11 +2500,12 @@ var View3D = {
           var bx0 = e.x + cb * rin, by0 = e.y + sb * rin;
           var ex = e.x + cb * e.beamLen, ey = e.y + sb * e.beamLen;
           var s1 = this.strips.line(bx0, by0, ex, ey, bw * 1.15, 13);
-          this.strips.strip(s1, wc, L, 0, 1, 0.8 * bon);
+          var bfd = -Math.min(L * 0.22, 90);
+          this.strips.strip(s1, wc, L, bfd, 1, 0.8 * bon);
           var s2 = this.strips.line(bx0, by0, ex, ey, 9, 13.5);
-          this.strips.strip(s2, Models.color('#ffe0ee'), L, 0, 1, 0.95 * bon);
+          this.strips.strip(s2, Models.color('#ffe0ee'), L, bfd, 1, 0.95 * bon);
           var s3 = this.lines.line(bx0, by0, ex, ey, bw, 1.5);
-          this.lines.strip(s3, wc, L, 0, 1, 0.45 * bon);
+          this.lines.strip(s3, wc, L, bfd, 1, 0.45 * bon);
         }
       }
       if (mid === 'crane') {
@@ -2334,11 +2540,12 @@ var View3D = {
           var bba = e.beamA + bk * Math.PI, bcs = Math.cos(bba), bsn = Math.sin(bba), bL = e.m.L[bk], brin = e.r;
           var bx0b = e.x + bcs * brin, by0b = e.y + bsn * brin, bx1 = e.x + bcs * bL, by1 = e.y + bsn * bL;
           var bs1 = this.strips.line(bx0b, by0b, bx1, by1, KB.w * 1.15, 13);
-          this.strips.strip(bs1, bc, bL - brin, 0, 1, 0.8 * bon2);
+          var bfe = bL < KB.len - 2 ? 0 : -90;
+          this.strips.strip(bs1, bc, bL - brin, bfe, 1, 0.8 * bon2);
           var bs2 = this.strips.line(bx0b, by0b, bx1, by1, 9, 13.5);
-          this.strips.strip(bs2, bwc, bL - brin, 0, 1, 0.95 * bon2);
+          this.strips.strip(bs2, bwc, bL - brin, bfe, 1, 0.95 * bon2);
           var bs3 = this.lines.line(bx0b, by0b, bx1, by1, KB.w, 1.5);
-          this.lines.strip(bs3, bc, bL - brin, 0, 1, 0.45 * bon2);
+          this.lines.strip(bs3, bc, bL - brin, bfe, 1, 0.45 * bon2);
           if (bL < KB.len - 2) {
             var bgl = this.glows.put(bx1, 1.6, by1, 0, 46, 1, 46);
             this.glows.disc(bgl, bc, 0, 1.4, 1, 0.7 * bon2);
@@ -2354,7 +2561,7 @@ var View3D = {
         this.lines.strip(l, tc0, al, 24, 0, 0.6);
         if (mid === 'driller') {
           var lw = this.lines.line(e.x, e.y, e.x + Math.cos(e.chargeAng) * al, e.y + Math.sin(e.chargeAng) * al, e.r * 1.6, 1.6);
-          this.lines.strip(lw, tc0, al, 0, 1, 0.3);
+          this.lines.strip(lw, tc0, al, -al * 0.22, 2, 0.3);
           if (e.m.y) {
             var hx = e.x + Math.cos(e.chargeAng) * (al - 10), hy = e.y + Math.sin(e.chargeAng) * (al - 10);
             for (var xi = 0; xi < 2; xi++) {
@@ -2530,7 +2737,7 @@ var View3D = {
         if (s.pre > 0) {
           var pk = 1 - s.pre / K.valTell;
           k = this.lines.line(cx - hx, cy - hy, cx + hx, cy + hy, s.band, 1.8);
-          this.lines.strip(k, blue, s.half * 2, 0, 1, 0.3 + 0.4 * pk);
+          this.lines.strip(k, blue, s.half * 2, -s.half * 0.4, 2, 0.3 + 0.4 * pk);
           k = this.lines.line(cx, cy, cx + c2 * K.valMax, cy + s2 * K.valMax, s.half * 2, 1.5);
           this.lines.strip(k, blue, K.valMax, -K.valMax * 0.6, 0, 0.06 + 0.08 * pk);
           k = SW.put(cx, 0, cy, s.a + Math.PI / 2, s.half * 2, 6 + 24 * pk, 1);
@@ -2539,9 +2746,9 @@ var View3D = {
         }
         var fx2 = cx + c2 * s.band * 0.95, fy2 = cy + s2 * s.band * 0.95;
         k = this.lines.line(fx2 - hx, fy2 - hy, fx2 + hx, fy2 + hy, s.band * 1.2, 1.6);
-        this.lines.strip(k, this.markCol('#06243d'), s.half * 2, 0, 1, 0.5);
+        this.lines.strip(k, this.markCol('#06243d'), s.half * 2, -s.half * 0.4, 2, 0.5);
         k = this.lines.line(cx - hx, cy - hy, cx + hx, cy + hy, s.band * 1.5, 1.8);
-        this.lines.strip(k, this.markCol('#5cc8ff'), s.half * 2, 0, 1, 0.65);
+        this.lines.strip(k, this.markCol('#5cc8ff'), s.half * 2, -s.half * 0.4, 2, 0.65);
         k = SW.put(cx, 0, cy, s.a + Math.PI / 2, s.half * 2, 70, 1);
         SW.wall(k, wv, 0.9);
         k = SW.put(cx - c2 * 8, 0, cy - s2 * 8, s.a + Math.PI / 2, s.half * 2, 46, 1);
@@ -2607,23 +2814,58 @@ var View3D = {
     var C = this.tkCol || (this.tkCol = { fire: Models.color('#ffa21c'), hot: Models.color('#fff0a0'), smoke: Models.color('#5e5a56'), red: Models.color('#ff2a2a') });
     var low = Save.data.set.low;
     for (i = 0; i < L.length; i++) {
-      var o = L[i], S = o.r * o.ext, al = (o.fade > 0 ? o.fade / o.fT : 1) * (o.src ? 0.75 : 1), ht = B.oilHeat(o);
-      k = O.put(o.x, 0.8 + (o.n % 9) * 0.03, o.y, 0, S, 1, S);
+      if (World.sea && L[i].src === 'boom') { this.syncBoil(L[i]); continue; }
+      var o = L[i], tv = o.src === 'tire' ? Spells.N.tire : null, tw = tv ? tv.vw : 1, S = o.r * o.ext, al = (o.fade > 0 ? o.fade / o.fT : 1) * (tv ? 0.75 * tv.va : o.src ? 0.75 : 1), ht = B.oilHeat(o);
+      k = O.put(o.x, 0.8 + (o.n % 9) * 0.03, o.y, tv ? o.a || 0 : 0, S, 1, S * tw);
       O.set(k, o, al, ht, S);
       if (ht <= 0) continue;
-      var reach = Math.min(1, o.f / (o.r * 2)), gx = o.ix + (o.x - o.ix) * reach, gy = o.iy + (o.y - o.iy) * reach, gr = Math.min(S, Math.max(12, o.f)) * 1.15;
+      var reach = Math.min(1, o.f / (o.r * 2)), gx = o.ix + (o.x - o.ix) * reach, gy = o.iy + (o.y - o.iy) * reach, gr = Math.min(S, Math.max(12, o.f)) * 1.15 * tw;
       k = this.glows.put(gx, 2.2, gy, 0, gr, 1, gr);
       this.glows.disc(k, C.fire, 0, 1.3, 0.8, (0.5 + 0.1 * Math.sin(t * 19 + i)) * ht * al);
       if (low) continue;
-      var nf = o.src ? 4 : (o.own ? 1 : 5), big = !o.own || o.src;
+      var nf = tv ? 3 : o.src ? 4 : (o.own ? 1 : 5), big = !o.own || o.src;
       for (j = 0; j < nf; j++) {
-        var u = ((j * 0.618 + o.n * 0.37) % 1) * reach, ang = j * 2.4 + o.n, rr = o.r * 0.55 * ((j * 0.41 + 0.2) % 1);
+        var u = ((j * 0.618 + o.n * 0.37) % 1) * reach, ang = j * 2.4 + o.n, rr = o.r * 0.55 * tw * ((j * 0.41 + 0.2) % 1);
         var px = o.ix + (o.x - o.ix) * u + Math.cos(ang) * rr, py = o.iy + (o.y - o.iy) * u + Math.sin(ang) * rr;
         if (!B.oilIn(o, px, py, -4) || U.dist2(px, py, o.ix, o.iy) > o.f * o.f) continue;
-        var q = (t * 1.7 + j * 0.27 + o.n * 0.13) % 1, fs = (big ? 9 : 6) * (1 - q * 0.65) + 2;
+        var q = (t * 1.7 + j * 0.27 + o.n * 0.13) % 1, fs = (tv ? 7 : big ? 9 : 6) * (1 - q * 0.65) + 2;
         k = this.motes.put(px, 3 + q * (big ? 32 : 18), py, j + t * 2, fs, fs * 1.3, fs);
         this.motes.tint(k, q < 0.3 ? C.hot : C.fire, 1.6 * (1 - q * 0.7) * ht);
       }
+    }
+  },
+  syncBoil: function (o) {
+    var t = Game.time, W = this.foamCol || (this.foamCol = Models.color('#e8fbff')), C = this.markCol('#bfeaf6'), low = Save.data.set.low, j, k, x, y;
+    var F = this.cosB.boil || this.cosMake('boil');
+    var al = o.fade > 0 ? o.fade / o.fT : 1, S = Math.max(4, Math.min(o.f, o.r * o.ext)), lift = 1 + (o.n % 9) * 0.03;
+    k = F.put(o.x, lift, o.y, 0, S * 1.05, 1, S * 1.05);
+    F.disc(k, C, 0, 0.9, 1, 0.6 * al);
+    for (j = 0; j < (low ? 7 : 13); j++) {
+      var fa = j * 0.4833 + o.n + Math.sin(t * 0.8 + j) * 0.12, fr = S * (0.8 + 0.12 * Math.sin(t * 3.1 + j * 2.3)), fs = S * (0.17 + 0.09 * Math.sin(j * 5.7) + 0.04 * Math.sin(t * 7 + j));
+      if (low) fa = j * 0.8976 + o.n;
+      k = F.put(o.x + Math.cos(fa) * fr, lift + 0.2, o.y + Math.sin(fa) * fr, 0, fs, 1, fs);
+      F.disc(k, W, 0, 1.1, 1, 0.55 * al);
+    }
+    for (j = 0; j < (low ? 5 : 12); j++) {
+      var v = t * (1.6 + (j % 3) * 0.3) + j * 0.37 + o.n * 0.13, q = v % 1, a = j * 2.4 + o.n + Math.floor(v) * 1.7, d = S * (0.08 + 0.72 * ((j * 0.41 + 0.2) % 1));
+      x = o.x + Math.cos(a) * d; y = o.y + Math.sin(a) * d;
+      var pop = q > 0.7, br = pop ? 7 + 16 * (q - 0.7) : 2 + 7 * q;
+      k = F.put(x, lift + 0.5, y, 0, br, 1, br);
+      F.disc(k, W, pop ? 0.16 : 0.24, 0, pop ? 0 : 0.45, (pop ? 3 * (1 - q) : 0.85) * al);
+    }
+    if (low) return;
+    for (j = 0; j < 3; j++) {
+      var dv = t * 1.9 + j * 0.33 + o.n * 0.21, dq = dv % 1, da = j * 2.1 + Math.floor(dv) * 2.4 + o.n, dr = S * (0.2 + 0.5 * dq);
+      k = this.motes.put(o.x + Math.cos(da) * dr, 2 + 60 * dq * (1 - dq), o.y + Math.sin(da) * dr, dv * 5, 2.4, 2.4, 2.4);
+      this.motes.tint(k, W, 1.1);
+    }
+    for (j = 0; j < 5; j++) {
+      var u = (t * 0.55 + j * 0.2 + o.n * 0.17) % 1, sa = j * 1.9 + o.n;
+      this.halo(o.x + Math.cos(sa) * S * 0.45 + u * 14, 6 + u * 62, o.y + Math.sin(sa) * S * 0.45, S * (0.35 + 0.55 * u), W, 0.34 * Math.sin(Math.pow(u, 0.6) * 3.14) * al);
+    }
+    if (o.b < 0.7) for (j = 0; j < 7; j++) {
+      var h = o.b / 0.7, z = j / 6;
+      this.halo(o.x + Math.sin(j * 2.6 + t * 4) * 4, 4 + z * 120 * Math.min(1, h * 2.4), o.y, S * (0.36 + 0.34 * z + 0.3 * h), W, 0.22 * (1 - h) * (1 - z * 0.45));
     }
   },
   syncTorches: function () {
@@ -2808,7 +3050,7 @@ var View3D = {
       if (c.t > 0) {
         var tk = 1 - c.t / c.T;
         k = this.lines.line(c.x0, c.y0, c.x1, c.y1, K.arcW, 1.9);
-        this.lines.strip(k, C.v, c.len, 0, 1, 0.24 + 0.38 * tk);
+        this.lines.strip(k, C.v, c.len, -40, 2, 0.24 + 0.38 * tk);
         var ob = B.boltPath(c.x0, c.y0, c.x1, c.y1, c.sd + Math.floor(t / 0.06), 0.01, 0), P0 = ob.p;
         for (j = 3; j < P0.length; j += 3) {
           var fl0 = Math.sin(t * 60 + j) > -0.3 ? 1 : 0.4;
@@ -2830,7 +3072,7 @@ var View3D = {
       if (c.fl > glint) { glint = c.fl; gx = (c.x0 + c.x1) / 2; gy = (c.y0 + c.y1) / 2; }
       var lk = Math.min(1, c.live / K.arcLive * 2.5);
       k = this.lines.line(c.x0, c.y0, c.x1, c.y1, K.arcW, 1.9);
-      this.lines.strip(k, C.v, c.len, 0, 1, 0.45 * lk);
+      this.lines.strip(k, C.v, c.len, -40, 2, 0.45 * lk);
       var o = B.boltPath(c.x0, c.y0, c.x1, c.y1, c.sd + Math.floor(t / K.bolt), K.boltAmp, low ? 1 : 3, K.boltN), PB = o.p, BR = o.br;
       var hAt = function (u) { return tipH - (tipH - 36) * Math.sin(Math.PI * u); };
       for (j = 3; j < PB.length; j += 3) {
@@ -3137,24 +3379,26 @@ var View3D = {
 
   syncMarks: function () {
     var B = Bosses, i, k, M = B.marks, white = this.markCol('#ffffff');
+    if (this.theme === 'forest') Forest.V.markUnder(this);
     if (B.krE) this.syncKrFx();
+    else if (this.krSea && this.krSea.visible) this.syncKrSea(null);
     for (i = 0; i < M.length; i++) {
       var m = M[i], c = this.markCol(m.c);
       if (m.wind || m.keg || m.bolt || m.kw) continue;
       k = 1 - m.t / m.T;
       if (m.k === 'line') {
         var ca = Math.cos(m.a), sa = Math.sin(m.a);
-        var mf = m.fade ? -Math.min(m.len * 0.4, 180) : 0, mo = m.out > 0 ? Math.min(1, m.t / m.out) : 1;
+        var ms = !m.fade, mf = m.fade ? -Math.min(m.len * 0.4, 180) : (ms ? -Math.min(m.len * 0.18, 70) : 0), mo = m.out > 0 ? Math.min(1, m.t / m.out) : 1;
         if (m.pale) mo *= 0.6;
         var l = this.lines.line(m.x, m.y, m.x + ca * m.len, m.y + sa * m.len, m.w, 1.8);
-        this.lines.strip(l, c, m.len, mf, 1, (0.22 + 0.4 * k) * mo);
+        this.lines.strip(l, c, m.len, mf, ms ? 2 : 1, (0.22 + 0.4 * k) * mo);
         var l2 = this.strips.line(m.x, m.y, m.x + ca * m.len * k, m.y + sa * m.len * k, m.w * 0.3, 2.2);
-        this.strips.strip(l2, c, m.len * k + 1, m.fade ? -Math.min(m.len * k * 0.4, 180) : 0, 1, (m.pale ? 0.55 : 0.85) * mo);
+        this.strips.strip(l2, c, m.len * k + 1, m.fade ? -Math.min(m.len * k * 0.4, 180) : (ms ? -Math.min(m.len * k * 0.3, 60) : 0), ms ? 2 : 1, (m.pale ? 0.55 : 0.85) * mo);
         if (m.edge) {
           for (var es = -1; es <= 1; es += 2) {
             var ex = -sa * m.w / 2 * es, ey = ca * m.w / 2 * es;
             var le = this.lines.line(m.x + ex, m.y + ey, m.x + ex + ca * m.len, m.y + ey + sa * m.len, 6, 2.4);
-            this.lines.strip(le, c, m.len, 0, 0, 0.5 + 0.45 * k);
+            this.lines.strip(le, c, m.len, mf, ms ? -1 : 0, 0.5 + 0.45 * k);
           }
         }
       } else if (m.k === 'ring') {
@@ -3195,12 +3439,12 @@ var View3D = {
         for (var f = m.ring ? 9 : -3; f <= 3; f++) {
           var fa = m.a + f / 3 * m.hw * 0.85;
           var fl = this.strips.line(m.x, m.y, m.x + Math.cos(fa) * m.r, m.y + Math.sin(fa) * m.r, 64, 2);
-          this.strips.strip(fl, c, m.r, 0, 1, (0.12 + 0.3 * k) * (1 - Math.abs(f) / 6));
+          this.strips.strip(fl, c, m.r, -m.r * 0.14, 1, (0.12 + 0.3 * k) * (1 - Math.abs(f) / 6));
         }
         for (var ed = m.ring ? 9 : -1; ed <= 1; ed += 2) {
           var ea = m.a + ed * m.hw;
           var el = this.lines.line(m.x, m.y, m.x + Math.cos(ea) * m.r, m.y + Math.sin(ea) * m.r, 5, 2.4);
-          this.lines.strip(el, white, m.r, 0, 0, 0.35 + 0.4 * k);
+          this.lines.strip(el, white, m.r, -m.r * 0.14, 0, 0.35 + 0.4 * k);
         }
         if (m.ring) {
           var rcc = this.markCol(m.rc), rsp = Math.PI * 2 - m.hw * 2, rl0 = m.rin + 6, rl1 = 70 + 230 * k;
@@ -3255,8 +3499,18 @@ var View3D = {
         this.motes.tint(bk, zc, 1.2 * (1 - bp) * zk);
       } else {
         var zx1 = z.x + Math.cos(z.a) * z.len, zy1 = z.y + Math.sin(z.a) * z.len;
-        var zl = this.strips.line(z.x, z.y, zx1, zy1, z.w, 3);
-        this.strips.strip(zl, zc, z.len, 0, 1, 0.95 * zk);
+        var za0 = true, za1 = true;
+        for (var zj = 0; zj < B.zones.length; zj++) {
+          var zo = B.zones[zj];
+          if (zo === z || zo.k === 'disc' || zo.o !== z.o) continue;
+          if (za0 && Math.abs(zo.x + Math.cos(zo.a) * zo.len - z.x) + Math.abs(zo.y + Math.sin(zo.a) * zo.len - z.y) < 14) za0 = false;
+          if (za1 && Math.abs(zo.x - zx1) + Math.abs(zo.y - zy1) < 14) za1 = false;
+        }
+        var zf = za0 || za1 ? -Math.min(z.len * 0.9, 70) : 0;
+        if (za0 && za1) zf *= 0.5;
+        if (!za1) { zx1 -= Math.cos(z.a) * 4; zy1 -= Math.sin(z.a) * 4; }
+        var zl = za0 && !za1 ? this.strips.line(zx1, zy1, z.x, z.y, z.w, 3) : this.strips.line(z.x, z.y, zx1, zy1, z.w, 3);
+        this.strips.strip(zl, zc, z.len, zf, za0 && za1 ? 2 : 1, 0.95 * zk);
       }
     }
     var rockC = this.colRock || (this.colRock = Models.color('#8a7a66')), KT = B.K.titan;
@@ -3296,7 +3550,7 @@ var View3D = {
         k = this.spears.put(s.x, 14, s.y, s.a, 10, 10, 10);
         if (k >= 0) this.spears.tint(k, lc, 1.7);
         var st = this.strips.line(s.x - Math.cos(s.a) * 90, s.y - Math.sin(s.a) * 90, s.x, s.y, 10, 13);
-        this.strips.strip(st, lc, 90, 0, 1, 0.6);
+        this.strips.strip(st, lc, 90, -45, 2, 0.6);
         continue;
       }
       var sk = Math.min(1, s.t / 0.8);
@@ -3428,12 +3682,18 @@ var View3D = {
           if (Game.time > 0.3) FX.ring(p.x, p.y, 8, 56, land ? '#e8d6a8' : '#eafaff', 0.4, 3);
         }
       } else this.dryT = 0;
+    } else if (this.theme === 'forest') {
+      var wet = Forest.hullWet(p.x, p.y, Forest.hullIn[this.dry ? 0 : 1]);
+      if (wet === !!this.dry) {
+        this.dry = !wet; this.dryT = 0;
+        if (Game.time > 0.3) FX.ring(p.x, p.y, 8, 56, wet ? '#eafaff' : '#c8a86a', 0.4, 3);
+      }
     } else this.dry = false;
     var v = this.playerMesh(p);
     this.syncKit(v, p);
     var sk = Content.skin(p.skin);
     var g = v.group, r = p.r;
-    g.visible = (p.alive || !Game.over) && !p.gulp;
+    g.visible = (p.alive || !Game.over) && !p.gulp && !Forest.eye;
 
     var mx = p.x - v.px, my = p.y - v.py;
     v.px = p.x; v.py = p.y;
@@ -3450,16 +3710,17 @@ var View3D = {
       this.head.target.position.set(p.x + ca * 320, 0, p.y + sa * 320);
       this.head.target.updateMatrixWorld();
     }
-    var boat = this.theme === 'sea' && !this.dry;
+    var boat = (this.theme === 'sea' || this.theme === 'forest') && !this.dry;
     var swell = boat && Game.running && window.Finale ? 1 + 1.6 * Finale.storm : 1;
     var bob = boat ? (Math.sin(Game.time * 2.4) * 0.6 - 0.3) * swell : ((mx || my) ? Math.sin(Game.time * 26) * 0.35 : 0);
-    g.position.set(p.x, bob, p.y);
+    g.position.set(p.x, bob + (p.talon || 0), p.y);
     g.rotation.x = boat ? Math.sin(Game.time * 1.9) * 0.045 * swell : 0;
     g.rotation.z = boat ? Math.cos(Game.time * 1.5) * 0.03 * swell : 0;
     g.scale.set(r, r, r);
     if (boat) this.wake(v, p, mx * mx + my * my > 0.04, dt);
     v.chassis.rotation.y = -v.heading;
     v.turret.rotation.y = -p.ang;
+    if (this.theme === 'forest' || v.g2) Forest.V.mount(this, v, p);
     v.barrel.position.x = -v.recoil * 0.22;
     var blink = p.inv > 0 && Math.floor(p.inv * 20) % 2 === 0;
     var em = p.dashT > 0 ? 0.5 : (blink ? 0.35 : 0), dk = 0.75 + 0.25 * Math.sin(Game.time * 9);
@@ -3478,7 +3739,7 @@ var View3D = {
     this.rings.disc(rg, white, 2.2 / (r + 11), 0, 0, 0.5);
     var pk = this.rings.put(p.x, 1.2, p.y, 0, p.st.pickup, 1, p.st.pickup);
     this.rings.disc(pk, trail, 1.5 / p.st.pickup, 0, 0, 0.12);
-    if (p.shHit > 0) {
+    if (p.shHit > 0 && !p.evo.siphon) {
       var shc = this.markCol(CFG.col.shield), sa = p.shHit / 0.35, sr = r + 14;
       var shr = this.rings.put(p.x, 2.2, p.y, 0, sr, 1, sr);
       this.rings.disc(shr, shc, 3 / sr, 0, 0, 0.9 * sa);
@@ -3488,19 +3749,19 @@ var View3D = {
     if (p.alive) this.syncAura(p, r);
 
     if (p.st.frost > 0) {
-      var fr = (140 + p.st.frost * 60) * p.st.radius;
+      var fr = Player.SK.frost.r(p.st.frost) * p.st.radius;
       var f = this.glows.put(p.x, 1.1, p.y, 0, fr, 1, fr);
       this.glows.disc(f, Models.color('#6ec8ff'), 0, 0.8, 1, 0.16);
     }
     if (p.st.burn > 0 && !World.sea) {
-      var br = (130 + p.st.burn * 45) * p.st.radius;
+      var br = Player.SK.burn.r(p.st.burn) * p.st.radius;
       var bg = this.glows.put(p.x, 1.1, p.y, 0, br, 1, br);
       this.glows.disc(bg, Models.color('#ff7a5c'), 0, 0.8, 1, 0.14);
       var bri = this.rings.put(p.x, 1.6, p.y, 0, br, 1, br);
       this.rings.disc(bri, Models.color('#ff7a5c'), 2 / br, 0, 0, 0.4);
     }
     if (p.st.nova > 0 && !p.evo.nova) {
-      var nr = (180 + p.st.nova * 70) * p.st.radius;
+      var nr = Player.SK.nova.r(p.st.nova) * p.st.radius;
       var k = U.clamp(1 - p.novaCd / 6, 0, 1);
       var ng = this.glows.put(p.x, 1.2, p.y, 0, nr, 1, nr);
       this.glows.disc(ng, gold, 0, 0.7, 1, 0.06 + k * 0.14);
@@ -3534,7 +3795,7 @@ var View3D = {
 
     var t = Game.time, mk, ph, i2;
     if (p.st.frost > 0) {
-      var frr = (140 + p.st.frost * 60) * p.st.radius, snow = Models.color('#e6f6ff');
+      var frr = Player.SK.frost.r(p.st.frost) * p.st.radius, snow = Models.color('#e6f6ff');
       for (i2 = 0; i2 < 26; i2++) {
         var sa = i2 * 2.39996 + t * 0.7;
         var srad = frr * (0.2 + 0.8 * ((i2 * 0.618) % 1));
@@ -3544,7 +3805,7 @@ var View3D = {
       }
     }
     if (p.st.burn > 0 && !World.sea) {
-      var brr = (130 + p.st.burn * 45) * p.st.radius, c0 = this._c;
+      var brr = Player.SK.burn.r(p.st.burn) * p.st.radius, c0 = this._c;
       for (i2 = 0; i2 < 30; i2++) {
         var fa = i2 * 2.39996 + t * 0.4;
         var frad = brr * (0.82 + 0.18 * Math.sin(i2 * 1.7 + t));
@@ -3559,7 +3820,7 @@ var View3D = {
     if (p.trail.length) {
       var ember = Models.color('#ff8a4a'), soot2 = Models.color('#1a120b'), c1 = this._c;
       for (i2 = 0; i2 < p.trail.length; i2++) {
-        var tp = p.trail[i2], ta = U.clamp(1 - (t - tp.t) / 3, 0, 1);
+        var tp = p.trail[i2], ta = U.clamp(1 - (t - tp.t) / Player.SK.burn.trail, 0, 1);
         var td = this.decals.put(tp.x, 0.5, tp.y, i2, 17, 1, 17);
         this.decals.disc(td, soot2, 0, 0.9, 1, 0.5 * Math.min(1, ta * 2));
         var tg = this.glows.put(tp.x, 1.05, tp.y, 0, 26, 1, 26);
@@ -3637,6 +3898,7 @@ var View3D = {
       } else {
         v.group.position.set(t.x, 0, t.y);
         v.group.rotation.y = 0; v.group.rotation.z = 0;
+        if (this.theme === 'forest') Forest.V.raftOn(this, t, v.group, i);
         v.head.position.y = 1.05;
         v.head.rotation.y = -t.ang;
       }
@@ -3812,7 +4074,16 @@ var View3D = {
       var a = Math.atan2(b.vy, b.vx);
       var r = U.clamp(b.r, 3, 6) * (b.crit ? 1.3 : 1) * sz;
       if (L.hue) tint = halo = c.setHSL(Cos.shotHue(t, b.x, b.y) / 360, 1, 0.66, THREE.SRGBColorSpace);
-      if (set) {
+      if (b.ten) {
+        var tr = r * 1.15, tc = this.markCol('#35e6cf'), tl = tr * 8;
+        k = this.spears.put(b.x, 13, b.y, a, tr * 0.85, tr, tr);
+        if (k < 0) break;
+        this.spears.tint(k, b.crit ? hot : tc, 1.7);
+        this.shotRims.put(b.x, 13, b.y, a, tr * 3.4, tr * 0.95, tr * 0.95);
+        var tb = this.lit > 0.45 ? this.strips : this.lines;
+        k = tb.line(b.x - Math.cos(a) * tl, b.y - Math.sin(a) * tl, b.x, b.y, tr * 2, 12.5);
+        tb.strip(k, tc, tl, 0, 1, 0.8);
+      } else if (set) {
         k = set.body.put(b.x, 13, b.y, spin ? a + t * spin : a, r, r, r);
         if (k < 0) break;
         set.body.tint(k, b.crit ? hot : tint, tk);
@@ -3828,9 +4099,10 @@ var View3D = {
         this.shots.tint(k, b.crit ? hot : tint, tk);
         this.shotRims.put(b.x, 13, b.y, a, r * 2.8 + 2.2, r * 0.85 + 1.6, r * 0.85 + 1.6);
       }
-      if (glow) this.halo(b.x, 13, b.y, r * 3, halo, ha);
+      if (glow) this.halo(b.x, 13, b.y, r * 3, b.ten ? tc : halo, ha);
       var bs = this.shadows.put(b.x + 6, 0.7, b.y + 4, 0, r * 1.3, 1, r * 1.3);
       this.shadows.disc(bs, null, 0, 1.2, 1, 0.5);
+      if (b.ten) continue;
       if (streak) {
         var cl = r * 11;
         k = streak.line(b.x, b.y, b.x - Math.cos(a) * cl, b.y - Math.sin(a) * cl, r * 2.8, 12.4);
@@ -3849,7 +4121,7 @@ var View3D = {
         if (k >= 0) this.spears.tint(k, ec, 3.2);
         this.spearRims.put(b.x, 13, b.y, fa, er * 0.85 + 1.2, er * 1.05 * 1.4, er * 1.05 * 1.4);
         var ft = this.strips.line(b.x - fc * er * 6, b.y - fs * er * 6, b.x, b.y, er * 1.6, 12.5);
-        this.strips.strip(ft, ec, er * 6, 0, 1, 0.75);
+        this.strips.strip(ft, ec, er * 6, -er * 2.6, 2, 0.75);
         this.halo(b.x + fc * er * 1.5, 13, b.y + fs * er * 1.5, er * 2.2, hotW, 0.75);
       } else if (b.bk === 2) {
         var qr = er * 1.55;
@@ -3919,8 +4191,10 @@ var View3D = {
     else if (key === 'bits') b = new View3D.Batch(new THREE.BoxGeometry(1, 1, 1), this.matFlat, 560, true);
     else if (key === 'glints') b = new View3D.Batch(View3D.shotGeo(View3D.shotShapes.glint.p, 0.3, 0, 1), this.matShot, 560, true);
     else if (key === 'hot') b = new View3D.Batch(this.shots.mesh.geometry, this.matHot, 700, false);
+    else if (key === 'boil') b = View3D.makeDiscs(280, THREE.NormalBlending, 2.6);
     else if (key === 'auraGlow') b = View3D.makeDiscs(8, THREE.AdditiveBlending, 2.5);
     else if (key === 'oils') b = View3D.makeOils(72);
+    else if (key === 'rails') b = View3D.makeStrips(200, THREE.AdditiveBlending, 5);
     else if (key === 'bolts') b = View3D.makeStrips(480, THREE.AdditiveBlending, 5.5);
     else if (key === 'boltsN') b = View3D.makeStrips(200, THREE.NormalBlending, 5.4);
     else if (key === 'mats') b = new View3D.Batch(Models.stormMat().geo, this.matLit, 8, false);
@@ -3930,6 +4204,15 @@ var View3D = {
       var sgg = new THREE.PlaneGeometry(1, 1);
       sgg.translate(0, 0.5, 0);
       b = View3D.makeWalls(16, sgg);
+    }
+    else if (key === 'ovf') {
+      var ovg = new THREE.CylinderGeometry(1.34, 1, 1, 12, 6, true, -0.46, 0.92), ouv = ovg.attributes.uv, ov, ou;
+      for (ov = 0; ov < ouv.count; ov++) {
+        ou = Math.min(ouv.getX(ov) * 12, (1 - ouv.getX(ov)) * 12, ouv.getY(ov) * 6, (1 - ouv.getY(ov)) * 6);
+        ouv.setY(ov, ou < 0.5 ? 0 : ou < 1.5 ? 0.42 : 0.5);
+      }
+      ovg.translate(0, 0.5, 0);
+      b = View3D.makeWalls(6, ovg);
     }
     else b = View3D.makeDiscs(48, THREE.NormalBlending, 2.5);
     this.cosB[key] = b;
@@ -4381,7 +4664,7 @@ var View3D = {
         if (k >= 0) this.spears.tint(k, cc.spear, 1.7);
         this.halo(s.x, 14, s.y, 26, cc.spear, 0.8);
         var st = this.strips.line(s.x - Math.cos(s.a) * 90, s.y - Math.sin(s.a) * 90, s.x, s.y, 10, 13);
-        this.strips.strip(st, cc.spear, 90, 0, 1, 0.6);
+        this.strips.strip(st, cc.spear, 90, -45, 2, 0.6);
         continue;
       }
       k = this.spears.put(s.x, 6, s.y, s.a, 9, 9, 9);
@@ -4436,7 +4719,7 @@ var View3D = {
           var rsh = this.shadows.put(rs.x, 0.6, rs.y, 0, 10 + 26 * rk, 1, 8 + 18 * rk);
           this.shadows.disc(rsh, null, 0, 1.1, 1, 0.2 + 0.4 * rk);
           var rt = this.strips.putSeg(rs.x, rh + 20, rs.y, rs.x, rh + 130, rs.y, 16);
-          this.strips.strip(rt, rG, 110, 0, 1, 0.5);
+          this.strips.strip(rt, rG, 110, -80, 1, 0.5);
         }
         var rb = this.debris.put(rs.x, rh, rs.y, rs.i * 1.3 + spn, sw, 16, sd);
         this.debris.tint(rb, rC[rs.i % 5], 1.1);
@@ -4476,7 +4759,7 @@ var View3D = {
         var sha = Math.atan2(sh.ty - sh.y0, sh.tx - sh.x0), shl = Math.min(50, U.dist(sh.x0, sh.y0, sh.x, sh.y));
         if (shl > 4) {
           var sst = this.strips.line(sh.x - Math.cos(sha) * shl, sh.y - Math.sin(sha) * shl, sh.x, sh.y, 6, shh);
-          this.strips.strip(sst, smoke, shl, 0, 1, 0.45);
+          this.strips.strip(sst, smoke, shl, -shl * 0.45, 2, 0.45);
         }
         var shs = this.shadows.put(sh.x, 0.6, sh.y, 0, 6, 1, 6);
         this.shadows.disc(shs, null, 0, 1, 1, 0.35);
@@ -4556,7 +4839,7 @@ var View3D = {
       if (k >= 0) this.spears.tint(k, cc.rk, 2.4);
       var tl = Math.min(120 * rz, r.t * 420);
       var rs = this.strips.line(r.x - ca * tl, r.y - sa * tl, r.x - ca * 10 * rz, r.y - sa * 10 * rz, 10 * rz, 18 * (r.h ? 0.8 : 1));
-      this.strips.strip(rs, cc.rk, tl, 0, 1, 0.85);
+      this.strips.strip(rs, cc.rk, tl, -tl * 0.45, 2, 0.85);
       this.halo(r.x - ca * 12 * rz, 18, r.y - sa * 12 * rz, 22 * rz, white, 0.9);
       var rg = this.glows.put(r.x, 1.3, r.y, 0, 26 * rz, 1, 26 * rz);
       this.glows.disc(rg, cc.rk, 0, 1.4, 1, 0.45 * (r.h ? 0.7 : 1));
@@ -4578,7 +4861,7 @@ var View3D = {
       this.glows.disc(pg, cc.ram, 0, 1.2, 1, 0.8);
       var px = -Math.sin(ra) * W, py = Math.cos(ra) * W;
       var pl = this.strips.line(fx - px, fy - py, fx + px, fy + py, 8, 10);
-      this.strips.strip(pl, cc.ram, W * 2, 0, 1, 0.9);
+      this.strips.strip(pl, cc.ram, W * 2, -W * 0.6, 2, 0.9);
       this.halo(fx, 10, fy, W * 0.8, cc.ram, 0.6);
     }
     var mc = this.markCol(S.N.mortar.c), dark = this.torpCol || (this.torpCol = Models.color('#1d2a33'));
@@ -4688,17 +4971,17 @@ var View3D = {
       }
     }
     if (p.evo.siphon && p.sh > 0) {
-      var ocl = this.markCol(S.N.ovf.c), of = U.clamp(p.sh / Player.shCap(p), 0, 1);
-      var oa = of >= 0.98 ? 0.65 + 0.3 * Math.sin(t * 14) : 0.25 + 0.5 * of, oR = p.r + 14;
-      var orr = this.rings.put(p.x, 1.7, p.y, 0, oR, 1, oR);
-      this.rings.disc(orr, ocl, Math.min(0.5, (2 + 5 * of) / oR), 0, 0, oa);
-      var og = this.glows.put(p.x, 1.3, p.y, 0, oR * 1.6, 1, oR * 1.6);
-      this.glows.disc(og, ocl, 0, 1.2, 1, 0.3 * of);
-      for (var od = 0, on = Math.ceil(of * 6); od < on; od++) {
-        var oan = t * 2.4 + od * 1.047, oh = 8 + Math.sin(t * 5 + od) * 3;
-        var om = this.motes.put(p.x + Math.cos(oan) * oR, oh, p.y + Math.sin(oan) * oR, oan, 3.4, 3.4, 3.4);
-        this.motes.tint(om, ocl, 1.4);
+      var ocl = this.markCol('#c9a4ff'), of = U.clamp(p.sh / Player.shCap(p), 0, 1) * 5, oR = p.r + 15;
+      var oB = this.cosB.ovf || this.cosMake('ovf'), ohit = U.clamp((p.shHit || 0) / 0.35, 0, 1);
+      var ofull = of >= 4.9 ? 0.1 * Math.sin(t * 6) : 0;
+      for (var od = 0; od < 5; od++) {
+        var oq = U.clamp(of - od, 0, 1);
+        if (oq <= 0) break;
+        var oan = -t * 0.7 + od * 1.2566, ork = oR * (1 + 0.1 * ohit);
+        oB.wall(oB.put(p.x, 2, p.y, oan, ork, 26 * (0.5 + 0.5 * oq), ork), ohit > 0.3 ? white : ocl, (0.85 + ofull) * (0.3 + 0.7 * oq));
       }
+      var og = this.glows.put(p.x, 1.3, p.y, 0, oR * 1.5, 1, oR * 1.5);
+      this.glows.disc(og, ocl, 0, 1.2, 1, 0.05 * of + 0.3 * ohit);
     }
     if (S.bangs.length) {
       var bkc = this.markCol('#fff3c4');
@@ -4711,12 +4994,13 @@ var View3D = {
     }
     if (S.wild.length) {
       var wC = this.tkCol || (this.tkCol = { fire: Models.color('#ffa21c'), hot: Models.color('#fff0a0'), smoke: Models.color('#5e5a56'), red: Models.color('#ff2a2a') });
-      var wn = Save.data.set.low ? 1 : 3, wr = this.markCol('#ff6a14');
+      var wn = Save.data.set.low ? 1 : 3, wsea = World.sea, wr = this.markCol(wsea ? '#cfeeff' : '#ff6a14'), wst = this.markCol('#e8f6ff');
       for (i = 0; i < S.wild.length; i++) {
         var wf = S.wild[i], we = wf.e;
         if (we.dead) continue;
         for (var wi = 0; wi < wn; wi++) {
           var wq = (t * 1.9 + wi / wn + i * 0.31) % 1, wz = (we.r * 0.42 + 2) * (1 - wq * 0.7) * (1 - wf.g * 0.18);
+          if (wsea) { this.halo(we.x + Math.sin(i * 2.1 + wi * 2.4) * we.r * 0.4, we.r * 0.9 + wq * (22 + we.r), we.y, we.r * (0.5 + 0.7 * wq), wst, 0.55 * (1 - wq) * (1 - wf.g * 0.18)); continue; }
           var wm = this.motes.put(we.x + Math.sin(i * 2.1 + wi * 2.4) * we.r * 0.4, we.r * 1.1 + wq * (14 + we.r), we.y + Math.cos(i * 1.7 + wi * 2.4) * we.r * 0.4, t * 3 + wi, wz, wz * 1.5, wz);
           this.motes.tint(wm, wq < 0.35 ? wC.fire : wr, 1.5 * (1 - wq * 0.5));
         }
@@ -4749,11 +5033,11 @@ var View3D = {
     for (i = 0; i < S.jets.length; i++) {
       var jt = S.jets[i], jk = jt.t / S.N.jet.life, jc = Math.cos(jt.a), js = Math.sin(jt.a), jl = jt.len * Math.min(1, (1 - jk) * 3 + 0.25), jC = this.markCol(S.N.jet.c);
       k = this.lines.line(jt.x, jt.y, jt.x + jc * jl, jt.y + js * jl, S.N.jet.w * 1.1 * (0.5 + 0.5 * jk), 11);
-      this.lines.strip(k, jC, jl, 0, 0, 0.75 * jk);
+      this.lines.strip(k, jC, jl, -jl * 0.35, 0, 0.75 * jk);
       k = this.lines.line(jt.x, jt.y, jt.x + jc * jl, jt.y + js * jl, 8, 12);
-      this.lines.strip(k, white, jl, 0, 0, 0.9 * jk);
-      for (j = 0; j < 16; j++) {
-        var ja = (j + 0.5) / 16, jr = ((j * 5) % 7 - 3) / 3 * S.N.jet.w * (0.3 + ja * 0.7), jq = 4 + ja * 6;
+      this.lines.strip(k, white, jl, -jl * 0.35, 0, 0.9 * jk);
+      for (j = 0; j < 22; j++) {
+        var ja = (j + 0.5) / 22, jr = ((j * 5) % 7 - 3) / 3 * S.N.jet.w * (0.3 + ja * 0.7), jq = 4 + ja * 6;
         k = this.motes.put(jt.x + jc * jl * ja - js * jr, 8 + Math.sin(ja * 3.1) * 12 + (j % 3) * 4, jt.y + js * jl * ja + jc * jr, t * 6 + j, jq, jq, jq);
         this.motes.tint(k, j % 3 ? jC : white, 1.5 * jk);
       }
@@ -4763,12 +5047,12 @@ var View3D = {
       this.tireB.putR(ti.x, tR + hop, ti.y, 0, -ti.a, -ti.d / tR, tR);
       this.tireG.putR(ti.x, tR + hop, ti.y, 0, -ti.a, -ti.d / tR, tR);
       var tsh = this.shadows.put(ti.x, 0.6, ti.y, ti.a, tR * 1.1, 1, tR * 0.5); this.shadows.disc(tsh, null, 0, 1.1, 1, 0.5);
-      var tl = Math.min(80, ti.d), tk = this.lines.line(ti.x - tc * tl, ti.y - ts * tl, ti.x - tc * 4, ti.y - ts * 4, 13, 1.5);
-      this.lines.strip(tk, this.markCol('#241f1a'), tl, 0, 0, 0.4);
+      var tl = Math.min(80, ti.d), tk = this.lines.line(ti.x - tc * tl, ti.y - ts * tl, ti.x - tc * 4, ti.y - ts * 4, 13 * S.N.tire.vw, 1.5);
+      this.lines.strip(tk, this.markCol('#241f1a'), tl, 0, 0, 0.4 * S.N.tire.va);
       for (j = 0; j < 5; j++) {
-        var tq = 8 + j * 11, tw = Math.sin(t * 17 + j * 2.3 + i) * 5, tz = ti.evo ? 7 - j : 3 + j * 1.2;
+        var tq = 8 + j * 11, tw = Math.sin(t * 17 + j * 2.3 + i) * 4, tz = (ti.evo ? 7 - j : 3 + j * 1.2) * 0.8;
         var tm = this.motes.put(ti.x - tc * tq - ts * tw, (ti.evo ? 10 : 3) + j * 3, ti.y - ts * tq + tc * tw, t * 4 + j, tz, tz, tz);
-        this.motes.tint(tm, ti.evo ? tC : this.markCol('#a98a5e'), ti.evo ? 1.4 - j * 0.15 : 0.9 * (1 - j / 6));
+        this.motes.tint(tm, ti.evo ? tC : this.markCol('#a98a5e'), ti.evo ? 1.4 - j * 0.15 : 0.9 * S.N.tire.va * (1 - j / 6));
       }
       if (ti.evo) this.halo(ti.x, tR, ti.y, tR * 2, tC, 0.7);
     }
@@ -4830,28 +5114,28 @@ var View3D = {
 
   syncAnchor: function (p, o, AN, t) {
     var acl = this.markCol(AN.c), iron = this.markCol('#3b434c'), steel = this.markCol('#8d969f'), cdk = this.markCol('#262b31');
-    var ax = o.hx, ay = o.hy, ah = o.h, dx = ax - p.x, dy = ay - p.y, dL = Math.sqrt(dx * dx + dy * dy), i;
+    var ax = o.hx, ay = o.hy, ah = o.h, dx = ax - p.x, dy = ay - p.y, dL = Math.sqrt(dx * dx + dy * dy), i, K = AN.k;
     if (dL > 6) {
       var cL = Math.sqrt(dL * dL + (ah - 12) * (ah - 12));
-      var c0 = this.lines.putSeg(p.x, 12, p.y, ax, ah + 1, ay, 3);
+      var c0 = this.lines.putSeg(p.x, 12, p.y, ax, ah + 1, ay, 3 * K);
       this.lines.strip(c0, cdk, cL, 0, 0, 0.95);
-      var c1 = this.lines.putSeg(p.x, 12.3, p.y, ax, ah + 1.3, ay, 6.5);
-      this.lines.strip(c1, steel, cL, 9, 0, 0.95);
+      var c1 = this.lines.putSeg(p.x, 12.3, p.y, ax, ah + 1.3, ay, 6.5 * K);
+      this.lines.strip(c1, steel, cL, 9 * K, 0, 0.95);
     }
     var aa = o.ph === 1 ? Math.atan2(o.ty - o.y0, o.tx - o.x0) : (dL > 4 ? Math.atan2(dy, dx) : o.a);
     var ux = Math.cos(aa), uy = Math.sin(aa), vx = -uy, vy = ux, k;
-    k = this.debris.put(ax, ah, ay, aa, 26, 4.5, 4.5);
+    k = this.debris.put(ax, ah, ay, aa, 26 * K, 4.5 * K, 4.5 * K);
     this.debris.tint(k, iron, 1);
-    k = this.debris.put(ax - ux * 11, ah + 1, ay - uy * 11, aa, 3.5, 3.5, 18);
+    k = this.debris.put(ax - ux * 11 * K, ah + 1, ay - uy * 11 * K, aa, 3.5 * K, 3.5 * K, 18 * K);
     this.debris.tint(k, iron, 1);
     for (var sg = -1; sg <= 1; sg += 2) {
-      k = this.debris.put(ax + ux * 8 + vx * 6 * sg, ah, ay + uy * 8 + vy * 6 * sg, aa + 2.159 * sg, 14.4, 4, 4);
+      k = this.debris.put(ax + (ux * 8 + vx * 6 * sg) * K, ah, ay + (uy * 8 + vy * 6 * sg) * K, aa + 2.159 * sg, 14.4 * K, 4 * K, 4 * K);
       this.debris.tint(k, iron, 1);
-      k = this.debris.put(ax + ux * 3 + vx * 12 * sg, ah, ay + uy * 3 + vy * 12 * sg, aa + 2.159 * sg, 8, 3, 7);
+      k = this.debris.put(ax + (ux * 3 + vx * 12 * sg) * K, ah, ay + (uy * 3 + vy * 12 * sg) * K, aa + 2.159 * sg, 8 * K, 3 * K, 7 * K);
       this.debris.tint(k, iron, 1.2);
     }
-    this.halo(ax - ux * 14, ah + 1, ay - uy * 14, 9, acl, 0.9);
-    var sw = this.shadows.put(ax, 0.6, ay, 0, 16, 1, 16);
+    this.halo(ax - ux * 14 * K, ah + 1, ay - uy * 14 * K, 9 * K, acl, 0.9);
+    var sw = this.shadows.put(ax, 0.6, ay, 0, 16 * K, 1, 16 * K);
     this.shadows.disc(sw, null, 0, 1.2, 1, o.ph === 1 ? 0.45 : 0.3);
     var wet = o.wet, foam = this.markCol('#eafaff'), dust = this.markCol('#8a6c44');
     if (o.ph === 0) {
@@ -4900,10 +5184,10 @@ var View3D = {
       var kk = 1 - r.life / r.max;
       var rad = Math.max(2, U.lerp(r.r, r.r1, kk));
       var ri = this.rings.put(r.x, 2.2, r.y, 0, rad, 1, rad);
-      this.rings.disc(ri, Models.color(r.c), Math.min(0.6, r.w * (1 - kk * 0.6) / rad), 0, 0, 1 - kk);
+      this.rings.disc(ri, Models.color(r.c), Math.min(0.6, r.w * (1 - kk * 0.6) / rad), 0, 0, FX.ringA(r));
       if (r.r1 >= 60 && !r.flat) {
         var wi = this.shockwalls.put(r.x, 0, r.y, 0, rad, Math.min(70, r.r1 * 0.32) * (1 - kk * 0.4), rad);
-        this.shockwalls.wall(wi, Models.color(r.c), (1 - kk) * 0.6);
+        this.shockwalls.wall(wi, Models.color(r.c), FX.ringA(r) * 0.6);
       }
     }
     for (i = 0; i < FX.slashes.length; i++) {
@@ -4949,13 +5233,13 @@ var View3D = {
     }
     var rcol = this.colRail || (this.colRail = Models.color('#ff9a4a'));
     for (i = 0; i < Game.rails.length; i++) {
-      var rl = Game.rails[i], ra = U.clamp(rl.life / 1.3, 0, 1);
+      var rl = Game.rails[i], ra = Player.railA(rl), rS = this.cosB.rails || this.cosMake('rails');
       var rlen = U.dist(rl.x1, rl.y1, rl.x2, rl.y2);
       if (rlen < 4) continue;
-      var rs = this.strips.line(rl.x1, rl.y1, rl.x2, rl.y2, 22, 2);
-      this.strips.strip(rs, rcol, rlen, 0, 1, 0.75 * ra);
-      var rc = this.strips.line(rl.x1, rl.y1, rl.x2, rl.y2, 4, 2.2);
-      this.strips.strip(rc, core0, rlen, 0, 0, 0.6 * ra);
+      var rs = rS.line(rl.x1, rl.y1, rl.x2, rl.y2, 22, 2);
+      rS.strip(rs, rcol, rlen, 0, 1, 0.75 * ra);
+      var rc = rS.line(rl.x1, rl.y1, rl.x2, rl.y2, 4, 2.2);
+      rS.strip(rc, core0, rlen, 0, 0, 0.6 * ra);
     }
     var bcol = this.colBomb || (this.colBomb = Models.color('#ffb35c'));
     for (i = 0; i < Game.bomblets.length; i++) {
@@ -4972,17 +5256,19 @@ var View3D = {
       var k = 1 - bl.life / bl.max;
       var grow = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75 * 0.85;
       var bs = bl.r * (bl.pop ? 0.17 : (bl.bm ? 0.2 : (bl.rk ? 0.3 : 0.32))) * grow;
-      if (k < 0.4) c0.copy(hot).lerp(Models.color(bl.c), k / 0.4);
+      if (bl.st) c0.copy(this.markCol('#ffffff')).lerp(this.markCol('#8fc4d8'), k);
+      else if (k < 0.4) c0.copy(hot).lerp(Models.color(bl.c), k / 0.4);
       else c0.copy(Models.color(bl.c)).lerp(ember, (k - 0.4) / 0.6);
+      if (bl.st) bs *= 0.5;
       var fb = this.fireballs.put(bl.x, bs * 0.45, bl.y, k * 2, bs, bs * 0.85, bs);
       this.fireballs.tint(fb, c0, 1.3);
       if (bl.rk) {
         var fa = 1 - k, rR = bl.r;
         var rgl = this.glows.put(bl.x, 1.5, bl.y, 0, rR, 1, rR);
-        this.glows.disc(rgl, Models.color(bl.c), 0, 1.3, 1, 0.6 * fa * fa);
+        this.glows.disc(rgl, Models.color(bl.c), 0, 1.3, 1, (bl.st ? 0.3 : 0.6) * fa * fa);
         var rri = this.rings.put(bl.x, 2.4, bl.y, 0, rR, 1, rR);
-        this.rings.disc(rri, hot, Math.min(0.5, 6 / rR), 0, 0, 0.95 * fa);
-        this.halo(bl.x, bs * 0.6 + 6, bl.y, bs * 2.4, hot, 0.85 * fa);
+        this.rings.disc(rri, bl.st ? this.markCol('#dff6ff') : hot, Math.min(0.5, 6 / rR), 0, 0, (bl.st ? 0.7 : 0.95) * fa);
+        this.halo(bl.x, bs * 0.6 + 6, bl.y, bs * (bl.st ? 4 : 2.4), bl.st ? this.markCol('#dff6ff') : hot, (bl.st ? 0.45 : 0.85) * fa);
         continue;
       }
       if (bl.pop) {
@@ -5033,19 +5319,20 @@ var View3D = {
     var list = Game.enemies;
     for (i = 0; i < list.length; i++) {
       var e = list[i];
-      if (e.zz) { this.drawZz(ctx, e, s); continue; }
+      if (e.def.tpg) continue; if (e.zz) { this.drawZz(ctx, e, s); continue; } if (e.def.mb) continue;
+      if (e.kon) { Forest.V.konBar(ctx, e, s, this); continue; }
       var hb = e.def.decoy && e.owner ? e.owner : e;
       var esh = e.esh > 0 && !e.dead && !e.sub;
       var hsm = e.hs && e.m && e.m.sh && !e.dead ? e.m : null;
       if (hsm) esh = true;
-      var ktb = e.def.kt && !e.dead && !e.inv;
+      var ktb = (e.def.kt || e.def.hyl) && !e.dead && !e.inv || e.def.fo === 5 && Forest.domeBar(e);
       if (!esh && !ktb && (!(hb.boss || e.elite || e.def.heavy) || hb.hp >= hb.maxHp || e.dead || e.sub)) continue;
       var top = e.r * (hb.boss ? 2.4 : (e.def.kt ? 0.8 : 1.9)) + 6;
       this.toScreen(e.x, e.y, top, s);
       var w = Math.max(24, e.r * 2 * this.ppu);
       ctx.fillStyle = 'rgba(0,0,0,.6)';
       ctx.fillRect(s.x - w / 2, s.y - 4, w, 5);
-      ctx.fillStyle = hb.boss ? (hb.bd ? hb.bd.trim : '#f0a24a') : (e.def.hshell || e.def.kt ? e.def.trim : '#e2503a');
+      ctx.fillStyle = hb.boss ? (hb.bd ? hb.bd.trim : '#f0a24a') : (e.def.hshell || e.def.kt || e.def.hyl ? e.def.trim : '#e2503a');
       ctx.fillRect(s.x - w / 2, s.y - 4, w * (hb.hp / hb.maxHp), 5);
       if (hsm) {
         ctx.fillStyle = 'rgba(0,0,0,.6)';
@@ -5075,6 +5362,7 @@ var View3D = {
       ctx.fillRect(s.x - pw / 2 - 2, s.y - 2, pw + 4, 9);
       ctx.fillStyle = hk > 0.3 ? '#e85a3c' : (Math.floor(Game.time * 6) % 2 ? '#ff9a7a' : '#e85a3c');
       ctx.fillRect(s.x - pw / 2, s.y, pw * hk, 5);
+      if (p.bl && p.bl.pool > 0) { var bk = Math.min(hk, p.bl.pool / p.st.maxHp); ctx.fillStyle = '#ffe2a0'; ctx.fillRect(s.x - pw / 2 + pw * (hk - bk), s.y, pw * bk, 5); }
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       for (var tk = 1; tk < 5; tk++) ctx.fillRect(s.x - pw / 2 + pw * tk / 5, s.y, 1, 5);
       var shc = Player.shCap(p);
@@ -5103,6 +5391,7 @@ var View3D = {
     }
     ctx.restore();
     ctx.globalAlpha = 1;
+    if (World.forest) Forest.tagDraw(ctx);
   }
 };
 
@@ -5239,6 +5528,16 @@ View3D.Batch.prototype = {
     var hh = h === undefined ? 1 : h;
     a[o + 4] = -pz * ey * hh; a[o + 5] = (pz * ex - px * ez) * hh; a[o + 6] = px * ey * hh; a[o + 7] = 0;
     a[o + 8] = px * w; a[o + 9] = 0; a[o + 10] = pz * w; a[o + 11] = 0;
+    a[o + 12] = (x0 + x1) / 2; a[o + 13] = (y0 + y1) / 2; a[o + 14] = (z0 + z1) / 2; a[o + 15] = 1;
+    return this.n++;
+  },
+
+  putSide: function (x0, y0, z0, x1, y1, z1, sx, sz, w) {
+    if (this.n >= this.max) return -1;
+    var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = w / (Math.sqrt(dx * dx + dy * dy + dz * dz) || 1), o = this.n * 16, a = this.m;
+    a[o] = dx; a[o + 1] = dy; a[o + 2] = dz; a[o + 3] = 0;
+    a[o + 4] = -sz * dy * L; a[o + 5] = (sz * dx - sx * dz) * L; a[o + 6] = sx * dy * L; a[o + 7] = 0;
+    a[o + 8] = sx * w; a[o + 9] = 0; a[o + 10] = sz * w; a[o + 11] = 0;
     a[o + 12] = (x0 + x1) / 2; a[o + 13] = (y0 + y1) / 2; a[o + 14] = (z0 + z1) / 2; a[o + 15] = 1;
     return this.n++;
   },
@@ -5493,6 +5792,7 @@ View3D.makeStrips = function (max, blending, order) {
       '  float a = vS.z > 0.5 ? pow(1.0 - across, 1.6) : 1.0 - smoothstep(0.6, 1.0, across);',
       '  if (vS.y > 0.0 && mod(vUv.x * vS.x, vS.y) > vS.y * 0.55) discard;',
       '  if (vS.y < 0.0) a *= smoothstep(0.0, -vS.y, (1.0 - vUv.x) * vS.x);',
+      '  if (vS.y < 0.0 && (vS.z > 1.5 || vS.z < -0.5)) a *= smoothstep(0.0, -vS.y, vUv.x * vS.x);',
       '  gl_FragColor = vec4(vColor, a * vS.w);',
       '  #include <colorspace_fragment>',
       '}'

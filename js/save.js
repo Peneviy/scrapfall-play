@@ -18,6 +18,8 @@ var Save = {
       char: 'scav',
       guns: { pistol: 1 },
       gun: 'pistol',
+      guns2: { proto: 1 },
+      gun2: 'proto',
       skins: { rust: 1 },
       skin: 'rust',
       auras: { none: 1 }, aura: 'none',
@@ -26,7 +28,8 @@ var Save = {
       tails: { none: 1 }, tail: 'none',
       bangs: { stock: 1 }, bang: 'stock',
       up: { dmg: 0, hp: 0, spd: 0, xp: 0, loot: 0, cd: 0, radius: 0, tech: 0, regen: 0,
-            scoop: 0, shield: 0, charge: 0, helm: 0, hold: 0 },
+            scoop: 0, shield: 0, charge: 0, helm: 0, hold: 0,
+            g2dmg: 0, g2cd: 0, g2rng: 0, g2susp: 0, g2stash: 0 },
       up10: 1,
       bosses: {},
       kit: {},
@@ -53,28 +56,43 @@ var Save = {
   },
 
   profiles: {
-    mid: { up: 3, upSea: 1, chars: ['scav', 'brute', 'hound'], guns: ['pistol', 'smg', 'scatter'],
-      char: 'brute', gun: 'smg', coins: 8000, runs: 25, rank: 1, wins: 2, seaRank: 0, seaWins: 0, beat: 1, lvl: 24 },
-    pro: { up: 10, upSea: 10, chars: 'all', guns: 'all', char: 'rigger', gun: 'rail',
-      coins: 150000, runs: 120, rank: 2, wins: 15, seaRank: 2, seaWins: 8, beat: 6, lvl: 38 }
+    easy: { up: 3, sea: 0, forest: 0, chars: ['scav', 'brute'], guns: ['pistol', 'smg'], guns2: ['proto'],
+      char: 'brute', gun: 'smg', coins: 2000, runs: 15, wins: [1, 0, 0], rank: [1, 0, 0], beat: 1, lvl: 24 },
+    mid: { up: 5, sea: 5, forest: 0, chars: ['scav', 'brute', 'hound', 'ranger'], guns: ['pistol', 'smg', 'scatter', 'rail'], guns2: ['proto'],
+      char: 'brute', gun: 'smg', coins: 8000, runs: 40, wins: [4, 1, 0], rank: [1, 1, 0], beat: 2, lvl: 30 },
+    strong: { up: 8, sea: 8, forest: 3, chars: ['scav', 'brute', 'hound', 'ranger', 'rigger'], guns: ['pistol', 'smg', 'scatter', 'rail'], guns2: ['proto', 'burst', 'shrapnel'],
+      char: 'brute', gun: 'smg', gun2: 'shrapnel', coins: 20000, runs: 80, wins: [9, 4, 1], rank: [2, 1, 1], beat: 4, lvl: 36 },
+    max: { up: 10, sea: 10, forest: 10, chars: 'all', guns: 'all', guns2: 'all',
+      char: 'rigger', gun: 'rail', coins: 150000, runs: 120, wins: [15, 8, 5], rank: [2, 2, 2], beat: 6, lvl: 38 }
   },
   profile: function (name, raw) {
-    var d = this.def(), P = this.profiles[name], i, k;
+    var d = this.def(), P = this.profiles[name === 'pro' ? 'max' : name], i, j, k;
     if (raw && raw.set && typeof raw.set === 'object') for (k in raw.set) d.set[k] = raw.set[k];
     if (!P) return d;
-    var all = function (L) { var o = {}; for (var j = 0; j < L.length; j++) o[L[j].id] = 1; return o; };
-    var pick = function (ids) { var o = {}; for (var j = 0; j < ids.length; j++) o[ids[j]] = 1; return o; };
-    d.chars = P.chars === 'all' ? all(Content.chars) : pick(P.chars);
-    d.guns = P.guns === 'all' ? all(Content.guns) : pick(P.guns);
+    var own = function (ids, L) {
+      var o = {}, a = ids === 'all' ? L : ids;
+      for (var q = 0; q < a.length; q++) o[a[q].id || a[q]] = 1;
+      return o;
+    };
+    d.chars = own(P.chars, Content.chars); d.guns = own(P.guns, Content.guns);
     d.char = P.char; d.gun = P.gun;
-    for (k in d.up) d.up[k] = Content.upgrades.some(function (u) { return u.id === k && u.need; }) ? P.upSea : P.up;
+    if (Content.guns2) { d.guns2 = own(P.guns2, Content.guns2); if (P.gun2) d.gun2 = P.gun2; }
+    var need = {};
+    Content.upgrades.forEach(function (u) { need[u.id] = u.need; });
+    for (k in d.up) d.up[k] = need[k] ? P[need[k]] || 0 : P.up;
     d.coins = P.coins; d.runs = P.runs; d.kills = P.runs * 450; d.nb3 = 1; d.hintSeen = true;
-    d.prestige = P.rank; d.wins = P.wins; d.nkWon = P.rank - 1; d.winBest = 1080;
-    d.best = { score: 40000 * P.rank + 30000, time: 1200, level: P.lvl };
     for (i = 0; i < Bosses.list.length; i++) d.bosses[Bosses.list[i].id] = P.beat + (i % 3);
-    if (P.seaWins) for (i = 0; i < Bosses.sea.length; i++) d.bosses[Bosses.sea[i].id] = P.beat;
-    d.m.sea = { prestige: P.seaRank, nakal: -1, wins: P.seaWins, winBest: P.seaWins ? 1250 : 0,
-      nkWon: P.seaWins ? P.seaRank - 1 : null, best: { score: P.seaWins ? 90000 : 0, time: P.seaWins ? 1300 : 0, level: P.seaWins ? P.lvl : 1 } };
+    var nk = function (r) { return r > 0 && P.up < this.upMax ? 0 : -1; }.bind(this);
+    d.prestige = P.rank[0]; d.nakal = nk(P.rank[0]); d.wins = P.wins[0]; d.nkWon = P.rank[0] - 1; d.winBest = 1080;
+    d.best = { score: 40000 * P.rank[0] + 30000, time: 1200, level: P.lvl };
+    var ML = CFG.maps.list;
+    for (j = 1; j < ML.length; j++) {
+      var w = P.wins[j] || 0, r = P.rank[j] || 0;
+      if (w) for (i = 0; i < (Bosses[ML[j].id] || []).length; i++) d.bosses[Bosses[ML[j].id][i].id] = Math.max(1, P.beat - 1);
+      if (w) d.bosses[Bosses.finals[ML[j].id]] = w;
+      d.m[ML[j].id] = { prestige: r, nakal: nk(r), wins: w, winBest: w ? 1250 : 0, nkWon: w ? r - 1 : null,
+        best: { score: w ? 90000 : 0, time: w ? 1300 : 0, level: w ? P.lvl : 1 } };
+    }
     return d;
   },
 
@@ -85,7 +103,7 @@ var Save = {
           if (raw[k] === undefined) continue;
           if (typeof d[k] === 'object' && d[k] !== null && !Array.isArray(d[k])) {
             for (var kk in d[k]) if (raw[k][kk] !== undefined) d[k][kk] = raw[k][kk];
-            if (k === 'chars' || k === 'guns' || k === 'skins' || k === 'bosses' || k === 'set' || k === 'm' || k === 'kit' ||
+            if (k === 'chars' || k === 'guns' || k === 'guns2' || k === 'skins' || k === 'bosses' || k === 'set' || k === 'm' || k === 'kit' ||
                 k === 'auras' || k === 'shapes' || k === 'tints' || k === 'tails' || k === 'bangs') {
               for (var id in raw[k]) d[k][id] = raw[k][id];
             }
@@ -118,6 +136,9 @@ var Save = {
       }
       d.m = mm;
       if (typeof d.map !== 'string') d.map = ML[0].id;
+      if (!d.guns2 || typeof d.guns2 !== 'object') d.guns2 = { proto: 1 };
+      d.guns2.proto = 1;
+      if (typeof d.gun2 !== 'string' || !d.guns2[d.gun2] || Content.gun2(d.gun2).id !== d.gun2) d.gun2 = 'proto';
       return d;
   },
 
@@ -141,7 +162,7 @@ var Save = {
       return Math.max(won(x), won(y));
     };
     var best = function (x, y) { return (Number(y.score) || 0) > (Number(x.score) || 0) ? { score: y.score, time: y.time, level: y.level } : x; };
-    var own = ['chars', 'guns', 'skins', 'auras', 'shapes', 'tints', 'tails', 'bangs'];
+    var own = ['chars', 'guns', 'guns2', 'skins', 'auras', 'shapes', 'tints', 'tails', 'bangs'];
     for (i = 0; i < own.length; i++) for (id in b[own[i]]) if (b[own[i]][id] && !a[own[i]][id]) a[own[i]][id] = b[own[i]][id];
     for (k in a.up) a.up[k] = Math.min(this.upMax, max(a.up[k], b.up[k]));
     for (id in b.bosses) a.bosses[id] = max(a.bosses[id], b.bosses[id]);
@@ -214,15 +235,18 @@ var Save = {
   },
 
   equip: function (kind, id) {
-    var field = kind.slice(0, -1);
+    var field = kind === 'guns2' ? 'gun2' : kind.slice(0, -1);
     this.data[field] = id;
     this.flush(true);
   },
 
   upMax: 10,
   upBase: { dmg: 400, hp: 350, spd: 460, xp: 520, loot: 580, cd: 630, radius: 720, tech: 751.5, regen: 800,
-            scoop: 700, shield: 850, charge: 900, helm: 760, hold: 820 },
-  upK: { scoop: 6, shield: 4, chT: 0.04, chRage: 0.02, chHaste: 0.01, chHit: 5, helmSpd: 0.012, helmDash: 0.02, hold: 0.03 },
+            scoop: 700, shield: 850, charge: 900, helm: 760, hold: 820,
+            g2dmg: 900, g2cd: 950, g2rng: 1000, g2susp: 1050, g2stash: 1200 },
+  upK: { dmg: 0.05, hp: 0.06, spd: 0.018, xp: 0.05, loot: 0.06, cd: 0.03, radius: 0.04, tech: 0.05, regen: 0.25,
+    scoop: 6, shield: 4, chT: 0.04, chRage: 0.02, chHaste: 0.01, chHit: 5, helmSpd: 0.012, helmDash: 0.02, hold: 0.03,
+    g2dmg: 0.06, g2cd: 0.03, g2rng: 0.04, g2susp: 0.012, g2stash: 0.03 },
   upCost: function (key, lvl) {
     if (lvl === undefined) lvl = this.data.up[key] || 0;
     var base = this.upBase[key] || 400;
@@ -246,21 +270,23 @@ var Save = {
     var u = this.data.up, p = Nakal.tier(), N = CFG.nakal, K = this.upK;
     var mc = Maps.k('coin'), mh = Maps.k('hp');
     return {
-      dmg: 1 + 0.05 * u.dmg,
-      hp: 1 + 0.06 * u.hp,
-      spd: 1 + 0.018 * u.spd,
-      xp: 1 + 0.05 * u.xp,
-      loot: (1 + 0.06 * u.loot) * (1 + p * N.coin) * mc,
-      cd: 1 - 0.03 * u.cd,
-      radius: 1 + 0.04 * (u.radius || 0),
-      tech: 1 + 0.05 * (u.tech || 0),
-      regen: 0.25 * (u.regen || 0),
+      dmg: 1 + K.dmg * u.dmg,
+      hp: 1 + K.hp * u.hp,
+      spd: 1 + K.spd * u.spd,
+      xp: 1 + K.xp * u.xp,
+      loot: (1 + K.loot * u.loot) * (1 + p * N.coin) * mc,
+      cd: 1 - K.cd * u.cd,
+      radius: 1 + K.radius * (u.radius || 0),
+      tech: 1 + K.tech * (u.tech || 0),
+      regen: K.regen * (u.regen || 0),
       scoop: K.scoop * (u.scoop || 0),
       shield: K.shield * (u.shield || 0),
       bf: this.bf(u.charge || 0),
       helmSpd: 1 + K.helmSpd * (u.helm || 0),
       helmDash: 1 - K.helmDash * (u.helm || 0),
       hold: K.hold * (u.hold || 0),
+      g2dmg: 1 + K.g2dmg * (u.g2dmg || 0), g2cd: 1 - K.g2cd * (u.g2cd || 0), g2rng: 1 + K.g2rng * (u.g2rng || 0),
+      g2susp: 1 + K.g2susp * (u.g2susp || 0), g2stash: K.g2stash * (u.g2stash || 0),
       enemyHp: (1 + p * N.hp) * mh,
       startLevel: 1 + p * N.startLevel
     };

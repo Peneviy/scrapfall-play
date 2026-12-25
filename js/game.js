@@ -56,7 +56,7 @@ var Game = {
     var sw = this.w, sh = this.h;
     if (touch && sw > sh) { sw = this.h; sh = this.w; }
     var base = Math.min(sh / V.targetH, sw / V.targetW) * (touch ? V.touchK : 1);
-    this.scale = U.clamp(base, V.minScale, V.maxScale) * zoom;
+    this.scale = U.clamp(base, V.minScale, V.maxScale) * zoom * (this.zf || 1);
   },
 
   zoomBy: function (dir) {
@@ -121,7 +121,7 @@ var Game = {
     this.enemies.length = 0; this.bullets.length = 0; this.ebullets.length = 0;
     this.gems.length = 0; this.heals.length = 0; this.turrets.length = 0; this.clouds.length = 0;
     this.drops.length = 0; this.mines.length = 0; this.waves.length = 0;
-    this.rails.length = 0; this.bomblets.length = 0;
+    this.rails.length = 0; this.railK = 1; this.bomblets.length = 0;
     Trophy.reset();
     Spells.reset();
     Bosses.clear();
@@ -199,7 +199,7 @@ var Game = {
     if (!Save.data.nb3) { Save.data.nb3 = 1; Save.flush(false); }
   },
   finalScore: function () {
-    return Math.floor((this.score + this.time * CFG.score.perSec) * Nakal.scoreK() * Maps.k('score'));
+    return Math.floor((this.score + this.time * CFG.score.perSec + Perk.kladPts(this.player)) * Nakal.scoreK() * Maps.k('score'));
   },
 
   settle: function () {
@@ -212,7 +212,7 @@ var Game = {
     if (this.won) this.payout = Math.floor(this.payout * CFG.finale.winLoot);
     if (this.doubled) this.payout *= CFG.ads.lootX;
     if (this.player.klad) this.payout = Math.floor(this.payout * (1 + CFG.r2.klad.loot * this.player.klad));
-    this.scoreParts.time = Math.floor(this.time * CFG.score.perSec);
+    this.scoreParts.time = Math.floor(this.time * CFG.score.perSec); this.scoreParts.klad = Math.floor(Perk.kladPts(this.player));
     this.res = {
       score: this.finalScore(), time: this.time,
       level: this.player.level, kills: this.kills,
@@ -271,7 +271,7 @@ var Game = {
   },
 
   quit: function () {
-    this.running = false;
+    this.running = false; if ((this.zf || 1) !== 1) Forest.hyZoom(1); Forest.alClean();
     this.paused = false;
     Snd.musicStop();
     PF.gameplayStop();
@@ -282,7 +282,7 @@ var Game = {
     var A = CFG.boss.aim, p = this.player;
     if (!A || this.time % A.cyc >= A.cyc * A.share) return null;
     var b = this.activeBoss();
-    if (!b || b.state !== 'fight' || b.zz || b.inv || b.krSub) return null;
+    if (!b || b.state !== 'fight' || b.zz || b.inv || b.krSub || b.air) return null;
     return U.dist2(p.x, p.y, b.x, b.y) < rg * rg ? b : null;
   },
 
@@ -302,7 +302,7 @@ var Game = {
     var list = this.enemies;
     for (var i = 0; i < list.length; i++) {
       var e = list[i];
-      if (e.dead || e.zz || e.inv) continue;
+      if (e.dead || e.zz || e.inv || (e.air && !Forest.aa)) continue;
       if (skip && skip.indexOf(e) >= 0) continue;
       var d = U.dist2(x, y, e.x, e.y);
       if (e.calm && d > Enemies.K.sea.frigate.aimR * Enemies.K.sea.frigate.aimR) continue;
@@ -354,7 +354,7 @@ var Game = {
     }
   },
 
-  healMax: 6,
+  healMax: 6, healP: 0.07,
   spawnHeal: function (x, y) {
     if (this.heals.length >= this.healMax) this.heals.shift();
     this.heals.push({ x: x, y: y, r: 9, life: 20 });
@@ -382,7 +382,7 @@ var Game = {
     if (fit) Fit.step(dt);
     else UI.tickCtrlHint(dt);
     World.refresh(this.player.x, this.player.y, this.viewRadius() + 400);
-    if (World.camps.length && !fit && !World.shut) World.campTick();
+    if (World.camps.length && !fit && !World.shut && !Bosses.krE) World.campTick();
     Player.update(this.player, dt);
     if (!fit) Enemies.director(dt);
     Enemies.update(dt);
@@ -392,7 +392,7 @@ var Game = {
     Player.updateTurrets(dt);
     Player.updateEvo(dt);
     Spells.update(this.player, dt);
-    Trophy.update(this.player, dt);
+    Forest.rem = 1; Trophy.update(this.player, dt); Forest.rem = 0;
     this.updateEnemyBullets(dt);
     this.updateClouds(dt);
     this.updateDrops(dt);
@@ -403,7 +403,7 @@ var Game = {
     Snd.duck();
     Save.tick();
 
-    var cx = fit ? fit.cx : this.player.x, cy = fit ? fit.cy : this.player.y;
+    var cx = fit ? fit.cx : this.player.x + Forest.camX, cy = fit ? fit.cy : this.player.y + Forest.camY;
     this.cam.x = U.lerp(this.cam.x, cx, U.clamp(CFG.view.camLerp * dt, 0, 1));
     this.cam.y = U.lerp(this.cam.y, cy, U.clamp(CFG.view.camLerp * dt, 0, 1));
     if (fit) return;
@@ -486,8 +486,8 @@ var Game = {
       var hd = this.turrets.length && Spells.N.drone.pickHeal > 0 ? Spells.droneNear(h.x, h.y, Spells.N.drone.pickHeal + h.r) : null;
       if (hd) FX.burst(hd.x, hd.y, 6, CFG.col.heal, 120, 0.35, 3);
       if (hd || U.dist2(h.x, h.y, p.x, p.y) < (p.r + h.r + 6) * (p.r + h.r + 6)) {
-        p.heal(p.st.maxHp * 0.07);
-        FX.text(p.x, p.y - 20, '+' + Math.round(p.st.maxHp * 0.07 * p.healK), CFG.col.heal, 15);
+        p.heal(p.st.maxHp * this.healP);
+        FX.text(p.x, p.y - 20, '+' + Math.round(p.st.maxHp * this.healP * p.healK), CFG.col.heal, 15);
         if (Player.pk(p) === 'heal') Player.cleanse(p);
         this.heals.splice(i, 1);
         Snd.play('coin');
@@ -667,7 +667,7 @@ var Game = {
       return;
     }
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = Maps.theme() === 'sea' ? '#06203a' : '#0a1216';
+    ctx.fillStyle = Maps.theme() === 'sea' ? '#06203a' : (World.forest ? Forest.tone2('floor2') : '#0a1216');
     ctx.fillRect(0, 0, this.w, this.h);
 
     ctx.save();
@@ -677,7 +677,7 @@ var Game = {
 
     this.drawFloor(ctx);
     World.draw(ctx);
-    var sk = World.sea ? Finale.storm : 0;
+    var sk = World.sea ? Finale.storm * (1 - Finale.deep) : 0;
     if (sk > 0.02) {
       var hw = this.w / 2 / this.scale + 40, hh = this.h / 2 / this.scale + 40;
       ctx.fillStyle = 'rgba(4,12,28,' + (Math.round(sk * 40) / 100) + ')';
@@ -705,7 +705,7 @@ var Game = {
 
     ctx.restore();
 
-    if (sk > 0.02) this.drawRain(ctx);
+    if (World.sea && Finale.storm > 0.02) this.drawRain(ctx); if (World.forest) Forest.tagDraw(ctx);
     this.drawVignette(ctx);
     if (!this.fit) { this.drawMinimap(ctx); this.drawBossMarker(ctx); }
     Input.draw(ctx);
@@ -833,7 +833,7 @@ var Game = {
       ctx.fillRect(cx + (o.x - p.x) * k - 1.5, cy + (o.y - p.y) * k - 1.5, 3, 3);
     }
 
-    for (i = 0; i < World.camps.length; i++) {
+    if (World.forest) Forest.beeMap(ctx, cx, cy, k); for (i = 0; i < World.camps.length; i++) {
       o = World.camps[i];
       if (o.st >= 3) continue;
       mx = cx + (o.x - p.x) * k;
@@ -851,6 +851,16 @@ var Game = {
       if (o.st === 2 || !o.boss) continue;
       mx = cx + (o.x - p.x) * k;
       my = cy + (o.y - p.y) * k;
+      if (o.open) {
+        var fl = Bosses.K.kraken.flow;
+        ctx.strokeStyle = 'rgba(143,232,255,.26)';
+        ctx.lineWidth = (fl[1] - fl[0]) * k;
+        ctx.beginPath(); ctx.arc(mx, my, (fl[0] + fl[1]) / 2 * k, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(143,232,255,.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(mx, my, fl[1] * k, 0, Math.PI * 2); ctx.stroke();
+        continue;
+      }
       ctx.strokeStyle = o.boss.bd.trim;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -878,7 +888,7 @@ var Game = {
           ctx.globalAlpha = ga;
         }
         ctx.fillRect(mx - 3, my - 3, 6, 6);
-      } else if (o.def.ship) {
+      } else if (o.def.ship || o.def.mb) {
         ctx.save();
         ctx.translate(mx, my); ctx.rotate(o.ang);
         ctx.fillStyle = o.calm ? '#e8e0c8' : '#ff5a3c';
@@ -1248,8 +1258,10 @@ var Game = {
     if (this.w < 2 || this.h < 2) return;
     var rgb = View3D.on ? View3D.vig.rgb : '0,0,0';
     var a = View3D.on ? Math.round(View3D.vig.k * 20) / 20 : 0.55;
-    var sea = Maps.theme() === 'sea', fr = sea ? Math.max(Finale.storm, Game.endless ? Finale.red : 0) : Finale.red;
-    if (fr > 0.05) { rgb = sea ? '4,12,34' : '120,16,0'; a = Math.max(a, Math.round((0.3 + 0.35 * fr) * 10) / 10); }
+    var sea = Maps.theme() === 'sea', fr = sea ? Math.max(Finale.storm, Game.endless ? Finale.red : 0) : (World.forest && !Game.endless ? Forest.al : Finale.red);
+    var dpk = sea ? Math.round(Finale.deep * 4) / 4 : 0;
+    if (dpk > fr) fr = dpk;
+    if (fr > 0.05) { rgb = sea ? Math.round(4 + 2 * dpk) + ',' + Math.round(12 + 10 * dpk) + ',' + Math.round(34 + 36 * dpk) : (World.forest && !Game.endless ? '58,6,18' : '120,16,0'); a = Math.max(a, Math.round((0.3 + 0.35 * fr) * 10) / 10); }
     var key = this.w + 'x' + this.h + ':' + rgb + ':' + a;
     if (!this.vignetteCache || this.vignetteCache.key !== key) {
       var c = document.createElement('canvas');
@@ -1292,7 +1304,7 @@ var Game = {
     if (window.innerWidth !== this.w || window.innerHeight !== this.h) this.resize();
 
     if (this.fit) this.paused = Fit.held();
-    var live = this.running && !this.paused && !this.hold;
+    var live = this.running && !this.paused && !this.hold && !PF.hold;
     if (live && View3D.on && !this.fit) this.watchPerf(dt);
 
     var ph = this.perfHud === undefined ? this.perfInit() : this.perfHud, pt0 = ph ? performance.now() : 0;

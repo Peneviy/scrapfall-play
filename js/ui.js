@@ -63,7 +63,7 @@ var UI = {
     this.el('btnWinNext').onclick = function () { self.winNext(); };
     this.el('btnWinTake').onclick = function () { self.finishToMenu('upgrades'); };
     this.el('btnWinDouble').onclick = function () { self.winDouble(); };
-    if (CFG.xmas) { this.el('btnDouble').classList.add('xmas'); this.el('btnWinDouble').classList.add('xmas'); }
+    if (CFG.xmas && Models.xmas()) { this.el('btnDouble').classList.add('xmas'); this.el('btnWinDouble').classList.add('xmas'); }
     this.tipInit();
     this.pauseSpinInit();
     this.el('btnAuth').onclick = function () {
@@ -218,7 +218,9 @@ var UI = {
     for (id in D) (D[id] > 1 ? fast : slow).push(I18N.t('debuff_' + id));
     if (fast.length) up.push(I18N.t('pkFast', { n: fast.join(', ') }));
     if (slow.length) dn.push(I18N.t('pkSlow', { n: slow.join(', ') }));
-    var nk = ch.nk ? '<em class="pk-nk">' + I18N.t('nkPerk', { m1: Nakal.nm(1), a: Player.nkText(ch, 1), m2: Nakal.nm(2), b: Player.nkText(ch, 2, true) }) + '</em>' : '';
+    var nk = ch.nk ? I18N.t('nkPerk', { m1: Nakal.nm(1), a: Player.nkText(ch, 1), m2: '\u0001' + Nakal.nm(2), b: Player.nkText(ch, 2, true) }).split(/,\s*\u0001/).map(function (s, i) {
+      return '<em class="pk-nk m' + (i + 2) + '"><span class="medal m' + (i + 2) + '"></span>' + s + '</em>';
+    }).join('') : '';
     return '<div class="perk">' + (up.length ? '<i>▲ ' + up.join(', ') + '</i>' : '') + (dn.length ? '<s>▼ ' + dn.join(', ') + '</s>' : '') + nk + '</div>';
   },
 
@@ -279,6 +281,7 @@ var UI = {
     this.el('menuBest').textContent = U.num(Maps.rec(mid).best.score);
     this.el('menuMapName').textContent = Maps.name(mid);
     this.el('menuMap').className = 'map-card th-' + Maps.byId(mid).theme;
+    this.menuRest(mid);
     if (View3D.setTheme) View3D.setTheme(Maps.theme());
     var mp = this.el('menuPrestige'), self = this;
     mp.innerHTML = Nakal.stepsHtml(mid);
@@ -472,36 +475,60 @@ var UI = {
     this.el('setVolText').textContent = pct + '%'; this.el('pauseVolText').textContent = pct + '%';
   },
 
-  openMaps: function () { this.show('scrMaps'); this.renderMaps(); },
-  renderMaps: function () {
-    var L = Maps.list(), sel = Maps.sel(), html = '', i;
+  openMaps: function (peek) { this.show('scrMaps'); this.renderMaps(peek); },
+  mapPic: function (lock) {
+    return '<i class="map-pic"></i>' + (lock ? '<i class="map-lock"><svg viewBox="0 0 24 24"><path d="M7.6 11V7.7a4.4 4.4 0 0 1 8.8 0V11" fill="none" stroke="currentColor" stroke-width="2.6"/>' +
+      '<path d="M4.5 10.4h15V21h-15z" fill="currentColor"/><path d="M12 13.8v3.6" stroke="#1d150b" stroke-width="2.6"/></svg></i>' : '');
+  },
+  menuRest: function (mid) {
+    var box = this.el('menuRest'), self = this, html = '';
+    Maps.list().forEach(function (m) {
+      if (m.id === mid) return;
+      var open = Maps.open(m.id);
+      html += '<button type="button" class="map-mini th-' + m.theme + (open ? '' : ' lock') + '" data-id="' + m.id + '" title="' + (open ? Maps.name(m.id) : Maps.needText(m.id)) + '">' +
+        self.mapPic(!open) + (Maps.fresh(m.id) ? '<em class="map-new">' + I18N.t('mapNew') + '</em>' : '') + '<b>' + Maps.name(m.id) + '</b></button>';
+    });
+    box.innerHTML = html;
+    if (!box.onclick) box.onclick = function (e) {
+      var b = e.target.closest && e.target.closest('.map-mini'), id = b && b.getAttribute('data-id');
+      if (!id) return;
+      Snd.play('pick');
+      if (Maps.pick(id)) self.refreshMenu(); else self.openMaps(id);
+    };
+  },
+  renderMaps: function (peek) {
+    var L = Maps.list(), sel = Maps.sel(), html = '', i, self = this;
+    View3D.setTheme(peek ? Maps.byId(peek).theme : Maps.theme());
     for (i = 0; i < L.length; i++) {
       var m = L[i], open = Maps.open(m.id), r = Maps.rec(m.id), on = m.id === sel;
-      html += '<div role="button" tabindex="0" class="map-it go th-' + m.theme + (on ? ' on' : '') + (open ? '' : ' lock') + '" data-id="' + m.id + '">' +
-        '<i class="map-sw"></i><span class="map-tx"><b>' + I18N.t('map_' + m.id) + '</b>' +
-        '<em>' + I18N.t('mapD_' + m.id) + '</em>' +
-        (open ? '<s>' + I18N.t('best') + ' ' + U.num(r.best.score) + '</s>'
-          : '<s class="need">' + I18N.t('mapNeed', { n: I18N.t('map_' + m.need) }) + '</s>') +
-        '</span>' + (open ? Nakal.cardHtml(m.id, on) : '') +
-        '<strong>' + I18N.t(on ? 'mapOn' : (open ? 'mapGo' : 'mapLock')) + '</strong></div>';
+      html += '<div role="button" tabindex="0" class="map-it go th-' + m.theme + (on ? ' on' : '') + (open ? '' : ' lock') + (m.id === peek ? ' peek' : '') + '" data-id="' + m.id + '">' +
+        '<span class="map-top">' + this.mapPic(!open) + (Maps.fresh(m.id) ? '<em class="map-new">' + I18N.t('mapNew') + '</em>' : '') +
+        '<b class="map-nm">' + Maps.name(m.id) + '</b>' + '<strong>' + I18N.t(on ? 'mapOn' : (open ? 'mapGo' : 'mapLock')) + '</strong></span>' +
+        '<span class="map-tx">' + (open ? '' : '<s class="need">' + Maps.needText(m.id) + '</s>') + '<em>' + I18N.t('mapD_' + m.id) + '</em>' +
+        (open && r.best.score > 0 ? '<s>' + I18N.t('best') + ' ' + U.num(r.best.score) + '</s>' : '') + '</span>' +
+        (open ? Nakal.cardHtml(m.id, on) : '') + '</div>';
     }
-    for (i = 0; i < CFG.maps.soon; i++) {
-      html += '<div class="map-it soon"><i class="map-sw"></i><span class="map-tx"><b>? ? ?</b><em>' +
-        I18N.t('mapSecret') + '</em></span><strong>' + I18N.t('mapSoon') + '</strong></div>';
+    html += '<div class="map-soon">';
+    for (i = 0; i < CFG.maps.soon.length; i++) {
+      html += '<div class="map-it soon sn-' + CFG.maps.soon[i] + '"><span class="map-top">' + this.mapPic(true) + '<b class="map-nm">? ? ?</b><strong>' + I18N.t('mapSoon') + '</strong></span></div>';
     }
     var list = this.el('mapsList');
-    list.innerHTML = html;
-    var its = list.querySelectorAll('.map-it.go');
+    list.innerHTML = html + '</div>';
+    var its = list.querySelectorAll('.map-it.go'), pk = list.querySelector('.peek');
     for (i = 0; i < its.length; i++) this.mapBind(its[i]);
+    list.querySelector('.map-soon').onclick = function (e) {
+      if (e.target !== this) { Snd.play('deny'); self.toast(I18N.t('mapSecret')); }
+    };
+    if (pk && pk.scrollIntoView) pk.scrollIntoView({ block: 'nearest' });
   },
   mapBind: function (el) {
     var self = this, id = el.getAttribute('data-id'), nk = el.querySelector('.map-nk'), j;
     el.onclick = function () {
-      if (!Maps.open(id)) { Snd.play('deny'); self.toast(I18N.t('mapNeed', { n: Maps.name(Maps.byId(id).need) })); return; }
-      Maps.pick(id);
+      var peeked = View3D.theme !== Maps.theme(), key = document.activeElement === el, now;
       Snd.play('pick');
-      self.show('scrMenu');
-      self.refreshMenu();
+      if (id === Maps.sel() && !peeked) { self.show('scrMenu'); self.refreshMenu(); return; }
+      self.renderMaps(Maps.pick(id) ? '' : id);
+      if (key && (now = self.el('mapsList').querySelector('[data-id="' + id + '"]'))) now.focus();
     };
     el.onkeydown = function (e) {
       if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.onclick(); }
@@ -514,7 +541,6 @@ var UI = {
         if (this.classList.contains('lock')) { self.nkTap(this, id); return; }
         if (id !== Maps.sel()) Maps.pick(id);
         self.nkTap(this, id);
-        if (View3D.setTheme) View3D.setTheme(Maps.theme());
         self.tipHide();
         self.renderMaps();
       };
@@ -543,6 +569,7 @@ var UI = {
     this.quitReset();
     if (!this.el('scrLevel').classList.contains('hidden')) return;
     if (!this.el('scrOver').classList.contains('hidden')) return;
+    if (PF.adRunning && Game.paused) return;
     Input.reset();
     if (Game.paused) {
       this.tipHide();
@@ -585,7 +612,7 @@ var UI = {
         }
         var lvl = p.skills[s.id], ev = p.evo[s.id] && Evo.of(s.id);
         var mark = h ? (h[0].evo ? '<b class="ev">★</b>' : '<b class="cur">' + lvl + '</b><b class="up">▲' + (lvl + 1) + '</b>') : '<b>' + lvl + '</b>';
-        html += '<div class="sl' + (ev ? ' evo' : '') + (lvl >= s.max ? ' max' : '') + (h ? ' hl' + (h[0].evo ? ' hlev' : '') + hc : '') +
+        html += '<div class="sl r' + Skills.tier(s, ev) + (ev ? ' evo' : '') + (lvl >= s.max ? ' max' : '') + (h ? ' hl' + (h[0].evo ? ' hlev' : '') + hc : '') +
           '" data-tip="s:' + s.id + '">' +
           (ev ? '<u class="ev-star">★</u>' : '') +
           Glyph.html(s.ic, s.col || '#ffd27d') + mark + '</div>';
@@ -600,6 +627,7 @@ var UI = {
     if (!cards) return hl;
     for (var c = 0; c < cards.length; c++) {
       var s = cards[c], evo = false;
+      if (Perk.isFish(s)) continue;
       if (this.mode === 'evo') {
         if (s.boss || !s.skill) continue;
         s = Skills.byId(s.skill); evo = true;
@@ -630,22 +658,21 @@ var UI = {
     var p = Game.player, html = '', tk = Skills.taken(p), own = tk.spell.concat(tk.part);
     for (var oi = 0; oi < own.length; oi++) {
       var s = own[oi], id = s.id, lvl = p.skills[id];
-      var now = s.at ? s.at(lvl - 1) : I18N.desc(s);
       var ev = p.evo[id] && Evo.of(id);
-      html += '<div class="ps' + (ev ? ' evo' : '') + '" data-tip="s:' + id + '">' +
+      html += '<div class="ps r' + Skills.tier(s, ev) + (ev ? ' evo' : '') + '" data-tip="s:' + id + '">' +
         Glyph.html(s.ic, s.col || '#ffd27d') +
         '<b>' + (ev ? '★ ' + I18N.name(ev) : I18N.name(s)) + '</b><span>' + lvl + '/' + s.max + '</span>' +
-        '<em>' + now + '</em></div>';
+        Nums.html(Nums.of(p, s, lvl), null, 'mini') + '</div>';
     }
     var gev = p.evo[p.gun.id] && Evo.of(p.gun.id);
     if (gev) html += '<div class="ps evo" data-tip="g:">' + Glyph.html(gev.ic) + '<b>★ ' + I18N.name(gev) + '</b><span></span>' +
-      '<em>' + I18N.name(p.gun) + '</em></div>';
+      (gev.nums ? Nums.html(gev.nums(1, p), null, 'mini') : '<em>' + I18N.name(p.gun) + '</em>') + '</div>';
     for (var ti = 0; ti < Trophy.list.length; ti++) {
       var tr = Trophy.list[ti];
       if (!p.tr[tr.boss]) continue;
       html += '<div class="ps troph" data-tip="t:' + tr.boss + '">' + Glyph.html(tr.ic, Bosses.byId(tr.boss).trim) +
-        '<b>' + I18N.name(tr) + '</b><span>' + Trophy.bossName(tr) + '</span><em>' + I18N.desc(tr) +
-        (Trophy.stats(tr) ? '<u class="tst">' + Trophy.stats(tr) + '</u>' : '') + '</em></div>';
+        '<b>' + I18N.name(tr) + '</b><span>' + Trophy.bossName(tr) + '</span><em>' + I18N.desc(tr) + '</em>' +
+        Nums.html(Trophy.nums(tr), null, 'mini') + '</div>';
     }
     this.el('pauseSkills').innerHTML = Perk.pause(p) + html;
   },
@@ -740,6 +767,7 @@ var UI = {
       var ul = Save.data.up[up.id] || 0;
       return '<h3 class="tip-ic">' + Icons.svg(up.id, 16) + ' ' + I18N.name(up) + '</h3><p>' + I18N.desc(up) + '</p>' +
         '<div class="stack">' + I18N.t('stack', { n: ul, m: Save.upMax }) + '</div>' +
+        Nums.html(Content.upNums(up.id, Math.min(ul + 1, Save.upMax)), ul && ul < Save.upMax ? Content.upNums(up.id, ul) : null) +
         (ul < Save.upMax ? '<div class="next">' + I18N.t('buy') + ': ' + U.num(Save.upCost(up.id)) + '</div>' : '');
     }
     if (k[0] === 'st') {
@@ -763,23 +791,22 @@ var UI = {
       html = '<h3>' + Glyph.html(s.ic, s.col || '#ffd27d') + ' ' + I18N.name(s) + '</h3>' +
         '<p' + (ev && ev.swap ? ' class="was"' : '') + '>' + I18N.desc(s) + '</p>' +
         '<div class="stack">' + I18N.t('stack', { n: lvl, m: s.max }) + ', ' + I18N.t(Skills.kindOf(s) === 'spell' ? 'kindSpell' : 'kindPart') + '</div>' +
-        (s.at && lvl ? '<div class="next">' + s.at(lvl - 1) + '</div>' : '');
-      if (ev) html += '<div class="tip-evo"><h3>★ ' + I18N.name(ev) + '</h3><p>' + I18N.desc(ev) + '</p></div>';
+        (ev && ev.swap ? '' : Nums.html(s.nums(lvl || 1, p)));
+      if (ev) html += '<div class="tip-evo"><h3>★ ' + I18N.name(ev) + '</h3><p>' + I18N.desc(ev) + '</p>' + Nums.html(ev.nums(lvl, p)) + '</div>';
       return html;
     }
     if (k[0] === 'g') {
       var gev = p.evo[p.gun.id] && Evo.of(p.gun.id);
       if (!gev) return '';
       return '<h3>' + I18N.name(p.gun) + '</h3><p>' + I18N.desc(p.gun) + '</p>' +
-        '<div class="tip-evo"><h3>★ ' + I18N.name(gev) + '</h3><p>' + I18N.desc(gev) + '</p></div>';
+        '<div class="tip-evo"><h3>★ ' + I18N.name(gev) + '</h3><p>' + I18N.desc(gev) + '</p>' + Nums.html(gev.nums(1, p)) + '</div>';
     }
     if (k[0] === 'f') return Perk.tip(p, k[1]);
     if (k[0] === 't') {
       var tr = Trophy.byBoss(k[1]);
       if (!tr) return '';
       return '<h3 class="tip-tr">' + I18N.name(tr) + '</h3><p>' + I18N.desc(tr) + '</p>' +
-        (Trophy.stats(tr) ? '<p class="tst">' + Trophy.stats(tr) + '</p>' : '') +
-        '<div class="stack tip-tr">' + I18N.t('trophyOf', { n: Trophy.bossName(tr) }) + '</div>';
+        '<div class="stack tip-tr">' + I18N.t('trophyOf', { n: Trophy.bossName(tr) }) + '</div>' + Nums.html(Trophy.nums(tr));
     }
     return '';
   },
@@ -790,7 +817,8 @@ var UI = {
     if (this.tipFor === el && !tip.classList.contains('hidden')) return;
     this.tipFor = el;
     tip.innerHTML = html;
-    tip.className = 'tip' + (el.classList.contains('evo') ? ' evo' : '') + (el.classList.contains('troph') ? ' troph' : '');
+    var rt = /\br[0-4]\b/.exec(el.className);
+    tip.className = 'tip' + (rt ? ' ' + rt[0] : '') + (el.classList.contains('evo') ? ' evo' : '') + (el.classList.contains('troph') ? ' troph' : '');
     var r = el.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, m = 8;
     tip.style.left = '0px'; tip.style.top = '0px';
     var tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -839,6 +867,7 @@ var UI = {
       xb.classList.toggle('fish', !!pb);
       xb.classList.toggle('white', xc === 'white');
       xb.classList.toggle('gold', xc === 'gold');
+      xb.classList.toggle('green', xc === 'green');
       this.el('xpMax').classList.toggle('hidden', !xc);
       this.el('xpMax').classList.toggle('fish', !!pb);
     }
@@ -974,7 +1003,7 @@ var UI = {
       for (var id in p.skills) {
         var s = Skills.byId(id), ev = p.evo[id] && Evo.of(id);
         if (!s) continue;
-        html += '<div' + (ev ? ' class="evo"' : '') + ' data-tip="s:' + id + '">' + Glyph.html(s.ic, s.col || '#ffd27d') + ' <b>' + (ev ? '★' : '') + p.skills[id] + '</b></div>';
+        html += '<div class="r' + Skills.tier(s, ev) + (ev ? ' evo' : '') + '" data-tip="s:' + id + '">' + Glyph.html(s.ic, s.col || '#ffd27d') + ' <b>' + (ev ? '★' : '') + p.skills[id] + '</b></div>';
       }
       for (var ti = 0; ti < Trophy.list.length; ti++) {
         var tr = Trophy.list[ti];
@@ -1017,7 +1046,7 @@ var UI = {
   showLevelUp: function () {
     var p = Game.player;
     if (Perk.on(p)) { this.showMini(p); return; }
-    this.showCards(Skills.roll(p, 3));
+    this.showCards(Perk.fill(p, Skills.roll(p, 3)));
   },
   lvlKind: function (cls) {
     var L = this.el('scrLevel');
@@ -1043,8 +1072,9 @@ var UI = {
 
   showMini: function (p) {
     var nx = Perk.next(p);
-    if (nx.k === 'card') { this.showCards(nx.c); return; }
+    if (nx.k === 'card') { this.showCards(Perk.fill(p, nx.c)); return; }
     if (!nx.c.length) { this.noCards(p); return; }
+    if (nx.k === 'slot' && nx.c.length < 2) nx.c = Perk.fill(p, nx.c);
     Game.pause(true);
     Input.reset();
     this.mode = 'perk';
@@ -1097,10 +1127,10 @@ var UI = {
     for (var i = 0; i < cards.length; i++) {
       (function (s, n) {
         var div = document.createElement('div');
-        if (self.mode === 'perk') {
+        if (self.mode === 'perk' || Perk.isFish(s)) {
           div.className = 'card ' + Perk.cls(s);
           div.innerHTML = Perk.card(p, s, n);
-          div.onclick = function () { self.pickPerk(s); };
+          div.onclick = function () { self.mode === 'perk' ? self.pickPerk(s) : self.pickCard(s); };
           row.appendChild(div);
           return;
         }
@@ -1111,7 +1141,7 @@ var UI = {
             '<h3>' + I18N.name(s) + '</h3>' +
             '<p>' + I18N.desc(s) + '</p>' +
             '<div class="stack">' + I18N.t('trophyOf', { n: Trophy.bossName(s) }) + '</div>' +
-            (Trophy.stats(s) ? '<div class="next tst">' + Trophy.stats(s) + '</div>' : '');
+            Nums.html(Trophy.nums(s));
           div.onclick = function () { self.pickEvo(s); };
           row.appendChild(div);
           return;
@@ -1123,19 +1153,19 @@ var UI = {
             '<div class="ic" style="color:' + (base ? base.col : '#f2c46a') + '">' + Glyph.html(s.ic) + '</div>' +
             '<h3>' + I18N.name(s) + '</h3>' +
             '<p>' + I18N.desc(s) + '</p>' +
-            '<div class="stack">' + Evo.base(p, s) + '</div>';
+            '<div class="stack">' + Evo.base(p, s) + '</div>' + Nums.html(s.nums(Evo.level(p, Evo.key(s)) || 1, p));
           div.onclick = function () { self.pickEvo(s); };
           row.appendChild(div);
           return;
         }
         var lvl = p.skills[s.id] || 0, ev = p.evo[s.id] && Evo.of(s.id);
-        div.className = 'card ' + (s.rar === 'leg' ? 'leg' : (s.rar === 'epic' ? 'epic' : (s.rar === 'rare' ? 'rare' : ''))) + (ev ? ' evolved' : '');
+        div.className = 'card r' + Skills.tier(s, ev) + (ev ? ' evolved' : '');
         div.innerHTML = '<div class="key">' + (n + 1) + '</div>' +
           '<div class="ic" style="color:' + (s.col || '#ffd27d') + '">' + Glyph.html(s.ic) + '</div>' +
           '<h3>' + I18N.name(s) + (ev ? ' <s>' + I18N.name(ev) + '</s>' : '') + '</h3>' +
           '<p>' + (ev ? (ev.swap ? '<s class="was">' + I18N.desc(s) + '</s>' : I18N.desc(s)) + '<em>' + I18N.desc(ev) + '</em>' : I18N.desc(s)) + '</p>' +
           '<div class="stack">' + (lvl ? I18N.t('stackUp', { a: lvl, n: lvl + 1, m: s.max }) : I18N.t('newSkill') + ', ' + I18N.t(Skills.kindOf(s) === 'spell' ? 'kindSpell' : 'kindPart')) + '</div>' +
-          (s.at && lvl ? '<div class="next">' + I18N.t('willBe', { v: s.at(lvl) }) + '</div>' : '');
+          Nums.html(Nums.of(p, s, lvl + 1), lvl ? Nums.of(p, s, lvl) : null);
         div.onclick = function () { self.pickCard(s); };
         row.appendChild(div);
       })(cards[i], i);
@@ -1190,18 +1220,34 @@ var UI = {
 
   cardGlow: function (card, big) {
     var i = this.cards ? this.cards.indexOf(card) : -1, c = i >= 0 && this.el('cardRow').children[i];
-    var p = Game.player, col = big ? '#ffcf4a' : (card.col || '#ffd27d');
+    var p = Game.player, col = big ? '#ffcf4a' : (card.col || (Perk.isFish(card) ? Perk.icCol(card) : '#ffd27d')), w = null;
     if (p) {
-      FX.ring(p.x, p.y, p.r, p.r + (big ? 190 : 110), col, big ? 0.8 : 0.5, big ? 7 : 5);
+      setTimeout(function () {
+        var rc = w && getComputedStyle(w).getPropertyValue('--rc').trim();
+        if (p === Game.player && p.alive) FX.halo(p, p.r + (big ? 190 : 110), rc || col, big ? 1.9 : 1.5, big ? 8 : 6);
+      }, big ? 330 : 230);
       if (big) FX.burst(p.x, p.y, 26, col, 280, 0.7, 4);
     }
     if (!c) return;
-    var r = c.getBoundingClientRect(), w = document.createElement('div'), k = c.cloneNode(true);
-    w.className = 'card-took' + (big ? ' big' : '');
-    w.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-    w.appendChild(k);
+    var r = c.getBoundingClientRect(), k = c.cloneNode(true);
+    w = document.createElement('div');
+    var lite = Save.data.set.low || Quality.level() < 2;
+    w.className = c.className.replace(/\bcard\b/, 'card-took') + (big ? ' big' : '') + (lite ? ' lite' : '');
+    var ns = lite ? 0 : (big ? 22 : card.id && Skills.byId(card.id) === card ? [9, 11, 13, 16, 22][Skills.tier(card)] : 9), j, a, q;
+    for (j = 0; j < ns; j++) {
+      a = (j + 0.5 * Math.sin(j * 7.3)) / ns * 6.283; q = 0.75 + 0.45 * Math.abs(Math.sin(j * 3.7));
+      var sp = document.createElement('i'), sx = Math.cos(a), sy = Math.sin(a);
+      sp.style.cssText = 'left:' + (50 + sx * 46) + '%;top:' + (50 + sy * 46) + '%;--x:' + Math.round(sx * 130 * q) + 'px;--y:' + Math.round(sy * 130 * q) + 'px;--k:' + (0.6 + 0.8 * Math.abs(Math.sin(j * 5.1))).toFixed(2);
+      w.appendChild(sp);
+    }
+    var W = window.innerWidth, H = window.innerHeight, px = W / 2, s = this._tk || (this._tk = {});
+    if (p && View3D.on) { View3D.toScreen(p.x, p.y, p.r, s); if (s.x > 0 && s.x < W) px = s.x; }
+    w.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;--dx:' +
+      Math.round(px - r.left - r.width / 2) + 'px;--dy:' + Math.round(Math.min(-H * 0.3, H * 0.06 - r.top - r.height / 2)) + 'px';
+    w.insertBefore(k, w.firstChild);
+    ['s', 'u', 'b'].forEach(function (t) { w.insertBefore(document.createElement(t), w.firstChild); });
     document.body.appendChild(w);
-    setTimeout(function () { w.remove(); }, 900);
+    setTimeout(function () { w.remove(); }, big ? 1450 : 1050);
   },
 
   pickEvo: function (ev) {
@@ -1219,6 +1265,7 @@ var UI = {
 
   pickByKey: function (n) {
     if (this.el('scrLevel').classList.contains('hidden')) return;
+    if (PF.adRunning) return;
     if (this.cards && this.cards[n]) {
       if (this.mode === 'evo') this.pickEvo(this.cards[n]);
       else if (this.mode === 'perk') this.pickPerk(this.cards[n]);
@@ -1248,7 +1295,7 @@ var UI = {
   pickCard: function (skill) {
     Input.reset();
     this.cardGlow(skill, false);
-    Player.take(Game.player, skill);
+    if (Perk.isFish(skill)) Perk.take(Game.player, skill); else Player.take(Game.player, skill);
     Snd.play('buy');
     this.closeCards();
   },
@@ -1306,7 +1353,7 @@ var UI = {
     if (this.mode === 'perk' && !this.perkFish()) return;
     PF.showRewarded(function () {
       Game.rerollsLeft--;
-      var rc = self.mode === 'perk' ? Perk.roll(Game.player, self.cards.length, self.perk.k === 'white') : Skills.roll(Game.player, 3);
+      var rc = self.mode === 'perk' ? Perk.roll(Game.player, self.cards.length, self.perk.k === 'white') : Perk.fill(Game.player, Skills.roll(Game.player, 3));
       if (self.mode === 'perk') self.perk.c = rc;
       if (rc.length) self.renderCards(rc);
       self.el('btnReroll').disabled = Game.rerollsLeft <= 0;
@@ -1362,10 +1409,10 @@ var UI = {
     title.textContent = I18N.t(title.getAttribute('data-i18n'));
     this.el('ovWinSub').classList.toggle('hidden', !win);
     var mapN = Maps.name(res.map);
-    this.el('ovWinSub').innerHTML = I18N.t(res.map === 'sea' && Bosses.finals.sea === 'kraken' ? 'winSubSea' : 'winSub') + '. ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
+    this.el('ovWinSub').innerHTML = I18N.t(res.map === 'sea' && Bosses.finals.sea === 'kraken' ? 'winSubSea' : (res.map === 'forest' && Bosses.finals.forest === 'hybrid' ? 'winSubForest' : 'winSub')) + '. ' + I18N.t('winsN', { n: Maps.rec(res.map).wins || 0 }) +
       '<span class="nk-win map-done">' + Nakal.icon(res.nakal) + ' ' + I18N.t('mapDoneNk', { m: mapN, n: Nakal.nm(res.nakal) }) + '</span>' +
-      (Game.mapUp ? '<span class="nk-win map-win">' + I18N.t('mapOpened', { m: Maps.name(Game.mapUp) }) + '</span>' : '') +
-      (Game.nakalUp ? '<span class="nk-win nk-up">' + Nakal.icon(Game.nakalUp) + ' ' + I18N.t('nkOpened', { m: Nakal.nm(Game.nakalUp) }) + '</span>' : '');
+      (Game.nakalUp ? '<span class="nk-win nk-up">' + Nakal.icon(Game.nakalUp) + ' ' + I18N.t('nkOpened', { m: Nakal.nm(Game.nakalUp) }) + '</span>' : '') +
+      (Game.mapUp ? '<span class="nk-win map-win">' + I18N.t('mapOpened', { m: Maps.name(Game.mapUp) }) + '</span>' : '');
     ['btnRevive', 'btnDouble', 'btnAgain', 'btnToMenu'].forEach(function (id) { this.el(id).classList.toggle('hidden', win); }, this);
     this.el('winGoWrap').classList.toggle('hidden', !win);
     this.el('btnWinTake').classList.toggle('hidden', !win);
@@ -1380,12 +1427,27 @@ var UI = {
       '<div><span>' + I18N.t('breakKills') + '</span><b>' + U.num(sp.kills) + '</b></div>' +
       '<div><span>' + I18N.t('breakLevels') + '</span><b>' + U.num(sp.levels) + '</b></div>' +
       (Game.player && Game.player.fishN ? '<div class="fsh"><span>' + I18N.t('ovFish') + '</span><b>' + Game.player.fishN + '</b></div>' : '') +
+      (sp.klad ? '<div class="kl"><span>' + I18N.name(Perk.byId('k_klad')) + '</span><b>+' + U.num(sp.klad) + '</b></div>' : '') +
       (sp.bosses ? '<div><span>' + I18N.t('breakBosses') + '</span><b>' + U.num(sp.bosses) + '</b></div>' : '') +
       (sp.win ? '<div class="bw"><span>' + I18N.t('breakWin') + ', ' + I18N.t('winLootX') + '</span><b>' + U.num(sp.win) + '</b></div>' : '') +
       '<div><span>' + I18N.t('breakTime') + '</span><b>' + U.num(sp.time) + '</b></div>' +
       (res.nakal > 0 ? '<div class="nk-x"><span>' + Nakal.icon(res.nakal) + ' ' + Nakal.nm(res.nakal) + '</span><b>x' + Nakal.scoreK(res.nakal) + '</b></div>' : '');
     this.el('ovNewBest').classList.toggle('hidden', res.score <= Maps.rec(res.map).best.score);
+    this.ovNextMap(res, win);
     LB.over(res);
+  },
+  ovNextMap: function (res, win) {
+    var el = this.el('ovNext'), self = this, id = Game.mapUp || Maps.next(res.map);
+    el.classList.toggle('hidden', !id);
+    this.el('scrOver').classList.toggle('nx', !!id);
+    if (!id) return;
+    var m = Maps.byId(id), open = Maps.open(id), up = Game.mapUp === id, go = open && !win;
+    el.className = 'ov-next th-' + m.theme + (open ? '' : ' lock') + (up ? ' up' : '') + (go ? ' go' : '');
+    el.disabled = !go;
+    el.innerHTML = '<span class="map-top">' + this.mapPic(!open) + '</span><span class="on-tx">' + (up ? '' : '<u>' + I18N.t('nextMap') + '</u>') +
+      '<b>' + (up ? I18N.t('mapOpened', { m: Maps.name(id) }) : Maps.name(id)) + '</b><em>' + (open ? I18N.t('mapLoot', { k: m.score }) : Maps.leftText(id, res.map)) + '</em></span>' +
+      (go ? '<strong>' + I18N.t('play') + '</strong>' : '');
+    el.onclick = go ? function () { self.again(id); } : null;
   },
 
   revive: function () {
@@ -1433,8 +1495,9 @@ var UI = {
     });
   },
 
-  again: function () {
+  again: function (map) {
     Game.commit();
+    if (map) Maps.pick(map);
     var self = this;
     if (PF.canFullscreen()) {
       PF.showFullscreen(function () { self.startRun(); });
@@ -1484,7 +1547,7 @@ var UI = {
       html += '<button type="button" class="sm-chip th-' + m.theme + (m.id === sel ? ' on' : '') + (m.id === peek ? ' peek' : '') +
         (Maps.open(m.id) ? '' : ' lock') + '" data-id="' + m.id + '">' + this.mapIc(m.theme) + Maps.name(m.id) + '</button>';
     }
-    if (peek) html += '<s>' + I18N.t('mapNeed', { n: Maps.name(Maps.byId(peek).need) }) + '</s>';
+    if (peek) html += '<s>' + Maps.needText(peek) + '</s>';
     box.innerHTML = html;
     var bs = box.querySelectorAll('.sm-chip');
     for (i = 0; i < bs.length; i++) {
@@ -1521,6 +1584,7 @@ var UI = {
       this.renderCos(list);
       return;
     }
+    if (this.tab === 'weapons') { this.renderGunSlots(list); if (this.gunSlot === 'g2') { this.renderGuns2(list); return; } }
     var kind = this.tab === 'chars' ? 'chars' : 'guns';
     var items = kind === 'chars' ? Content.chars : Content.guns;
     var cur = kind === 'chars' ? d.char : d.gun;
@@ -1545,7 +1609,7 @@ var UI = {
 
         var extra = '';
         if (kind === 'guns') {
-          extra = '<div class="stats">' + I18N.t('dps', self.gunOn(it, curCh, true)) + (it.tag ? ', ' + I18N.t(it.tag) : '') + '</div>';
+          extra = self.gunNums(it, self.gunOn(it, curCh, true));
         }
         div.innerHTML =
           (active ? '<div class="tag">' + I18N.t('equipped') + '</div>' : '') +
@@ -1603,6 +1667,85 @@ var UI = {
     }
   },
 
+  gunSlot: 'main',
+  renderGunSlots: function (list) {
+    var self = this, box = document.createElement('div'), two = this.gunSlot === 'g2', i;
+    box.className = 'shop-maps cos-kinds g2-slots';
+    box.innerHTML = '<button type="button" class="sm-chip ck' + (two ? '' : ' on') + '" data-s="main">' + Icons.svg('gun', 16) + '<span>' + I18N.t('gunMain') + '</span></button>' +
+      '<button type="button" class="sm-chip ck' + (two ? ' on' : '') + (Maps.open('forest') ? '' : ' lock') + '" data-s="g2">' + Icons.svg('gun2', 16) + '<span>' + I18N.t('gunSecond') + '</span></button>';
+    list.appendChild(box);
+    var bs = box.querySelectorAll('.sm-chip');
+    for (i = 0; i < bs.length; i++) bs[i].onclick = function () { self.gunSlot = this.getAttribute('data-s'); Snd.play('pick'); self.renderShop(); };
+  },
+  g2Thumb: function (c, id, dark) {
+    c.width = c.height = 192;
+    c.style.width = c.style.height = '112px';
+    if (View3D.thumb(c, 'g2', id, null, 0.45, dark)) return;
+    var g = c.getContext('2d');
+    g.fillStyle = dark ? '#241b14' : '#5d5752'; g.beginPath(); g.arc(96, 110, 34, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dark ? '#241b14' : '#3a4650'; g.fillRect(84, 34, 10, 70); g.fillRect(100, 34, 10, 70);
+    g.fillStyle = dark ? '#241b14' : '#4f8fb8'; g.fillRect(74, 90, 46, 34);
+  },
+  renderGuns2: function (list) {
+    var d = Save.data, self = this, i;
+    var note = document.createElement('p');
+    note.className = 'shop-note';
+    note.textContent = I18N.t('g2Note', { m: Maps.name('forest') });
+    list.appendChild(note);
+    if (!Maps.open('forest')) {
+      var lk = document.createElement('div');
+      lk.className = 'item locked g2-lock';
+      lk.innerHTML = '<h4>' + I18N.t('g2Title') + '</h4><p>' + I18N.name(Content.guns2[0]) + ', ' + I18N.name(Content.guns2[1]) + ', ' +
+        I18N.name(Content.guns2[2]) + '...</p><div class="price">' + Maps.needText('forest') + '</div>';
+      var c0 = document.createElement('canvas');
+      this.g2Thumb(c0, 'proto', true);
+      lk.insertBefore(c0, lk.firstChild);
+      lk.onclick = function () { Snd.play('deny'); self.toast(Maps.needText('forest')); };
+      list.appendChild(lk);
+      return;
+    }
+    for (i = 0; i < Content.guns2.length; i++) {
+      (function (it) {
+        var owned = Save.has('guns2', it.id), active = d.gun2 === it.id;
+        var pr = it.ach ? Cos.achProg(it.ach) : null, can = pr && pr.n >= pr.of;
+        var div = document.createElement('div');
+        div.className = 'item' + (owned ? ' owned' : ' locked') + (active ? ' active' : '');
+        div.innerHTML =
+          (active ? '<div class="tag">' + I18N.t('equipped') + '</div>' : '') +
+          '<h4>' + I18N.name(it) + '</h4><p>' + I18N.desc(it) + '</p>' +
+          self.gunNums(it, { d: +it.dmg.toFixed(2), r: (1 / it.cd).toFixed(1), g: it.range }) +
+          (owned ? '<div class="price">' + (active ? '' : I18N.t('equip')) + '</div>'
+            : pr ? '<div class="cos-ach' + (can ? ' done' : '') + '"><em>' + Cos.achText(it.ach) + '</em>' +
+              (can ? '' : '<b>' + Cos.achNum(it.ach, pr) + '</b><span class="cos-bar"><span style="width:' +
+                Math.round(pr.n / pr.of * 100) + '%"></span></span>') + '</div>' +
+              (can ? '<div class="buy"><span class="buy-btn">' + I18N.t('cosClaim') + '</span></div>' : '')
+            : self.buyHtml(it.cost));
+        var c = document.createElement('canvas');
+        self.g2Thumb(c, it.id, false);
+        div.insertBefore(c, div.firstChild);
+        self.buyBind(div, function () {
+          if (pr ? can : Save.pay(it.cost)) {
+            Save.unlock('guns2', it.id);
+            Save.equip('guns2', it.id);
+            Snd.play('buy');
+            self.renderShop();
+          } else {
+            Snd.play('deny');
+            self.toast(I18N.t('noCoins'));
+          }
+        });
+        div.onclick = function () {
+          if (!owned && pr && !can) { Snd.play('deny'); self.toast(Cos.achText(it.ach) + ': ' + Cos.achNum(it.ach, pr)); return; }
+          if (!owned) { self.nudge(div); return; }
+          Save.equip('guns2', it.id);
+          Snd.play('buy');
+          self.renderShop();
+        };
+        list.appendChild(div);
+      })(Content.guns2[i]);
+    }
+  },
+
   gunOn: function (g, ch, mark) {
     var cr = ch.range || 1, dm = g.dmg * g.count * ch.dmg;
     var n = { d: dm < 10 ? +dm.toFixed(1) : Math.round(dm), r: (ch.rate / g.cd).toFixed(1), g: Math.round(g.range * cr) };
@@ -1611,6 +1754,13 @@ var UI = {
       n.d = hl(n.d, ch.dmg); n.r = hl(n.r, ch.rate); n.g = hl(n.g, cr);
     }
     return n;
+  },
+  gunNums: function (g, q) {
+    var a = [['dmg', q.d], ['rateS', q.r], ['rng', q.g]];
+    if (g.count > 1) a.push(['n', g.count, 'pellets']);
+    if (g.pierce) a.push(['n', g.pierce, 'pierce']);
+    if (g.splash) a.push(['r', g.splash, 'boomR']);
+    return Nums.html(a);
   },
   comboHtml: function (ch, g, here) {
     var w = I18N.t('cbW').split('|'), L = [], cn = I18N.name(ch);
@@ -1888,6 +2038,7 @@ var UI = {
         div.className = 'item' + (lvl > 0 ? ' owned' : '') + (lock ? ' locked' : '');
         div.innerHTML = '<div class="u-ic">' + Icons.svg(u.id, 30) + '</div>' +
           '<h4>' + I18N.name(u) + '</h4><p>' + I18N.desc(u) + '</p>' +
+          Nums.html(Content.upNums(u.id, Math.min(lvl + 1, Save.upMax)), lvl && !max ? Content.upNums(u.id, lvl) : null) +
           '<div class="lvl-dots">' + dots + '</div>' +
           (lock ? '<div class="price">' + I18N.t('upNeedMap', { m: Maps.name(u.need) }) + '</div>'
             : (max ? '<div class="price">' + I18N.t('lvlMax') + '</div>' : self.buyHtml(cost)));
@@ -1966,13 +2117,25 @@ var UI = {
   },
 
   renderTrophies: function (list) {
-    var self = this, all = Bosses.list.concat(Bosses.finals.scrap ? [Bosses.byId(Bosses.finals.scrap)] : []).concat(Bosses.sea)
-      .concat(Bosses.finals.sea && Bosses.finals.sea !== Bosses.finals.scrap ? [Bosses.byId(Bosses.finals.sea)] : []);
+    var self = this, all = [];
+    [['scrap', Bosses.list], ['sea', Bosses.sea], ['forest', Bosses.forest]].forEach(function (m) {
+      var F = Bosses.finals[m[0]], L = m[1].filter(function (b) { return b.id !== F; }).concat(F ? [Bosses.byId(F)] : []);
+      if (!m[1].length) return;
+      all.push({ head: Maps.name(m[0]), n: L.filter(function (b) { return Bosses.wins(b.id); }).length, of: L.length });
+      all = all.concat(L);
+    });
     for (var i = 0; i < all.length; i++) {
+      if (all[i].head) {
+        var hd = document.createElement('div');
+        hd.className = 'troph-h';
+        hd.innerHTML = '<b>' + all[i].head + '</b><span>' + all[i].n + ' / ' + all[i].of + '</span>';
+        list.appendChild(hd);
+        continue;
+      }
       (function (b) {
-        var wins = Bosses.wins(b.id);
+        var wins = Bosses.wins(b.id), fin = Bosses.isFin(b);
         var div = document.createElement('div');
-        div.className = 'item trophy' + (wins ? ' done' : '');
+        div.className = 'item trophy' + (wins ? ' done' : '') + (fin ? ' fin' : '');
 
         var c = document.createElement('canvas');
         c.width = c.height = 96;
@@ -1982,7 +2145,7 @@ var UI = {
           View3D.thumb(c, 'boss', b.id, null, -0.7, !wins);
           self.spinBind(c, 'boss', b.id, !wins, -0.7);
         } else self.trophyFlat(c, b, wins);
-        div.innerHTML = '<h4>' + (wins ? I18N.name(b) : '???') + '</h4>' +
+        div.innerHTML = '<h4>' + (wins ? I18N.name(b) : '???') + '</h4>' + (fin ? '<i class="tf">' + I18N.t('trophyFin') + '</i>' : '') +
           '<p>' + (wins ? I18N.desc(b) : I18N.t('trophyNone')) + '</p>' +
           '<div class="cnt">' + (wins ? I18N.t('trophyWins', { n: wins }) : '') + '</div>';
         div.insertBefore(c, div.firstChild);
@@ -2072,7 +2235,7 @@ var UI = {
       for (var i = 0; i < res.entries.length; i++) {
         var e = res.entries[i];
         var me = res.userRank && e.rank === res.userRank;
-        var nm = (e.player && e.player.publicName) ? e.player.publicName : I18N.t('raider', { n: e.rank });
+        var nm = (e.player && e.player.publicName) ? String(e.player.publicName).replace(/&/g, '&amp;').replace(/</g, '&lt;') : I18N.t('raider', { n: e.rank });
         var av = '';
         try { av = e.player.getAvatarSrc ? e.player.getAvatarSrc('small') : ''; } catch (err) {}
         html += '<div class="board-row' + (me ? ' me' : '') + '">' +
@@ -2082,7 +2245,7 @@ var UI = {
           '<span class="sc">' + U.num(e.score) + '</span></div>';
       }
       list.innerHTML = html;
-      self.el('btnAuth').classList.add('hidden');
+      self.el('btnAuth').classList.toggle('hidden', !PF.needAuthForBoard());
     });
   },
 

@@ -78,6 +78,7 @@ var Score = {
 
   F.want = function (S) {
     if (S.scWant) return S.scWant();
+    if (F.guest && F.guest.busy()) return null;
     try {
       if (!S.musicOn || !Game.running || Game.over || Game.fit) return null;
       if (S.pc && S.pc.rep) return null;
@@ -96,7 +97,7 @@ var Score = {
     try { return !S.scWant && !!window.Finale && Finale.stage === 'queen'; } catch (e) { return false; }
   };
 
-  F.newRun = function (S) { if (S.sc) S.sc.fresh = true; };
+  F.newRun = function (S) { if (S.sc) S.sc.fresh = true; if (F.guest) F.guest.fresh = true; };
 
   F.load = function (S, id, cb) {
     var c = S.ctx, set = F.sets[id], OA = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -424,6 +425,7 @@ var Score = {
 
   F.now = function (S) {
     if (S.scB) return F.boss.now(S);
+    if (F.guest && F.guest.busy()) return F.guest.now(S);
     var m = S.sc, tr = m && S.scK ? m.on : null;
     if (!tr) return null;
     var D = F.durs(tr.T), d = D[D.length - 1], t = tr.off + (S.musPaused ? S.musHoldT || 0 : S.ctx.currentTime) - tr.t0;
@@ -431,6 +433,7 @@ var Score = {
   };
   F.skip = function (S, d) {
     if (S.scB) return false;
+    if (F.guest && F.guest.busy()) return F.guest.skip(S, d);
     var N = F.now(S), m = S.sc, now;
     if (!N) return false;
     F.turn(S, m.cur, d < 0 && N.t > 6 ? 0 : d);

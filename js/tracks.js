@@ -7,6 +7,7 @@ var Tracks = {
 
   discs: [
     { s: 1239734142, n: 0, m: 0, v: 1, f: null },
+    { s: 20261226, n: 0, m: 0, v: 0, f: null },
     { s: 3753746610, n: 0, m: 0, f: { tonic: 1, minor: false, tone: 'piano', mot: [14, 17, 5], prog: [0, 1, 2, 1] } },
     { s: 1511296218, n: 0, m: 0, f: { tonic: 1, minor: false, tone: 'piano', mot: [14, 17, 5], prog: [0, 1, 2, 1] } },
     { s: 743432245, n: 0, m: 1, f: { tonic: 1, minor: false, tone: 'piano', mot: [14, 17, 5], prog: [0, 1, 2, 1] } },
@@ -14,6 +15,7 @@ var Tracks = {
   ],
   fixed: {
     1239734142: ['ДОМ ПОСРЕДИ ПУСТОШИ', 'HOME IN THE WASTELAND'],
+    20261226: ['РОСТ ОДУВАНЧИКА', 'A DANDELION GROWS'],
     3753746610: ['КОЛОКОЛ НА РАССВЕТЕ', 'BELL AT DAWN']
   },
   W: {
@@ -104,7 +106,12 @@ var Tracks = {
 
   ready: function () { return !!(window.Snd && Snd.mb && Snd.ctx && Snd.pc); },
   score: function () { return this.ready() && typeof Score !== 'undefined' ? Score.now(Snd) : null; },
-  cur: function () { return this.ready() ? this.rec(Snd.pc) : null; },
+  guest: function () { return typeof Score !== 'undefined' && Score.guest ? Score.guest : null; },
+  cur: function () {
+    var g = this.guest();
+    if (!this.ready()) return null;
+    return g && g.busy() ? g.rec() : this.rec(Snd.pc);
+  },
   time: function () {
     if (!this.ready()) return null;
     var p = Snd.pc, now = Snd.musPaused ? (Snd.musHoldT || 0) : Snd.ctx.currentTime;
@@ -132,6 +139,9 @@ var Tracks = {
   play: function (r, quiet) {
     if (!this.ready() || !r) return false;
     if (Snd.musPaused) Snd.musPause(false);
+    var g = this.guest();
+    if (g && r.s === g.seed) return g.play(Snd);
+    if (g && g.busy()) g.stop(Snd, 1.2);
     this.nav = !!quiet;
     try { Snd.musReplay({ seed: r.s, night: !!r.n, fav: !!r.v, from: r.f, sea: !!r.w }); } finally { this.nav = false; }
     return true;
@@ -240,7 +250,7 @@ var Tracks = {
   },
 
   sync: function (force) {
-    var sc = this.score(), r = sc ? null : this.cur(), tm = sc || this.time(), i;
+    var sc = this.score(), g = this.guest(), r = sc && !(g && g.busy()) ? null : this.cur(), tm = sc || this.time(), i;
     var name = sc ? sc.name : r ? this.name(r) : '- - -', key = sc ? sc.id + I18N.lang : r ? this.key(r) + I18N.lang : '';
     for (i = 0; i < this.bars.length; i++) {
       var B = this.bars[i];
@@ -248,7 +258,7 @@ var Tracks = {
       B.name.textContent = name;
       B.time.textContent = tm ? U.time(tm.t) + ' / ' + U.time(tm.d) : '';
       B.fav.classList.toggle('on', this.isFav(r));
-      B.fav.classList.toggle('hidden', !!sc);
+      B.fav.classList.toggle('hidden', !!sc && !r);
       var held = this.paused();
       if (B.held !== held) { B.held = held; B.pp.innerHTML = held ? this.ICON.go : this.ICON.pause; B.pp.classList.toggle('on', held); }
       if (B.list && !B.list.classList.contains('hidden') && (force || B.shown !== key + this.hist.length)) {

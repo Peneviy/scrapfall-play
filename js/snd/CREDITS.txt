@@ -103,3 +103,9 @@ Files taken (repository paths, branch master):
 Processing (tools/score-live.py): mono, 32000 Hz, cut to 0.36-3.6 s, tuned by
 resampling, level evened, drums and buzzing trombone saturated, brake drum,
 log drums, gong and cymbal pitched down; MP3 VBR (LAME -q:a 5): 137.3 s, 689 KB.
+
+dandelion.mp3 - "A Dandelion Grows", a finished piece for all maps (js/score-guest.js).
+Notes written for this game, nothing copied. Violins: VSCO 2 Community Edition
+(CC0 1.0, the same source as above), Strings/Violin Section/susVib/
+VlnEns_susVib_{C4,E4,G4,B4}_v1.wav. Everything else is computed, no recordings.
+Stereo, 24000 Hz, MP3 64 kbit/s: 147.2 s, 1.18 MB.

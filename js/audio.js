@@ -166,6 +166,7 @@ var Snd = {
     on = !!on;
     if (on === this.musPaused) return on;
     var c = this.ctx, now = c ? c.currentTime : 0;
+    if (typeof Score !== 'undefined' && Score.guest && c) Score.guest.pause(this, on);
     this.musPaused = on;
     if (on) this.musHoldT = now;
     else if (c) {
@@ -1490,7 +1491,11 @@ var Snd = {
     if (!this.mb) this.musBuild();
     if (typeof Score !== 'undefined' && Score.boss) Score.boss.run(this, now);
     if (now >= this.tickT) {
-      if (typeof Score !== 'undefined') Score.tick(this, now);
+      if (typeof Score !== 'undefined') {
+        var guest = Score.guest && Score.guest.tick(this, now);
+        Score.tick(this, now);
+        if (guest) this.scK = 1;
+      }
       this.ambTick(now);
       this.tickT = now + 0.25;
       if (!this.smpReq && this.musicOn && this.mus.smp > 0 && this.wantSea()) this.smpLoad();

@@ -1219,6 +1219,11 @@ var UI = {
     this.renderCards(cards);
   },
 
+  sameSize: function (from, to) {
+    var s = getComputedStyle(from), t = to.style;
+    ['display', 'fontSize', 'lineHeight', 'letterSpacing', 'padding', 'margin', 'rowGap', 'columnGap', 'gridTemplateColumns'].forEach(function (a) { t[a] = s[a]; });
+  },
+
   cardGlow: function (card, big) {
     var i = this.cards ? this.cards.indexOf(card) : -1, c = i >= 0 && this.el('cardRow').children[i];
     var p = Game.player, col = big ? '#ffcf4a' : (card.col || (Perk.isFish(card) ? Perk.icCol(card) : '#ffd27d')), w = null;
@@ -1231,6 +1236,9 @@ var UI = {
     }
     if (!c) return;
     var r = c.getBoundingClientRect(), k = c.cloneNode(true);
+    var ko = k.getElementsByTagName('*');
+    [].forEach.call(c.getElementsByTagName('*'), function (o, n) { UI.sameSize(o, ko[n]); });
+    this.sameSize(c, k);
     w = document.createElement('div');
     var lite = Save.data.set.low || Quality.level() < 2;
     w.className = c.className.replace(/\bcard\b/, 'card-took') + (big ? ' big' : '') + (lite ? ' lite' : '');

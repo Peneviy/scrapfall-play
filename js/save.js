@@ -31,6 +31,7 @@ var Save = {
             scoop: 0, shield: 0, charge: 0, helm: 0, hold: 0,
             g2dmg: 0, g2cd: 0, g2rng: 0, g2susp: 0, g2stash: 0 },
       up10: 1,
+      hon: 0,
       bosses: {},
       kit: {},
       prestige: 0, prestigeOld: 0, nakal: -1,
@@ -47,7 +48,8 @@ var Save = {
   load: function (cb) {
     var self = this;
     PF.load(function (raw) {
-      if (PF.profile) raw = self.profile(PF.profile, raw);
+      if (PF.profile || PF.demo) raw = self.profile(PF.profile || 'strong', raw);
+      if (PF.demo) raw.map = PF.demo;
       var d = self.merge(raw);
       self.data = d;
       if (PF.joined) self.flush(true);
@@ -116,6 +118,7 @@ var Save = {
         for (var uk in d.up) d.up[uk] = Math.min(this.upMax, 2 * Math.max(0, Math.floor(Number(d.up[uk]) || 0)));
         d.up10 = 1;
       }
+      d.hon = U.clamp(Math.floor(Number(d.hon) || 0), 0, 20);
       var top = CFG.nakal.max, pr = Math.max(0, Math.floor(Number(d.prestige) || 0));
       if (pr > top) { d.prestigeOld = Math.max(d.prestigeOld | 0, pr); pr = top; }
       d.prestige = pr;
@@ -168,6 +171,7 @@ var Save = {
     for (id in b.bosses) a.bosses[id] = max(a.bosses[id], b.bosses[id]);
     for (id in b.kit) if (!a.kit[id]) a.kit[id] = b.kit[id];
     a.runs = max(a.runs, b.runs); a.kills = max(a.kills, b.kills);
+    a.hon = max(a.hon, b.hon);
     a.nkWon = nk(a, b);
     a.wins = max(a.wins, b.wins); a.winBest = fast(a.winBest, b.winBest);
     a.best = best(a.best, b.best);

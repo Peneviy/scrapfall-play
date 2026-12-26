@@ -228,7 +228,7 @@
     return pt;
   };
 
-  var SEA = { flow: [700, 1050], flowV: 900, flowE: 260, off: 400, sweep: 2400, swim: 600, whirl: 950, hintV: 25, V0: 60, lane: [96, 1.1] };
+  var SEA = { flow: [700, 1050], flowV: 900, flowE: 260, off: 400, sweep: 2400, swim: 600, whirl: 950, hintV: 25, V0: 60, lane: [96, 1.1], gone: 1900 };
   for (k in SEA) K[k] = SEA[k];
   B.krPull = function (r) {
     var x = (r - K.flow[0]) / (K.flow[1] - K.flow[0]);
@@ -348,11 +348,12 @@
     if (i >= 0) W.arenas.splice(i, 1);
     W.falling.length = 0; W.sunk.length = 0;
     W.tide = { t0: Game.time, up: true, a: a };
+    W.gone.push({ x: a.x, y: a.y, R: SEA.gone });
     for (key in W.chunks) {
       c = W.chunks[key]; q = c.kr;
       if (!q) continue;
-      c.kr = null;
-      c.walls = back(q.walls); c.isles = dry(q.isles); c.camp = q.camp; c.post = q.post;
+      c.kr = null; pt = key.split(':');
+      if (!W.isGone(+pt[0], +pt[1])) { c.walls = back(q.walls); c.isles = dry(q.isles); c.camp = q.camp; c.post = q.post; }
       foamAt(q.crates);
       for (i = 0; i < c.crates.length; i++) q.crates.push(c.crates[i]);
       c.crates = q.crates;
@@ -361,6 +362,7 @@
       o = W.arenas[i]; q = o.kr;
       if (!q) continue;
       o.kr = null;
+      if (o.st === 2 && U.dist(o.x, o.y, a.x, a.y) < SEA.gone) continue;
       o.walls = back(q.walls); o.gate = back(q.gate); o.cover = back(q.cover); o.boxes = back(q.boxes); o.isles = dry(q.isles); o.props = q.props;
     }
     W.refresh(p.x, p.y, Game.viewRadius() + 400);

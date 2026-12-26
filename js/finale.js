@@ -307,7 +307,7 @@ var Finale = {
   },
   repDead: function () { this.marks.rep.push(-Math.round(Game.time)); },
 
-  spawnFinal: function () { return World.sea && Bosses.finals.sea === 'kraken' ? this.spawnKraken() : (World.forest && Bosses.finals.forest === 'hybrid' ? Forest.hySpawn() : this.spawnQueen()); },
+  spawnFinal: function () { Refight.snap(); return World.sea && Bosses.finals.sea === 'kraken' ? this.spawnKraken() : (World.forest && Bosses.finals.forest === 'hybrid' ? Forest.hySpawn() : this.spawnQueen()); },
   spawnKraken: function () {
     var bd = Bosses.kraken, p = Game.player, i;
     this.stage = 'queen';
@@ -408,8 +408,8 @@ var Finale = {
     Game.won = true;
     Game.score += CFG.score.winBonus;
     Game.scoreParts.win = CFG.score.winBonus;
-    Game.mapUp = Maps.win();
-    Game.nakalUp = Nakal.win();
+    Game.mapUp = Game.refight ? '' : Maps.win();
+    Game.nakalUp = Game.refight ? 0 : Nakal.win();
     Save.flush(true);
     FX.shake(18);
     Snd.play('win');

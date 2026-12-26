@@ -3669,7 +3669,7 @@ var Bosses = {
     if (t.km === 3) amount *= K.lieK;
     if (t.km === 5 && e) {
       t.free += amount;
-      if (t.free >= K.freeK * e.maxHp) { this.krLet(t); Snd.play('krFree'); FX.text(t.x, t.y - 40, I18N.t('krFree'), K.foam, 16); }
+      if (t.free >= K.freeK * e.maxHp) { this.krLet(t); Snd.play('krFree'); }
     }
     return amount;
   },
@@ -3698,7 +3698,6 @@ var Bosses = {
     FX.burst(e.x, e.y, 46, K.foam, 340, 0.9, 6);
     FX.shake(16);
     Snd.play('krRise');
-    FX.text(e.x, e.y - e.r - 34, I18N.t('krUp'), '#ffd27d', 22);
   },
   krInhale: function (e) {
     var K = this.K.kraken, m = e.m, T = m.ph === 2 ? K.inT3 : K.inT, B = this.krBeak(e, this.krTmp);

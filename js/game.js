@@ -102,6 +102,7 @@ var Game = {
     Maps.begin();
     View3D.setTheme(Maps.theme());
     Nakal.begin();
+    Refight.begin();
     this.mapUp = '';
     this.nakalUp = 0;
     var B = Save.data.bosses || {}, nB = 0;
@@ -152,6 +153,7 @@ var Game = {
     PF.banner(false);
     PF.gameplayStart();
     LB.runStart();
+    Refight.apply();
   },
 
   pause: function (v) {
@@ -212,6 +214,7 @@ var Game = {
     if (this.won) this.payout = Math.floor(this.payout * CFG.finale.winLoot);
     if (this.doubled) this.payout *= CFG.ads.lootX;
     if (this.player.klad) this.payout = Math.floor(this.payout * (1 + CFG.r2.klad.loot * this.player.klad));
+    if (this.refight) this.payout = 0;
     this.scoreParts.time = Math.floor(this.time * CFG.score.perSec); this.scoreParts.klad = Math.floor(Perk.kladPts(this.player));
     this.res = {
       score: this.finalScore(), time: this.time,
@@ -224,7 +227,7 @@ var Game = {
   unsettle: function () { this.settled = false; this.pendDrop(); },
 
   pendSave: function () {
-    if (this.fit || this.committed || !this.settled || !this.res) return;
+    if (this.fit || this.refight || this.committed || !this.settled || !this.res) return;
     var r = this.res, p = this.player;
     Save.data.runPend = {
       f: { score: r.score, time: r.time, level: r.level, kills: r.kills, map: r.map, car: p.char.id, kit: Content.kitOf(p) },
@@ -256,6 +259,7 @@ var Game = {
   commit: function () {
     if (this.fit || this.committed || !this.settled) return;
     this.committed = true;
+    if (this.refight) return;
     Save.data.runPend = null;
     this.res.coins = this.payout;
     this.res.best = Save.finishRun({
@@ -705,7 +709,7 @@ var Game = {
 
     ctx.restore();
 
-    if (World.sea && Finale.storm > 0.02) this.drawRain(ctx); if (World.forest) Forest.tagDraw(ctx);
+    if (World.sea && Finale.storm > 0.02) this.drawRain(ctx);
     this.drawVignette(ctx);
     if (!this.fit) { this.drawMinimap(ctx); this.drawBossMarker(ctx); }
     Input.draw(ctx);

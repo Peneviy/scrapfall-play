@@ -54,6 +54,12 @@
           'color:#ffd27d;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:3px;pointer-events:none';
         document.body.appendChild(pt);
       }
+      if (PF.demo) {
+        var dm = document.createElement('div');
+        dm.textContent = I18N.lang === 'ru' ? 'Режим показа: все карты открыты, прогресс не сохраняется' : 'Showcase: all maps are open, progress is not saved';
+        dm.style.cssText = 'position:fixed;left:6px;bottom:4px;z-index:9999;font:500 12px Oswald,sans-serif;letter-spacing:.4px;color:#ffd27d;background:rgba(0,0,0,.55);padding:1px 6px;border-radius:3px;pointer-events:none';
+        document.body.appendChild(dm);
+      }
       Shop.init();
 
       Snd.setSfx(Save.data.set.sfx);

@@ -57,7 +57,6 @@
     var L, j, h = hat(m, EX[i], EY[i]);
     m.ef[i] = 0; m.fl[i] = 1.6;
     at(m, EX[i], EY[i]);
-    FX.text(O.x, O.y - 118, I18N.t('cvO' + i), K.c[i], 22);
     FX.ring(O.x, O.y, 20, 150, K.c[i], 0.6, 5); FX.shake(7); Snd.play('boom');
     for (j = 0; j < 14; j++) { L = j / 14 * TAU; puff(m, j % 3 ? 0 : 1, O.x + Math.cos(L) * 20, h + 6, O.y + Math.sin(L) * 20, U.rand(12, 24), U.rand(0.6, 1.3), Math.cos(L) * 90, U.rand(10, 70), Math.sin(L) * 90); }
     if (i === 3) { m.shB = 1; Snd.play('decoyPop'); }
@@ -127,7 +126,6 @@
     if (!A3.length) { m.rest = 0.5; return; }
     k = m.n < 3 && A3.indexOf(m.n + 1) >= 0 ? m.n + 1 : A3.length > 1 ? U.pick(A3.filter(function (q) { return q !== m.last; })) : A3[0];
     m.act = m.last = k; m.actT = 0; m.k = 0; m.n++; m.turn = Math.random() * TAU;
-    F.moveTag(e, ['bomb', 'rk', 'hat'][k - 1], m.E[k - 1]);
     if (k === 1) { bombs(e, m, 0); m.duo = m.ph && m.ef[1] > 0 ? K.duo.n : 0; m.r2 = 0; }
     if (k < 3) m.hits = 0;
     if (k === 2) Snd.play('lockClick');
@@ -157,7 +155,6 @@
     calm(m); drop(m); m.st = st; m.t = 0; m.T = T; m.z0 = m.z; m.vx = m.vy = 0; m.r0 = m.tr; m.p0 = m.tp;
     at(m, -L / 2, 0); Bosses.mark({ k: 'line', x: O.x, y: O.y, a: m.a, len: L, w: K.HW * 2 + 12, t: T, c: c, o: e, edge: 1 });
     for (i = 0; i < 4; i++) { at(m, EX[i], EY[i]); Bosses.mark({ k: 'disc', x: O.x, y: O.y, r: 62, t: T, c: c, o: e }); }
-    FX.text(m.x, m.y - 40, I18N.t(st === 'fall' ? 'cvF' : 'cvL'), c, 26);
     Snd.play(st === 'fall' ? 'overload' : 'alarm');
   }
   function under(m, x, y, r) {
@@ -408,12 +405,12 @@
   }
 
   var TX = {
-    ru: { cvF: 'ПАДАЕТ', cvL: 'ДОЗАПРАВКА', cvO0: 'БОМБ НЕТ', cvO1: 'РАКЕТ НЕТ', cvO2: 'ДЕСАНТА НЕТ', cvO3: 'ЩИТ СНЯТ', cvT: 'Гаси двигатели второй пушкой: погас двигатель - нет его приёма' },
-    en: { cvF: 'GOING DOWN', cvL: 'REFUELING', cvO0: 'NO BOMBS', cvO1: 'NO ROCKETS', cvO2: 'NO DROPS', cvO3: 'SHIELD DOWN', cvT: 'Kill the engines with your second gun: each one out ends its attack' },
-    tr: { cvF: 'DÜŞÜYOR', cvL: 'YAKIT ALIYOR', cvO0: 'BOMBA YOK', cvO1: 'ROKET YOK', cvO2: 'İNDİRME YOK', cvO3: 'KALKAN YOK', cvT: 'Motorları ikinci topla söndür: sönen motorun saldırısı da biter' },
-    de: { cvF: 'SIE STÜRZT', cvL: 'TANKT AUF', cvO0: 'KEINE BOMBEN', cvO1: 'KEINE RAKETEN', cvO2: 'KEIN ABWURF', cvO3: 'SCHILD WEG', cvT: 'Triebwerke mit der zweiten Kanone ausschalten: Jedes weniger ist ein Angriff weniger' },
-    es: { cvF: 'SE CAE', cvL: 'REPOSTANDO', cvO0: 'SIN BOMBAS', cvO1: 'SIN COHETES', cvO2: 'SIN DESEMBARCO', cvO3: 'SIN ESCUDO', cvT: 'Apaga los motores con el segundo cañón: sin motor, sin su ataque' },
-    pt: { cvF: 'CAINDO', cvL: 'ABASTECENDO', cvO0: 'SEM BOMBAS', cvO1: 'SEM FOGUETES', cvO2: 'SEM DESEMBARQUE', cvO3: 'SEM ESCUDO', cvT: 'Apague os motores com o segundo canhão: sem motor, sem o ataque dele' }
+    ru: { cvT: 'Её держат четыре двигателя' },
+    en: { cvT: 'Four engines keep it up' },
+    tr: { cvT: 'Onu dört motor taşıyor' },
+    de: { cvT: 'Vier Triebwerke halten sie oben' },
+    es: { cvT: 'La sostienen cuatro motores' },
+    pt: { cvT: 'Quatro motores a sustentam' }
   }, lg, wk;
   for (lg in TX) for (wk in TX[lg]) if (I18N[lg] && I18N[lg][wk] === undefined) I18N[lg][wk] = TX[lg][wk];
 
@@ -706,11 +703,6 @@
       de: { n: 'ZITADELLE', d: 'Eine fliegende Basis, gekämpft wird unter ihrem Bauch. Die vier Triebwerke an den Ecken schaltet die zweite Kanone aus, jedes hat seine Aufgabe: Bomben, Raketen, Abwurf, Schild. Triebwerk aus, Angriff weg. Ohne Triebwerke stürzt sie und liegt still: auf den Rumpf schießen' },
       es: { n: 'CIUDADELA', d: 'Una base voladora: se lucha bajo su panza. El segundo cañón apaga los cuatro motores de las esquinas, cada uno con lo suyo: bombas, cohetes, desembarco, escudo. Motor apagado, ataque fuera. Sin motores cae y se queda quieta: dale al casco' },
       pt: { n: 'CIDADELA', d: 'Uma base voadora: a luta é debaixo da barriga dela. O segundo canhão apaga os quatro motores dos cantos, cada um com sua função: bombas, foguetes, desembarque, escudo. Motor apagado, ataque a menos. Sem motores ela cai e fica parada: bata no casco' },
-      moves: {
-        bomb: { ru: 'БОМБЫ', en: 'BOMBS', tr: 'BOMBALAR', de: 'BOMBEN', es: 'BOMBAS', pt: 'BOMBAS' },
-        rk: { ru: 'РАКЕТЫ', en: 'ROCKETS', tr: 'ROKETLER', de: 'RAKETEN', es: 'COHETES', pt: 'FOGUETES' },
-        hat: { ru: 'ДЕСАНТ', en: 'DROP TEAM', tr: 'İNDİRME', de: 'ABWURF', es: 'DESEMBARCO', pt: 'DESEMBARQUE' }
-      },
       ai: ai, onPhase: phase, onReset: reset
     },
     foes: { cveng: { hp: 100, speed: 0, dmg: 0, r: K.er, coins: 0, xp: 4, body: '#5b7083', trim: '#3fd8ff', from: 1e9, w: 0, pylon: true, heavy: true, hyl: true, ru: 'Двигатель', en: 'Engine' } },

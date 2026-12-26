@@ -208,7 +208,7 @@
       var b = L[i]; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
       ctx.fillStyle = '#4a3826'; ctx.fillRect(-b.L / 2, -b.w * 0.45, b.L, b.w * 0.9);
       ctx.fillStyle = '#8a6a48'; for (j = 0; j < 12; j++) ctx.fillRect(-b.L / 2 + b.L * (j + 0.08) / 12, -b.w * 0.44, b.L * 0.84 / 12, b.w * 0.88);
-      ctx.fillStyle = '#5c6650'; ctx.fillRect(-b.L / 2, -b.w / 2, b.L, 6); ctx.fillRect(-b.L / 2, b.w / 2 - 6, b.L, 6);
+      ctx.fillStyle = b.el ? '#ffd23a' : '#5c6650'; ctx.fillRect(-b.L / 2, -b.w / 2, b.L, 6); ctx.fillRect(-b.L / 2, b.w / 2 - 6, b.L, 6);
       ctx.restore();
     }
   };

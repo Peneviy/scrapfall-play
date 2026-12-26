@@ -1,5 +1,5 @@
 var CFG = {
-  version: '3.50',
+  version: '3.51',
   platform: 'pikabu',
   debug: false,
   xmas: true,
@@ -99,10 +99,10 @@ var CFG = {
           sea: { hp: 1.35, dmg: 1.35, loot: 1.55 },
           add: { diver: 2.5, mortar: 1.5, scope: 1.6, sentry: 1.4, pump: 0.8 },
           bosses: { 0: 'flagship', 1: 'crane', 2: 'leviathan', 3: 'beacon', 4: 'murena', 5: 'cachalot', 6: 'hermit', 7: 'squall', 8: 'tanker', 9: 'stormer' } } },
-      { id: 'forest', theme: 'forest', need: 'sea', hp: 1.5, dmg: 1.4, coin: 1.5, score: 1.5,
-        sp: { from: 0.6, fromBoss: 1, plateau: 1.5, opening: { grunt: 3, runner: 3, spitter: 2, patrol: 1 },
-          ban: ['swarm', 'splitter'], w: { grunt: 0.4, runner: 0.5 }, cnt: 0.6,
-          add: { probe: 1.2, patrol: 2, bunker: 0.9, howitzer: 0.9, recon: 1.2, barrier: 0.7, amphibian: 1.2, pontoon: 0.8, courier: 0.9, spotter: 0.6, bayonet: 0.8, airdrop: 0.5 },
+      { id: 'forest', theme: 'forest', need: 'sea', hp: 1.6, dmg: 1.2, bossHp: 0.94, bossDmg: 1.17, coin: 1.5, score: 1.5,
+        sp: { from: 0.6, fromBoss: 1, plateau: 1.5, opening: { grunt: 4, runner: 5, spitter: 2, patrol: 2 },
+          ban: ['swarm', 'splitter'], w: { grunt: 0.25, runner: 0.4, spitter: 0.55, brute: 0.42, charger: 0.55, shellback: 0.4 }, cnt: 0.6,
+          add: { probe: 1.9, patrol: 1.3, bunker: 1.8, howitzer: 1.8, recon: 1.7, barrier: 1.2, amphibian: 2, pontoon: 1.2, courier: 1.7, spotter: 1.3, bayonet: 1.6, airdrop: 1, jelly: 1.8, flock: 1.6, manta: 1.5 },
           bosses: { 0: 'barricade', 1: 'altitude', 2: 'sluice', 3: 'convoy', 4: 'teleport' } } }
     ],
     soon: ['canyon', 'arena']

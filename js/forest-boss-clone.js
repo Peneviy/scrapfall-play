@@ -194,7 +194,7 @@
     if (!q) {
       if (!e.ph || e.state !== 'fight' || (A.miT -= dt) > 0) return;
       q = A.mi = { e: null, x: A.x, y: A.y, hd: A.a0, ta: A.a0, pr: 0, cd: M.shot, side: 1, r: e.r * M.r };
-      F.moveTag(e, 'mini', { x: A.x, y: A.y, r: e.r }); Snd.play('krGrow'); return;
+      Snd.play('krGrow'); return;
     }
     if (!q.e) {
       q.pr += dt / M.print;
@@ -332,7 +332,7 @@
       fan(e, a, e.ph ? T.n2 : T.n, T.tell);
     } else if (m.k === 'blades') m.mk = Bosses.mark({ k: 'ring', x: e.x, y: e.y, r: T.R, w: T.r * 2.2, t: T.tell + 0.4, tell: T.tell, c: K.c, o: e });
     else if (m.k === 'ice') put(s.x, s.y, T.r, T.tell, T, { ice: T.T });
-    F.moveTag(e, m.k); Snd.play(m.k === 'line' ? 'rushTell' : m.k === 'arcs' ? 'zapTell' : m.k === 'ice' ? 'frostTell' : m.k === 'blades' ? 'rainTell' : 'tell');
+    Snd.play(m.k === 'line' ? 'rushTell' : m.k === 'arcs' ? 'zapTell' : m.k === 'ice' ? 'frostTell' : m.k === 'blades' ? 'rainTell' : 'tell');
   }
   function lane(e, m, T) {
     var a = m.a, d = Math.min(T.len, edge(e.x, e.y, a) - e.r), i, c;
@@ -385,7 +385,6 @@
     A.th = A.a0 + (best + 0.5) / 4 * Math.PI; A.thm = A.th + HALF;
     A.C.forEach(function (c) { c.on = 1; refl(c.x, c.y, A.th, O); c.use = U.dist(O.x, O.y, c.x, c.y) < K.col.R * 1.2 ? 1 : 0; });
     m.act = 5; m.t = K.mir.tell; m.gt = K.mir.shot; m.gq = 0; e.aim = 0;
-    if (e.tagD && e.tagD.mir) FX.text(e.x, e.y - 58, I18N.t('clMir'), K.pale, 20); else F.moveTag(e, 'mir');
     Snd.play('frostTell');
   }
   function mirror(e, m, dt) {
@@ -396,7 +395,6 @@
     if (m.act === 5) {
       if (m.t > 0) return;
       m.act = 6; m.t = K.mir.time;
-      if (A.hint++ < 2) FX.text(p.x, p.y - 52, I18N.t('clHint'), '#ffb021', 21);
       return;
     }
     for (i = 0; i < 4; i++) { c = A.C[i]; if (c.on && c.use && c.lit >= 1 && U.dist(e.x, e.y, c.x, c.y) < e.r + K.col.r + K.col.hit) return zap(e, m, c); }
@@ -407,7 +405,7 @@
     bolt(c, e.x, e.y); wipe();
     m.act = 0; m.gq = 0; m.mt = K.mir.every; e.t1 = 0.8;
     Bosses.open(e, K.win, K.open, 'clone');
-    FX.text(e.x, e.y - 56, I18N.t('clZap'), K.gold, 21); FX.shake(10);
+    FX.shake(10);
   }
   function bolt(c, x, y) {
     c.on = 0; c.fl = 1;
@@ -451,13 +449,6 @@
       p[q.f] = Math.max(0.05, q.old - (0.25 - q.t)); g.l[q.f] = p[q.f]; g.q.splice(i, 1);
     }
   }
-
-  var W = {
-    ru: { clMir: 'ЗЕРКАЛО', clZap: 'РАЗРЯД', clHint: 'В ЗОЛОТОЙ КРУГ!' }, en: { clMir: 'MIRROR', clZap: 'DISCHARGE', clHint: 'INTO A GOLD CIRCLE!' },
-    tr: { clMir: 'AYNA', clZap: 'DEŞARJ', clHint: 'ALTIN DAİREYE!' }, de: { clMir: 'SPIEGEL', clZap: 'ENTLADUNG', clHint: 'IN DEN GOLDKREIS!' },
-    es: { clMir: 'ESPEJO', clZap: 'DESCARGA', clHint: '¡AL CÍRCULO DORADO!' }, pt: { clMir: 'ESPELHO', clZap: 'DESCARGA', clHint: 'NO CÍRCULO DOURADO!' }
-  }, lg, wk;
-  for (lg in W) for (wk in W[lg]) if (I18N[lg] && I18N[lg][wk] === undefined) I18N[lg][wk] = W[lg][wk];
 
   var CV = null, IM = {};
   function ease(k) { k = U.clamp(k, 0, 1); return 1 - (1 - k) * (1 - k) * (1 - k); }
@@ -831,18 +822,6 @@
       de: { n: 'KLON', d: 'Forscher haben dein Auto gescannt und eine Kopie gedruckt. Sie schießt mit deiner Kanone und nutzt deine drei besten Fähigkeiten: Das Symbol darüber zeigt die nächste. Im SPIEGEL wiederholt sie deine Bewegungen jenseits der Linie am Boden. Fahr durch einen Goldkreis, dann rammt sie eine Säule und öffnet sich (Schaden x1.6)' },
       es: { n: 'CLON', d: 'Los científicos escanearon tu coche e imprimieron una copia. Dispara con tu arma y usa tus tres mejores habilidades: el icono de arriba muestra la siguiente. En ESPEJO repite tus movimientos al otro lado de la línea del suelo. Cruza un círculo dorado y chocará con una columna y se abrirá (daño x1.6)' },
       pt: { n: 'CLONE', d: 'Os cientistas escanearam seu carro e imprimiram uma cópia. Ela atira com a sua arma e usa suas três melhores habilidades: o ícone em cima mostra a próxima. No ESPELHO repete seus movimentos do outro lado da linha no chão. Passe por um círculo dourado e ela bate numa coluna e se abre (dano x1.6)' },
-      moves: {
-        ring: { ru: 'УДАРНАЯ ВОЛНА', en: 'SHOCKWAVE', tr: 'ŞOK DALGASI', de: 'DRUCKWELLE', es: 'ONDA DE CHOQUE', pt: 'ONDA DE CHOQUE' },
-        line: { ru: 'ТАРАН', en: 'RAM', tr: 'KOÇBAŞI', de: 'RAMMSTOSS', es: 'EMBESTIDA', pt: 'INVESTIDA' },
-        discs: { ru: 'КРУГИ ВЗРЫВОВ', en: 'BLAST CIRCLES', tr: 'PATLAMA HALKALARI', de: 'SPRENGKREISE', es: 'CÍRCULOS EXPLOSIVOS', pt: 'CÍRCULOS EXPLOSIVOS' },
-        turret: { ru: 'ТУРЕЛИ', en: 'TURRETS', tr: 'TARETLER', de: 'GESCHÜTZE', es: 'TORRETAS', pt: 'TORRETAS' },
-        arcs: { ru: 'ВЕЕР МОЛНИЙ', en: 'LIGHTNING FAN', tr: 'YILDIRIM YELPAZESİ', de: 'BLITZFÄCHER', es: 'ABANICO DE RAYOS', pt: 'LEQUE DE RAIOS' },
-        blades: { ru: 'КЛИНКИ ПО КРУГУ', en: 'BLADE RING', tr: 'BIÇAK HALKASI', de: 'KLINGENKREIS', es: 'CÍRCULO DE CUCHILLAS', pt: 'CÍRCULO DE LÂMINAS' },
-        rockets: { ru: 'РАКЕТЫ', en: 'ROCKETS', tr: 'ROKETLER', de: 'RAKETEN', es: 'COHETES', pt: 'FOGUETES' },
-        ice: { ru: 'ЛЕДЯНОЙ КРУГ', en: 'ICE CIRCLE', tr: 'BUZ HALKASI', de: 'EISKREIS', es: 'CÍRCULO DE HIELO', pt: 'CÍRCULO DE GELO' },
-        mir: { ru: 'ЗЕРКАЛО', en: 'MIRROR', tr: 'AYNA', de: 'SPIEGEL', es: 'ESPEJO', pt: 'ESPELHO' },
-        mini: { ru: 'ПЕЧАТАЕТ КОПИЮ', en: 'PRINTS A COPY', tr: 'KOPYA BASIYOR', de: 'DRUCKT EINE KOPIE', es: 'IMPRIME UNA COPIA', pt: 'IMPRIME UMA CÓPIA' }
-      },
       ai: ai, onPhase: function (e) { e.t1 = 0.7; e.m.mt = Math.max(e.m.mt, 5); if (A) A.miT = 0; }, onReset: reset
     },
     foes: { clmini: { hp: 100, speed: 0, dmg: 0, r: 15, coins: 0, xp: 6, body: '#cfe9fb', trim: '#5fd8ff', from: 1e9, w: 0, pylon: true, heavy: true, hyl: true, ru: 'Копия', en: 'Copy' } },

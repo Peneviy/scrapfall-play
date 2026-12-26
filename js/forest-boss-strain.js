@@ -8,8 +8,9 @@
     shield: 0.35, open: 1.6, win: 4,
     cap: { hp: 0.055, cold: 0.5, hot: 2, v: 0.16, vHot: 0.75, off: 10, grow: 4, first: 0.8 },
     imp: { swell: 0.5, run: 1.05, leg: 0.6, gap: 0.45, r: 150, touch: 22, w: 56, dmg: 0.78, cap: 0.26, slow: 1.5, back: 0.45, ring: 5, lead: 1.35 },
-    root: { first: 8, every: 9.5, tell: 1, sp: 195, band: 36, lane: 46, da: 0.3, see: 0.45, dmg: 1.2, cap: 0.4 },
-    rest: [1.3, 1.9], rest2: [0.9, 1.4], restR: 2.7, restR2: 0.9,
+    root: { first: 7, every: 8, again: 1.1, tell: 1, sp: 195, band: 36, lane: 46, da: 0.3, see: 0.45, dmg: 1.2, cap: 0.4 },
+    sp: { n: 3, n2: 5, r: 66, fly: 1, gap: 0.22, out: [80, 170], dmg: 0.55, cap: 0.2, slow: 0.8 },
+    rest: [1, 1.5], rest2: [0.7, 1.1], restR: 1.8, restR2: 0.8,
     ret: { first: 3, every: 7.5, every2: 6, n: 2, n2: 3, max: 6, max2: 8, types: ['grunt', 'runner', 'spitter', 'runner', 'grunt', 'brute'], air: 2 },
     fin: { sp: 330, life: 15 }
   };
@@ -91,7 +92,7 @@
     F.moClear(e.x, e.y, K.ring + K.pad, 0);
     var a0 = U.angleTo(e.x, e.y, p.x, p.y) + TAU / 12;
     A = F.stA = { e: e, x: e.x, y: e.y, ring: K.ring, R: K.ring, Rx: K.ring, st: 1, walls: [], gate: [], gateA: 0, boxes: [], boss: e, segs: [], roots: [], up: 0, t: 0,
-      end: false, a0: a0, C: [], S: [], W: [], bk: null, gT: K.ret.first, gN: 0, ln: 0, L: null, lv: null, rg: 0, sw: 0, op: 0, fl: null, die: 0, hq: 0, hv: 0, hot: 0, be: 0, hu: d > K.ring - K.near ? 0 : 1, av: 0, dv: 0 };
+      end: false, a0: a0, C: [], S: [], W: [], P: [], bk: null, gT: K.ret.first, gN: 0, ln: 0, L: null, lv: null, rg: 0, sw: 0, op: 0, fl: null, die: 0, hq: 0, hv: 0, hot: 0, be: 0, hu: d > K.ring - K.near ? 0 : 1, av: 0, dv: 0 };
     for (i = 0; i < K.n; i++) {
       a = a0 + i / K.n * TAU;
       var rx = A.x + Math.cos(a) * K.ring, ry = A.y + Math.sin(a) * K.ring;
@@ -126,7 +127,7 @@
   function finish() {
     var i, L = [];
     stop();
-    A.end = true; A.t = 0; A.die = 0; A.W.length = 0; A.L = null; A.bk = null;
+    A.end = true; A.t = 0; A.die = 0; A.W.length = 0; A.P.length = 0; A.L = null; A.bk = null;
     if (A.st < 2) World.arenaBreak(A);
     if (A.e.arena === A) A.e.arena = null;
     for (i = 0; i < 150; i++) {
@@ -192,6 +193,8 @@
   function stop() {
     if (!A) return;
     A.S.length = 0;
+    for (var j = 0; j < A.P.length; j++) if (A.P[j].mk) A.P[j].mk.t = 0;
+    A.P.length = 0;
     for (var i = 0; i < 6; i++) { A.C[i].hot = false; unmark(A.C[i]); }
     if (B && B.m) { B.m.q = []; }
   }
@@ -236,7 +239,6 @@
     stop();
     A.bk = { c: c, t: 0 };
     A.e.m.act = 3; A.e.aim = 0; A.L = null;
-    FX.text(c.x, c.y - 46, I18N.t('stBack'), K.gold, 19);
     FX.ring(c.x, c.y, 16, 120, K.gold, 0.45, 6, true);
     dust(c.x, c.y, 30, 16, 90, 1);
     Snd.play('snap');
@@ -246,6 +248,31 @@
     if (!B || !p.alive || p.dashT > 0 || p.inv > 0) return false;
     p.hurt(Math.min(B.dmg * k, cap * p.st.maxHp / (Game.easeK() * (1 - p.st.armor))));
     return true;
+  }
+
+  function spores(n) {
+    var K1 = K.sp, p = F.see(), a0 = Math.random() * TAU, own = p === Game.player ? 1 : 0, i, a, r, x, y, d;
+    var pa = Math.atan2(p.y - A.y, p.x - A.x) + A.av * K1.fly * own, pd = U.clamp(U.dist(p.x, p.y, A.x, A.y) + A.dv * K1.fly * own, K.body + 20, K.ring - 70), px = A.x + Math.cos(pa) * pd, py = A.y + Math.sin(pa) * pd;
+    for (i = 0; i < n; i++) {
+      a = a0 + i / Math.max(1, n - 1) * TAU; r = i ? U.rand(K1.out[0], K1.out[1]) : 0;
+      x = px + Math.cos(a) * r; y = py + Math.sin(a) * r;
+      d = U.dist(x, y, A.x, A.y); if (d > K.ring - 60) { x = A.x + (x - A.x) / d * (K.ring - 60); y = A.y + (y - A.y) / d * (K.ring - 60); }
+      A.P.push({ x: x, y: y, t: -i * K1.gap, mk: Bosses.mark({ k: 'disc', x: x, y: y, r: K1.r, t: K1.fly + i * K1.gap, c: K.c, o: B }) });
+    }
+    A.hv += 6; Snd.play('oilThrow');
+  }
+  function sporeTick(dt) {
+    var K1 = K.sp, p = Game.player, i, o;
+    for (i = A.P.length - 1; i >= 0; i--) {
+      o = A.P[i]; o.t += dt;
+      if (o.t < K1.fly) {
+        if (o.t > 0 && D.length < 330) D.push({ x: A.x + (o.x - A.x) * o.t / K1.fly, y: A.y + (o.y - A.y) * o.t / K1.fly, h: 70 + 190 * Math.sin(o.t / K1.fly * Math.PI) - 60 * o.t / K1.fly, vx: 0, vy: 0, vh: 0, t: 0.35, T: 0.35, s: 9, c: 0, ph: 0, to: 0 });
+        continue;
+      }
+      A.P.splice(i, 1);
+      dust(o.x, o.y, 14, 18, 80, 0); FX.ring(o.x, o.y, 10, K1.r, K.th, 0.35, 6, true); FX.burst(o.x, o.y, 8, K.c, 190, 0.4, 4); Snd.play('pop');
+      if (p.alive && U.dist(p.x, p.y, o.x, o.y) < K1.r + p.r * 0.4 && hurt(K1.dmg, K1.cap)) { p.slowT = Math.max(p.slowT, K1.slow); FX.shake(5); }
+    }
   }
 
   function waves(dt) {
@@ -304,7 +331,7 @@
     keep(false);
     if (Game.player.alive) Bosses.pushRound(Game.player, A.x, A.y, K.body);
     A.rg = U.clamp(A.rg + (B.ph ? dt / 1.1 : -dt), 0, 1);
-    drive(dt); caps(dt); sparks(dt); waves(dt); guests(dt);
+    drive(dt); caps(dt); sparks(dt); sporeTick(dt); waves(dt); guests(dt);
     var m = B.m, win = B.openT > 0 && B.openK > 1;
     A.sw += ((m.act === 1 ? 1 : 0) - A.sw) * Math.min(1, dt * (m.act === 1 ? 5 : 11));
     A.op += ((win ? 1 : 0) - A.op) * Math.min(1, dt * (win ? 7 : 5));
@@ -319,7 +346,7 @@
     var m = e.m;
     if (!e.dead) B = e;
     if (A && A.e === e) { stop(); A.W.length = 0; A.bk = null; A.L = null; }
-    m.act = 0; m.t = 0; m.q = []; m.n = e.ph ? 0 : (m.n || 0);
+    m.act = 0; m.t = 0; m.r2 = 0; m.q = []; m.n = e.ph ? 0 : (m.n || 0);
     if (m.rt === undefined) m.rt = K.root.first;
     e.aim = 0;
   }
@@ -372,7 +399,8 @@
       if (m.t > 0) return;
       e.aim = 0;
       A.W.push({ r: K.r0 - 8, hit: false, L: A.L }); A.L = null;
-      m.act = 0; m.rt = K.root.every; e.t1 = e.ph ? K.restR2 : K.restR;
+      if (e.ph && !m.r2) { m.r2 = 1; m.t = K.root.again; A.L = A.lv; Snd.play('titanTell'); }
+      else { m.r2 = 0; m.act = 0; m.rt = K.root.every; e.t1 = e.ph ? K.restR2 : K.restR; }
       A.hv += 12; FX.shake(8); FX.ring(A.x, A.y, 40, 130, K.soil, 0.4, 8, true); FX.burst(A.x, A.y, 18, K.soil, 280, 0.6, 6);
       Snd.play('quake');
       return;
@@ -383,7 +411,7 @@
     if (m.rt <= 0 && (n = lanes()).n > 1 && (!K.root.see || n.t < K.root.tell)) {
       m.act = 4; m.t = K.root.tell;
       A.L = A.lv = n.L;
-      Snd.play('titanTell'); if (F.moveTag) F.moveTag(e, 'root');
+      Snd.play('titanTell');
       return;
     }
     m.act = 1; m.t = I.swell; m.n++; m.q = [];
@@ -398,7 +426,8 @@
     }
     L[0].hot = true; if (!e.ph && n > 1) L[1].hot = true;
     for (i = 0; i < m.q.length; i++) trail(m.q[i].c, I.swell + i * m.q[i].gap + I.run);
-    Snd.play('hiveTell'); if (F.moveTag) F.moveTag(e, m.q[0].ch ? 'ring' : 'pulse');
+    spores(e.ph ? K.sp.n2 : K.sp.n);
+    Snd.play('hiveTell');
   }
 
   function hit(e, amount, x, y) {
@@ -448,9 +477,6 @@
       } else if ((g.t -= dt) <= 0) g.out = 1;
     }
   }
-
-  var W = { ru: { stBack: 'ОБРАТНЫЙ УДАР' }, en: { stBack: 'BACKFIRE' }, tr: { stBack: 'GERİ TEPTİ' }, de: { stBack: 'RÜCKSCHLAG' }, es: { stBack: 'CONTRAGOLPE' }, pt: { stBack: 'CONTRAGOLPE' } }, lg, wk;
-  for (lg in W) for (wk in W[lg]) if (I18N[lg] && I18N[lg][wk] === undefined) I18N[lg][wk] = W[lg][wk];
 
   var FC = ['#ffffff', '#ffd84a', '#ff9ecb', '#b59bff', '#ffb36b'], DC = ['#d8ff6a', '#ffd27d', '#fff1d6'];
   function path(ctx, fn, k) { for (var i = 0; i <= 16; i++) { fn(i / 16 * k); if (i) ctx.lineTo(O.x, O.y); else ctx.moveTo(O.x, O.y); } }
@@ -1108,11 +1134,6 @@
       de: { n: 'STAMM', d: 'Das lebende Herz des Labors und sechs Pilze ringsum. Über die Fäden läuft ein Impuls: Wo er ankommt, platzen Sporen. Solange ein Pilz steht, hält das Herz Schaden ab (x0.35). Zerstöre einen Pilz, während der Impuls zu ihm läuft, und das Herz öffnet sich (Schaden x1.6). Die Wurzelwelle verschont, wer auf einem Faden steht' },
       es: { n: 'CEPA', d: 'El corazón vivo del laboratorio y seis setas a su alrededor. Un impulso corre por los hilos: donde llega, estallan esporas. Mientras quede una seta, el corazón aguanta el daño (x0.35). Rompe una seta mientras el impulso corre hacia ella y el corazón se abre (daño x1.6). La ola de raíces no toca a quien está sobre un hilo' },
       pt: { n: 'CEPA', d: 'O coração vivo do laboratório e seis cogumelos em volta. Um impulso corre pelos fios: onde chega, estouram esporos. Enquanto houver um cogumelo, o coração segura o dano (x0.35). Quebre um cogumelo enquanto o impulso corre até ele e o coração se abre (dano x1.6). A onda de raízes não atinge quem está sobre um fio' },
-      moves: {
-        pulse: { ru: 'ИМПУЛЬС ПО НИТИ', en: 'THREAD PULSE', tr: 'İPLİKTE DARBE', de: 'IMPULS IM FADEN', es: 'IMPULSO POR EL HILO', pt: 'IMPULSO PELO FIO' },
-        ring: { ru: 'ИМПУЛЬС ПО КРУГУ', en: 'PULSE RING', tr: 'DARBE ÇEMBERİ', de: 'IMPULS IM KREIS', es: 'IMPULSO EN CÍRCULO', pt: 'IMPULSO EM CÍRCULO' },
-        root: { ru: 'ВОЛНА КОРНЕЙ', en: 'ROOT WAVE', tr: 'KÖK DALGASI', de: 'WURZELWELLE', es: 'OLA DE RAÍCES', pt: 'ONDA DE RAÍZES' }
-      },
       ai: ai, onPhase: function (e) { e.t1 = 0.7; e.m.rt = Math.max(e.m.rt, 3); }, onReset: reset
     },
     foes: { stcap: { hp: 100, speed: 0, dmg: 0, r: 27, coins: 0, xp: 4, body: '#8a5bd0', trim: '#d2ff4a', from: 1e9, w: 0, pylon: true, heavy: true, hyl: true, ru: 'Шляпка', en: 'Cap' } },

@@ -158,7 +158,7 @@ var Enemies = {
   cap: function () {
     var m = Game.time / 60, sp = Maps.def().sp;
     var c = Math.min(CFG.scale.capHard, Math.floor(CFG.scale.capBase + CFG.scale.capPerMin * m));
-    if (sp && sp.cnt) c = Math.floor(c * sp.cnt * (World.forest ? Forest.bioCrowd() : 1));
+    if (sp && sp.cnt) c = Math.floor(c * sp.cnt * (World.forest ? Forest.bioCrowd() * Forest.sqCnt() * Forest.startK('cap') : 1));
     var lk = World.arenas.length ? Bosses.lateK() : 1;
     return lk > 1 ? Math.min(CFG.scale.capHard, Math.floor(c * lk)) : c;
   },
@@ -209,7 +209,7 @@ var Enemies = {
       if (d.sea && (this.nSea[k] >= K.sea[k].max || (plain && (d.anchor || k === 'pump')))) continue;
       var w = w0;
       if (k === 'grunt' && Game.time > 120) w *= 0.5;
-      if (sp && sp.w && sp.w[k]) w *= sp.w[k]; if (World.forest) w *= Forest.bioFoe(k);
+      if (sp && sp.w && sp.w[k]) w *= sp.w[k]; if (World.forest && !(w *= Forest.bioFoe(k) * Forest.sqK(k))) continue;
       pool.push({ w: w, k: k });
     }
     if (!pool.length) return 'grunt';
@@ -219,19 +219,22 @@ var Enemies = {
   },
 
   spawn: function (type, x, y, elite, force) {
+    if (World.forest) type = Forest.lab[type] || type;
     if (type !== 'boss' && (Bosses.krHush(type) || (!force && Game.enemies.length >= CFG.scale.capHard))) return null;
     var d = this.defs[type];
     if (d.sea && World.land(x, y, d.r + 6)) {
       if (!d.alt) return null;
       type = d.alt; d = this.defs[type];
     }
+    if (World.forest && !d.air && !d.swim && type !== 'boss' && !Forest.sl) { var dq = Forest.dryPos(x, y, d.r); x = dq.x; y = dq.y; }
+    var bh = type === 'boss' ? Maps.k('bossHp') : 1, bd = type === 'boss' ? Maps.k('bossDmg') : 1;
     var e = {
       dead: false, type: type, def: d,
       x: x, y: y, vx: 0, vy: 0,
       r: d.r, ang: 0,
-      hp: d.hp * this.hpMult(), maxHp: d.hp * this.hpMult(),
+      hp: d.hp * this.hpMult() * bh, maxHp: d.hp * this.hpMult() * bh,
       speed: d.speed * this.speedMult() * U.rand(0.92, 1.08),
-      dmg: d.dmg * this.dmgMult(),
+      dmg: d.dmg * this.dmgMult() * bd,
       atkCd: 0, shootCd: U.rand(1, 2.5), aim: 0, charge: 0, chargeAng: 0, shield: 0, slide: 0,
       slowT: 0, frz: 0, flash: 0, elite: !!elite,
       coins: d.coins, xp: d.xp,
@@ -249,7 +252,7 @@ var Enemies = {
       tautT: 0,
       camp: null, mini: false,
       wet: false, sk: null, tow: null,
-      sub: 0, calm: false, air: 0, fly: null, hid: 0, hop: 0, toss: 0
+      sub: 0, calm: false, air: 0, fly: null, hid: 0, hop: 0, toss: 0, wj: null, wjT: 0, bank: 0, pk: 0
     };
     var seaK = type !== 'boss' && this.sea[type] ? this.seaK() : null;
     if (seaK && !World.land(x, y, d.r + 6)) this.seaUp(e, this.sea[type], seaK);
@@ -376,7 +379,7 @@ var Enemies = {
     var rate = Math.max(CFG.spawn.minInterval, CFG.spawn.interval / (1 + CFG.scale.spawnPerMin * min));
     if (fz) rate /= CFG.finale.spawnK;
     var msp = Maps.def().sp;
-    if (msp && msp.cnt) rate /= msp.cnt * (World.forest ? Forest.bioCrowd() : 1);
+    if (msp && msp.cnt) rate /= msp.cnt * (World.forest ? Forest.bioCrowd() * Forest.startK() : 1);
     var lk = World.arenas.length ? Bosses.lateK() : 1;
     if (lk > 1) rate /= lk;
     Game.spawnT = rate;
@@ -529,10 +532,11 @@ var Enemies = {
     }
     if (U.chance(packChance)) {
       var b2 = U.ring(Game.player.x, Game.player.y, this.ringMin(), this.ringMax());
-      var n = U.irand(2, 4);
+      var n = U.irand(2, 4); if (World.forest) n = Forest.sqN(type, n);
       for (var j = 0; j < n; j++) this.spawn(type, b2.x + U.rand(-60, 60), b2.y + U.rand(-60, 60), elite && j === 0);
       return;
     }
+    if (World.forest) Forest.sqN(type, 1);
     this.spawnAround(type, elite);
   },
 
@@ -2071,7 +2075,7 @@ var Enemies = {
       if (e.def.dummy) { e.vx = e.vy = 0; continue; }
       if (e.ward > 0 && ((e.ward -= dt) <= 0 || e.wardBy.dead)) { e.ward = 0; e.wardBy = null; }
       var sp = e.speed;
-      if (e.slowT > 0) { e.slowT -= dt; sp *= 0.6; }
+      if (e.slowT > 0) { e.slowT -= dt; sp *= 0.6; } if (e.hitT > 0) { e.hitT -= dt; if (!e.boss && !e.mini && !e.def.heavy && !e.def.ranged) sp *= this.HIT.k; }
 
       var lu = World.forest ? Forest.lureAt(e) : null, ey = lu || Forest.eye || p, dx = ey.x - e.x, dy = ey.y - e.y;
       var d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -2081,6 +2085,7 @@ var Enemies = {
       if (d > lost && !e.boss && !e.def.pylon && !e.def.mb && !e.chain && !e.lk && !(e.def.anchor && Bosses.krE)) {
         if ((e.def.sea && !Bosses.krE) || e.def.lamp) { e.dead = true; if (e.rm) e.rm.t = 0; continue; }
         var np = World.outside(U.ring(p.x, p.y, this.ringMin(), this.ringMax()));
+        if (World.forest && !e.air && !e.def.swim && !Forest.sl) np = Forest.dryPos(np.x, np.y, e.r);
         e.x = np.x; e.y = np.y; if (e.def.ship) e.castA = U.angleTo(np.x, np.y, p.x, p.y);
         if (e.roll || e.cast) {
           if (e.rm) e.rm.t = 0;
@@ -2096,6 +2101,8 @@ var Enemies = {
         e.frz -= dt;
         e.vx = e.vy = 0;
         if (e.rm) e.rm.t += dt;
+      } else if (e.wj) {
+        Forest.hopStep(e, dt);
       } else if (e.lk) {
         e.vx = e.vy = 0;
       } else if (e.boss) {
@@ -2205,6 +2212,7 @@ var Enemies = {
       var wasX = e.x, wasY = e.y, wk = World.forest ? Forest.wade(e) : 1;
       e.x += e.vx * dt * wk;
       e.y += e.vy * dt * wk;
+      if (World.forest && !Forest.sl && !e.wj) Forest.shore(e, wasX, wasY, dt, sp, d);
       if ((e.def.sea || (e.wb && !e.dry && !World.land(wasX, wasY, 0))) && World.land(e.x, e.y, e.r * 0.5)) {
         if (!World.land(e.x, wasY, e.r * 0.5)) e.y = wasY;
         else if (!World.land(wasX, e.y, e.r * 0.5)) e.x = wasX;
@@ -2315,6 +2323,7 @@ var Enemies = {
     ctx.fillRect(e.x - w / 2, e.y - e.r - 14, w * (e.hp / e.maxHp), 5);
   },
 
+  HIT: { t: 0.28, k: 0.05 },
   damage: function (e, amount, crit, srcX, srcY, knock, soft) {
     if (e.dead) return;
     if (e.air && !Forest.aa) return;
@@ -2395,6 +2404,7 @@ var Enemies = {
     if (pl.skills.boom) Spells.boomKill(pl, e); if (pl.skills.stash) Spells.stashAdd(pl, e);
     Game.spawnGem(e.x, e.y, Finale.frenzy() ? e.xp * CFG.finale.xp : e.xp);
     if (e.flagLoot) World.drop(e.x, e.y, U.pick(['rage', 'haste', 'shield', 'heal']));
+    if (pl.skills.wreck && (e.air || e.toss > 0)) Forest.sk.wreck.add(e);
     if (e.def.mb) Forest.mnDown(e); else if (e.def.fo > 7) Forest.down(e); if (e.kon && !e.boss) Forest.konDown(e);
     if (U.chance(Game.player.st.vamp)) Game.spawnHeal(e.x, e.y);
 

@@ -77,7 +77,7 @@ var Evo = {
     { id: 'evo_siphon', skill: 'siphon', ic: '❂',
       ru: { n: 'ЧЕРЕЗ КРАЙ', d: 'Лишнее лечение становится щитом. Сбитый щит взрывается и ранит врагов: чем больше урона он взял, тем сильнее' },
       en: { n: 'OVERFLOW', d: 'Extra healing becomes a shield. A broken shield explodes and damages enemies: the more it absorbed, the harder' },
-      nums: function (L) { var N = Spells.N.ovf; L = Math.min(L, 3); return [['shP', N.shK * 100, 'shMax'], ['dmg', N.dmg(L), 'boomDmg'], ['r', N.R(L), 'boomR']]; } },
+      nums: function (L) { var N = Spells.N.ovf; L = Math.min(L, 3); return [['shP', N.shK * 100, 'shMax'], ['dmg', N.dmg(L), 'boomDmg'], ['r', N.R(L), 'boomR'], ['t', N.brk, 'shPause']]; } },
     { id: 'evo_boom', skill: 'boom', ic: '❉',
       ru: { n: 'ПОЖАР', d: 'Огонь поджигает врагов, а они поджигают соседей. С каждой передачей огонь вдвое слабее и скоро гаснет' },
       en: { n: 'WILDFIRE', d: 'Fire sets enemies ablaze, and they set their neighbours ablaze. Each pass is half as strong and soon burns out' },

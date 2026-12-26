@@ -389,7 +389,7 @@ var Snd = {
     mine: 0.25, torpGo: 0.3,
     fanUp: 0.5, gust: 1, surge: 0.5,
     oilThrow: 0.4, oilSplat: 0.12, flare: 0.5, flame: 0.4, ignite: 0.16, alarm: 1, horn: 0.6,
-    zapTell: 0.5, zapLive: 0.5, zap: 0.2, arcTell: 0.4, thunder: 0.3, overload: 1, mats: 1, rodZap: 0.5,
+    zapTell: 0.5, zapLive: 0.5, zap: 0.2, arcTell: 0.4, thunder: 0.3, wreckFall: 0.3, overload: 1, mats: 1, rodZap: 0.5,
     krTell: 0.3, krGrabTell: 0.5, krGrab: 0.5, krFree: 0.5, krSlam: 0.2, krCut: 0.3, krGrow: 0.4, krRise: 1,
     krInhale: 1, krCrunch: 0.5, krSpit: 0.5, krWhirl: 0.5, krBite: 0.5, krTent: 0.4,
     storm: 1, stormThunder: 1 },
@@ -1138,6 +1138,12 @@ var Snd = {
         this.burst({ type: 'highpass', f0: 2000, f1: 900, dur: 0.08, vol: 0.32 });
         this.burst({ brown: true, type: 'lowpass', f0: 700, f1: 120, dur: 1.1, vol: 0.4, atk: 0.02, shape: this.soft });
         this.burst({ t: now + 0.12, brown: true, type: 'lowpass', f0: 300, f1: 80, dur: 0.9, vol: 0.25, shape: this.soft });
+        break;
+      case 'wreckFall':
+        this.osc({ type: 'sine', f0: 105 * r, f1: 42, dur: 0.24, vol: 0.13, atk: 0.008, glide: 0.2 });
+        this.burst({ brown: true, type: 'lowpass', f0: 620 * r, f1: 120, dur: 0.75, vol: 0.27, atk: 0.03, shape: this.soft });
+        this.burst({ t: now + 0.14, brown: true, type: 'lowpass', f0: 280, f1: 80, dur: 0.85, vol: 0.17, atk: 0.05, shape: this.soft });
+        this.burst({ type: 'bandpass', f0: 1700 * r, f1: 700, q: 1, dur: 0.16, vol: 0.035, atk: 0.02 });
         break;
       case 'overload':
         this.burst({ brown: true, type: 'lowpass', f0: 600, f1: 150, dur: 0.5, vol: 0.4, shape: this.soft });

@@ -126,20 +126,28 @@
       if (b.vx * b.vx + b.vy * b.vy > 144) b.a = U.turn(b.a, Math.atan2(b.vy, b.vx), 8 * dt);
     }
   };
-  F.honeyTake = function (p, o) {
-    var K = this.K.bees, n = p.st.maxHp * K.heal;
-    if (p.hp >= p.st.maxHp - 1) { if (!(p.fullT > 0)) { p.fullT = 5; FX.text(p.x, p.y - 30, I18N.t('hpFull'), CFG.col.heal, 15); } return; }
-    this.honey = true;
+  F.HON = 20; F.HP1 = 2;
+  F.honeyEat = function (p, n) {
+    var D = Save.data, up = (D.hon | 0) < this.HON, T = FX.texts, h = Math.round(Math.min(n * p.healK, p.st.maxHp - p.hp));
+    if (up) { D.hon = (D.hon | 0) + 1; p.st.maxHp += this.HP1; p.hp += this.HP1; Save.flush(); }
     p.heal(n);
-    FX.text(p.x, p.y - 32, I18N.t('beeHoney') + ' +' + Math.round(n * p.healK), K.c, 19); FX.texts[FX.texts.length - 1].life = 1.5;
+    if (h > 0) { FX.text(p.x, p.y - 32, I18N.t('st_hp') + ' +' + h, CFG.col.heal, 19); T[T.length - 1].life = 1.5; }
+    if (up) { FX.text(p.x, p.y - 58, I18N.t('honUp').replace('{n}', D.hon).replace('{m}', this.HON).replace('{h}', this.HP1), this.K.bees.c, 18); T[T.length - 1].life = 2.6; }
+  };
+  F.honeyNo = function (p) { return p.hp >= p.st.maxHp - 1 && (Save.data.hon | 0) >= this.HON; };
+  F.honeyTake = function (p, o) {
+    var K = this.K.bees;
+    if (this.honeyNo(p)) { if (!(p.fullT > 0)) { p.fullT = 5; FX.text(p.x, p.y - 30, I18N.t('hpFull'), CFG.col.heal, 15); } return; }
+    this.honey = true;
+    this.honeyEat(p, p.st.maxHp * K.heal);
     FX.ring(o.x, o.y + K.jar, 8, 80, K.c, 0.5, 5); FX.burst(o.x, o.y + K.jar, 14, K.c, 170, 0.5, 4);
     Snd.play('coin');
   };
 
   (function () {
     var W = {
-      ru: { beeName: 'ПАСЕКА-7', beeHoney: 'МЁД' }, en: { beeName: 'APIARY-7', beeHoney: 'HONEY' }, tr: { beeName: 'ARILIK-7', beeHoney: 'BAL' },
-      de: { beeName: 'IMKEREI-7', beeHoney: 'HONIG' }, es: { beeName: 'COLMENAR-7', beeHoney: 'MIEL' }, pt: { beeName: 'APIÁRIO-7', beeHoney: 'MEL' }
+      ru: { beeName: 'ПАСЕКА-7', honUp: 'Мёд {n} из {m}: +{h} к здоровью навсегда' }, en: { beeName: 'APIARY-7', honUp: 'Honey {n} of {m}: +{h} max health forever' }, tr: { beeName: 'ARILIK-7', honUp: 'Bal {n}/{m}: kalıcı +{h} can' },
+      de: { beeName: 'IMKEREI-7', honUp: 'Honig {n} von {m}: dauerhaft +{h} Leben' }, es: { beeName: 'COLMENAR-7', honUp: 'Miel {n} de {m}: +{h} de vida para siempre' }, pt: { beeName: 'APIÁRIO-7', honUp: 'Mel {n} de {m}: +{h} de vida para sempre' }
     };
     for (var l in W) { if (!I18N[l]) continue; for (var k in W[l]) if (I18N[l][k] === undefined) I18N[l][k] = W[l][k]; }
   })();

@@ -23,7 +23,7 @@ var Spells = {
     torp: { cd: function (L) { return 3 - 0.3 * (L - 1); }, n: function (L) { return Math.min(5, L); },
       dmg: function (L) { return 56 + 22 * L; }, R: function (L) { return 66 + 8 * L; }, sp: 420, range: 560, over: 60, stun: 0.45, c: '#7fe7ff' },
     barra: { bites: 3, bite: 0.45, seek: 300, turn: 7, sp: 470, stun: 0.3, c: '#cfe6ee' },
-    ovf: { shK: 0.3, gain: 2, per: 0.1, min: 0.05, cap: 4, gap: 2.5, R: function (L) { return 190 + 30 * L; }, dmg: function (L) { return 130 + 90 * L; },
+    ovf: { shK: 0.22, gain: 1, rate: 0.03, brk: 5, per: 0.1, min: 0.05, cap: 4, gap: 2.5, R: function (L) { return 190 + 30 * L; }, dmg: function (L) { return 130 + 90 * L; },
       knock: 60, c: '#b07ef5' },
     boom: { ch: function (L) { return 0.08 + 0.04 * L; }, R: function (L) { return 60 + 10 * L; }, dmg: function (L) { return 20 + 12 * L; },
       fR: function (L) { return 27 + 4 * L; }, fT: 2.3, knock: 14, fuse: 0.08, cap: 40, frame: 6, c: '#ff8a3c', cSea: '#cfeeff' },
@@ -1154,13 +1154,18 @@ var Spells = {
     if (n >= max) L.splice(old, 1);
     A = [U.rand(0.05, 0.13), U.rand(0.04, 0.1), U.rand(0.02, 0.06), U.rand(0.01, 0.03)];
     o = { x: x, y: y, r: R, r0: R, A: A, P: [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28],
-      ext: 1 + A[0] + A[1] + A[2] + A[3], b: 0, burnT: T, f: 0, ix: x, iy: y, fade: 0, fT: 0.45, own: true, n: ++this.fireId, src: src };
+      ext: 1 + A[0] + A[1] + A[2] + A[3], b: 0, burnT: T, f: 0, ix: x, iy: y, fade: 0, fT: 0.45, own: true, n: ++this.fireId, src: src, dry: World.sea && src === 'boom' && World.land(x, y, 0) };
     L.push(o);
     return o;
   },
 
   boilDraw: function (ctx, o) {
     var t = Game.time, al = o.fade > 0 ? o.fade / o.fT : 1, S = Math.min(o.f, o.r * o.ext), j;
+    if (o.dry) {
+      ctx.fillStyle = '#f2fcff';
+      for (j = 0; j < 5; j++) { ctx.globalAlpha = 0.13 * al; ctx.beginPath(); ctx.arc(o.x + Math.cos(j * 1.9 + o.n + t * 0.6) * S * 0.45, o.y + Math.sin(j * 1.9 + o.n + t * 0.6) * S * 0.45, S * (0.45 + 0.1 * Math.sin(t * 2 + j)), 0, 6.283); ctx.fill(); }
+      ctx.globalAlpha = 1; return;
+    }
     ctx.globalAlpha = 0.3 * al; ctx.fillStyle = '#d8f4ff';
     ctx.beginPath(); ctx.arc(o.x, o.y, S, 0, 6.283); ctx.fill();
     ctx.globalAlpha = 0.7 * al; ctx.strokeStyle = '#f2fcff'; ctx.lineWidth = 2;

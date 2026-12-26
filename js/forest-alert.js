@@ -131,7 +131,7 @@ Forest.alLight = function (S, L, dt) {
 
 Forest.alFire = function (S, L) {
   var K = this.K.alert, p = Game.player, mv = this.vx * this.vx + this.vy * this.vy, a = mv > 1600 ? Math.atan2(this.vy, this.vx) : Math.atan2(L.vy, L.vx), c = Math.cos(a), s = Math.sin(a), i, j;
-  var dmg = Math.min(K.dmg * Enemies.dmgMult() * CFG.finale.hot.dmg, p.st.maxHp * K.one), G = { left: p.st.maxHp * K.all };
+  var dmg = Math.min(K.dmg * Enemies.dmgMult() * Maps.k('bossDmg') * CFG.finale.hot.dmg, p.st.maxHp * K.one), G = { left: p.st.maxHp * K.all };
   var back = U.lerp(K.back[0], K.back[1], Math.min(1, Math.sqrt(mv) / (p.st.speed || 205)));
   S.fires++; S.cool = K.cool * (Finale.repAlive() ? K.repK : 1);
   for (i = 0; i < 3; i++) { S.L[i].f = 0; S.L[i].see = false; }

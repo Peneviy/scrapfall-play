@@ -18,7 +18,7 @@ Forest.foes.aerostat = { hp: 80, speed: 60, dmg: 10, r: 46, coins: 12, xp: 40, b
 Forest.traps = []; Forest.mnF = [];
 Forest.mnClean = function () {
   this.eg = this.ar = this.arF = this.egH = null; this.egT = this.arT = 0;
-  this.traps.length = 0; this.mnF.length = 0; this.hintE = this.hintA = 0;
+  this.traps.length = 0; this.mnF.length = 0;
   this.mnS = { eg: 0, egW: 0, egK: 0, ar: 0, arW: 0, arK: 0, shot: 0, tree: 0, hit: 0, trap: 0, lit: 0, open: 0 };
 };
 Forest.mnClean();
@@ -196,7 +196,6 @@ Forest.egStep = function (e, dt, d, sp) {
   f.mk = Bosses.mark({ k: 'line', x: e.x, y: e.y, a: f.a, len: 100, w: K.aim.w, t: K.aim.tell, c: K.c, o: e });
   this.egAim(e, f, 0);
   Snd.play('lockClick');
-  if (this.hintE < 2) { this.hintE++; FX.text(p.x, p.y - 58, I18N.t('egHide'), '#b8ffc4', 20); }
 };
 Forest.mnRay = function (x0, y0, x1, y1) {
   var N = World.near, dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy || 1, best = 1, i, t;
@@ -342,7 +341,6 @@ Forest.arStep = function (e, dt, d, sp) {
     if (!f.lit && (f.hot += dt) >= K.hot) {
       f.lit = true; this.mnS.lit++;
       FX.ring(p.x, p.y, 20, K.R, K.ch, 0.4, 6); Snd.play('lockDone');
-      if (this.hintA < 2) { this.hintA++; FX.text(p.x, p.y - 58, I18N.t('arHide'), '#fff2a8', 20); }
     }
   } else {
     f.hot = Math.max(0, f.hot - dt);

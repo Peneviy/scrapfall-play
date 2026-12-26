@@ -59,6 +59,7 @@ var UI = {
     this.el('btnRevive').onclick = function () { self.revive(); };
     this.el('btnDouble').onclick = function () { self.doubleCoins(); };
     this.el('btnAgain').onclick = function () { self.again(); };
+    this.el('btnRefight').onclick = function () { Refight.go(); };
     this.el('btnToMenu').onclick = function () { self.finishToMenu(); };
     this.el('btnWinNext').onclick = function () { self.winNext(); };
     this.el('btnWinTake').onclick = function () { self.finishToMenu('upgrades'); };
@@ -1374,7 +1375,9 @@ var UI = {
     Game.pendSave();
     this.fillOver(res, false);
     this.el('btnRevive').classList.toggle('hidden', Game.reviveLeft <= 0);
-    this.el('btnDouble').classList.toggle('hidden', !!Game.doubled);
+    this.el('btnDouble').classList.toggle('hidden', !!Game.doubled || !!Game.refight);
+    this.el('btnRefight').classList.toggle('hidden', !Refight.last || Game.won);
+    this.el('scrOver').classList.toggle('rf', !!Refight.last && !Game.won);
     this.syncAdButtons();
     this.el('scrOver').classList.remove('hidden');
   },
@@ -1415,8 +1418,8 @@ var UI = {
       (Game.mapUp ? '<span class="nk-win map-win">' + I18N.t('mapOpened', { m: Maps.name(Game.mapUp) }) + '</span>' : '');
     ['btnRevive', 'btnDouble', 'btnAgain', 'btnToMenu'].forEach(function (id) { this.el(id).classList.toggle('hidden', win); }, this);
     this.el('winGoWrap').classList.toggle('hidden', !win);
-    this.el('btnWinTake').classList.toggle('hidden', !win);
-    this.el('btnWinDouble').classList.toggle('hidden', !win || !!Game.doubled || !PF.canReward());
+    this.el('btnWinTake').classList.toggle('hidden', !win); this.el('btnRefight').classList.add('hidden');
+    this.el('btnWinDouble').classList.toggle('hidden', !win || !!Game.doubled || !!Game.refight || !PF.canReward());
     this.el('ovScore').textContent = U.num(res.score);
     this.el('ovTime').textContent = U.time(res.time);
     this.el('ovKills').textContent = res.kills;
@@ -1432,9 +1435,9 @@ var UI = {
       (sp.win ? '<div class="bw"><span>' + I18N.t('breakWin') + ', ' + I18N.t('winLootX') + '</span><b>' + U.num(sp.win) + '</b></div>' : '') +
       '<div><span>' + I18N.t('breakTime') + '</span><b>' + U.num(sp.time) + '</b></div>' +
       (res.nakal > 0 ? '<div class="nk-x"><span>' + Nakal.icon(res.nakal) + ' ' + Nakal.nm(res.nakal) + '</span><b>x' + Nakal.scoreK(res.nakal) + '</b></div>' : '');
-    this.el('ovNewBest').classList.toggle('hidden', res.score <= Maps.rec(res.map).best.score);
+    this.el('ovNewBest').classList.toggle('hidden', Game.refight || res.score <= Maps.rec(res.map).best.score);
     this.ovNextMap(res, win);
-    LB.over(res);
+    LB.over(Game.refight ? null : res);
   },
   ovNextMap: function (res, win) {
     var el = this.el('ovNext'), self = this, id = Game.mapUp || Maps.next(res.map);
@@ -1680,7 +1683,7 @@ var UI = {
   g2Thumb: function (c, id, dark) {
     c.width = c.height = 192;
     c.style.width = c.style.height = '112px';
-    if (View3D.thumb(c, 'g2', id, null, 0.45, dark)) return;
+    if (View3D.thumb(c, 'g2', id, dark ? null : Save.data.skin, 0.45, dark)) return;
     var g = c.getContext('2d');
     g.fillStyle = dark ? '#241b14' : '#5d5752'; g.beginPath(); g.arc(96, 110, 34, 0, Math.PI * 2); g.fill();
     g.fillStyle = dark ? '#241b14' : '#3a4650'; g.fillRect(84, 34, 10, 70); g.fillRect(100, 34, 10, 70);

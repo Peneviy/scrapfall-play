@@ -16,16 +16,16 @@ Forest.foes.tpgate = { hp: 100, speed: 0, dmg: 0, r: 40, coins: 0, xp: 0, body: 
 Forest.bossDefs.push({
   id: 'teleport', map: 'forest', shape: 4, hpMul: 0.66, dmgMul: 1.4, speed: 38, r: 40, mdl: 0.82, tier: 0,
   body: '#e9ecea', trim: '#4ae8ff',
-  ru: { n: 'ТЕЛЕПОРТ', d: 'Ходячие ворота, вторые, розовые, стоят на арене. Что влетело в одни, вылетает из других: пули, враги, твоя машина. Корпус держит пули (урон x0.5), а выстрел в лицо розовых ворот прилетает в босса с уроном x1.6' },
-  en: { n: 'TELEPORT', d: 'A walking gate, its pink twin stands in the arena. Whatever flies into one comes out of the other: bullets, enemies, your car. The frame shrugs off bullets (damage x0.5), but a shot into the face of the pink gate hits the boss for x1.6 damage' },
+  ru: { n: 'ТЕЛЕПОРТ', d: 'Ходячие ворота, вторые, розовые, стоят на арене. Что влетело в одни, вылетает из других: пули, враги, твоя машина. Корпус держит пули (урон x0.5), а выстрел в круг розовых ворот прилетает в босса с уроном x1.6' },
+  en: { n: 'TELEPORT', d: 'A walking gate, its pink twin stands in the arena. Whatever flies into one comes out of the other: bullets, enemies, your car. The frame shrugs off bullets (damage x0.5), but a shot into the pink gate hits the boss for x1.6 damage' },
   phases: [0.5],
   ai: function (e, dt, d) { Forest.tpStep(e, dt, d); },
   onPhase: function (e) { e.t1 = 0.8; },
   onReset: function (e) { Forest.tpReset(e); }
 });
 
-Forest.tpB = null; Forest.tp = null; Forest.lb = null; Forest.tpF = []; Forest.px = null; Forest.tpK = 0;
-Forest.tpClean = function () { this.tpB = null; this.tp = null; this.lb = null; this.tpF.length = 0; this.px = null; this.tpK = 0; };
+Forest.tpB = null; Forest.tp = null; Forest.lb = null; Forest.tpF = []; Forest.px = null; Forest.px2 = null; Forest.pxC = 0; Forest.pxU = 0; Forest.tpK = 0;
+Forest.tpClean = function () { this.tpB = null; this.tp = null; this.lb = null; this.tpF.length = 0; this.px = this.px2 = null; this.pxC = 0; this.pxU = 0; this.tpK = 0; };
 
 Forest.tpWrap = function (a) { return Math.atan2(Math.sin(a), Math.cos(a)); };
 Forest.tpFlash = function (x, y, a, c, out) {
@@ -186,6 +186,11 @@ Forest.tpInto = function (g, x, y, r, vx, vy, wide) {
   return al < r + 4 && al > -14 && Math.abs(-dx * sa + dy * ca) < wide && vx * ca + vy * sa < -4;
 };
 
+Forest.tpSide = function (g, o, out) {
+  out.x = g.x; out.y = g.y; out.a = (o.x - g.x) * Math.cos(g.a) + (o.y - g.y) * Math.sin(g.a) < 0 ? g.a + Math.PI : g.a;
+  return out;
+};
+
 Forest.tpTick = function (dt) {
   var K = this.K.teleport, e = this.tpB, A = this.tp, F = this.tpF, i;
   for (i = F.length - 1; i >= 0; i--) if ((F[i].t += dt) >= F[i].T) F.splice(i, 1);
@@ -249,6 +254,7 @@ Forest.tpFlow = function (A, e, dt) {
   var K = this.K.teleport, p = Game.player, L = Game.enemies, B = Game.ebullets, i, o, a, d;
   var P = this._tpg || (this._tpg = { x: 0, y: 0, a: 0 }), Q = this._tpb || (this._tpb = { x: 0, y: 0, a: 0 });
   P.x = A.gx; P.y = A.gy; P.a = A.gv; Q.x = e.x; Q.y = e.y; Q.a = e.tfa;
+  var F2 = this._tps || (this._tps = { x: 0, y: 0, a: 0 }), G2 = this._tpt || (this._tpt = { x: 0, y: 0, a: 0 });
   var vx = p.x - A.px, vy = p.y - A.py, m = e.m, on = A.gu >= 0.9 && e.state === 'fight';
   if (vx * vx + vy * vy > 3600) vx = vy = 0;
   A.px = p.x; A.py = p.y;
@@ -260,8 +266,8 @@ Forest.tpFlow = function (A, e, dt) {
     if (d < e.r + p.r + (hot ? 8 : 4)) {
       if (hot) {
         if (p.dashT <= 0) { if (!(p.inv > 0)) p.hurt(e.dmg * K.pull.k); if (p.alive) this.tpCar(A, { x: e.x, y: e.y, a: a }, P, a + Math.PI, false, K.c, K.c2); m.brk = true; }
-      } else if (Math.abs(this.tpWrap(a - e.tfa)) < K.face) this.tpCar(A, Q, P, vx || vy ? Math.atan2(vy, vx) : e.tfa + Math.PI, false, K.c, K.c2);
-    } else if (this.tpInto(P, p.x, p.y, p.r, vx / dt, vy / dt, K.gr * 0.85)) this.tpCar(A, P, Q, Math.atan2(vy, vx), true, K.c2, K.c);
+      } else if (Math.abs(this.tpWrap(a - this.tpSide(Q, p, F2).a)) < K.face) this.tpCar(A, F2, P, vx || vy ? Math.atan2(vy, vx) : F2.a + Math.PI, false, K.c, K.c2);
+    } else if (this.tpInto(this.tpSide(P, p, G2), p.x, p.y, p.r, vx / dt, vy / dt, K.gr * 0.85)) this.tpCar(A, G2, Q, Math.atan2(vy, vx), true, K.c2, K.c);
   }
   for (i = 0; i < L.length; i++) {
     o = L[i];
@@ -270,8 +276,8 @@ Forest.tpFlow = function (A, e, dt) {
     if (d < (e.r + o.r) * (e.r + o.r)) {
       a = U.angleTo(e.x, e.y, o.x, o.y);
       if (hot) this.tpFoe(A, o, { x: e.x, y: e.y, a: a }, P, a + Math.PI, false, K.c, K.c2);
-      else if (Math.abs(this.tpWrap(a - e.tfa)) < K.face && o.vx * Math.cos(e.tfa) + o.vy * Math.sin(e.tfa) < 0) this.tpFoe(A, o, Q, P, Math.atan2(o.vy, o.vx), false, K.c, K.c2);
-    } else if (this.tpInto(P, o.x, o.y, o.r, o.vx, o.vy, K.gr * 0.85)) this.tpFoe(A, o, P, Q, Math.atan2(o.vy, o.vx), true, K.c2, K.c);
+      else if (Math.abs(this.tpWrap(a - this.tpSide(Q, o, F2).a)) < K.face && o.vx * Math.cos(F2.a) + o.vy * Math.sin(F2.a) < 0) this.tpFoe(A, o, F2, P, Math.atan2(o.vy, o.vx), false, K.c, K.c2);
+    } else if (this.tpInto(this.tpSide(P, o, G2), o.x, o.y, o.r, o.vx, o.vy, K.gr * 0.85)) this.tpFoe(A, o, G2, Q, Math.atan2(o.vy, o.vx), true, K.c2, K.c);
   }
   for (i = 0; i < B.length; i++) {
     var b = B[i];
@@ -300,7 +306,7 @@ Forest.tpHit = function (e, amount, x, y) {
   }
   var A = this.tp, B = A && A.e;
   if (!gun || !A || A.st === 2 || !B || B.dead || B.state !== 'fight' || A.gu < 0.9) return -1;
-  var dmg = b.dmg, face = (x - e.x) * Math.cos(A.gv) + (y - e.y) * Math.sin(A.gv) > 0;
+  var dmg = b.dmg, face = Math.abs((y - e.y) * Math.cos(A.gv) - (x - e.x) * Math.sin(A.gv)) < e.r * 0.8;
   if (b.splash > 0) dmg += b.dmg * 0.6;
   if (b.frag > 0) { dmg += b.dmg * CFG.frag.dmg; b.frag = 0; }
   this.tpK = face ? K.gold : K.body;
@@ -347,7 +353,6 @@ Forest.tpTurn = function (e, dt, d) {
   if (m.mvT <= 0) {
     m.mvT = e.ph ? K.move.every2 : K.move.every;
     A.mv = { s: 0, t: K.move.leave, x: 0, y: 0 };
-    this.moveTag(e, 'move', A.g);
     this.tpFlash(A.gx, A.gy, A.gv, K.c2, 0);
     e.t1 = Math.max(e.t1, 1.2);
     return;
@@ -359,7 +364,6 @@ Forest.tpTurn = function (e, dt, d) {
     if (m.bag[2] === m.last) { m.bag[2] = m.bag[0]; m.bag[0] = m.last; }
   }
   m.act = m.last = m.bag.pop(); m.s = 0;
-  this.moveTag(e, ['volley', 'pull', 'beam'][m.act - 1], m.act === 1 ? A.g : null);
   if (m.act === 1) {
     m.t = K.volley.tell; m.n = 0;
     m.a = A.gv + U.clamp(this.tpWrap(U.angleTo(A.gx, A.gy, p.x, p.y) - A.gv), -K.dev, K.dev);
@@ -461,35 +465,77 @@ Forest.tpBeam = function (e, A, m, dt) {
 };
 
 Forest.trPx = function (p) {
-  var N = Trophy.N.paradox, a = p.dashAng;
-  if (this.px) this.tpFlash(this.px.x, this.px.y, this.px.a, this.K.teleport.c2, 2);
-  this.px = { x: p.x - Math.cos(a) * 12, y: p.y - Math.sin(a) * 12, a: a + Math.PI, t: 0, T: N.t, hits: [], n: 0 };
-  this.tpFlash(this.px.x, this.px.y, a + Math.PI, this.K.teleport.c2, 1);
-  Snd.play('blinkTell');
+  var N = Trophy.N.paradox, a = p.dashAng, O = this.px2, C = this.K.teleport;
+  if (O) this.tpFlash(O.x, O.y, O.a, O.c ? C.c : C.c2, 0);
+  this.px2 = this.px;
+  this.px = { x: p.x - Math.cos(a) * 12, y: p.y - Math.sin(a) * 12, a: a + Math.PI, t: 0, T: N.t, hits: [], n: 0, c: this.pxC, out: 0 };
+  this.pxC = 1 - this.pxC;
+  if ((O = this.px2)) { O.t = Math.min(O.t, Math.max(0.2, O.T - N.pair)); O.hits.length = 0; }
+  this.tpFlash(this.px.x, this.px.y, a + Math.PI, this.px.c ? C.c : C.c2, 1);
+  Snd.play(O ? 'blink' : 'blinkTell');
 };
 Forest.pxTick = function (dt) {
-  var P = this.px, N = Trophy.N.paradox, K = this.K.teleport, p = Game.player, near = this._pn || (this._pn = []);
-  if ((P.t += dt) >= P.T || !p.alive) { this.px = null; this.tpFlash(P.x, P.y, P.a, K.c2, 0); return; }
+  var P = this.px, O = this.px2, K = this.K.teleport, p = Game.player, S = World.shut;
+  if (O && ((O.t += dt) >= O.T || !p.alive)) { this.px2 = null; this.tpFlash(O.x, O.y, O.a, O.c ? K.c : K.c2, 0); O = null; }
+  if ((P.t += dt) >= P.T || !p.alive) { this.px = O; this.px2 = null; this.tpFlash(P.x, P.y, P.a, P.c ? K.c : K.c2, 0); if (!(P = O)) return; O = null; }
+  if (O && S && (U.dist2(O.x, O.y, S.x, S.y) < S.ring * S.ring) !== (U.dist2(P.x, P.y, S.x, S.y) < S.ring * S.ring)) O = null;
+  this.pxGate(P, O, dt); if (this.px2) this.pxGate(this.px2, O ? P : null, dt);
+  if (O && !this.pxCar(P, O)) this.pxCar(O, P);
+};
+Forest.pxCar = function (P, O) {
+  var N = Trophy.N.paradox, K = this.K.teleport, p = Game.player, d2 = U.dist2(p.x, p.y, P.x, P.y), R = N.car + p.r * 0.5, fx = p.x, fy = p.y, a, q, i;
+  if (!P.out) { if (d2 > (R + 24) * (R + 24)) P.out = 1; return false; }
+  if (!p.alive || p.hook || this.pxU > Game.time || d2 > R * R) return false;
+  a = p.dashT > 0 ? p.dashAng : this.vx * this.vx + this.vy * this.vy > 100 ? Math.atan2(this.vy, this.vx) : Math.atan2(P.y - p.y, P.x - p.x);
+  for (i = 0; i < 8; i++) { q = a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.7; p.x = O.x + Math.cos(q) * (R + 14); p.y = O.y + Math.sin(q) * (R + 14); if (World.freeAt(p.x, p.y, p.r + 2)) break; }
+  World.resolve(p);
+  this.tpFlash(fx, fy, a + Math.PI, P.c ? K.c : K.c2, 0); this.tpFlash(p.x, p.y, q, O.c ? K.c : K.c2, 1); this.tpFlash(O.x, O.y, q, O.c ? K.c : K.c2, 3);
+  if (p.dashT > 0) p.dashAng = q;
+  p.inv = Math.max(p.inv || 0, K.inv); this.pxU = Game.time + 0.8; O.out = 0;
+  this.lx = p.x; this.ly = p.y; this.hd = q; if (this.tp) { this.tp.px = p.x; this.tp.py = p.y; }
+  if (U.dist2(fx, fy, p.x, p.y) > 640 * 640) { Game.cam.x = p.x; Game.cam.y = p.y; }
+  this.pxN = (this.pxN | 0) + 1;
+  FX.shake(4); Snd.play('blink');
+  return true;
+};
+Forest.pxGate = function (P, O, dt) {
+  var N = Trophy.N.paradox, K = this.K.teleport, p = Game.player, near = this._pn || (this._pn = []), now = Game.time, C = P.c ? K.c : K.c2, i, o;
   if (P.n >= N.max) return;
-  Game.grid.query(P.x, P.y, N.r + 30, near);
-  for (var i = 0; i < near.length && P.n < N.max; i++) {
-    var o = near[i], rr = N.r + o.r * 0.6;
-    if (o.dead || o.zz || o.hid || o.inv || o.def.tpg || P.hits.indexOf(o) >= 0 || U.dist2(o.x, o.y, P.x, P.y) > rr * rr) continue;
+  Game.grid.query(P.x, P.y, N.pull, near);
+  for (i = 0; i < near.length; i++) {
+    o = near[i];
+    if (o.dead || o.zz || o.boss || o.mini || o.air || o.def.pylon || o.def.nest || o.lk || o.camp || o.hop || (O ? o.tpU > now : P.hits.indexOf(o) >= 0)) continue;
+    var gx = P.x - o.x, gy = P.y - o.y, gd = Math.sqrt(gx * gx + gy * gy) || 1;
+    if (gd > N.pull) continue;
+    gd = Math.min(1, N.v * (1.15 - gd / N.pull) * dt / gd); o.x += gx * gd; o.y += gy * gd;
+  }
+  for (i = 0; i < near.length && P.n < N.max; i++) {
+    o = near[i]; var rr = N.r + o.r * 0.6;
+    if (o.dead || o.zz || o.hid || o.inv || o.def.tpg || U.dist2(o.x, o.y, P.x, P.y) > rr * rr) continue;
+    var stay = o.boss || o.mini || o.def.pylon || o.def.nest || o.lk || o.chain || o.camp || o.lift > 0 || o.esh > 0;
+    if (O && !stay ? o.tpU > now : P.hits.indexOf(o) >= 0) continue;
     P.hits.push(o); P.n++;
-    this.tpFlash(o.x, o.y, P.a, K.c2, 2);
+    this.tpFlash(o.x, o.y, P.a, C, 2);
     Enemies.damage(o, N.dmg * p.st.dmg * p.st.tech * (o.boss ? N.boss : 1), false, P.x, P.y, 0);
-    if (o.dead || o.boss || o.mini || o.def.heavy || o.def.pylon || o.def.nest || o.lk || o.chain || o.camp || o.lift > 0 || o.esh > 0) continue;
-    var c = Math.atan2(p.y - P.y, p.x - P.x), S = World.shut;
-    for (var j = 0; j < 10; j++) {
-      var a = c + U.rand(-0.9, 0.9) * (1 + j * 0.15), r = U.rand(N.far[0], N.far[1]), q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
+    if (o.dead || stay) continue;
+    o.tpU = now + K.cd;
+    var c = Math.atan2(p.y - P.y, p.x - P.x), S = World.shut, j, a, r, q;
+    if (O) {
+      a = o.vx || o.vy ? Math.atan2(o.vy, o.vx) : c;
+      for (j = 0; j < 8; j++) { r = a + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.7; q = { x: O.x + Math.cos(r) * (N.r + o.r + 10), y: O.y + Math.sin(r) * (N.r + o.r + 10) }; if (World.freeAt(q.x, q.y, o.r + 4)) break; }
+      o.x = q.x; o.y = q.y; this.tpFlash(o.x, o.y, r, O.c ? K.c : K.c2, 1); Snd.play('blink');
+      continue;
+    }
+    for (j = 0; j < 10; j++) {
+      a = c + U.rand(-0.9, 0.9) * (1 + j * 0.15); r = U.rand(N.far[0], N.far[1]); q = { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r };
       if (S && U.dist2(P.x, P.y, S.x, S.y) < S.ring * S.ring) {
         var d = U.dist(q.x, q.y, S.x, S.y), m = S.ring - 70;
         if (d > m) { q.x = S.x + (q.x - S.x) / d * m; q.y = S.y + (q.y - S.y) / d * m; }
       } else q = World.outside(q);
       if (World.freeAt(q.x, q.y, o.r + 6)) break;
     }
-    o.x = q.x; o.y = q.y; o.tpU = Game.time + K.cd;
-    this.tpFlash(o.x, o.y, U.angleTo(o.x, o.y, p.x, p.y), K.c, 1);
+    o.x = q.x; o.y = q.y;
+    this.tpFlash(o.x, o.y, U.angleTo(o.x, o.y, p.x, p.y), P.c ? K.c2 : K.c, 1);
     Snd.play('blink');
   }
 };
@@ -504,9 +550,9 @@ Forest.pxTick = function (dt) {
       for (i = 0; i < n; i++) {
         var an = i / n * TAU + 0.13, y = Math.sin(an) * 1.3, z = Math.cos(an) * 1.3;
         a(B(0.56, 0.36, 0.5), i % 3 ? '#e9ecea' : '#ffb02e', 0, y, z, -an + HALF, 0, 0);
-        a.g(B(0.04, 0.12, 0.3), col, 0.29, y, z, -an + HALF, 0, 0);
+        a.g(B(0.04, 0.12, 0.3), col, 0.29, y, z, -an + HALF, 0, 0); a.g(B(0.04, 0.12, 0.3), col, -0.29, y, z, -an + HALF, 0, 0);
       }
-      a.g(T(1.06, 0.05, 3, seg + 4), '#ffffff', 0.1, 0, 0, 0, HALF, 0);
+      a.g(T(1.06, 0.05, 3, seg + 4), '#ffffff', 0.1, 0, 0, 0, HALF, 0); a.g(T(1.06, 0.05, 3, seg + 4), '#ffffff', -0.1, 0, 0, 0, HALF, 0);
     });
   };
   X.tpM = function (bd) {
@@ -586,6 +632,8 @@ Forest.pxTick = function (dt) {
     var P = this.tpb = { root: [], disc: [], tex: [] };
     P.ring = add(new B(r.geo, V.matLit, 3, true)); P.ring.mesh.castShadow = true;
     add(new B(r.glow, V.matGlow, 3, false, P.ring));
+    r = this.tpRing('#4ae8ff', 12, 16); P.ringB = add(new B(r.geo, V.matLit, 2, true)); P.ringB.mesh.castShadow = true;
+    add(new B(r.glow, V.matGlow, 2, false, P.ringB));
     P.base = add(new B(b.geo, V.matLit, 3, true)); P.base.mesh.castShadow = true;
     add(new B(b.glow, V.matGlow, 3, false, P.base));
     var cg = new THREE.CircleGeometry(1, 26).rotateY(HALF);
@@ -656,14 +704,14 @@ Forest.pxTick = function (dt) {
     a = a || 1;
     return new THREE.Color(r / a, g / a, b / a);
   };
-  X.tpPink = function (V, x, y, a, R, k, hot) {
-    var P = this.tpb, W = this.cW || (this.cW = Models.color('#ffffff')), s = R * 0.86, ln = this.tpLean(a), av = -a - this.tpYaw(a), e = 1 - (1 - k) * (1 - k), yc = 1.55 * s * e - (1 - e) * s * 1.2, q, c = V.markCol('#ff5ad1');
+  X.tpPink = function (V, x, y, a, R, k, hot, blue, free) {
+    var P = this.tpb, W = this.cW || (this.cW = Models.color('#ffffff')), s = R * 0.86, ln = this.tpLean(a), av = -a - this.tpYaw(a), e = 1 - (1 - k) * (1 - k), yc = 1.55 * s * e - (1 - e) * s * 1.2, q, c = V.markCol(blue ? '#4ae8ff' : '#ff5ad1'), RB = blue ? P.ringB : P.ring, DB = P.disc[blue ? 0 : 1];
     if (k <= 0) return;
     q = P.base.putR(x, -(1 - e) * s * 0.9, y, 0, -a, 0, s); P.base.tint(q, W, 1);
-    q = P.ring.putR(x, yc, y, 0, av, ln, s * (0.4 + 0.6 * e)); P.ring.tint(q, W, 1);
-    q = P.disc[1].putR(x, yc, y, 0, av, ln, s * 1.16 * e); P.disc[1].tint(q, W, 1);
+    q = RB.putR(x, yc, y, 0, av, ln, s * (0.4 + 0.6 * e)); RB.tint(q, W, 1);
+    q = DB.putR(x, yc, y, 0, av, ln, s * 1.16 * e); DB.tint(q, W, 1);
     V.halo(x, yc, y, s * (1.6 + 0.25 * hot + 0.1 * Math.sin(Game.time * 6 + 2)), c, (0.32 + 0.3 * hot) * k);
-    this.tpTrack(V, x, y, a, R, c, k);
+    if (free) { q = V.shadows.put(x, 0.9, y, 0, R * 1.7, 1, R * 1.7); V.shadows.disc(q, V.markCol('#141c38'), 0, 0.7, 1, 0.55 * k); V.halo(x, 2, y, R * 1.5, c, 0.45 * k); } else this.tpTrack(V, x, y, a, R, c, k);
   };
   X.tpSync = function (V) {
     var P = this.tpb, A = Forest.tp, F = Forest.tpF, X0 = Forest.px, K = Forest.K.teleport, t = Game.time, i, q, s, j, cb = V.markCol(K.c), cp = V.markCol(K.c2), wt = V.markCol('#ffffff'), dk = V.markCol('#141c38');
@@ -698,7 +746,11 @@ Forest.pxTick = function (dt) {
         q = V.lines.line(f.x + Math.cos(a) * l0, f.y + Math.sin(a) * l0, f.x + Math.cos(a) * l1, f.y + Math.sin(a) * l1, 9, 14); V.lines.strip(q, j ? c : wt, l1 - l0, 0, 1, 1 - k);
       }
     }
-    if (X0) this.tpPink(V, X0.x, X0.y, X0.a, Trophy.N.paradox.r, Math.min(1, X0.t / 0.18, (X0.T - X0.t) / 0.3), 0);
+    for (i = 0; i < 2; i++) if ((X0 = i ? Forest.px2 : Forest.px)) this.tpPink(V, X0.x, X0.y, X0.a, Trophy.N.paradox.r, Math.min(1, X0.t / 0.18, (X0.T - X0.t) / 0.3), Forest.px2 ? 1 : 0, X0.c, true);
+    if (Forest.px && Forest.px2) {
+      var u0 = Forest.px2, u1 = Forest.px, ul = U.dist(u0.x, u0.y, u1.x, u1.y), un = Math.min(24, Math.ceil(ul / 46)), uk = Math.min(1, u1.t / 0.3, (u0.T - u0.t) / 0.3);
+      for (j = 0; j < un; j++) { var ua = (j + (t * 1.6) % 1) / un, ub = Math.min(1, ua + 0.45 / un); if (ua < 1) { q = V.lines.line(U.lerp(u0.x, u1.x, ua), U.lerp(u0.y, u1.y, ua), U.lerp(u0.x, u1.x, ub), U.lerp(u0.y, u1.y, ub), 5, 2.4); V.lines.strip(q, ua < 0.5 === !!u0.c ? cb : cp, 30, 0, 0, 0.7 * uk); } }
+    }
     if (!A) return;
     var e = A.e, m = e.m || {}, live = A.st < 2 && !e.dead, fight = live && e.state === 'fight';
     for (i = 0; i < A.roots.length; i++) {
@@ -834,7 +886,7 @@ Forest.drawTp = function (ctx, e) {
 Forest.tpDraw = function (ctx) {
   var A = this.tp, K = this.K.teleport, F = this.tpF, X = this.px, i, t = Game.time, TAU = Math.PI * 2;
   ctx.save();
-  if (X) this.tpGate2(ctx, X.x, X.y, X.a, Trophy.N.paradox.r, K.c2, '#2c0a3c', Math.min(1, X.t / 0.18, (X.T - X.t) / 0.3));
+  for (i = 0; i < 2; i++) if ((X = i ? this.px2 : this.px)) this.tpGate2(ctx, X.x, X.y, X.a, Trophy.N.paradox.r, X.c ? K.c : K.c2, X.c ? '#06223f' : '#2c0a3c', Math.min(1, X.t / 0.18, (X.T - X.t) / 0.3));
   if (A) {
     var e = A.e, m = e.m || {}, live = A.st < 2 && !e.dead;
     ctx.lineCap = 'round';

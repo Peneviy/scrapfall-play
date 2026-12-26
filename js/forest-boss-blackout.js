@@ -96,7 +96,6 @@
       B.pods.push({ x0: e.x, y0: e.y, x: x, y: y, t: 0, lit: 0, out: 0, a: a });
     }
     S.hush = N.fly;
-    Forest.moveTag(e, 'eyes', { x: B.pods[0].x, y: B.pods[0].y, r: 16 });
     Snd.play('decoy');
     if (!B.hint) { B.hint = 1; UI.toast(I18N.t('boHint')); }
   };
@@ -107,7 +106,7 @@
     S.la = U.angleTo(e.x, e.y, p.x, p.y); S.L = U.clamp(U.dist(e.x, e.y, p.x, p.y) + L.over, 380, 720);
     S.mk = Bosses.mark({ k: 'line', x: e.x, y: e.y, a: S.la, len: S.L, w: L.w, t: S.t, c: K.hot, o: e, fade: true });
     e.vx = e.vy = S.vx = S.vy = 0;
-    S.fl = 0.3; S.hush = 0; Forest.moveTag(e, 'leap');
+    S.fl = 0.3; S.hush = 0;
     Snd.play('leapTell');
   };
   var openAt = function (x, y, pad) {
@@ -138,7 +137,6 @@
     S.sk = { x: cos(a) * K.blind.skid, y: sin(a) * K.blind.skid, d: 0 };
     podsOut();
     Bosses.open(e, K.blind.t, K.blind.k, 'blind');
-    FX.text(e.x, e.y - e.r - 34, I18N.t('boBlind'), K.gold, 22);
     FX.burst(e.x + cos(S.fa) * 60, e.y + sin(S.fa) * 60, 18, '#fff6dc', 270, 0.5, 4); FX.shake(6);
     Snd.play('decoyPop');
   };
@@ -146,7 +144,7 @@
     var J = K.jam;
     S.act = 'jamT'; S.T = S.t = J.tell; S.jcd = J.cd; S.lt = 0;
     e.vx = e.vy = S.vx = S.vy = 0;
-    B.w = { x: e.x, y: e.y, pre: J.tell, t: 0, r: 0, hit: false, o: e }; Forest.moveTag(e, 'jam');
+    B.w = { x: e.x, y: e.y, pre: J.tell, t: 0, r: 0, hit: false, o: e };
     Snd.play('muteTell');
   };
 
@@ -251,7 +249,7 @@
     if (p.inv > 0) return;
     hurt(e, J.k);
     B.jam = J.off;
-    FX.text(p.x, p.y - 44, I18N.t('boJam'), K.jc, 18); FX.burst(p.x, p.y, 14, K.jc, 210, 0.4, 3); FX.shake(4);
+    FX.burst(p.x, p.y, 14, K.jc, 210, 0.4, 3); FX.shake(4);
     Snd.play('overload');
   };
   var tick = function (dt) {
@@ -809,19 +807,15 @@
   Forest.reg('blackout', {
     slot: 6, floor: 72, K: K,
     def: {
-      shape: 4, hpMul: 0.4, dmgMul: 1.4, speed: 150, r: 40, mdl: 1, tier: 1, body: '#1d2127', trim: K.c, phases: [0.5],
+      shape: 4, hpMul: 0.34,
+      dmgMul: 1.4, speed: 150, r: 40, mdl: 1, tier: 1, body: '#1d2127', trim: K.c, phases: [0.5],
       ai: step, onReset: reset, onPhase: function (e) { B.flT = Math.min(B.flT, 3); },
       ru: { n: 'ЗАТЕМНЕНИЕ', d: 'Ночной охотник: гасит весь свет и держится в стороне от фары. Без света урон по нему x0.4. Рядом загораются ложные глаза: осветишь - лопнут, вылетят зонды. Перед прыжком глаза вспыхивают: повернись к нему фарой, и он ослепнет (урон x1.6)' },
       en: { n: 'BLACKOUT', d: 'A night hunter: it kills every light and keeps out of your headlight. Unlit, it takes x0.4 damage. Fake pairs of eyes light up around it: shine on them and they burst into probes. Its eyes flash before a leap: turn your headlight on it and it goes blind (damage x1.6)' },
       tr: { n: 'KARARTMA', d: 'Gece avcısı: tüm ışıkları söndürür ve farından uzak durur. Karanlıkta hasarı x0.4 alır. Çevresinde sahte gözler parlar: aydınlatırsan patlar, içlerinden sondalar çıkar. Sıçramadan önce gözleri parlar: farını ona çevir, kör olur (hasar x1.6)' },
       de: { n: 'VERDUNKLUNG', d: 'Ein Nachtjäger: Er löscht alles Licht und meidet deinen Scheinwerfer. Im Dunkeln nimmt er nur x0.4 Schaden. Ringsum leuchten falsche Augenpaare auf: Im Licht platzen sie und entlassen Sonden. Vor dem Sprung blitzen seine Augen auf: Leuchte ihn an, und er ist geblendet (Schaden x1.6)' },
       es: { n: 'APAGÓN', d: 'Un cazador nocturno: apaga todas las luces y evita tu faro. A oscuras recibe x0.4 de daño. A su alrededor brillan ojos falsos: si los alumbras, revientan y sueltan sondas. Antes de saltar le brillan los ojos: gira el faro hacia él y quedará cegado (daño x1.6)' },
-      pt: { n: 'APAGÃO', d: 'Um caçador noturno: apaga todas as luzes e foge do seu farol. No escuro recebe x0.4 de dano. Em volta dele brilham olhos falsos: ilumine-os e eles estouram, soltando sondas. Antes do salto os olhos brilham: vire o farol para ele e ele ficará cego (dano x1.6)' },
-      moves: {
-        leap: { ru: 'ПРЫЖОК', en: 'LEAP', tr: 'SIÇRAYIŞ', de: 'SPRUNG', es: 'SALTO', pt: 'SALTO' },
-        jam: { ru: 'ГЛУШИТ ФАРУ', en: 'JAMS HEADLIGHT', tr: 'FARI SÖNDÜRÜYOR', de: 'STÖRT DAS LICHT', es: 'ANULA EL FARO', pt: 'APAGA O FAROL' },
-        eyes: { ru: 'ЛОЖНЫЕ ГЛАЗА', en: 'FAKE EYES', tr: 'SAHTE GÖZLER', de: 'FALSCHE AUGEN', es: 'OJOS FALSOS', pt: 'OLHOS FALSOS' }
-      }
+      pt: { n: 'APAGÃO', d: 'Um caçador noturno: apaga todas as luzes e foge do seu farol. No escuro recebe x0.4 de dano. Em volta dele brilham olhos falsos: ilumine-os e eles estouram, soltando sondas. Antes do salto os olhos brilham: vire o farol para ele e ele ficará cego (dano x1.6)' }
     },
     tr: {
       ic: '⌖', N: { sight: T_ },
@@ -843,12 +837,12 @@
   });
 
   var W6 = {
-    ru: { boHint: 'Свети ему в глаза: повернись к нему фарой', boBlind: 'ОСЛЕП', boJam: 'ФАРА ПОГАСЛА' },
-    en: { boHint: 'Shine in its eyes: turn your headlight on it', boBlind: 'BLINDED', boJam: 'HEADLIGHT OUT' },
-    tr: { boHint: 'Gözlerine ışık tut: farını ona çevir', boBlind: 'KÖR OLDU', boJam: 'FAR SÖNDÜ' },
-    de: { boHint: 'Leuchte ihm in die Augen: Dreh dich zu ihm', boBlind: 'GEBLENDET', boJam: 'LICHT AUS' },
-    es: { boHint: 'Alúmbrale los ojos: gira el faro hacia él', boBlind: 'CEGADO', boJam: 'FARO APAGADO' },
-    pt: { boHint: 'Ilumine os olhos dele: vire o farol para ele', boBlind: 'CEGO', boJam: 'FAROL APAGADO' }
+    ru: { boHint: 'Он боится света' },
+    en: { boHint: 'It fears the light' },
+    tr: { boHint: 'Işıktan korkuyor' },
+    de: { boHint: 'Er scheut das Licht' },
+    es: { boHint: 'Le teme a la luz' },
+    pt: { boHint: 'Ele tem medo da luz' }
   };
   for (var l in W6) if (I18N[l]) for (var k6 in W6[l]) if (I18N[l][k6] === undefined) I18N[l][k6] = W6[l][k6];
 })();

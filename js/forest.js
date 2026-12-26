@@ -17,23 +17,24 @@ var Forest = {
     wade: 0.6,
     clear: 360,
     probe: { orbit: 180, spin: 0.9, circle: [1.8, 2.8], hover: 52, dive: 0.7, tell: 0.4, gap: 0.22, reach: 30, chase: 1.8, hold: 0.3, mate: 0.7, alt: 64 },
-    airMax: 6,
-    courier: { alt: 92, hang: 30, pass: 1.4, tell: 1, w: 44, lead: 0.8, fall: 0.35, open: 1.2, dog: 0.5, r: 72, k: 1, away: [1.1, 1.6], loop: 320, spin: 0.7, cd: [3, 4.5], first: [0, 0], max: [1, 2, 2, 3], c: '#ffd23a' },
+    airMax: 9,
+    courier: { alt: 92, hang: 30, pass: 1.4, tell: 1, w: 44, lead: 0.8, fall: 0.35, open: 1.2, dog: 0.5, r: 72, k: 1, away: [1.1, 1.6], loop: 320, spin: 0.7, cd: [3, 4.5], first: [0, 0], max: [1, 2, 3, 4], c: '#ffd23a' },
     spotter: { alt: 112, keep: 280, spin: 0.35, range: 520, lock: 2.5, dmg: 15, src: 520, cd: [2.5, 3.5], first: [1, 2], max: [1, 1, 2, 2], c: '#ff3b3b' },
     bayonet: { alt: 84, orbit: 240, spin: 0.8, chase: 1.6, circle: [1.4, 2.4], tell: 0.8, w: 34, lead: 0.3, over: 120, dive: 700, k: 1, stuck: 1.5, rise: 0.5, cd: [2.2, 3.2], first: [1, 2], max: [1, 2, 2, 2], c: '#ff4fa0' },
     airdrop: { alt: 132, hang: 80, near: [200, 280], spread: 0.9, tell: 1.5, r: 60, k: 0.8, bunker: 0.5, leave: 3, half: 0.5, drop: 0.45, first: [0, 0], max: [1, 1, 1, 2], c: '#eef4ff' },
     patrol: { n: 3, back: 120, side: 70, ring: 170, far: 330, rear: -0.25, front: 0.2, crouch: 0.5, leap: 160, leapT: 0.26, cd: [2.2, 3.2], k: 1.5, reach: 6, lead: 0.5, w: 24, c: '#ff8a3a' },
-    bunker: { turn: 0.55, tur: 1.2, stop: 170, aim: 0.1, range: 540, tell: 1.1, w: 36, speed: 950, k: 1, blast: 34, cd: [2.4, 3.4], first: [1.5, 2.5], arc: 0.5, front: 0.3, rear: 1.6, max: [1, 2, 2, 2], c: '#ff9a2e' },
-    howitzer: { keep: 430, near: 220, cd: [5, 6.5], first: [2, 3.5], n: 7, gap: 0.25, step: 80, at: 4, r: 55, tell: 0.9, arc: 200, k: 1, max: [1, 2, 2, 2], c: '#ff5a3a' },
+    bunker: { turn: 0.55, tur: 1.2, stop: 170, aim: 0.1, range: 540, tell: 1.1, w: 36, speed: 950, k: 1, blast: 34, cd: [2.4, 3.4], first: [1.5, 2.5], arc: 0.5, front: 0.3, rear: 1.6, max: [1, 2, 3, 3], c: '#ff9a2e' },
+    howitzer: { keep: 430, near: 220, cd: [5, 6.5], first: [2, 3.5], n: 7, gap: 0.25, step: 80, at: 4, r: 55, tell: 0.9, arc: 200, k: 1, max: [1, 2, 3, 3], c: '#ff5a3a' },
     recon: { keep: 300, range: 470, tell: 0.7, n: 3, gap: 0.16, speed: 460, k: 1, len: 560, w: 8, show: 1.3, cd: [3.2, 4.4], first: [1.5, 3], ripple: 0.14, max: [2, 2, 3, 3], c: '#3fe8d8' },
-    barrier: { r: 130, seek: 420, look: 0.5, near: 170, first: [0, 0], max: [1, 1, 2, 2], c: '#c77dff' },
-    amphibian: { near: 110, far: 400, T: 0.9, h: 110, lead: 0.25, r: 110, k: 1, wet: 1.4, sit: 1, open: 1.5, cd: [2.2, 3.2], first: [1, 2], max: [2, 2, 3, 3], c: '#ffe04a' },
+    barrier: { r: 130, seek: 420, look: 0.5, near: 170, first: [0, 0], max: [1, 1, 2, 2], all: 3, c: '#c77dff' },
+    amphibian: { near: 110, far: 400, T: 0.9, h: 110, lead: 0.25, r: 110, k: 1, wet: 1.4, sit: 1, open: 1.5, cd: [2.2, 3.2], first: [1, 2], max: [2, 3, 4, 4], c: '#ffe04a' },
     pontoon: { n: 3, gap: 100, L: 80, tell: 0.8, roll: 300, rollMax: 760, rollK: 1, range: 560, ahead: 150, len: 240, d: 46, build: 1.5, life: 10, dam: 520, move: 40, cd: [3.5, 5], first: [1.5, 2.5], max: [1, 1, 2, 2], c: '#ffb02e', w: '#9fe0ff' },
     barricade: { turn: 0.9, keep: 170, reach: 560, len: 420, w: 70, tell: 1.2, fall: 0.35, fellK: 1, foeK: 2, life: 12, seg: 40, box: 50, d: 56, own: 380, back: 0.8, over: 260, cross: [0.9, 2.25],
       saw: 2.1, sawR: 150, sawTell: 0.7, sweep: 0.4, sawK: 0.8, stuck: 2.5, stuckK: 1.6, catchAt: 0.8, catchR: 0.45, catchCd: 5,
       rollTell: 0.6, roll: 380, rollMax: 1100, range: 640, rollL: 110, rollR: 22, rollK: 0.6,
       cd: [1.4, 2.0], cd2: [1.0, 1.5], fellCd: 3.4, sawCd: 2.6, rollCd: 2.6, c: '#ff5a3a', cr: '#ffb43a' },
-    altitude: { z: 112, airMin: 40, orbit: 260, spin: 0.45, fly: 3.2, heat: 4, hot: 1.3, fallT: 0.55, down: 5, downK: 1.5, upT: 0.9, landT: 0.6, self: 25,
+    altitude: { z: 112, airMin: 40, orbit: 260, spin: 0.45, fly: 3.2, heat: 5, hot: 1.3, acts: 4,
+      fallT: 0.55, down: 5, downK: 1.5, upT: 0.9, landT: 0.6, self: 25, crush: [75, 75],
       cd: [1.5, 2.2], cd2: [1.2, 1.8], first: [1.2, 2],
       dive: { len: 700, w: 80, tell: 0.9, T: 0.5, k: 1, lead: 0.25, low: 22, range: 560 },
       fan: { n: 5, r: 45, tell: 1, spread: 0.3, k: 0.5, fly: 0.35, range: 560, min: 160 },
@@ -68,7 +69,7 @@ var Forest = {
     this.logs.length = 0; this.rolls.length = 0; this.felled = {}; this.pk.length = 0; this.fea.length = 0;
     this.bst = { spawn: 0, wake: 0, clear: 0, open: 0, cards: 0, two: 0 };
     this.sl = null; this.waves.length = 0; this.jets.length = 0;
-    this.kon = null; this.wrecks.length = 0; this.eq.length = 0; this.wag = null; this.konRoad = null; this.tpClean(); this.mnClean(); this.skClean(); this.hyClean(); this.alClean(); this.moClean();
+    this.kon = null; this.wrecks.length = 0; this.eq.length = 0; this.wag = null; this.konRoad = null; this.tpClean(); this.mnClean(); this.skClean(); this.hyClean(); this.alClean(); this.moClean(); this.labClean();
     this.bioRot = World.forest ? Math.random() * 4 : 0;
     var V = window.View3D; if (World.forest && V && V.decoCache) { V.decoCache = {}; V.decoKey = null; }
   },
@@ -229,7 +230,7 @@ var Forest = {
 
   wetAt: function (x, y, pad) { if (World.bridges.length && this.onBridge(World.bridges, x, y, 0)) return false; return this.sl ? this.slWet(this.sl, x, y, pad || 0) > 0 : this.wetIn(World.pools, x, y, -(pad || 0)); },
   wade: function (e) {
-    if (e.boss || e.air || e.hop || (World.bridges.length && this.onBridge(World.bridges, e.x, e.y, 0))) return 1;
+    if (e.boss || e.air || e.hop || e.def.swim > 1 || (World.bridges.length && this.onBridge(World.bridges, e.x, e.y, 0))) return 1;
     if (!this.sl) return this.wetIn(World.pools, e.x, e.y, -e.r * 0.5) ? this.K.wade : 1;
     var w = this.slWet(this.sl, e.x, e.y, e.r * 0.5), S = this.K.sluice;
     return !w ? 1 : (w === 2 && S.float.indexOf(e.def.fo) < 0 ? S.stall : this.K.wade);
@@ -510,7 +511,7 @@ Forest.baseFill = function (c, bz, ox, oy) {
   }
 };
 Forest.postGuard = ['brute', 'runner', 'charger', 'roller', 'hooker'];
-Forest.labGuard = ['grunt', 'spitter', 'shellback', 'medic'];
+Forest.labGuard = ['grunt', 'spitter', 'strider', 'medic'];
 Forest.baseSpawn = function (c) {
   var K = this.K.base, o = c.bs, T = c.tier || 1, h = o.R - 34, sd = c.seed || 0, lab = c.fb === 2, L = c.list, i, e;
   L.length = 0;
@@ -612,12 +613,12 @@ Forest.probeDef = { hp: 10, speed: 120, dmg: 6, r: 14, coins: 0.6, xp: 2, body: 
 
 Forest.airN = function () {
   var L = Game.enemies, n = 0;
-  for (var i = 0; i < L.length; i++) if (L[i].air && !L[i].dead && !(L[i].toss > 0)) n++;
+  for (var i = 0; i < L.length; i++) if (L[i].air && !L[i].dead && !(L[i].toss > 0)) n += L[i].type === 'flock' ? 0.34 : 1;
   return n;
 };
 
 Forest.born = function (e) {
-  if (e.def.mb) return this.mnBorn(e); if (e.def.fo) return e.def.air ? this.airBorn(e) : this.ground(e);
+  if (e.def.mb) return this.mnBorn(e); if (e.def.lab) return this.labBorn(e); if (e.def.fo) return e.def.air ? this.airBorn(e) : this.ground(e);
   var K = this.K.probe, p = Game.player;
   e.air = 1;
   e.fly = { s: 0, t: U.rand(K.circle[0], K.circle[1]), a: Math.atan2(e.y - p.y, e.x - p.x), dir: U.chance(0.5) ? 1 : -1, n: 0, mate: null };
@@ -631,7 +632,7 @@ Forest.born = function (e) {
 
 Forest.fly = function (e, dt, d, sp) {
   if (e.toss > 0) { e.vx = e.vy = 0; return; }
-  if (e.def.mb) return this.arStep(e, dt, d, sp); if (this.ar && this.arDrone(e, dt, sp)) return; if (e.def.fo) return this.fly10(e, dt, d, sp);
+  if (e.def.mb) return this.arStep(e, dt, d, sp); if (this.ar && this.arDrone(e, dt, sp)) return; if (e.def.lab) { var ps = this.see(); return this.labStep(e, dt, d, ps.x - e.x, ps.y - e.y, sp); } if (e.def.fo) return this.fly10(e, dt, d, sp);
   var K = this.K.probe, f = e.fly, p = this.see(), v = sp * K.chase, R = K.orbit;
   f.t -= dt;
   if (f.s === 0) {
@@ -662,7 +663,7 @@ Forest.fly = function (e, dt, d, sp) {
 
 Forest.knock = function (e, x, y) {
   var f = e.fly; if (!f || e.dead || e.toss > 0) return;
-  if (e.def.mb) return; if (e.def.fo) return this.knock10(e, f, x, y);
+  if (e.def.mb) return; if (e.def.lab) return this.labKnock(e, f, x, y); if (e.def.fo) return this.knock10(e, f, x, y);
   var a = Math.atan2(e.y - y, e.x - x);
   e.x += Math.cos(a) * 40; e.y += Math.sin(a) * 40;
   if (f.s > 0) { f.s = 0; f.t = this.K.probe.circle[0]; }
@@ -703,7 +704,7 @@ Forest.pick = function (p, R, thru) {
     if (d >= R2 || e.dead || (e.calm && d > this.K.aerostat.near * this.K.aerostat.near)) continue;
     if (e.def.fo && ((e.type === 'spotter' && e.fly.lock > 0) || (e.type === 'courier' && e.fly.has))) d *= 0.11;
     else if (e.boss) d *= 0.25;
-    if (d < bd && (thru || !this.hiSeg(p.x, p.y, e.x, e.y))) { bd = d; best = e; }
+    if (d < bd && (thru || e.boss || !this.hiSeg(p.x, p.y, e.x, e.y))) { bd = d; best = e; }
   }
   if (best) return best;
   var L = Game.enemies, t1 = p.target;
@@ -735,6 +736,7 @@ Forest.pew = function (x, y, ang, dmg, crit, tg, h, g, rk) {
   if (g.splash) b.boom = g.splash;
   if (g.home) { b.home = g.home; b.tg = tg; }
   if (g.net) b.net = g.net;
+  if (tg && tg.air && tg.boss) b.over = 1;
   this.shots.push(b);
   return b;
 };
@@ -744,35 +746,47 @@ Forest.gun2 = function (p, dt) {
   var A = this.air, L = Game.enemies, i;
   A.length = 0;
   for (i = 0; i < L.length; i++) if (L[i].air && !L[i].dead) A.push(L[i]);
-  var G = p.g2 || (p.g2 = this.g2new(p)), g = G.g, R = g.range * G.k.rng;
+  var G = p.g2 || (p.g2 = this.g2new(p)), g = G.g, R = g.range * this.g2rng(p, G), far = null;
   var t = G.tg;
   if ((G.look -= dt) <= 0 || !t || t.dead || t.zz) { G.look = 0.1; t = G.tg = p.alive === false ? null : this.pick(p, R, g.home); if (t && p.skills.twin) t = G.tg = this.twinT(p, t, R, g.home); }
-  this.twinOn = p.skills.twin > 0 && !!t && t === p.target;
+  if (!t || !t.air) for (i = 0; i < A.length; i++) if ((A[i].boss || A[i].type === 'cveng') && !A[i].zz && (!far || U.dist2(p.x, p.y, A[i].x, A[i].y) < U.dist2(p.x, p.y, far.x, far.y)) && U.dist2(p.x, p.y, A[i].x, A[i].y) < 1100 * 1100) far = A[i];
+  if (far) { G.tg = t = null; G.look = 0; }
   G.cd -= dt; G.kick = Math.max(0, G.kick - dt * 8); G.beam = 0;
   if (t !== G.ht) { G.ht = t; G.hold = 0; }
   if (t) {
     var lt = g.speed ? U.dist(p.x, p.y, t.x, t.y) / g.speed : 0, want = U.angleTo(p.x, p.y, t.x + t.vx * lt, t.y + t.vy * lt), dd = want - G.a;
-    G.a = U.turn(G.a, want, g.turn * G.k.rng * dt);
+    G.a = U.turn(G.a, want, g.turn * this.g2rng(p, G) * dt);
     dd = Math.atan2(Math.sin(dd), Math.cos(dd));
     if (Math.abs(dd) >= g.cone) G.hold = 0;
     else if (g.beam) this.beamStep(p, G, t, dt);
     else if (G.cd <= 0) this.fire2(p, G, t);
-  } else G.a = U.turn(G.a, p.ang, 3 * dt);
+  } else G.a = U.turn(G.a, far ? U.angleTo(p.x, p.y, far.x, far.y) : p.ang, (far ? 8 : 3) * dt);
   if (G.cd < -0.05) G.cd = -0.05;
   this.shotStep(dt);
 };
-Forest.g2cd = function (p, G) { return G.g.cd * G.k.cd * p.st.rate * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1); };
+Forest.g2rng = function (p, G) { return G.k.rng * (1 + this.skN.locator.rng(p.skills.locator)); };
+Forest.g2cd = function (p, G) { return G.g.cd * G.k.cd * p.st.rate / (1 + this.skN.locator.rate(p.skills.locator)) * (p.buffs.haste > 0 ? 1 - p.bf.haste : 1); };
 Forest.g2dmg = function (p, G, crit) { return G.g.dmg * G.k.dmg * p.st.dmg * (crit ? 2 : 1) * (p.buffs.rage > 0 ? 1 + p.bf.rage : 1) * this.gunK(p, 1); };
 Forest.fire2 = function (p, G, t) {
-  var g = G.g, n = g.n || 1, i;
+  var g = G.g, tw = p.skills.twin || 0, n = (g.n || 1) + tw, i;
+  G.bo = 0;
+  if (tw && (g.n || 1) === 1 && g.cd >= this.skN.twin.slow) return this.fireSeq(p, G, t, n);
   G.cd += this.g2cd(p, G);
-  var crit = U.chance(p.st.crit), dmg = this.g2dmg(p, G, crit) / n, ca = Math.cos(G.a), sa = Math.sin(G.a), sd = g.side || 0;
+  var crit = U.chance(p.st.crit), dmg = this.g2dmg(p, G, crit) / n, ca = Math.cos(G.a), sa = Math.sin(G.a), sd = tw ? (g.side || 5) + 4 * tw : g.side || 0;
   for (i = 0; i < n; i++) {
     var o = n > 1 ? (i * 2 / (n - 1) - 1) * sd : 0;
-    this.pew(p.x + ca * 10 + sa * o, p.y + sa * 10 - ca * o, G.a + U.rand(-1, 1) * (g.spread || 0.02), dmg, crit, t, p.r * 1.3, g, G.k.rng);
+    this.pew(p.x + ca * 10 + sa * o, p.y + sa * 10 - ca * o, G.a + U.rand(-1, 1) * (g.spread || 0.02), dmg, crit, t, p.r * 1.3, g, this.g2rng(p, G));
   }
   G.kick = 1; G.n += g.cd / 0.33;
   Snd.play(g.n === 2 || g.spread ? 'shot' : 'shotBig', true);
+};
+Forest.fireSeq = function (p, G, t, n) {
+  var g = G.g, j = G.br = ((G.br === undefined ? -1 : G.br) + 1) % n, o = G.bo = j < 2 ? 0 : (j === 2 ? -8 : 8), ca = Math.cos(G.a), sa = Math.sin(G.a);
+  G.cd += this.g2cd(p, G) / n;
+  var crit = U.chance(p.st.crit), b = this.pew(p.x + ca * 10 + sa * o, p.y + sa * 10 - ca * o, G.a + U.rand(-1, 1) * (g.spread || 0.02), this.g2dmg(p, G, crit) / n, crit, t, p.r * 1.3, g, this.g2rng(p, G));
+  if (j && b.net) b.net = 0;
+  G.kick = 1; G.n += g.cd / 0.33 / n;
+  Snd.play(j ? 'shot' : 'shotBig', true);
 };
 Forest.beamStep = function (p, G, t, dt) {
   var g = G.g;
@@ -798,7 +812,7 @@ Forest.shotStep = function (dt) {
     if ((b.life -= dt) <= 0) { if (b.boom) this.boom(b); S.splice(i, 1); continue; }
     if (b.home) this.homeStep(b, dt);
     b.x += b.vx * dt; b.y += b.vy * dt; b.tr += b.sp * dt;
-    if (this.hiSeg(ox, oy, b.x, b.y) && !(b.home && this.dodge(b, ox, oy, dt))) {
+    if (!b.over && this.hiSeg(ox, oy, b.x, b.y) && !(b.home && this.dodge(b, ox, oy, dt))) {
       if (b.boom) { b.x = ox; b.y = oy; this.boom(b); } else FX.spray(b.x, b.y, Math.atan2(-b.vy, -b.vx), 2, '#9ee8ff', 110);
       S.splice(i, 1); continue;
     }
@@ -866,17 +880,17 @@ Forest.netTick = function (dt) {
 };
 
 Forest.foes = {
-  patrol: { hp: 26, speed: 108, dmg: 9, r: 13, coins: 0.6, xp: 2.5, body: '#4b5563', trim: '#ff8a3a', from: 0, w: 0, fo: 1, ru: 'Дозор', en: 'Patrol' },
-  bunker: { hp: 320, speed: 34, dmg: 26, r: 27, coins: 3.6, xp: 14, body: '#b9a06a', trim: '#ff9a2e', from: 450, w: 0, fo: 2, heavy: true, ru: 'Бункер', en: 'Bunker' },
-  howitzer: { hp: 150, speed: 40, dmg: 15, r: 24, coins: 2.5, xp: 8, body: '#a5493a', trim: '#ffd23a', from: 550, w: 0, fo: 3, heavy: true, ru: 'Гаубица', en: 'Howitzer' },
+  patrol: { hp: 26, speed: 108, dmg: 9, r: 16, coins: 0.6, xp: 2.5, body: '#e4e9ec', trim: '#ff8a3a', from: 0, w: 0, fo: 1, ru: 'Дозор', en: 'Patrol' },
+  bunker: { hp: 320, speed: 34, dmg: 26, r: 27, coins: 3.6, xp: 14, body: '#b9a06a', trim: '#ff9a2e', from: 300, w: 0, fo: 2, heavy: true, ru: 'Бункер', en: 'Bunker' },
+  howitzer: { hp: 150, speed: 40, dmg: 15, r: 24, coins: 2.5, xp: 8, body: '#a5493a', trim: '#ffd23a', from: 380, w: 0, fo: 3, heavy: true, ru: 'Бутон', en: 'Bloom' },
   recon: { hp: 60, speed: 78, dmg: 12, r: 16, coins: 1.2, xp: 5, body: '#33415a', trim: '#58f0e0', from: 150, w: 0, fo: 4, ru: 'Разведчик', en: 'Recon' },
-  barrier: { hp: 140, speed: 46, dmg: 0, r: 20, coins: 1.8, xp: 7, body: '#e6e0d0', trim: '#c77dff', from: 250, w: 0, fo: 5, ranged: true, ru: 'Заслон', en: 'Barrier' },
-  amphibian: { hp: 130, speed: 50, dmg: 18, r: 20, coins: 1.8, xp: 7, body: '#2f7f86', trim: '#ffe04a', from: 300, w: 0, fo: 6, ru: 'Амфибия', en: 'Amphibian' },
-  pontoon: { hp: 220, speed: 40, dmg: 20, r: 24, coins: 2.6, xp: 10, body: '#8a5a38', trim: '#ffb02e', from: 350, w: 0, fo: 7, heavy: true, ru: 'Понтон', en: 'Pontoon' },
-  courier: { hp: 45, speed: 140, dmg: 16, r: 18, coins: 1, xp: 4, body: '#e9edf0', trim: '#ffd23a', from: 250, w: 0, fo: 8, air: true, ru: 'Курьер', en: 'Courier' },
-  spotter: { hp: 55, speed: 90, dmg: 0, r: 18, coins: 1.2, xp: 5, body: '#6e7f8f', trim: '#ff3b3b', from: 350, w: 0, fo: 9, air: true, ranged: true, ru: 'Наводчик', en: 'Spotter' },
-  bayonet: { hp: 70, speed: 130, dmg: 20, r: 18, coins: 1.4, xp: 6, body: '#566a7c', trim: '#c8ff4a', from: 500, w: 0, fo: 10, air: true, ru: 'Штык', en: 'Bayonet' },
-  airdrop: { hp: 160, speed: 70, dmg: 0, r: 26, coins: 2.4, xp: 9, body: '#e9edf0', trim: '#ff6a3a', from: 600, w: 0, fo: 11, air: true, heavy: true, ranged: true, ru: 'Десант', en: 'Airdrop' },
+  barrier: { hp: 140, speed: 46, dmg: 0, r: 20, coins: 1.8, xp: 7, body: '#e6e0d0', trim: '#c77dff', from: 220, w: 0, fo: 5, ranged: true, ru: 'Заслон', en: 'Barrier' },
+  amphibian: { hp: 130, speed: 50, dmg: 18, r: 20, coins: 1.8, xp: 7, body: '#2f7f86', trim: '#ffe04a', from: 190, w: 0, fo: 6, swim: 1, ru: 'Амфибия', en: 'Amphibian' },
+  pontoon: { hp: 220, speed: 40, dmg: 20, r: 24, coins: 2.6, xp: 10, body: '#8a5a38', trim: '#ffb02e', from: 280, w: 0, fo: 7, swim: 1, heavy: true, ru: 'Понтон', en: 'Pontoon' },
+  courier: { hp: 45, speed: 140, dmg: 16, r: 18, coins: 1, xp: 4, body: '#e9edf0', trim: '#ffd23a', from: 170, w: 0, fo: 8, air: true, ru: 'Курьер', en: 'Courier' },
+  spotter: { hp: 55, speed: 90, dmg: 0, r: 18, coins: 1.2, xp: 5, body: '#6e7f8f', trim: '#ff3b3b', from: 270, w: 0, fo: 9, air: true, ranged: true, ru: 'Наводчик', en: 'Spotter' },
+  bayonet: { hp: 70, speed: 130, dmg: 20, r: 18, coins: 1.4, xp: 6, body: '#566a7c', trim: '#c8ff4a', from: 360, w: 0, fo: 10, air: true, ru: 'Штык', en: 'Bayonet' },
+  airdrop: { hp: 160, speed: 70, dmg: 0, r: 26, coins: 2.4, xp: 9, body: '#e9edf0', trim: '#ff6a3a', from: 460, w: 0, fo: 11, air: true, heavy: true, ranged: true, ru: 'Десант', en: 'Airdrop' },
   kcar: { hp: 100, speed: 0, dmg: 0, r: 34, coins: 0.3, xp: 3, body: '#6b7886', trim: '#ff4a3a', from: 1e9, w: 0, pylon: true, heavy: true, kon: true, ru: 'Конвой', en: 'Convoy' }
 };
 Forest.crowd = {
@@ -905,7 +919,8 @@ Forest.lx = null; Forest.ly = 0; Forest.hd = 0; Forest.vx = 0; Forest.vy = 0;
 
 Forest.may = function (k) {
   var K = this.K[k], p = Game.player;
-  return !K || !K.max || this.n[k] < K.max[p ? this.belt(p.x, p.y) : 0] + this.bioMax(k);
+  if (k === 'barrier' && this.domes.length >= K.all) return false;
+  return !K || !K.max || this.n[k] < K.max[p ? this.belt(p.x, p.y) : 0] + this.bioMax(k) + this.sqMax(k);
 };
 
 Forest.ground = function (e) {
@@ -954,6 +969,9 @@ Forest.tick = function (dt) {
   }
   if (p && p.dashT > 0 && this.logs.length) this.damBreak(p);
   if (this.nets.length || this.pops.length) this.netTick(dt);
+  this.crushTick(dt);
+  this.labTick(dt);
+  this.shoreTick(dt);
   if (this.q.length) this.volley(dt);
   if (this.rk.length) this.rkStep(dt);
   if (this.sh.length) this.shStep(dt);
@@ -966,7 +984,7 @@ Forest.tick = function (dt) {
 };
 
 Forest.step = function (e, dt, d, dx, dy, sp) {
-  var f = e.fly; if (e.def.mb) return this.egStep(e, dt, d, sp);
+  if (e.def.lab) return this.labStep(e, dt, d, dx, dy, sp); var f = e.fly; if (e.def.mb) return this.egStep(e, dt, d, sp);
   if (!f) { e.vx = dx / d * sp; e.vy = dy / d * sp; return; }
   if (f.drop > 0) return this.fall(e, f, dt);
   if (e.def.air) { f.t -= dt; f.cd -= dt; return this.stab(e, f, dt, d, sp); }
@@ -1240,9 +1258,10 @@ Forest.domeCut = function (x0, y0, x1, y1) {
   for (var i = 0; i < D.length; i++) {
     var q = D[i];
     if (q.dead || U.dist2(x0, y0, q.x, q.y) <= r2 || U.dist2(x1, y1, q.x, q.y) > r2) continue;
+    if (D.length > 1 && this.inDome(x0, y0)) return null;
     var a = Math.atan2(y0 - q.y, x0 - q.x);
     FX.spray(q.x + Math.cos(a) * K.r, q.y + Math.sin(a) * K.r, a, 2, K.c, 120);
-    q.domeHit = Game.time;
+    this.domeLit(q);
     return q;
   }
   return null;
@@ -1314,7 +1333,15 @@ Forest.beaver = function (e, f, dt, d, dx, dy, sp) {
     if (f.t <= 0) { f.s = 0; f.cd = U.rand(K.cd[0], K.cd[1]); }
     return;
   }
+  if (f.s === 4) {
+    e.vx = e.vy = 0; e.ang = f.a;
+    if ((f.L -= dt) <= 0) { f.L = 0.1; FX.spray(e.x + Math.cos(f.a) * e.r, e.y + Math.sin(f.a) * e.r, f.a + U.rand(-0.4, 0.4), 2, '#c98d5a', 240); }
+    if (f.t <= 0) { f.s = 0; f.cd = U.rand(K.cd[0], K.cd[1]); }
+    return;
+  }
+  if (f.rush) sp *= this.K.shore.span.rush;
   e.vx = dx / d * sp; e.vy = dy / d * sp;
+  if (p.alive && this.spanPlan(e, f, dt, d, dx, dy)) return;
   if (f.cd > 0 || !p.alive || d < e.r + p.r + 40) return;
   var wet = this.wetAt(e.x, e.y, 0), v = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
   if (wet && d < K.range) this.logsPlan(e, f, dx, dy);
@@ -1599,7 +1626,7 @@ Forest.down = function (e) {
 };
 
 Forest.draw = function (ctx) {
-  var i, s, R = this.rk, S = this.sh; if (this.alS) this.alDraw(ctx);
+  var i, s, R = this.rk, S = this.sh; this.labDraw(ctx); if (this.alS) this.alDraw(ctx);
   if (this.logs.length || this.rolls.length) this.drawLogs(ctx);
   this.drawAir(ctx);
   if (this.domes.length) this.drawDomes(ctx);
@@ -1629,7 +1656,9 @@ Forest.drawDomes = function (ctx) {
   for (var i = 0; i < D.length; i++) {
     var q = D[i], h = Game.time - (q.domeHit || -9), fl = h >= 0 && h < 0.18 ? 1 - h / 0.18 : 0;
     ctx.globalAlpha = 0.1 + 0.15 * fl; ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.75; ctx.stroke();
+    ctx.globalAlpha = 0.75;
+    if (!this.domeEdge(q)) { ctx.stroke(); continue; }
+    ctx.beginPath(); this.domeEdge(q, function (x0, y0, x1, y1) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }); ctx.stroke();
   }
   ctx.restore();
 };
@@ -1660,12 +1689,12 @@ Forest.drawAir = function (ctx) {
   for (i = 0; i < L.length; i++) {
     e = L[i];
     if (e.dead || e.def.mb || e.toss > 0) continue;
-    if (!e.air) { if (e.def.fo > 7 && e.fly && e.fly.s === 3) this.drawStuck(ctx, e); continue; }
+    if (!e.air) { if (e.def.fo > 7 && !e.def.lab && e.fly && e.fly.s === 3) this.drawStuck(ctx, e); continue; }
     ctx.globalAlpha = 0.35; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(e.x + 14, e.y + 22, e.r * 0.9, e.r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 0.8; ctx.strokeStyle = '#e8f4ff'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 1.7, 0, Math.PI * 2); ctx.stroke();
-    if (e.def.fo) { this.drawAir10(ctx, e); continue; }
+    if (e.def.fo) { if (!e.def.lab) this.drawAir10(ctx, e); continue; }
     if (e.fly && e.fly.s >= 2) { ctx.globalAlpha = 1; ctx.strokeStyle = '#ffe04a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 2.2, 0, Math.PI * 2); ctx.stroke(); }
   }
   if (this.pk.length) this.drawPk(ctx);
@@ -1678,7 +1707,7 @@ Forest.drawAir = function (ctx) {
   var pl = Game.player, G2 = pl && pl.g2, tg = G2 && G2.tg;
   if (G2 && G2.kick > 0 && !G2.g.beam && pl.alive) { ctx.globalAlpha = G2.kick; ctx.fillStyle = '#3d8dff'; ctx.beginPath(); ctx.arc(pl.x + Math.cos(G2.a) * 20, pl.y + Math.sin(G2.a) * 20, 5 + 7 * G2.kick, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
   if (tg && !tg.dead && tg.air && Game.running) { ctx.strokeStyle = '#3d8dff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r * 2.3, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.strokeStyle = '#f4fbff'; ctx.lineWidth = 5; ctx.beginPath();
+  ctx.strokeStyle = '#4fc3ff'; ctx.lineWidth = 6; ctx.beginPath();
   for (i = 0; i < S.length; i++) { b = S[i]; if (!b.fe) continue; ctx.moveTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03); ctx.lineTo(b.x, b.y); }
   ctx.stroke();
   this.draw12(ctx);
@@ -1794,94 +1823,6 @@ Forest.bossDefs = [{
   onPhase: function (e) { e.t1 = 0.6; },
   onReset: function (e) { Forest.konReset(e); }
 }];
-Forest.K.tag = { T: 1.2, in: 0.12, out: 0.28, s: 18, s1: 14 };
-Forest.tags = [];
-Forest.moves = {
-  barricade: {
-    fell: { ru: 'ВАЛИТ ДЕРЕВО', en: 'FALLING TREE', tr: 'AĞAÇ DEVRİLİYOR', de: 'BAUM FÄLLT', es: 'CAE UN ÁRBOL', pt: 'ÁRVORE CAINDO' },
-    saw: { ru: 'ПИЛА ПО КРУГУ', en: 'SAW SWEEP', tr: 'TESTERE TURU', de: 'SÄGE IM KREIS', es: 'SIERRA CIRCULAR', pt: 'SERRA CIRCULAR' },
-    roll: { ru: 'БРОСОК БРЕВНА', en: 'LOG THROW', tr: 'KÜTÜK ATIŞI', de: 'STAMMWURF', es: 'LANZA UN TRONCO', pt: 'LANÇA UM TRONCO' }
-  },
-  altitude: {
-    dive: { ru: 'ПИКЕ', en: 'DIVE', tr: 'DALIŞ', de: 'STURZFLUG', es: 'PICADO', pt: 'MERGULHO' },
-    fan: { ru: 'ВЕЕР ПЕРЬЕВ', en: 'FEATHER FAN', tr: 'TÜY YELPAZESİ', de: 'FEDERFÄCHER', es: 'ABANICO DE PLUMAS', pt: 'LEQUE DE PENAS' },
-    claw: { ru: 'ХВАТ КОГТЯМИ', en: 'CLAW GRAB', tr: 'PENÇE', de: 'KRALLENGRIFF', es: 'GARRAS', pt: 'GARRAS' },
-    wing: { ru: 'УДАР КРЫЛОМ', en: 'WING STRIKE', tr: 'KANAT DARBESİ', de: 'FLÜGELSCHLAG', es: 'GOLPE DE ALA', pt: 'GOLPE DE ASA' }
-  },
-  sluice: {
-    wave: { ru: 'ВАЛ ВОДЫ', en: 'FLOOD WAVE', tr: 'SU DALGASI', de: 'FLUTWELLE', es: 'GRAN OLA', pt: 'GRANDE ONDA' },
-    jet: { ru: 'ВОДОМЁТЫ', en: 'WATER CANNONS', tr: 'SU TOPLARI', de: 'WASSERWERFER', es: 'CAÑONES DE AGUA', pt: 'CANHÕES DE ÁGUA' },
-    gate: { ru: 'ЩИТ ПАДАЕТ', en: 'GATE DROP', tr: 'KAPAK İNİYOR', de: 'TOR FÄLLT', es: 'CAE LA COMPUERTA', pt: 'COMPORTA CAINDO' },
-    up: { ru: 'ВОДА ПОДНИМАЕТСЯ', en: 'WATER RISES', tr: 'SU YÜKSELİYOR', de: 'WASSER STEIGT', es: 'SUBE EL AGUA', pt: 'ÁGUA SUBINDO' },
-    down: { ru: 'ВОДА УХОДИТ', en: 'WATER DRAINS', tr: 'SU ÇEKİLİYOR', de: 'WASSER SINKT', es: 'BAJA EL AGUA', pt: 'ÁGUA BAIXANDO' }
-  },
-  convoy: {
-    ram: { ru: 'ТАРАН', en: 'RAM', tr: 'KOÇBAŞI', de: 'RAMMSTOSS', es: 'EMBESTIDA', pt: 'INVESTIDA' },
-    rk: { ru: 'РАКЕТЫ', en: 'ROCKETS', tr: 'ROKETLER', de: 'RAKETEN', es: 'COHETES', pt: 'FOGUETES' },
-    last: { ru: 'ТРИ ТАРАНА', en: 'TRIPLE RAM', tr: 'ÜÇLÜ KOÇBAŞI', de: 'DREI RAMMSTÖSSE', es: 'TRIPLE EMBESTIDA', pt: 'INVESTIDA TRIPLA' },
-    dome: { ru: 'КУПОЛ СОСЕДЯМ', en: 'SHIELDS ALLIES', tr: 'KOMŞULARA KUBBE', de: 'KUPPEL FÜR NACHBARN', es: 'CÚPULA A VECINOS', pt: 'CÚPULA AOS VIZINHOS' },
-    fix: { ru: 'РЕМОНТ', en: 'REPAIRS', tr: 'ONARIM', de: 'REPARATUR', es: 'REPARACIÓN', pt: 'REPARO' }
-  },
-  teleport: {
-    volley: { ru: 'ЗАЛП ИЗ ВОРОТ', en: 'GATE VOLLEY', tr: 'KAPIDAN YAYLIM', de: 'SALVE AUS DEM TOR', es: 'SALVA DEL PORTAL', pt: 'SALVA DO PORTAL' },
-    pull: { ru: 'ТЯНЕТ К СЕБЕ', en: 'PULLS YOU IN', tr: 'KENDİNE ÇEKİYOR', de: 'SOG', es: 'TE ATRAE', pt: 'PUXA VOCÊ' },
-    beam: { ru: 'ЛУЧ МЕЖДУ ВОРОТАМИ', en: 'BEAM BETWEEN GATES', tr: 'KAPILAR ARASI IŞIN', de: 'STRAHL VON TOR ZU TOR', es: 'RAYO ENTRE PORTALES', pt: 'RAIO ENTRE PORTAIS' },
-    move: { ru: 'ВОРОТА ПЕРЕЕЗЖАЮТ', en: 'GATE MOVES', tr: 'KAPI TAŞINIYOR', de: 'TOR WANDERT', es: 'EL PORTAL SE MUEVE', pt: 'O PORTAL SE MOVE' }
-  },
-  hybrid: {
-    kov: { ru: 'УДАР КОВШОМ', en: 'SCOOP SWING', tr: 'KEPÇE DARBESİ', de: 'SCHAUFELHIEB', es: 'GOLPE DE PALA', pt: 'GOLPE DE CAÇAMBA' },
-    kor: { ru: 'КОРНИ ИЗ ЗЕМЛИ', en: 'ROOTS ERUPT', tr: 'YERDEN KÖKLER', de: 'WURZELN BRECHEN AUS', es: 'BROTAN RAÍCES', pt: 'RAÍZES DO CHÃO' },
-    sbr: { ru: 'СБРОС КАПСУЛ', en: 'POD DROP', tr: 'KAPSÜL YAĞMURU', de: 'KAPSELABWURF', es: 'LLUVIA DE CÁPSULAS', pt: 'CHUVA DE CÁPSULAS' },
-    stv: { ru: 'УДАР СТВОЛОМ', en: 'TRUNK SLAM', tr: 'GÖVDE DARBESİ', de: 'STAMMHIEB', es: 'GOLPE DE TRONCO', pt: 'GOLPE DE TRONCO' },
-    zalp: { ru: 'ЗАЛП ПО ТЕБЕ', en: 'SHELLS INCOMING', tr: 'SANA YAYLIM ATEŞİ', de: 'SALVE AUF DICH', es: 'SALVA HACIA TI', pt: 'SALVA EM VOCÊ' },
-    grow: { ru: 'ВСТАЁТ КРУПНЕЕ', en: 'GROWS BIGGER', tr: 'BÜYÜYOR', de: 'WIRD GRÖSSER', es: 'CRECE', pt: 'FICA MAIOR' }
-  }
-};
-Forest.moveName = function (e, key) { var M = e.bd ? e.bd.moves || this.moves[e.bd.id] : e.def.moves, n = M && M[key]; return n ? n[I18N.lang] || n.en || n.ru : ''; };
-Forest.moveTag = function (e, key, at, soft) {
-  var D = e.tagD || (e.tagD = {}), L = this.tags, T = Game.time, i;
-  if (D[key] || soft && !D.n) return;
-  for (i = L.length - 1; i >= 0; i--) {
-    var q = L[i], a = T - q.t;
-    if (a >= 0 && a < this.K.tag.T && q.e === e && soft) return;
-    if (a < 0 || a >= this.K.tag.T || q.e === e) L.splice(i, 1); else continue;
-    if (q.soft && q.e === e && a >= 0 && a < 0.8) { D[q.key] = 0; D.n--; }
-  }
-  D[key] = 1; D.n = (D.n || 0) + 1;
-  L.push({ e: e, at: at || e, key: key, t: T, soft: soft });
-};
-Forest.tagDraw = function (ctx) {
-  var L = this.tags, K = this.K.tag, W = Game.w, H = Game.h, s = this._tgS || (this._tgS = {}), B = null, i, j;
-  if (!L.length) return;
-  ctx.save();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (i = L.length - 1; i >= 0; i--) {
-    var q = L[i], a = Game.time - q.t, o = q.at, n = this.moveName(q.e, q.key);
-    if (a < 0 || a >= K.T || q.e.dead || o.dead || !n) { L.splice(i, 1); continue; }
-    if (window.View3D && View3D.on) { View3D.toScreen(o.x, o.y, o.r * 2.4 + 6, s); s.y -= 20; }
-    else { s.x = (o.x - Game.cam.x) * Game.scale + W / 2; s.y = (o.y - o.r * 1.5 - Game.cam.y) * Game.scale + H / 2 - 22; }
-    var fs = W < 560 ? K.s1 : K.s, k = Math.min(1, a / K.in), al = Math.min(k, (K.T - a) / K.out);
-    ctx.font = '900 ' + fs + 'px Verdana, sans-serif';
-    var w = ctx.measureText(n).width / 2 + 10, h = fs / 2 + 6, x = U.clamp(s.x, w + 8, W - w - 8), y = U.clamp(s.y, h + 8, H - h - 8);
-    B = B || Game.hudBoxes();
-    for (j = 0; j < B.length * 2; j += 4) {
-      var b = j % B.length;
-      if (x + w < B[b] - 6 || x - w > B[b + 2] + 6) continue;
-      if (B[b + 3] < H * 0.45) y = Math.max(y, B[b + 3] + h + 6); else if (B[b + 1] > H * 0.55) y = Math.min(y, B[b + 1] - h - 6);
-    }
-    ctx.globalAlpha = al;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(Game.dpr, Game.dpr);
-    ctx.translate(x, y); ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
-    ctx.fillStyle = 'rgba(15,12,9,.74)';
-    ctx.beginPath(); ctx.moveTo(-w + 5, -h); ctx.lineTo(w, -h); ctx.lineTo(w - 5, h);
-    if (Math.abs(x - s.x) < 2 && Math.abs(y - s.y) < 2) { ctx.lineTo(6, h); ctx.lineTo(0, h + 7); ctx.lineTo(-6, h); }
-    ctx.lineTo(-w, h); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = (q.e.bd || q.e.def).trim;
-    ctx.fillRect(-w + 5, -h, w * 2 - 5, 2);
-    ctx.fillText(n, 0, 1);
-  }
-  ctx.restore();
-};
 Forest.logs = [];
 Forest.rolls = [];
 Forest.felled = {};
@@ -1998,7 +1939,6 @@ Forest.fellPlan = function (e) {
   var m = e.m;
   m.act = 1; m.t = K.tell; m.dust = 0; m.cdF = K.fellCd;
   e.vx = e.vy = 0;
-  this.moveTag(e, 'fell');
   Snd.play('saw');
   return true;
 };
@@ -2082,7 +2022,6 @@ Forest.sawPlan = function (e, sx, sy) {
   m.act = 2; m.t = K.sawTell; m.cdS = K.sawCd; m.sx = sx; m.sy = sy;
   e.vx = e.vy = 0;
   Bosses.mark({ k: 'disc', x: sx, y: sy, r: K.sawR, t: K.sawTell, c: K.c, o: e });
-  this.moveTag(e, 'saw');
   Snd.play('tell');
 };
 Forest.sawLog = function (x, y, R) {
@@ -2125,7 +2064,6 @@ Forest.rollPlan = function (e, a) {
   m.act = 4; m.t = K.rollTell; m.cdR = K.rollCd; m.ra = a;
   e.vx = e.vy = 0;
   Bosses.mark({ k: 'line', x: x0, y: y0, a: a, len: Math.max(60, o.d), w: K.rollL, t: K.rollTell, c: K.cr, o: e });
-  this.moveTag(e, 'roll');
   Snd.play('rollTell');
 };
 Forest.rollGo = function (e) {
@@ -2297,7 +2235,7 @@ Forest.hawkStep = function (e, dt, d) {
     m.z = m.z0 + (K.z - m.z0) * (1 - (1 - k) * (1 - k));
     e.vx = e.vy = 0; e.ang = U.turn(e.ang, want, 2 * dt);
     if (m.t <= 0) {
-      m.st = 'air'; m.z = K.z; m.hb[0] = m.hb[1] = 0; m.tA = 0; m.ht = 0;
+      m.st = 'air'; m.z = K.z; m.hb[0] = m.hb[1] = 0; m.tA = 0; m.ht = 0; m.nA = 0;
       m.cap = Math.max(10, K.heat * this.g2dps(p));
       m.oa = Math.atan2(e.y - p.y, e.x - p.x); m.dir = Math.random() < 0.5 ? 1 : -1;
       e.t1 = U.rand(K.first[0], K.first[1]);
@@ -2306,6 +2244,7 @@ Forest.hawkStep = function (e, dt, d) {
   else if (m.st === 'fall') {
     m.t -= dt; k = 1 - Math.max(0, m.t) / K.fallT;
     m.z = m.z0 * (1 - k * k);
+    this.hawkCrush(e);
     e.vx = Math.cos(e.ang) * 70 * (1 - k); e.vy = Math.sin(e.ang) * 70 * (1 - k);
     if ((m.sm = (m.sm || 0) - dt) <= 0) { m.sm = 0.05; FX.spray(e.x, e.y, e.ang + Math.PI, 2, '#6a7078', 120); }
     if (m.t <= 0) {
@@ -2320,6 +2259,7 @@ Forest.hawkStep = function (e, dt, d) {
   else if (m.st === 'land') {
     m.t -= dt; k = 1 - Math.max(0, m.t) / K.landT;
     m.z = m.z0 * (1 - k);
+    this.hawkCrush(e);
     e.vx = e.vy = 0; e.ang = U.turn(e.ang, want, 2 * dt);
     if (m.t <= 0) {
       m.z = 0; m.st = 'ground'; m.gt = K.down; m.wn = 0; m.wt = 0.35; m.wa = null;
@@ -2332,14 +2272,20 @@ Forest.hawkStep = function (e, dt, d) {
   e.air = m.z > K.airMin || (m.st === 'air' && m.act > 0) ? 1 : 0;
 };
 
+Forest.hawkCrush = function (e) {
+  var m = e.m;
+  if (m.clr || m.z > this.K.altitude.crush[0]) return;
+  m.clr = 1; this.hyClear(e, e.r + this.K.altitude.crush[1]);
+};
 Forest.hawkAir = function (e, dt, d) {
   var K = this.K.altitude, p = Game.player, ey = this.see(), m = e.m, k, a;
   m.tA += dt;
-  var stall = m.hb[0] >= m.cap || m.hb[1] >= m.cap;
+  var stall = (m.hb[0] >= m.cap || m.hb[1] >= m.cap) && m.nA >= K.acts && m.act === 0;
   if ((stall || m.tA >= K.self) && m.act !== 2) {
     this.hawkStop(e);
     m.z0 = m.z; m.sd = m.hb[1] > m.hb[0] ? 1 : 0; e.vx = e.vy = 0;
     if (stall) { FX.burst(e.x, e.y, 14, '#4a4f56', 200, 0.6, 5); Snd.play('overload'); }
+    m.clr = 0;
     if (stall && !e.ph) { m.st = 'fall'; m.t = K.fallT; }
     else { m.st = 'land'; m.t = K.landT; }
     return;
@@ -2431,7 +2377,7 @@ Forest.hawkPick = function (e, d) {
   if (!B.length) { B.push('dive', 'fan', 'claw'); for (i = 2; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = B[i]; B[i] = B[j]; B[j] = x; } }
   for (i = B.length - 1; i >= 0; i--) {
     x = B[i];
-    if (x === 'dive' ? d < K.dive.range : x === 'fan' ? d < K.fan.range && d > K.fan.min : d < K.claw.range) { B.splice(i, 1); this['hawk_' + x](e); this.moveTag(e, x); return; }
+    if (x === 'dive' ? d < K.dive.range : x === 'fan' ? d < K.fan.range && d > K.fan.min : d < K.claw.range) { B.splice(i, 1); m.nA = (m.nA || 0) + 1; this['hawk_' + x](e); return; }
   }
   e.t1 = 0.25;
 };
@@ -2477,7 +2423,6 @@ Forest.hawkGround = function (e, dt) {
   } else if (e.ph > 0 && p.alive && (m.wt -= dt) <= 0 && m.gt > W.tell + 0.2) {
     m.wa = m.wn % 2 ? m.wl + Math.PI : Math.atan2(this.see().y - e.y, this.see().x - e.x); m.wl = m.wa; m.wtl = W.tell;
     Bosses.mark({ k: 'ring', x: e.x, y: e.y, r: W.R / 2, w: W.R, a0: m.wa - Math.PI / 2, da: Math.PI, t: W.tell, c: K.cw, o: e });
-    this.moveTag(e, 'wing');
     Snd.play('tell');
   } else e.ang = U.turn(e.ang, Math.atan2(this.see().y - e.y, this.see().x - e.x), 1.5 * dt);
   if (m.gt <= 0 && m.wa === null) this.hawkUp(e);
@@ -2647,7 +2592,6 @@ Forest.slWavePlan = function (e, a) {
   var W = this.K.sluice.wave, m = e.m;
   m.act = 1; m.t = W.tell; m.wa = a; e.ang = a; e.vx = e.vy = 0; e.aim = W.tell; m.cdW = this.K.sluice.waveCd;
   Bosses.mark({ k: 'line', x: e.x + Math.cos(a) * e.r * 0.6, y: e.y + Math.sin(a) * e.r * 0.6, a: a, len: W.len, w: W.half * 2, t: W.tell, c: this.K.sluice.c, o: e, edge: 1 });
-  this.moveTag(e, 'wave');
   Snd.play('tell');
 };
 Forest.slWave = function (e) {
@@ -2670,7 +2614,6 @@ Forest.slJetPlan = function (e) {
     Bosses.mark({ k: 'ring', x: o.x, y: o.y, r: J.len / 2, w: J.len, a0: Math.min(a0, a0 + da), da: Math.abs(da), t: J.tell, c: K.cj, o: e });
     Bosses.mark({ k: 'line', x: o.x, y: o.y, a: a0, len: J.len, w: J.w, t: J.tell, c: K.cj, o: e });
   }
-  this.moveTag(e, 'jet');
   Snd.play('rushTell');
 };
 Forest.slJetGo = function (e) {
@@ -2683,7 +2626,6 @@ Forest.slGatePlan = function (e) {
   var K = this.K.sluice, G = K.gate, m = e.m, ms = e.r * (e.bd.mdl || 1), ca = Math.cos(e.ang), sa = Math.sin(e.ang);
   m.act = 4; m.t = G.tell; m.cdG = K.gateCd; m.gw = 0; e.vx = e.vy = 0; e.aim = G.tell;
   Bosses.mark({ k: 'line', x: e.x - ca * G.len * ms, y: e.y - sa * G.len * ms, a: e.ang, len: G.len * ms * 2, w: G.half * ms * 2, t: G.tell, c: K.cg, o: e });
-  this.moveTag(e, 'gate');
   Snd.play('rushTell');
 };
 Forest.slGate = function (e) {
@@ -2703,7 +2645,6 @@ Forest.slTick = function (dt) {
     if (e.dead || e.state !== 'fight' && e.state !== 'rise' || Game.enemies.indexOf(e) < 0) this.slEnd();
     else {
       if (S.dry) S.kd = Math.min(1, S.kd + dt * 2);
-      if ((S.ph === 'up' || S.ph === 'down') && S.t > this.K.tag.T) this.moveTag(e, S.ph, null, true);
       if ((S.t -= dt) <= 0) {
         var L = e.ph > 0 ? K.lvl2 : K.lvl;
         if (S.ph === 'lo') { S.ph = 'up'; S.t = K.trans; Snd.play('surge'); }
@@ -2767,7 +2708,8 @@ Forest.srgHit = function (w, ca, sa) {
     var qx = o.x - w.x, qy = o.y - w.y, al = qx * ca + qy * sa - w.d, pp = qy * ca - qx * sa;
     if (Math.abs(al) > w.band / 2 + o.r || Math.abs(pp) > w.half + o.r) continue;
     o.srg = w.n;
-    Enemies.damage(o, N.dmg * w.k * (o.boss ? N.boss : 1), false, o.x - ca * 20, o.y - sa * 20, o.boss ? 0 : N.knock);
+    if (!o.boss) { o.slowT = Math.max(o.slowT, N.slow); o.chillAt = Game.time; }
+    Enemies.damage(o, N.dmg * w.k * (o.boss ? N.boss : 1), false, o.x - ca * 20, o.y - sa * 20, 0);
   }
 };
 
@@ -2978,7 +2920,6 @@ Forest.konDashPlan = function (e, P, n, tell) {
   var m = e.m, p = this.see(), a = Math.atan2(p.y - e.y, p.x - e.x);
   m.act = 1; m.t = tell; m.a = a; m.P = P; m.n = n; m.hit = false; e.vx = e.vy = 0; e.aim = tell;
   Bosses.mark({ k: 'line', x: e.x, y: e.y, a: a, len: P.len, w: P.w, t: tell, c: this.K.convoy.c, o: e });
-  this.moveTag(e, P === this.K.convoy.last ? 'last' : 'ram');
   Snd.play('rushTell');
 };
 Forest.konAct = function (S, e, dt) {
@@ -3013,7 +2954,6 @@ Forest.konAct = function (S, e, dt) {
 Forest.konRockets = function (S, c) {
   var R = this.K.convoy.rk, p = this.see(), a = Math.atan2(p.y - c.y, p.x - c.x), ca = Math.cos(a), sa = Math.sin(a);
   for (var i = 0; i < R.n; i++) { var o = (i - R.at) * R.step; this.q.push({ o: c.e, t: i * R.gap, x: p.x + ca * o, y: p.y + sa * o, dmg: S.e.dmg * R.k }); }
-  this.moveTag(S.e, 'rk', c.e);
   Snd.play('tell');
 };
 Forest.kGold = false;
@@ -3025,7 +2965,7 @@ Forest.konHit = function (h, amount, x, y) {
   if (h !== B && B.state !== 'fight' && !B.dead) Bosses.hit(B);
   if (B.f0 < 0) B.f0 = Game.time;
   if (S.open > 0) { amount *= K.open.k; this.kGold = true; }
-  if (c.sh) { amount *= K.dome.k; this.moveTag(B, 'dome', S.cars[2].e, true); if (Math.random() < 0.3) FX.spray(h.x, h.y, U.angleTo(h.x, h.y, x, y), 1, K.cs, 140); }
+  if (c.sh) { amount *= K.dome.k; if (Math.random() < 0.3) FX.spray(h.x, h.y, U.angleTo(h.x, h.y, x, y), 1, K.cs, 140); }
   var cap = K.share[c.i] * B.maxHp, left = c.f * cap, dmg = Math.min(amount, left);
   c.f = Math.max(0, (left - dmg) / cap);
   var sum = this.konSum(S) * B.maxHp;
@@ -3123,7 +3063,7 @@ Forest.konTick = function (dt) {
   S.fix = null;
   if (fx && fight) {
     for (i = 0; i < A.length; i++) { c = A[i]; if (c !== fx && c.f < 0.999 && (!tg || c.f < tg.f)) tg = c; }
-    if (tg) { tg.f = Math.min(1, tg.f + K.fix.rate * dt); S.fix = tg; this.moveTag(e, 'fix', fx.e, true); }
+    if (tg) { tg.f = Math.min(1, tg.f + K.fix.rate * dt); S.fix = tg; }
   }
   var sum = this.konSum(S);
   if (sum > 0) e.hp = sum * e.maxHp;
@@ -3551,11 +3491,11 @@ Forest.V = {
   },
 
   trunkMat: function (maple) {
-    var U = this.U && maple ? this.U : (this.U = { fC: { value: new THREE.Vector2() }, fP: { value: new THREE.Vector2() }, fOn: { value: 1 } });
+    var U = this.U && maple ? this.U : (this.U = { fC: { value: new THREE.Vector2() }, fP: { value: new THREE.Vector2() }, fOn: { value: 1 }, fB: { value: [new THREE.Vector3(), new THREE.Vector3()] } });
     var m = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true });
     m.onBeforeCompile = function (s) {
-      s.uniforms.fC = U.fC; s.uniforms.fP = U.fP; s.uniforms.fOn = U.fOn;
-      s.vertexShader = 'uniform vec2 fC;\nuniform vec2 fP;\nvarying float vFH;\nvarying float vFS;\nvarying float vFB;\n' +
+      s.uniforms.fC = U.fC; s.uniforms.fP = U.fP; s.uniforms.fOn = U.fOn; s.uniforms.fB = U.fB;
+      s.vertexShader = 'uniform vec2 fC;\nuniform vec2 fP;\nuniform vec3 fB[2];\nvarying float vFH;\nvarying float vFS;\nvarying float vFB;\nvarying float vFK;\n' +
         s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' +
           '#ifdef USE_INSTANCING\n' +
           ' vec4 fW = modelMatrix * instanceMatrix * vec4(transformed, 1.0);\n' +
@@ -3564,11 +3504,14 @@ Forest.V = {
           ' vFH = fW.y; vFS = fI.y - fC.y;\n' +
           ' float fdz = fI.y - fP.y;\n' +
           ' vFB = (abs(fP.x - fI.x) < fR * ' + (maple ? '2.3' : '1.6') + ' && fdz > 0.0 && fdz < 520.0) ? 1.0 : 0.0;\n' +
-          '#else\n vFH = 0.0; vFS = 0.0; vFB = 0.0;\n#endif\n');
-      s.fragmentShader = 'uniform float fOn;\nvarying float vFH;\nvarying float vFS;\nvarying float vFB;\n' +
+          ' vFK = 0.0;\n' +
+          ' for (int i = 0; i < 2; i++) { float bz = fI.y - fB[i].y; if (fB[i].z > 0.0) vFK = max(vFK, (1.0 - smoothstep(fR * 1.5 + fB[i].z * 0.75, fR * 1.6 + fB[i].z * 1.35 + 30.0, abs(fB[i].x - fI.x))) * smoothstep(-fR - fB[i].z * 1.3 - 30.0, -fR - fB[i].z * 0.6, bz) * (1.0 - smoothstep(190.0, 300.0, bz))); }\n' +
+          '#else\n vFH = 0.0; vFS = 0.0; vFB = 0.0; vFK = 0.0;\n#endif\n');
+      s.fragmentShader = 'uniform float fOn;\nvarying float vFH;\nvarying float vFS;\nvarying float vFB;\nvarying float vFK;\n' +
         s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' +
           ' float fa = 1.0 - smoothstep(120.0, 250.0, vFH) * smoothstep(-60.0, 120.0, vFS);\n' +
           ' fa = min(fa, 1.0 - vFB * smoothstep(60.0, 130.0, vFH) * 0.85);\n' +
+          ' fa = min(fa, 1.0 - vFK * smoothstep(30.0, 90.0, vFH) * 0.88);\n' +
           ' vec2 fq = floor(gl_FragCoord.xy);\n' +
           ' float fb2 = fract(dot(floor(fq * 0.5), vec2(0.5, floor(fq.y * 0.5) * 0.75)));\n' +
           ' float fb = fb2 * 0.25 + fract(dot(fq, vec2(0.5, fq.y * 0.75)));\n' +
@@ -3598,15 +3541,22 @@ Forest.V = {
     });
   },
   g2Ms: {},
-  g2m: function (id) { return this.g2Ms[id] || (this.g2Ms[id] = this.g2M(id)); },
-  g2M: function (id) {
+  g2m: function (id, skin, x) { var k = id + ':' + (skin || 'rust') + ':' + (x || 0); return this.g2Ms[k] || (this.g2Ms[k] = this.g2M(id, skin, x)); },
+  G2PAINT: { '#4f8fb8': 0, '#8fe8ff': 1, '#c96a2a': 0, '#8a4a22': 2, '#ffb35c': 1, '#6f7a4a': 0, '#5b6440': 2, '#ffd27d': 1, '#e6eaec': 0, '#dfe5e8': 0, '#e9edf0': 0, '#e0a92e': 0, '#58f0e0': 1 },
+  g2M: function (id, skin, x) {
+    var sk = skin && skin !== 'rust' ? Content.skin(skin) : null, PT = this.G2PAINT, MIX = function (c) { var q = sk && PT[c]; return q === undefined || q === null ? c : (q === 1 ? sk.trim : (q === 2 ? Models.shade(sk.body, 0.72) : sk.body)); };
     var M = Models, B = M.B, C = M.C, S = M.S, HALF = Math.PI / 2, el = id === 'shrapnel' ? 0.75 : id === 'radar' || id === 'intercept' ? 0.3 : 0.45, c = Math.cos(el), s = Math.sin(el);
-    return M.build(function (a) {
+    return M.build(function (a0) {
+      var a = function () { if (sk) arguments[1] = MIX(arguments[1]); return a0.apply(null, arguments); };
       var at = function (u, v) { return [c * u - s * v, 0.62 + s * u + c * v]; };
       var cyl = function (r0, r1, l, n, col, u, v, z, lit) { var p = at(u, v); a(C(r1, r0, l, n), col, p[0], p[1], z, 0, 0, el - HALF, 1, 1, 1, lit); };
       var box = function (w, h, d, col, u, v, z, lit) { var p = at(u, v); a(B(w, h, d), col, p[0], p[1], z, 0, 0, el, 1, 1, 1, lit); };
       var k, j, q;
       a(C(0.3, 0.36, 0.16, 8), M.METAL, 0, 0.08, 0); a(C(0.12, 0.14, 0.42, 7), M.STEEL, 0, 0.32, 0); a(B(0.2, 0.2, 0.5), M.DARK, 0, 0.55, 0);
+      for (j = 0; j < (x || 0); j++) {
+        q = [[0.24, 0], [0.02, -0.44], [0.02, 0.44]][j];
+        cyl(0.075, 0.06, 1.0, 7, '#3a4650', 0.56, q[0], q[1]); cyl(0.1, 0.1, 0.15, 7, '#ffd27d', 1.04, q[0], q[1]); box(0.3, 0.14, 0.16, M.METAL, 0.06, q[0] * 0.8, q[1] * 0.85);
+      }
       if (id === 'burst') {
         for (j = 0; j < 4; j++) { q = j * HALF + HALF / 2; cyl(0.04, 0.035, 1.0, 5, '#2f3338', 0.62, Math.cos(q) * 0.09, Math.sin(q) * 0.09); }
         cyl(0.15, 0.15, 0.07, 8, '#9aa6ad', 1.02, 0, 0); cyl(0.16, 0.16, 0.22, 8, '#3a4650', 0.2, 0, 0);
@@ -3646,6 +3596,7 @@ Forest.V = {
     var f = e.fly, K = Forest.K.bayonet;
     if (!f) return 0;
     if (e.type === 'courier') return f.s === 1 ? -0.14 : 0;
+    if (e.type === 'prism') return f.s === 1 ? 0.25 * U.clamp(1 - f.t / Forest.K.prism.tell, 0, 1) : (f.s === 2 ? -0.25 : 0);
     if (e.type !== 'bayonet') return 0;
     if (f.s === 1) return -0.5 * U.clamp(1 - f.t / K.tell, 0, 1);
     if (f.s === 2) return -Math.atan2(K.alt, f.L) - 0.12;
@@ -3656,6 +3607,7 @@ Forest.V = {
   foe: function (V, e, b, k, r, t) {
     if (e.toss > 0) { if (this.wire && e.lift > r) this.wire.put(e.x, 0.5, e.y, 0, 1.6, e.lift - r * 0.45, 1.6); return; }
     if (e.net > 0) return;
+    if (e.def.lab) return this.labFoe(V, e, b, k, r, t);
     if (e.def.fo > 7) return this.air10(V, e, b, k, r, t);
     if (!e.air) return this.groundFx(V, e, b, k, r, t);
     var f = e.fly, h = this.alt(e, t);
@@ -3665,15 +3617,26 @@ Forest.V = {
     if (!(e.flash > 0)) b.tint(k, Y, 1 + 0.6 * q);
     V.halo(e.x + Math.cos(e.ang) * r * 1.26, h - r * 0.28, e.y + Math.sin(e.ang) * r * 1.26, r * (0.6 + 1.1 * q), Y, 0.55 + 0.45 * q);
   },
+  feaM: function () {
+    var M = Models, B = M.B, self = this;
+    return M.build(function (raw) {
+      var a = self.kit(raw), i, s, x, L;
+      a.g(B(2, 0.12, 0.13), '#ffffff', 0, 0.05, 0);
+      for (i = 0; i < 6; i++) for (s = -1; s <= 1; s += 2) {
+        x = 0.98 - i * 0.27; L = [0.24, 0.42, 0.55, 0.62, 0.6, 0.46][i];
+        a.g(B(L, 0.07, 0.23), i < 2 ? '#d9f4ff' : (i % 2 ? '#2f9dff' : '#58c8ff'), x - L * 0.36, 0, s * L * 0.36, 0, s * 0.8, 0);
+      }
+    });
+  },
   DECK: { brute: 1.3, ranger: 1.0, rigger: 1.15, hound: 0.82, blade: 1.1, aegis: 1.0 },
   mount: function (V, v, p) {
-    var on = V.theme === 'forest' && !!p.g2, id = on ? p.g2.g.id : null;
+    var on = V.theme === 'forest' && !!p.g2, tw = p.skills.twin || 0, id = on ? p.g2.g.id + ':' + p.skin + ':' + tw : null;
     if (on && v.g2 && v.g2id !== id) {
       v.chassis.remove(v.g2); v.g2.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); v.g2 = null;
     }
     if (!v.g2) {
       if (!on) return;
-      var m = this.g2m(id), g = new THREE.Group(), body = new THREE.Mesh(m.geo.clone(), v.mat);
+      var m = this.g2m(p.g2.g.id, p.skin, tw), g = new THREE.Group(), body = new THREE.Mesh(m.geo.clone(), v.mat);
       body.castShadow = true; body.renderOrder = 2; g.add(body);
       if (m.glow) { var gl = new THREE.Mesh(m.glow.clone(), V.matGlow); gl.renderOrder = 2; g.add(gl); }
       g.position.set(-0.66, this.DECK[p.char.id] || 1.1, 0); g.scale.setScalar(0.84);
@@ -3690,17 +3653,24 @@ Forest.V = {
       b = S[i];
       var a = Math.atan2(b.vy, b.vx), h = U.lerp(b.h0, b.h1, Math.min(1, b.tr / b.d0)), fe = b.fe, k;
       if (b.boom || b.home || b.net) { if (this.shot12(V, b, a, h)) continue; break; }
-      k = V.shots.put(b.x, h, b.y, a, fe ? 15 : 12, fe ? 2 : 2.8, fe ? 5 : 2.8);
+      if (fe) {
+        var FC = this.cFe || (this.cFe = Models.color('#4fc3ff')), fl = Math.min(90, b.tr), fn;
+        if (this.fea3.put(b.x, h + 2, b.y, a, 23, 20, 23) < 0) continue;
+        fn = V.lines.line(b.x, b.y, b.x - Math.cos(a) * fl, b.y - Math.sin(a) * fl, 8, h); V.lines.strip(fn, FC, fl, -fl * 0.9, 1, 0.9);
+        V.halo(b.x, h, b.y, 24, FC, 0.5);
+        continue;
+      }
+      k = V.shots.put(b.x, h, b.y, a, 12, 2.8, 2.8);
       if (k < 0) break;
-      V.shots.tint(k, fe ? (this.cFe || (this.cFe = Models.color('#f4fbff'))) : SB, fe ? 2.2 : 3);
-      var tl = Math.min(fe ? 60 : 72, b.tr), ln = V.lines.line(b.x, b.y, b.x - Math.cos(a) * tl, b.y - Math.sin(a) * tl, fe ? 5 : 7, h);
-      V.lines.strip(ln, fe ? DP : SB, tl, -tl * 0.9, 1, fe ? 0.8 : 1);
-      if (!fe) { tl *= 0.4; ln = V.lines.line(b.x, b.y, b.x - Math.cos(a) * tl, b.y - Math.sin(a) * tl, 2.6, h + 0.6); V.lines.strip(ln, WH, tl, -tl * 0.9, 1, 1); V.halo(b.x, h, b.y, 13, SB, 0.75); }
+      V.shots.tint(k, SB, 3);
+      var tl = Math.min(72, b.tr), ln = V.lines.line(b.x, b.y, b.x - Math.cos(a) * tl, b.y - Math.sin(a) * tl, 7, h);
+      V.lines.strip(ln, SB, tl, -tl * 0.9, 1, 1);
+      tl *= 0.4; ln = V.lines.line(b.x, b.y, b.x - Math.cos(a) * tl, b.y - Math.sin(a) * tl, 2.6, h + 0.6); V.lines.strip(ln, WH, tl, -tl * 0.9, 1, 1); V.halo(b.x, h, b.y, 13, SB, 0.75);
     }
     var p = Game.player, t = p && p.g2 && p.g2.tg;
     if (Forest.pops.length || Forest.nets.length) this.fx12(V);
     if (p && p.g2 && p.g2.kick > 0 && !p.g2.g.beam && p.alive) {
-      var kk = p.g2.kick, gx = Math.cos(p.g2.a), gy = Math.sin(p.g2.a), mx = p.x - Math.cos(Forest.hd) * p.r * 0.66 + gx * 19, my = p.y - Math.sin(Forest.hd) * p.r * 0.66 + gy * 19, mh = p.r * 1.75;
+      var kk = p.g2.kick, gx = Math.cos(p.g2.a), gy = Math.sin(p.g2.a), bo = p.g2.bo || 0, mx = p.x - Math.cos(Forest.hd) * p.r * 0.66 + gx * 19 + gy * bo, my = p.y - Math.sin(Forest.hd) * p.r * 0.66 + gy * 19 - gx * bo, mh = p.r * 1.75;
       V.halo(mx, mh, my, 12 + 14 * kk, SB, kk); V.halo(mx, mh, my, 4 + 6 * kk, WH, kk);
       ln = V.lines.line(mx + gx * (12 + 26 * kk), my + gy * (12 + 26 * kk), mx, my, 8 * kk, mh); V.lines.strip(ln, SB, 30, 0, 1, kk);
     }
@@ -3910,6 +3880,7 @@ Forest.V = {
   },
 
   model: function (type, d) {
+    if (d.lab) return this[this.LAB[type]](d);
     if (d.air) return d.fo ? this[type + 'M'](d) : this.probe(d);
     return this[{ patrol: 'dogM', bunker: 'tankM', recon: 'reconM', barrier: 'domeM', amphibian: 'toadM', pontoon: 'beaverM' }[type] || 'truckM'](d);
   },
@@ -3968,11 +3939,14 @@ Forest.V = {
   nose: function (l, w, c, k, x) { x = x || 0; l /= 2; w /= 2; return [[x - l, -w], [x + l - c, -w], [x + l, -w * k], [x + l, w * k], [x + l - c, w], [x - l, w]]; },
   oct: function (l, w, c, x) { x = x || 0; l /= 2; w /= 2; return [[x - l, -w + c], [x - l + c, -w], [x + l - c, -w], [x + l, -w + c], [x + l, w - c], [x + l - c, w], [x - l + c, w], [x - l, w - c]]; },
   ngon: function (n, r, rot) { var P = [], i, a; for (i = 0; i < n; i++) { a = (i + (rot === undefined ? 0.5 : rot)) / n * Math.PI * 2; P.push([Math.cos(a) * r, Math.sin(a) * r]); } return P; },
-  MACH: { grunt: 1, runner: 1.8, spitter: 1, brute: 0.7, charger: 1, shellback: 0.6, nest: 0, beetle: 1.4, link: 1, medic: 1, hooker: 1, muter: 1, bunker: 0.6, howitzer: 0.8, recon: 1.3, barrier: 0.7, pontoon: 0.7 },
+  MACH: { grunt: 1, runner: 1.8, spitter: 1, brute: 0.7, charger: 1, shellback: 0.6, nest: 0, beetle: 1.4, link: 1, medic: 1, muter: 1, bunker: 0.25, howitzer: 0.25, recon: 1.3, barrier: 0.7, pontoon: 0.7 },
   gait: function (e, t) {
-    var b = this.MACH[e.boss ? 'brute' : e.type];
+    var b = this.MACH[e.boss ? 'brute' : e.type], g = this._gt || (this._gt = { y: 0, rx: 0, rz: 0 }), p = e.phase, m = e.vx || e.vy ? 1 : 0.25;
+    if (e.def.lab || e.type === 'hooker') {
+      g.y = e.air ? 0 : 0.07 * Math.sin(t * 2.4 + p); g.rx = 0.05 * Math.sin(t * 1.9 + p); g.rz = 0.04 * Math.sin(t * 2.3 + p * 1.7);
+      return g;
+    }
     if (b === undefined) return null;
-    var g = this._gt || (this._gt = { y: 0, rx: 0, rz: 0 }), p = e.phase, m = e.vx || e.vy ? 1 : 0.25;
     g.y = b ? m * (0.014 + 0.014 * Math.sin(t * 37 + p * 5)) : 0;
     g.rx = b * m * (0.028 * Math.sin(t * 4.3 + p) + 0.008 * Math.sin(t * 33 + p * 3));
     g.rz = b * m * (0.02 * Math.sin(t * 5.9 + p * 1.7) + 0.006 * Math.sin(t * 41 + p * 2));
@@ -4001,62 +3975,47 @@ Forest.V = {
     });
   },
   tankM: function (d) {
-    var M = Models, B = M.B, D = M.DARK, HALF = Math.PI / 2, self = this;
+    var M = Models, B = M.B, D = M.DARK, self = this, TAU = Math.PI * 2;
     return M.build(function (raw) {
-      var a = self.kit(raw), b = d.body, dk = '#6b6248', s, i;
-      for (s = -1; s <= 1; s += 2) {
-        a.trk(-0.08, s * 0.86, 2.4, 0.56, 0.46, 7, 4);
-        a(B(1.5, 0.2, 0.06), dk, -0.1, 0.56, s * 1.12);
-        for (i = 0; i < 2; i++) a.s([[-0.05, -0.1], [0.07, -0.1], [0.0, 0.1], [-0.12, 0.1]], 0, 0, '#ffcf3a', -0.6 + i * 0.7, 0.56, s * 1.155, 5, 0, s * HALF);
-      }
-      a.s(self.nose(2.25, 1.28, 0.55, 0.5), self.nose(2.0, 1.14, 0.45, 0.5), 0.44, b, -0.05, 0.74, 0);
-      a.s([[0.42, -0.5], [0.42, 0.5], [0.9, 0.26], [0.9, -0.26]], 0, 0, '#e9e0c4', 0, 0.975, 0, 5);
-      a.cy(6, 0.17, 0.17, 0.07, dk, 0.6, 0.99, 0.12, 1);
-      a.q(0.42, 1.0, M.shade(b, 0.7), -0.8, 0.975, 0);
-      a(B(0.14, 0.46, 1.0), D, -1.14, 0.78, 0);
-      for (i = 0; i < 4; i++) a.g(B(0.06, 0.06, 0.86), i % 2 ? '#ffb84a' : '#ff6a2a', -1.22, 0.62 + i * 0.12, 0);
+      var a = self.kit(raw), W = '#e6e9ec', G = '#59646e', i, an;
+      a.s(self.ngon(8, 1.1), self.ngon(8, 1.18), 0.22, G, 0, 0.5, 0, 0);
+      a.s(self.ngon(8, 1.18), self.ngon(8, 0.84), 0.34, W, 0, 0.78, 0, 1);
+      a.g(new THREE.TorusGeometry(1.15, 0.045, 3, 8), d.trim, 0, 0.62, 0, Math.PI / 2, 0, TAU / 16);
+      for (i = 0; i < 8; i++) { an = (i + 0.5) * TAU / 8; if (i === 3 || i === 4) continue; a.q(0.3, 0.34, i % 2 ? '#c3cbd1' : '#ffb04a', Math.cos(an) * 0.93, 0.835, Math.sin(an) * 0.93, -an, -0.78); }
+      a(B(0.2, 0.42, 1.0), D, -1.06, 0.72, 0);
+      for (i = 0; i < 4; i++) a.g(B(0.06, 0.06, 0.86), i % 2 ? '#ffb84a' : '#ff6a2a', -1.18, 0.56 + i * 0.11, 0);
+      for (i = -1; i <= 1; i += 2) { a.g(B(0.1, 0.12, 0.22), '#fff0b0', 1.04, 0.66, i * 0.3); a.seg(0.09, 0.04, 4, G, 1.02, 0.5, i * 0.34, 1.42, 0.3, i * 0.24); }
     });
   },
   turM: function () {
-    var M = Models, B = M.B, self = this, b = '#b9a06a', dk = '#6b6248';
+    var M = Models, B = M.B, self = this, W = '#f2f4f5', G = '#59646e', HALF = Math.PI / 2;
     return M.build(function (raw) {
       var a = self.kit(raw), s;
-      a.s(self.oct(1.34, 1.18, 0.34), self.oct(1.2, 1.04, 0.3), 0.1, dk, 0, 1.0, 0, 1);
-      a.s(self.oct(1.2, 1.06, 0.3), self.oct(0.9, 0.74, 0.22, -0.05), 0.34, M.shade(b, 1.12), 0, 1.22, 0, 1);
-      a.s(self.oct(0.72, 0.56, 0.18, -0.05), 0, 0, M.shade(b, 1.3), 0, 1.4, 0, 5);
-      a(B(0.34, 0.24, 0.72), dk, -0.7, 1.22, 0);
-      a(B(0.3, 0.3, 0.44), dk, 0.6, 1.24, 0);
-      a.cx(6, 0.15, 0.12, 1.2, '#4a4638', 1.28, 1.285, 0, 3, 0, 0.05);
-      a.cx(6, 0.2, 0.2, 0.3, dk, 1.24, 1.283, 0, 0, 0, 0.05);
-      a.cx(6, 0.21, 0.21, 0.28, dk, 1.94, 1.32, 0, 0, 0, 0.05);
-      a.cy(6, 0.2, 0.17, 0.12, dk, -0.2, 1.46, 0.16, 1);
-      a.g(B(0.08, 0.1, 0.3), '#ff9a2e', 0.4, 1.42, -0.1);
-      for (s = -1; s <= 1; s += 2) a.q(0.24, 0.16, '#e9e0c4', 0.36, 1.35, s * 0.46);
-      a.ant(-0.62, 1.32, -0.28, 1.2, 0.3); a.ant(-0.62, 1.32, 0.28, 0.9, 0.3);
+      a.cy(8, 0.62, 0.5, 0.2, G, 0, 1.04, 0, 1);
+      a(M.S(0.5, 10, 6), W, -0.1, 1.24, 0, 0, 0, 0, 1.15, 0.8, 1);
+      for (s = -1; s <= 1; s += 2) a.seg(0.11, 0.08, 4, W, 0.1, 1.2, s * 0.42, 1.02, 1.32, s * 0.6);
+      a(M.T(0.62, 0.13, 6, 14), W, 1.08, 1.32, 0, 0, HALF);
+      a.g(M.T(0.48, 0.06, 4, 14), '#ff9a2e', 1.1, 1.32, 0, 0, HALF);
+      a.cx(8, 0.17, 0.13, 1.7, G, 1.1, 1.3, 0, 1); a.cx(8, 0.2, 0.2, 0.2, '#2b3036', 1.92, 1.3, 0, 0);
+      a.g(M.T(0.17, 0.045, 3, 8), '#ffd27d', 2.02, 1.3, 0, 0, HALF);
+      a.cy(6, 0.16, 0.12, 0.14, G, -0.2, 1.66, 0, 1); a.g(B(0.1, 0.08, 0.34), '#ff9a2e', 0.32, 1.5, 0, 0, 0, -0.5);
+      a.ant(-0.5, 1.46, -0.22, 1.0, 0.3, '#f4f7f8'); a.ant(-0.5, 1.46, 0.22, 0.7, 0.3, '#f4f7f8');
     });
   },
   truckM: function (d) {
-    var M = Models, B = M.B, D = M.DARK, MT = M.METAL, ST = M.STEEL, HALF = Math.PI / 2, self = this;
+    var M = Models, self = this, TAU = Math.PI * 2;
     return M.build(function (raw) {
-      var a = self.kit(raw), b = d.body, t = d.trim, up = 0.45, cx = Math.cos(up), sy = Math.sin(up), s, i, j, q;
-      var P = function (u, v) { return [-0.5 + cx * u - sy * v, 1.2 + sy * u + cx * v]; };
-      for (s = -1; s <= 1; s += 2) for (i = 0; i < 3; i++) a.wh([0.98, -0.2, -0.92][i], 0.32, s * 0.68, 0.32, 0.28, 6);
-      a.s(self.rect(2.5, 0.96), 0, 0.18, D, 0, 0.5, 0, 1);
-      a.s(self.rect(0.82, 1.2), self.rect(0.52, 1.02, -0.1), 0.66, b, 0.92, 0.9, 0);
-      a.q(0.34, 0.6, M.shade(b, 1.35), 0.8, 1.24, 0);
-      a.g(B(0.1, 0.2, 0.86), '#8fe8ff', 1.14, 1.06, 0, 0, 0, 0.5);
-      a(B(0.12, 0.24, 1.24), MT, 1.4, 0.56, 0);
-      for (i = 0; i < 3; i++) a.q(0.2, 0.18, '#ffcf3a', 1.465, 0.56, (i - 1) * 0.4, 0, -HALF);
-      for (s = -1; s <= 1; s += 2) a.g(B(0.06, 0.12, 0.18), '#fff0b0', 1.36, 0.82, s * 0.42);
-      a.cy(6, 0.42, 0.36, 0.26, ST, -0.5, 0.72, 0, 1);
-      for (j = 0; j < 2; j++) for (i = -1; i <= 1; i++) {
-        q = P(0, j * 0.38); a.cx(6, 0.155, 0.155, 1.64, '#e9dfc6', q[0], q[1], i * 0.4, 3, 0, up);
-        q = P(-0.8, j * 0.38); a.s(self.ngon(6, 0.155), 0, 0, '#ff9a3a', q[0], q[1], i * 0.4, 5, 0, 0, 0, up + HALF);
-        q = P(0.94, j * 0.38); a(new THREE.ConeGeometry(0.15, 0.26, 4, 1, true), (i + j) % 2 ? t : '#ff5a3a', q[0], q[1], i * 0.4, 0, 0, up - HALF);
+      var a = self.kit(raw), W = '#eef1f0', G = '#4f6b58', i, an;
+      a.s(self.ngon(8, 0.42), self.ngon(8, 0.74), 0.42, G, 0, 0.5, 0, 0);
+      a.s(self.ngon(8, 0.74), self.ngon(8, 0.6), 0.18, W, 0, 0.8, 0, 1);
+      a.g(new THREE.TorusGeometry(0.72, 0.05, 3, 8), '#ffd23a', 0, 0.72, 0, Math.PI / 2, 0, TAU / 16);
+      a.cy(8, 0.5, 0.42, 0.12, '#7a2f3a', 0, 0.92, 0, 1);
+      for (i = 0; i < 6; i++) {
+        an = i * TAU / 6; var c = Math.cos(an) * (i ? 0.3 : 0.3), s = Math.sin(an) * 0.3;
+        a.cy(5, 0.09, 0.09, 0.5, W, c, 1.2, s, 3); a(new THREE.ConeGeometry(0.1, 0.24, 5, 1, true), i % 2 ? '#ff5a3a' : '#ffb03a', c, 1.57, s);
       }
-      for (i = -1; i <= 1; i += 2) { q = P(i * 0.62, 0.19); a(B(0.2, 0.84, 1.3), '#4a5058', q[0], q[1], 0, 0, 0, up); }
-      q = P(0, 0.19); a(B(1.2, 0.36, 1.0), '#23262b', q[0], q[1], 0, 0, 0, up);
-      a.ant(0.62, 1.2, 0.42, 1.0, 0.3);
+      a.cy(6, 0.12, 0.12, 0.62, W, 0, 1.28, 0, 3); a.g(M.S(0.15, 6, 4), '#ffd23a', 0, 1.64, 0);
+      for (i = 0; i < 4; i++) { an = (i + 0.5) * TAU / 4; a.s([[0, -0.12], [0.5, -0.2], [0.8, 0], [0.5, 0.2], [0, 0.12]], 0, 0.05, '#5f9a5a', Math.cos(an) * 0.5, 0.44, Math.sin(an) * 0.5, 0, 0, 0, -an, 0.25); }
     });
   },
   reconM: function (d) {
@@ -4142,13 +4101,14 @@ Forest.V = {
       a.ant(0.1, 1.24, -0.24, 1.0, 0.25);
     });
   },
-  crowdM: function (type, d) {
+  crowdM: function (type, d, plus) {
     var M = Models, B = M.B, S = M.S, O = M.O, T = M.T, HALF = Math.PI / 2, TAU = Math.PI * 2, self = this;
     var W = '#e9edf0', LG = '#c3cbd1', MG = '#8d99a3', GR = '#353b42', ST = '#7b8995', BG = '#566a7c';
     var TQ = '#3ff2dc', BL = '#6cc8ff', OR = '#ff9a3a', YE = '#ffd23a', RD = '#d8402e';
     var rect = this.rect, nose = this.nose, oct = this.oct;
     return M.build(function (raw) {
       var a = self.kit(raw), s, i, an;
+      if (plus) { a.trk = a.wh = function () {}; plus(a); }
       if (type === 'grunt') {
         for (s = -1; s <= 1; s += 2) a.trk(0, s * 0.7, 2.1, 0.5, 0.38, 5, 3);
         a.s(nose(1.75, 1.0, 0.35, 0.55), nose(1.4, 0.76, 0.3, 0.55), 0.44, W, 0, 0.62, 0);
@@ -4273,20 +4233,16 @@ Forest.V = {
         for (s = -1; s <= 1; s += 2) a(B(0.26, 0.06, 0.06), GR, 0.84, 1.04, 0.66 + s * 0.09, 0, 0, -0.4);
         a.ant(-0.82, 1.08, -0.36, 0.9, 0.2);
       } else if (type === 'hooker') {
+        an = 1.15;
+        a.s(oct(1.7, 0.8, 0.26), oct(1.35, 0.56, 0.2), 0.42, W, 0, an, 0); a.s(oct(1.1, 0.4, 0.14), 0, 0.06, BG, -0.06, an + 0.23, 0, 1);
         for (s = -1; s <= 1; s += 2) {
-          a.trk(-0.1, s * 0.72, 2.1, 0.5, 0.4, 5, 3);
-          a.cz(6, 0.42, 0.08, GR, -0.62, 1.16, s * 0.4, 0);
-          a.seg(0.07, 0.05, 4, LG, -0.12, 0.9, s * 0.36, 1.2, 1.5, s * 0.05);
+          a(T(0.5, 0.075, 4, 12), LG, -0.1, an + 0.08, s * 1.0, HALF); a.cy(5, 0.13, 0.1, 0.2, GR, -0.1, an + 0.08, s * 1.0, 1);
+          for (i = 0; i < 2; i++) a.q(0.9, 0.12, GR, -0.1, an + 0.12, s * 1.0, i * HALF + 0.5);
+          a.g(B(0.16, 0.08, 0.1), OR, -0.1, an + 0.08, s * 1.52);
+          a.seg(0.08, 0.06, 4, GR, 0.72, an - 0.18, s * 0.12, 1.18, an - 0.12, s * 0.4); a.seg(0.06, 0.03, 4, YE, 1.18, an - 0.12, s * 0.4, 1.6, an - 0.2, s * 0.1, 'glow');
         }
-        a.s(nose(1.85, 1.02, 0.35, 0.6), nose(1.7, 0.94, 0.3, 0.6), 0.42, BG, -0.1, 0.62, 0);
-        a.cz(6, 0.32, 0.72, YE, -0.62, 1.16, 0, 3, 'glow');
-        a.s(rect(0.5, 0.5), rect(0.34, 0.42, -0.04), 0.36, ST, 0.3, 1.0, 0, 1);
-        a.g(B(0.06, 0.1, 0.36), OR, 0.54, 1.02, 0);
-        a.seg(0.03, 0.03, 3, YE, -0.62, 1.48, 0, 1.2, 1.56, 0, 'glow');
-        a.g(B(0.05, 0.3, 0.05), YE, 1.22, 1.32, 0);
-        a.g(T(0.2, 0.065, 3, 6), YE, 1.22, 1.04, 0);
-        a.num(W, 0.78, 0.835, 0, 2);
-        a.ant(-0.9, 0.82, 0.3, 1.0, 0.25);
+        a.cz(8, 0.26, 0.5, YE, 0.42, an - 0.3, 0, 0, 'glow'); for (s = -1; s <= 1; s += 2) a.cz(8, 0.34, 0.06, GR, 0.42, an - 0.3, s * 0.28, 0);
+        a.g(B(0.08, 0.14, 0.4), OR, 0.78, an + 0.06, 0); a.num(GR, 0.5, an + 0.225, 0, 2); a.ant(-0.7, an + 0.18, 0, 0.7, 0.3);
       } else if (type === 'muter') {
         for (s = -1; s <= 1; s += 2) for (i = -1; i <= 1; i += 2) a.wh(i * 0.66, 0.36, s * 0.76, 0.36, 0.3, 7);
         a.s(nose(2.1, 1.1, 0.35, 0.6), nose(1.95, 0.98, 0.35, 0.6), 0.42, GR, 0, 0.64, 0);
@@ -4313,8 +4269,10 @@ Forest.V = {
     if (e.type === 'barrier') {
       var R = KK.barrier.r, LI = this.cLi || (this.cLi = Models.color(KK.barrier.c)), hit = Game.time - (e.domeHit || -9), fl = hit >= 0 && hit < 0.18 ? 1 - hit / 0.18 : 0, w = 0.5 + 0.5 * Math.sin(t * 3 + e.phase);
       q = V.rings.put(e.x, 2, e.y, 0, R, 1, R);
-      if (q >= 0) V.rings.disc(q, LI, Math.min(0.5, 8 / R), 0, 0.07 + 0.04 * w, 0.8 + 0.2 * fl);
-      if (this.dome) { q = this.dome.put(e.x, 0, e.y, 0, R, R * 0.55, R); if (q >= 0) this.dome.tint(q, LI, 0.6 + 1.4 * fl + 0.2 * w); }
+      var ov = Forest.domeEdge(e), DL = this.domL;
+      if (q >= 0) V.rings.disc(q, LI, Math.min(0.5, 8 / R), 0, (0.07 + 0.04 * w) / (1 + ov * 0.6), ov ? 0 : 0.8 + 0.2 * fl);
+      if (ov && DL) Forest.domeEdge(e, function (x0, y0, x1, y1) { DL.strip(DL.line(x0, y0, x1, y1, 9, 2.4), LI, 30, 0, 0, 1); });
+      if (this.dome) { q = this.dome.put(e.x, 0, e.y, 0, R, R * 0.55, R); if (q >= 0) this.dome.tint(q, LI, (0.6 + 1.4 * fl + 0.2 * w) / (1 + ov * 0.7)); }
       V.halo(e.x, r * 2.75, e.y, r * (0.8 + 0.25 * w), LI, 0.55 + 0.2 * w);
       return;
     }
@@ -4345,7 +4303,9 @@ Forest.V = {
       }
       return;
     }
+    if (e.type === 'howitzer') return this.labPetals(V, e, r, t);
     if (e.type !== 'bunker') return this.groundFx9(V, e, b, k, r, t);
+    this.labLegsOf(V, e, r, t);
     var hop = this.gait(e, t).y * r, ox = -Math.cos(f.h) * 0.25 * r, oy = -Math.sin(f.h) * 0.25 * r;
     var HOT = this.cHot || (this.cHot = Models.color('#ff8a2a')), W = this.cW || (this.cW = Models.color('#ffffff'));
     if (this.tur) {
@@ -5008,11 +4968,12 @@ Forest.V = {
     var dg = new THREE.SphereGeometry(1, 18, 6, 0, Math.PI * 2, 0, Math.PI / 2);
     this.dome = add(new B(dg, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false }), 9, true));
     this.dome.mesh.renderOrder = 3;
-    this.kb = []; this.road = null; this.roadId = 0; this.tpBatches(V, add); this.mnBatches(V, add); this.skBatches(V, add); this.hyBatches(V, add); this.alBatches(V);
+    this.kb = []; this.road = null; this.roadId = 0; this.tpBatches(V, add); this.mnBatches(V, add); this.skBatches(V, add); this.hyBatches(V, add); this.alBatches(V); this.labBatches(V, add); this.hovBatches(V, add);
     for (i = 0; i < 4; i++) { var km = this.konM(i), kb = add(new B(km.geo, V.matLit, 4, true)); kb.mesh.castShadow = true; kb.mesh.renderOrder = 2; if (km.glow) add(new B(km.glow, V.matGlow, 4, false, kb)).mesh.renderOrder = 2; this.kb.push(kb); }
     var wm = this.wreckM();
     this.kw = add(new B(wm.geo, V.matLit, 6, true)); this.kw.mesh.castShadow = true;
     if (wm.glow) add(new B(wm.glow, V.matGlow, 6, false, this.kw));
+    this.fea3 = add(new B(this.feaM().glow, V.matGlow, 48, false)); this.fea3.mesh.renderOrder = 3;
     this.surf = add(new B(this.surfG(), V.matLit, 8, true)); this.surf.mesh.renderOrder = 2;
     this.raft = add(new B(this.raftG(), V.matLit, 24, false)); this.raft.mesh.castShadow = true;
     this.flood = add(new B(this.disc(), new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), 240, true));
@@ -5268,6 +5229,7 @@ Forest.V = {
     }
     this.U.fC.value.set(cx, cy);
     if (p) this.U.fP.value.set(p.x, p.y);
+    this.meltFor(cx, cy);
     var night = dark > 0.55;
     var gc = V.ground.material.color;
     this.matLeaf.color.copy(gc); this.matLow.color.copy(gc);
@@ -5299,6 +5261,7 @@ Forest.V = {
     for (i = used; i < 6; i++) this.shafts[i].visible = false;
     this.airFx(V);
     this.foeFx(V);
+    this.labFx(V);
     this.skSync(V);
     if (Game.gems.length) this.gemUnder(V);
     if (World.camps.length) this.baseFx(V, cx, cy, dark);

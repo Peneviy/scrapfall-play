@@ -75,14 +75,14 @@ var Trophy = {
       ru: { n: 'ТРИАДА', d: 'Каждый 6-й выстрел второй пушки бросает перья в разных врагов, сначала в летящих' },
       en: { n: 'TRIAD', d: 'Every 6th shot of the second gun throws feathers at different enemies, flyers first' } },
     { id: 'tr_sluice', boss: 'sluice', ic: '≈',
-      ru: { n: 'НАТИСК', d: 'Рывок пускает волну, она наносит урон и откидывает всех врагов на пути' },
-      en: { n: 'SURGE', d: 'The dash sends out a wave that deals damage and throws back all enemies in its path' } },
+      ru: { n: 'НАТИСК', d: 'Рывок пускает волну: она бьёт всех врагов на пути, и они вязнут' },
+      en: { n: 'SURGE', d: 'The dash sends out a wave that hits all enemies in its path and slows them' } },
     { id: 'tr_convoy', boss: 'convoy', ic: '⊞',
       ru: { n: 'ЭШЕЛОН', d: 'За машиной едет вагон и пускает дорожку ракет по самой густой толпе: ракеты ранят и отбрасывают врагов' },
       en: { n: 'ECHELON', d: 'A wagon follows the car and fires a track of rockets at the thickest crowd: they damage and knock back enemies' } },
     { id: 'tr_teleport', boss: 'teleport', ic: '∞',
-      ru: { n: 'ПАРАДОКС', d: 'Рывок оставляет на старте ворота. Враг, который в них влетел, получает урон и вылетает далеко от машины' },
-      en: { n: 'PARADOX', d: 'The dash leaves a gate where it started. An enemy that runs into it takes damage and comes out far from the car' } },
+      ru: { n: 'ПАРАДОКС', d: 'Рывок ставит ворота: они тянут врагов, ранят и уносят подальше. Два рывка - пара: вошёл в одни, вышел из других, и ты тоже' },
+      en: { n: 'PARADOX', d: 'The dash leaves a gate that pulls enemies in, hurts them and throws them far away. Two dashes make a pair: in through one, out of the other, and you can use it too' } },
     { id: 'tr_hybrid', boss: 'hybrid', ic: '♣',
       ru: { n: 'ПРИМАНКА', d: 'Рядом с толпой вырастает дерево с маячком: враги бьют его, а не машину' },
       en: { n: 'DECOY', d: 'A tree with a beacon grows next to a crowd: enemies attack it instead of the car' } }
@@ -114,9 +114,9 @@ var Trophy = {
     rain: { cd: 9, first: 2.5, n: 5, range: 430, cand: 22, tell: 0.7, step: 0.12, r: 85, dmg: 85, knock: 24, lie: 0.7 },
     bar: { cd: 9, first: 3, range: 480, cand: 18, len: 420, w: 70, tell: 0.7, dmg: 150, boss: 0.6, knock: 30, lie: 1.4 },
     triad: { every: 6, n: 3, range: 420, dmg: 14 },
-    surge: { sp: 520, len: 460, half: 70, band: 40, dmg: 70, boss: 0.6, knock: 60 },
+    surge: { sp: 520, len: 460, half: 70, band: 40, dmg: 115, boss: 0.6, slow: 2.5 },
     echelon: { cd: 6, first: 3, n: 4, step: 85, range: 480, cand: 18, gap: 0.2, tell: 0.75, r: 60, dmg: 80, boss: 0.6, knock: 20, lag: 62, wr: 15 },
-    paradox: { t: 3, r: 46, dmg: 60, boss: 0.6, far: [430, 560], max: 14 }
+    paradox: { t: 10, pair: 7, car: 30, r: 44, dmg: 60, boss: 0.6, far: [430, 560], max: 40, pull: 250, v: 230 }
   },
 
   mines: [], posts: [], spears: [], drones: [], chills: [], drops: [], watch: [], shells: [], pits: [], eels: [], sonars: [], zaps: [], tents: [], scraps: [],
@@ -163,7 +163,7 @@ var Trophy = {
     queen: function (N) { N = N.rain; return [['n', N.n, 'chunks'], ['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
     barricade: function (N) { N = N.bar; return [['dmg', N.dmg], ['len', N.len], ['cd', N.cd]]; },
     altitude: function (N) { N = N.triad; return [['n', N.n, 'feathers'], ['dmg', N.dmg]]; },
-    sluice: function (N) { N = N.surge; return [['dmg', N.dmg], ['len', N.len]]; },
+    sluice: function (N) { N = N.surge; return [['dmg', N.dmg], ['slow', 40], ['len', N.len]]; },
     convoy: function (N) { N = N.echelon; return [['n', N.n, 'rk'], ['dmg', N.dmg], ['r', N.r], ['cd', N.cd]]; },
     teleport: function (N) { N = N.paradox; return [['dmg', N.dmg], ['t', N.t, 'gateT']]; },
     hybrid: function (N) { N = N.decoy; return [['t', N.life, 'treeT'], ['r', N.pull, 'lure'], ['cd', N.cd]]; }
@@ -433,7 +433,9 @@ var Trophy = {
       if (U.dist2(p.x, p.y, e.x, e.y) < R2) { bh = e.hp; best = e; }
     }
     if (!best) return false;
-    this.drops.push({ x: best.x, y: best.y, t: N.tell });
+    var bx = best.x, by = best.y;
+    if (best.boss && (World.forest || !best.speed)) { var ba = U.angleTo(bx, by, p.x, p.y), bd = best.r + 42; bx += Math.cos(ba) * bd; by += Math.sin(ba) * bd; }
+    this.drops.push({ x: bx, y: by, t: N.tell });
     Snd.play('rockThrow');
     return true;
   },

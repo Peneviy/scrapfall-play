@@ -26,7 +26,7 @@ var Player = {
       trail: [], trailT: 0,
       discCd: 1, rocketCd: 1.5, domeCd: 3, domeT: 0, domeR: 0, shoveCd: 2,
       torpCd: 1,
-      ovf: 0, ovfT: 0,
+      ovf: 0, ovfT: 0, ovBrk: 0, ovT0: -9, ovS: 0,
       sh: 0, shWait: 0, shHit: 0,
       ramN: 0, ramOn: false, ramHit: null, ramSnd: false, dashQ: 0, dashQT: 0, dashGapT: 0,
       tr: {}, trN: 0, trKill: {}, trs: null,
@@ -35,7 +35,7 @@ var Player = {
         dmg: ch.dmg * m.dmg,
         rate: (1 / ch.rate) * m.cd,
         speed: CFG.player.speed * ch.speed * m.spd,
-        maxHp: Math.round(CFG.player.hp * ch.hp * m.hp),
+        maxHp: Math.round(CFG.player.hp * ch.hp * m.hp) + (Save.data.hon | 0) * 2,
         regen: CFG.player.regen + (m.regen || 0),
         pickup: CFG.player.pickup * ch.pickup,
         scoop: m.scoop || 0,
@@ -112,7 +112,12 @@ var Player = {
   shCap: function (p) { return p.st.shMax + p.st.shK * p.st.maxHp; },
   shAdd: function (p, n) { var c = this.shCap(p); if (c > 0) p.sh = Math.min(c, p.sh + n); },
   overfill: function (p, n) {
-    this.shAdd(p, n * Spells.N.ovf.gain);
+    var O = Spells.N.ovf;
+    if (p.ovBrk > Game.time) return;
+    if (!(Game.time - p.ovT0 < 1)) { p.ovT0 = Game.time; p.ovS = 0; }
+    n = Math.min(n * O.gain, O.rate * p.st.maxHp - p.ovS);
+    if (n <= 0) return;
+    p.ovS += n; this.shAdd(p, n);
   },
 
   grantLevel: function (p) {
@@ -190,7 +195,7 @@ var Player = {
       var ab = Math.min(p.sh, dmg);
       p.sh -= ab; dmg -= ab; p.shHit = 0.35; if (p.evo.siphon) p.ovf += ab; if (p.skills.bilge) Spells.jet(p);
       if (p.sh <= 0.01) {
-        p.sh = 0; if (p.evo.siphon) Spells.overflow(p);
+        p.sh = 0; if (p.evo.siphon) { p.ovBrk = Game.time + Spells.N.ovf.brk; Spells.overflow(p); }
         FX.burst(p.x, p.y, 10, CFG.col.shield, 200, 0.4, 3);
         FX.ring(p.x, p.y, p.r, p.r + 50, CFG.col.shield, 0.35, 4);
         Snd.play('snap');
@@ -661,7 +666,8 @@ var Player = {
 
         b.hits.push(e);
         var ex = e.x, ey = e.y;
-        Enemies.damage(e, b.dmg, b.crit, b.x, b.y, 12);
+        if (World.sea || World.forest) { Enemies.damage(e, b.dmg, b.crit, b.x, b.y, 0); e.hitT = Enemies.HIT.t; }
+        else Enemies.damage(e, b.dmg, b.crit, b.x, b.y, 12);
 
         if (b.splash > 0) this.blast(ex, ey, b.splash, b.dmg * 0.6);
         if (b.cluster) this.cluster(ex, ey, b.dmg);

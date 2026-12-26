@@ -387,20 +387,36 @@ var Skills = {
       nums: function (L) { var N = Forest.skN.stealth; return [['t', N.t(L), 'hide'], ['x', N.k(L), 'first'], ['cd', N.cd(L)]]; },
     },
     {
-      id: 'zenit', kind: 'spell', only: 'forest', max: 5, w: 6, rar: 'epic', ic: '❈', col: '#ff9d3c',
-      syn: ['rapid', 'heavy', 'liftoff'],
+      id: 'zenit', kind: 'spell', only: 'forest', g2: true, max: 5, w: 6, rar: 'epic', ic: '❈', col: '#ff9d3c',
+      syn: ['rapid', 'heavy', 'liftoff', 'twin', 'locator'],
       ru: { n: 'ЗЕНИТКА', d: 'Вторая пушка то и дело пускает зенитный снаряд: он лопается в воздухе, ранит летящих рядом и сыплет искры на врагов внизу' },
       en: { n: 'FLAK', d: 'The second gun regularly fires a flak shell: it bursts in the air, damages flyers nearby and rains sparks on enemies below' },
       apply: function () {},
       nums: function (L) { var N = Forest.skN.zenit; return [['dmg', N.air(L), 'air'], ['n', N.n(L), 'sparks'], ['dmg', N.dmg(L), 'spark'], ['cd', Math.round(N.every * Content.guns2[0].cd * 10) / 10]]; },
     },
     {
-      id: 'twin', only: 'forest', max: 3, w: 8, rar: 'rare', ic: '⇈', col: '#ffd27d',
-      syn: ['heavy', 'rapid', 'stealth'],
-      ru: { n: 'Спарка', d: 'Пока обе пушки бьют одну цель, урон обеих выше. Рядом нет летящих - вторая сама помогает первой' },
-      en: { n: 'Twin link', d: 'While both guns hit one target, both deal more damage. With no flyers nearby the second gun helps the first' },
+      id: 'twin', only: 'forest', g2: true, max: 3, w: 8, rar: 'rare', ic: '⇈', col: '#ffd27d',
+      syn: ['heavy', 'zenit', 'locator', 'wreck'],
+      ru: { n: 'Спарка', d: 'Второй пушке +1 ствол. Все стволы бьют одинаково, вместе сильнее' },
+      en: { n: 'Multi-barrel', d: 'The second gun gets +1 barrel. All barrels hit equally hard, together they deal more' },
       apply: function () {},
-      nums: function (L) { return [['dmgP', Math.round(Forest.skN.twin.k(L) * 100), 'both']]; },
+      nums: function (L) { return [['n', L, 'barrels'], ['dmgP', Math.round(Forest.skN.twin.k(L) * 100), 'gun2all']]; },
+    },
+    {
+      id: 'locator', only: 'forest', g2: true, max: 3, w: 8, rar: 'rare', ic: '⌖', col: '#5aa8ff',
+      syn: ['rapid', 'twin', 'zenit', 'wreck'],
+      ru: { n: 'Локатор', d: 'Вторая пушка достаёт дальше и стреляет чаще' },
+      en: { n: 'Locator', d: 'The second gun reaches farther and fires faster' },
+      apply: function () {},
+      nums: function (L) { var N = Forest.skN.locator; return [['rngP', Math.round(N.rng(L) * 100)], ['rate', Math.round(N.rate(L) * 100)]]; },
+    },
+    {
+      id: 'wreck', only: 'forest', g2: true, max: 3, w: 8, rar: 'rare', ic: '⤓', col: '#8fd8ff',
+      syn: ['twin', 'locator', 'zenit', 'liftoff'],
+      ru: { n: 'Обломки', d: 'Сбитый летящий враг падает с громом: бьёт и оглушает всех вокруг' },
+      en: { n: 'Wreckage', d: 'A flyer you shoot down crashes with thunder, hitting and stunning everyone around' },
+      apply: function () {},
+      nums: function (L) { var N = Forest.skN.wreck; return [['dmg', N.dmg(L)], ['r', N.R(L)], ['t', Math.round(N.stun(L) * 10) / 10, 'stun']]; },
     },
     {
       id: 'cover', def: true, only: 'forest', max: 3, w: 8, rar: 'rare', ic: '♣', col: '#9be38a',
@@ -439,7 +455,7 @@ var Skills = {
   slots: { spell: 5, part: 7 },
 
   tiers: { pierce: 1, ricochet: 1, splash: 1, bullbar: 1, cover: 1, rover: 1,
-    split: 2, triple: 2, frost: 2, thorns: 2, turbo: 2, sail: 2, bilge: 2, twin: 2 },
+    split: 2, triple: 2, frost: 2, thorns: 2, turbo: 2, sail: 2, bilge: 2, twin: 2, locator: 1, wreck: 2 },
   tier: function (s, ev) {
     if (ev || s.rar === 'leg') return 4;
     return s.kind === 'spell' || s.rar === 'epic' ? 3 : this.tiers[s.id] || 0;
@@ -480,6 +496,7 @@ var Skills = {
       var w = s.w;
       if (s.rar === 'epic' && Game.time < 45) w *= 0.25;
       if (lvl > 0) w *= 1.35;
+      if (s.g2) w *= 1.6;
       if (s.id === 'turret' && player.char.turret) w *= 1.6;
       if (player.char.gcd && /^(nova|disc|rocket|dome|shove|torpedo)$/.test(s.id)) w *= 1.3;
       if (s.syn) {
@@ -503,6 +520,14 @@ var Skills = {
         var other = [];
         for (j = 0; j < pool.length; j++) if (!!pool[j].s.def !== side) other.push(pool[j]);
         if (other.length) out[out.length - 1] = U.weighted(other).s;
+      }
+    }
+    if (World.forest) {
+      var g2 = function (s) { return !!s.g2; }, has = out.some(g2);
+      player.g2miss = has ? 0 : (player.g2miss | 0) + 1;
+      if (player.g2miss >= 3 && !tk.part.some(g2) && !tk.spell.some(g2)) {
+        var gs = pool.filter(function (o) { return o.s.g2; });
+        if (gs.length) { out[out.length - 1] = U.weighted(gs).s; player.g2miss = 0; }
       }
     }
     return out;

@@ -780,7 +780,7 @@ var View3D = {
       g.add(tur);
       g.userData.tur = tur;
     } else if (kind === 'g2') {
-      var gm = Forest.V.g2m(id);
+      var gm = Forest.V.g2m(id, skin);
       add(g, gm.geo, mat); add(g, gm.glow, glow);
       g.scale.setScalar(3.2); g.position.y = -0.9;
     } else {
@@ -1644,6 +1644,7 @@ var View3D = {
       if (e.sub) { this.syncSub(e); continue; }
       if (e.hid) { Forest.V.ghost(this, e, t); continue; }
       var b = (afloat ? boats : lands)[e.boss ? 'brute' : e.type] || lands.grunt;
+      var hov = this.theme === 'forest' ? Forest.V.hovOf(this, e, t) : null; if (hov) b = hov;
       var ball = afloat && e.def.roller;
       if (afloat && (e.type === 'swarm' || e.def.roller)) afloat = false;
       var r = e.boss ? e.r * 0.8 : e.r;
@@ -1651,6 +1652,7 @@ var View3D = {
       var hover = e.type === 'swarm' ? r * 0.5 + Math.sin(ph * 0.7) * r * 0.15 + (e.toss > 0 ? e.lift : 0) : (e.air ? Forest.V.alt(e, t) : (e.hop ? e.lift : 0));
       var nest = (e.type === 'nest' && !afloat) || e.type === 'pylon' || e.type === 'comb' || e.type === 'dummy' || !!e.def.hshell;
       var gait = this.theme === 'forest' ? Forest.V.gait(e, t) : null;
+      if (hov) hover += Forest.V.hovY;
       var hop = afloat ? Math.sin(t * 2.3 + e.phase) * r * 0.05 : (gait ? gait.y * r : (nest ? 0 : Math.abs(Math.sin(ph)) * r * 0.1));
       var swell = (nest || e.type === 'nest') && e.shootCd < 0.7 ? Math.min(1, 1 - e.shootCd / 0.7) : 0;
       if (e.def.larva && e.aim > 0) swell = 1 - e.aim / Bosses.K.hive.fuse;
@@ -1807,7 +1809,7 @@ var View3D = {
     }
     var LK = Enemies.locks;
     if (LK.length) {
-      var rope2 = this.ropeCol || (this.ropeCol = Models.color('#2a3038')), c2 = this._c;
+      var rope2 = this.ropeCol || (this.ropeCol = Models.color('#2a3038')), c2 = this._c, up = this.theme === 'forest' ? Forest.V.LIFT : 0;
       for (i = 0; i < LK.length; i++) {
         var lk = LK[i], sg = lk.seg, ht = lk.heat, hc = this.markCol(Enemies.heatHex(ht)), lh = lk.cd > 0.6;
         var gw = lh ? 7 : 2.5 + ht * 2.5, ga = lh ? 1 : 0.45 + ht * 0.45;
@@ -1815,17 +1817,17 @@ var View3D = {
         if (!RH[hk]) RH[hk] = rope2.clone().lerp(Models.color(Enemies.heatHex(hk / 10)), U.clamp((hk / 10 - 0.1) * 1.1, 0, 0.9));
         for (var s2 = 0; s2 < sg.length; s2 += 2) {
           var a2 = sg[s2], q2 = sg[s2 + 1], L2 = U.dist(a2.x, a2.y, q2.x, q2.y);
-          var rl2 = this.lines.line(a2.x, a2.y, q2.x, q2.y, 5 + ht * 2, 9);
+          var rl2 = this.lines.line(a2.x, a2.y, q2.x, q2.y, 5 + ht * 2, 9 + up);
           this.lines.strip(rl2, RH[hk], L2, 0, 0, 0.9);
-          var rg2 = this.strips.line(a2.x, a2.y, q2.x, q2.y, gw, 9.5);
+          var rg2 = this.strips.line(a2.x, a2.y, q2.x, q2.y, gw, 9.5 + up);
           this.strips.strip(rg2, hc, L2, 0, 0, ga);
           if (!lk.burn) continue;
-          var fl = this.strips.line(a2.x, a2.y, q2.x, q2.y, 13 + 4 * Math.sin(t * 13 + s2), 11);
+          var fl = this.strips.line(a2.x, a2.y, q2.x, q2.y, 13 + 4 * Math.sin(t * 13 + s2), 11 + up);
           this.strips.strip(fl, this.markCol('#ff7a1a'), L2, 0, 0, 0.55 + 0.2 * Math.sin(t * 17 + s2 * 1.3));
           for (var f2 = 0; f2 < 3; f2++) {
             var fph = (t * 1.5 + s2 * 0.29 + f2 * 0.33) % 1, fu = 0.2 + 0.3 * f2 + 0.1 * Math.sin(s2 + t), fsz = 3.5 + 6 * (1 - fph);
             c2.setRGB(1, 0.75 - fph * 0.5, 0.2 - fph * 0.15);
-            var fm = this.motes.put(a2.x + (q2.x - a2.x) * fu, 9 + fph * 38, a2.y + (q2.y - a2.y) * fu, s2 + f2, fsz, fsz * 1.6, fsz);
+            var fm = this.motes.put(a2.x + (q2.x - a2.x) * fu, 9 + up + fph * 38, a2.y + (q2.y - a2.y) * fu, s2 + f2, fsz, fsz * 1.6, fsz);
             this.motes.tint(fm, c2, 1.5);
           }
         }
@@ -2838,6 +2840,7 @@ var View3D = {
     var t = Game.time, W = this.foamCol || (this.foamCol = Models.color('#e8fbff')), C = this.markCol('#bfeaf6'), low = Save.data.set.low, j, k, x, y;
     var F = this.cosB.boil || this.cosMake('boil');
     var al = o.fade > 0 ? o.fade / o.fT : 1, S = Math.max(4, Math.min(o.f, o.r * o.ext)), lift = 1 + (o.n % 9) * 0.03;
+    if (o.dry) return this.syncSteam(o, S, al, W, low);
     k = F.put(o.x, lift, o.y, 0, S * 1.05, 1, S * 1.05);
     F.disc(k, C, 0, 0.9, 1, 0.6 * al);
     for (j = 0; j < (low ? 7 : 13); j++) {
@@ -2866,6 +2869,19 @@ var View3D = {
     if (o.b < 0.7) for (j = 0; j < 7; j++) {
       var h = o.b / 0.7, z = j / 6;
       this.halo(o.x + Math.sin(j * 2.6 + t * 4) * 4, 4 + z * 120 * Math.min(1, h * 2.4), o.y, S * (0.36 + 0.34 * z + 0.3 * h), W, 0.22 * (1 - h) * (1 - z * 0.45));
+    }
+  },
+  syncSteam: function (o, S, al, W, low) {
+    var t = Game.time, j, n = low ? 6 : 12, C = this.stC || (this.stC = Models.color('#9fe4ff'));
+    j = this.rings.put(o.x, 5, o.y, 0, S, 1, S); if (j >= 0) this.rings.disc(j, this.stD || (this.stD = Models.color('#1f4a5c')), 0.05, 0, 0.85, 0.6 * al);
+    j = this.rings.put(o.x, 5.6, o.y, 0, S, 1, S); if (j >= 0) this.rings.disc(j, C, Math.min(0.5, 4 / S), 0, 0.05, 0.55 * al);
+    for (j = 0; j < n; j++) {
+      var a = j * 2.4 + o.n + t * (j % 2 ? 0.5 : -0.4), d = S * (0.15 + 0.62 * ((j * 0.41 + 0.2) % 1)), q = (t * 0.7 + j * 0.37) % 1;
+      this.halo(o.x + Math.cos(a) * d, 5 + 16 * q, o.y + Math.sin(a) * d, S * (0.3 + 0.26 * q), j % 3 ? W : C, 0.42 * Math.sin(q * 3.14) * al);
+    }
+    if (o.b < 0.7) for (j = 0; j < 6; j++) {
+      var h = o.b / 0.7, z = j / 5;
+      this.halo(o.x + Math.sin(j * 2.6 + t * 4) * 4, 4 + z * 110 * Math.min(1, h * 2.4), o.y, S * (0.34 + 0.34 * z + 0.3 * h), W, 0.22 * (1 - h) * (1 - z * 0.45));
     }
   },
   syncTorches: function () {
@@ -5391,7 +5407,6 @@ var View3D = {
     }
     ctx.restore();
     ctx.globalAlpha = 1;
-    if (World.forest) Forest.tagDraw(ctx);
   }
 };
 

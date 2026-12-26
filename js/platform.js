@@ -24,6 +24,7 @@ var PF = {
   muteAudio: false,
   onMuteAudio: null,
   hold: false,
+  demo: null,
   onHold: null,
   net: null,
   _netWait: null,
@@ -49,6 +50,7 @@ var PF = {
         self.kind = 'yandex';
         self.ysdk = sdk;
         try { self.lang = I18N.pick(sdk.environment.i18n.lang); } catch (e) { self.lang = 'en'; }
+        self._yaDemo(sdk);
         self.ready = true;
         self._yaEvents(sdk);
         self._yaPlayer();
@@ -185,6 +187,13 @@ var PF = {
     });
     this._yaP.catch(function () {});
     return this._yaP;
+  },
+
+  _yaDemo: function (sdk) {
+    var m = { les: 'forest', zaton: 'sea', svalka: 'scrap' }, k = null;
+    try { k = m[sdk.environment.payload]; } catch (e) {}
+    if (!k || this.ready) return;
+    this.demo = k; this.noSave = true;
   },
 
   _yaBoards: function (sdk) {

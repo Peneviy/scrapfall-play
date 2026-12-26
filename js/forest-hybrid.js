@@ -88,7 +88,7 @@ Forest.hyArena = function (e) {
   var H = this.hy = { e: e, x: e.x, y: e.y, ring: K.ring, R: K.ring, Rx: K.ring, st: 1, walls: [], gate: [], gateA: 0, boxes: [], boss: e, segs: [], roots: [], up: 0, t: 0, sw: 0,
     s: 'rise', sT: 2.4, c: 0, G: K.g[0], G0: K.g[0], G1: K.g[0], a: e.ang, legs: [], bt: 0.9, par: 0, act: null, last: '', rest: 1.6, cd: { kov: 1.5, kor: 4, sbr: 5, stv: 3 },
     wv: [], sp: [], pod: [], db: [], fk: 0, lx: 0, ly: 0, ag: 2, die: 0,
-    dn: false, dk: 0, dR: 0, dOut: false, dT: 0, rip: [], dz: null, zs: [], zf: -9, said: false };
+    dn: false, dk: 0, dR: 0, dOut: false, dT: 0, rip: [], dz: null, zs: [], zf: -9 };
   for (i = 0; i < K.n; i++) {
     a = i / K.n * Math.PI * 2;
     var rx = H.x + Math.cos(a) * K.ring, ry = H.y + Math.sin(a) * K.ring;
@@ -188,7 +188,6 @@ Forest.hyCut = function (H, L) {
   L.cut = true;
   for (i = 0; i < 4; i++) if (C[i].cut) { n++; if (C[(i + 1) % 4].cut) two = true; }
   e.hp = Math.max(e.hp - e.maxHp * K.cut, Math.min(e.hp, e.maxHp * (K.floor[H.c] + K.keep[H.c])));
-  FX.text(L.x, L.y - 60, I18N.t('hyLeg'), K.gold, 18);
   FX.burst(L.x, L.y, 26, K.soil, 320, 0.7, 6);
   FX.burst(L.x, L.y, 10, K.core, 260, 0.5, 4);
   FX.ring(L.x, L.y, 10, 110, K.gold, 0.45, 5);
@@ -225,7 +224,6 @@ Forest.hyGrow = function (H) {
   H.s = 'grow'; H.sT = K.tGrow; H.hit = false;
   this.hyMark(H, { k: 'disc', x: e.x, y: e.y, r: K.up.r * H.G1, t: K.up.tell, c: K.c });
   FX.ring(e.x, e.y, 20, 260, K.core, 0.8, 7);
-  this.moveTag(e, 'grow');
   Snd.play('phase'); Snd.play('krGrow');
 };
 Forest.hyMark = function (H, m) { m.o = H.e; m.hy = true; return Bosses.mark(m); };
@@ -247,7 +245,6 @@ Forest.hyWall = function (x0, y0, x1, y1) {
 };
 Forest.hyRip = function (H, a) {
   var C = this.K.hybrid.core, x = H.e.x + Math.cos(a) * H.dR, y = H.e.y + Math.sin(a) * H.dR, L = H.rip, q = L[L.length - 1];
-  if (!H.said) { H.said = true; FX.text(x, y - 40, I18N.t('hyOut'), C, 20); FX.texts[FX.texts.length - 1].life = 1.7; }
   if (q && q.t < 0.06 && Math.abs(this.tpWrap(q.a - a)) < 0.12) return;
   FX.spray(x, y, a, 2, C, 140);
   Snd.play('cableBlock');
@@ -308,7 +305,7 @@ Forest.hyDome = function (H, dt) {
   this.hyW = H.dn && H.dk > 0.5 && H.dOut ? H : null;
   if (H.dn) this.hyGate(H);
   if (this.hyW && H.s === 'walk' && p.alive && this.see() === p) {
-    if ((H.dT += dt) > D.out) { H.dT = D.out - D.again; for (i = 0; i < D.n[H.c]; i++) H.zs.push({ i: i, t: -0.15 - i * D.gap }); this.moveTag(e, 'zalp'); Snd.play('tell'); }
+    if ((H.dT += dt) > D.out) { H.dT = D.out - D.again; for (i = 0; i < D.n[H.c]; i++) H.zs.push({ i: i, t: -0.15 - i * D.gap }); Snd.play('tell'); }
   } else H.dT = Math.max(0, H.dT - dt * 2.5);
   for (i = H.zs.length - 1; i >= 0; i--) {
     q = H.zs[i]; w = q.t; q.t += dt;
@@ -370,7 +367,6 @@ Forest.hyTick = function (dt) {
     if (H.sT <= 0) {
       H.fk = 1; H.s = 'down'; H.ag = 1.6;
       Bosses.open(e, H.c < 2 ? K.down : 1e4, K.open, 'hyb');
-      FX.text(e.x, e.y - 70, I18N.t('hyCore'), K.gold, 22);
       FX.burst(e.x, e.y, 34, K.soil, 380, 0.8, 7);
       FX.ring(e.x, e.y, 30, 300 * H.G, K.soil, 0.7, 9);
       FX.shake(16);
@@ -525,7 +521,6 @@ Forest.hyPick = function (H, d, a) {
 Forest.hyGo = function (H, k, a, d) {
   var K = this.K.hybrid, N = K[k], e = H.e, p = this.see(), A = H.act = { k: k, t: 0, n: 0, a: a, x: e.x, y: e.y }, i;
   H.last = k; H.cd[k] = U.rand(N.cd[0], N.cd[1]);
-  this.moveTag(e, k);
   if (k === 'kov') { H.a = a; A.dir = Math.random() < 0.5 ? 1 : -1; A.sw = H.c > 1 ? 2 : 1; this.hyKov(H, A, a, d, N.tell); Snd.play('tell'); }
   else if (k === 'stv') {
     H.a = a; A.cx = e.x + Math.cos(a) * N.off * H.G; A.cy = e.y + Math.sin(a) * N.off * H.G;
@@ -646,12 +641,12 @@ Forest.dcTick = function (dt) {
 
 (function () {
   var W = {
-    ru: { hyHint: 'Руби ноги: упадёт и откроет ядро', hyDome: 'Держись под куполом: снаружи его не пробить', hyOut: 'СНАРУЖИ НЕ ПРОБИТЬ', winSubForest: 'Гибрид выкорчеван', hyLeg: 'НОГА СРУБЛЕНА', hyCore: 'ЯДРО ОТКРЫТО' },
-    en: { hyHint: 'Cut the legs: it falls and opens its core', hyDome: 'Stay under the dome: nothing gets in from outside', hyOut: 'CAN\'T HIT FROM OUTSIDE', winSubForest: 'The Hybrid has been uprooted', hyLeg: 'LEG CUT', hyCore: 'CORE OPEN' },
-    tr: { hyHint: 'Bacaklarını kes: düşünce çekirdeği açılır', hyDome: 'Kubbenin altında kal: dışarıdan delinmez', hyOut: 'DIŞARIDAN DELİNMEZ', winSubForest: 'Melez kökünden söküldü', hyLeg: 'BACAK KESİLDİ', hyCore: 'ÇEKİRDEK AÇIK' },
-    de: { hyHint: 'Fälle die Beine: Er stürzt und öffnet den Kern', hyDome: 'Bleib unter der Kuppel: von außen geht nichts durch', hyOut: 'VON AUSSEN GEHT NICHTS DURCH', winSubForest: 'Der Hybride ist entwurzelt', hyLeg: 'BEIN GEFÄLLT', hyCore: 'KERN OFFEN' },
-    es: { hyHint: 'Corta las patas: cae y abre su núcleo', hyDome: 'Quédate bajo la cúpula: desde fuera no entra nada', hyOut: 'DESDE FUERA NO ENTRA', winSubForest: 'El Híbrido fue arrancado de raíz', hyLeg: 'PATA CORTADA', hyCore: 'NÚCLEO ABIERTO' },
-    pt: { hyHint: 'Corte as pernas: ele cai e abre o núcleo', hyDome: 'Fique sob a cúpula: de fora nada atravessa', hyOut: 'DE FORA NÃO ATRAVESSA', winSubForest: 'O Híbrido foi arrancado pela raiz', hyLeg: 'PERNA CORTADA', hyCore: 'NÚCLEO ABERTO' }
+    ru: { hyHint: 'Он крепко стоит на ногах', hyDome: 'Купол глотает всё, что летит снаружи', winSubForest: 'Гибрид выкорчеван' },
+    en: { hyHint: 'It stands firm on its legs', hyDome: 'The dome swallows whatever comes from outside', winSubForest: 'The Hybrid has been uprooted' },
+    tr: { hyHint: 'Bacakları üstünde sapasağlam', hyDome: 'Kubbe dışarıdan gelen her şeyi yutuyor', winSubForest: 'Melez kökünden söküldü' },
+    de: { hyHint: 'Er steht fest auf den Beinen', hyDome: 'Die Kuppel schluckt alles von außen', winSubForest: 'Der Hybride ist entwurzelt' },
+    es: { hyHint: 'Se sostiene firme en sus patas', hyDome: 'La cúpula se traga todo lo que viene de fuera', winSubForest: 'El Híbrido fue arrancado de raíz' },
+    pt: { hyHint: 'Ele está firme nas pernas', hyDome: 'A cúpula engole tudo que vem de fora', winSubForest: 'O Híbrido foi arrancado pela raiz' }
   };
   for (var l in W) { if (!I18N[l]) continue; for (var k in W[l]) if (I18N[l][k] === undefined) I18N[l][k] = W[l][k]; }
 })();

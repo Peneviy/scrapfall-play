@@ -40,7 +40,7 @@ var World = {
     this.isleSets.length = 0;
     this.camps.length = 0;
     this.lights.length = 0;
-    this.isleDefs = {};
+    this.isleDefs = {}; this.gone.length = 0;
     this.nDefs = 0;
     this.postDefs = {};
     this.nPosts = 0;
@@ -120,6 +120,7 @@ var World = {
       var od = c.post && this.outDef(cx, cy);
       if (od) c.camp = { x: od.x, y: od.y, st: 0, list: [], crates: c.crates, tier: od.tier, seed: od.seed, out: true, ring: c.post.ring };
     }
+    if (this.gone.length) this.goneStrip(c, cx, cy);
     if (this.arenas.length) this.arenaStrip(c, cx, cy);
     this.chunks[key] = c;
     this.nChunks = (this.nChunks || 0) + 1;
@@ -964,6 +965,13 @@ var World = {
     }
     return true;
   },
+  gone: [],
+  isGone: function (cx, cy) {
+    var b = this.block;
+    for (var i = 0; i < this.gone.length; i++) { var g = this.gone[i]; if (U.dist2((cx + 0.5) * b, (cy + 0.5) * b, g.x, g.y) < g.R * g.R) return true; }
+    return false;
+  },
+  goneStrip: function (c, cx, cy) { if (this.isGone(cx, cy)) { c.walls = []; c.isles = []; c.camp = null; c.post = null; } },
   arenaStrip: function (c, cx, cy) {
     var b = this.block, ox = cx * b, oy = cy * b, i, j;
     for (i = 0; i < this.arenas.length; i++) {
@@ -1061,6 +1069,7 @@ var World = {
         if (c.post) for (var li = 0; li < c.post.lights.length; li++) this.lights.push(c.post.lights[li]);
       }
     }
+    if (this.forest && Forest.tbr.length) for (i = 0; i < Forest.tbr.length; i++) if (Forest.tbr[i].on) this.bridges.push(Forest.tbr[i]);
     if (this.arenas.length) this.arenaNear(x, y, radius); if (this.forest && (Forest.logs.length || Forest.wrecks.length || Forest.tp || Forest.hy || Forest.moSolid())) Forest.nearLogs();
     if (this.nChunks > 220) {
       var keys = Object.keys(this.chunks);
